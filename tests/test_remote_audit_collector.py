@@ -514,3 +514,12 @@ def test_collector_refuses_shared_directory_before_restricting_permissions(tmp_p
 def test_collector_requires_absolute_database_path():
     with pytest.raises(ValueError, match="absolute"):
         RemoteAuditCollector("relative-collector.db", TOKEN)
+
+
+@pytest.mark.parametrize("protected_name", ["remote.db", "remote.db.hmac.key"])
+def test_collector_rejects_directory_in_place_of_protected_file(tmp_path, protected_name):
+    storage = tmp_path / "collector"
+    storage.mkdir()
+    (storage / protected_name).mkdir()
+    with pytest.raises(PermissionError, match="regular file"):
+        RemoteAuditCollector(storage / "remote.db", TOKEN)
