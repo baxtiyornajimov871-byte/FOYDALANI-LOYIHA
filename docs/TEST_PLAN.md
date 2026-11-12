@@ -246,3 +246,8 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 159 | 4663 ObjectName NT device path bo'lishi va QueryDosDeviceW xaritasi bo'sh qaytishi | Jarayon noto'g'ri bog'lanmaydi; yo'l asl holida qoladi |
 | 160 | Windows Security 4663 faqat metadata/ACL huquqlarini qaytarishi | FILE_WRITE_EA, FILE_WRITE_ATTRIBUTES, WRITE_DAC va WRITE_OWNER kontent yozuvi sifatida talqin qilinmaydi |
 | 161 | Yangi katalog yaratilishi takroriy Watchdog xabari bilan kelishi | DIRECTORY_CREATED hodisasi qisqa deduplikatsiya oynasida bir marta qayd etiladi |
+
+| 162 | Yangi katalogni skanerlashda ayrim fayllarga ruxsat xatosi chiqishi | O'qish mumkin bo'lgan fayllar baribir navbatga qo'shiladi; DIRECTORY_CREATED va ERROR alohida qayd etiladi |
+| 163 | Remote collector 2xx bo'lmagan HTTP status qaytarishi | Javob tasdiq sifatida qabul qilinmaydi; remote cursor siljimaydi |
+| 164 | Remote collector accepted_through qiymatini boolean yoki satr ko'rinishida qaytarishi | Faqat JSON integer qabul qilinadi; noto'g'ri tasdiq rad etiladi |
+| 165 | Remote cursor JSON ichiga noma'lum maydon qo'shilishi | Kutilgan imzolangan sxema bilan mos kelmagani uchun cursor rad etiladi |
