@@ -165,3 +165,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 98 | To'liq tiklashdan oldin watcher, reconciliation va event workerlarini to'xtatish | Birortasi ham belgilangan muddatda tugamasa, tiklash bekor qilinadi va faol DB yozuvlari ustidan almashtirish bajarilmaydi |
 | 99 | Fon workerini ishga tushirish va to'liq tiklashni bir vaqtda boshlash | Jarayonlararo qulf amallarni ketma-ket bajaradi; tiklash faol worker borligini ko'rsa rad etadi |
 | 100 | Fon workerini tartibli to'xtatish | PID/stop fayllari tozalanadi va Windows named mutex aniq bo'shatiladi |
+| 101 | Eski V1 arxividan to'liq tiklash | Arxivda alohida exclusions fayli bo'lmasa, baseline HMAC metama'lumotidan mos siyosat qayta yaratiladi |
