@@ -372,6 +372,7 @@ class Database:
             self.exclusions_path,
             self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
             self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor"),
+            self.remote_audit_device_path,
             self.signature_path,
         )
         for protected_file in protected_files:
