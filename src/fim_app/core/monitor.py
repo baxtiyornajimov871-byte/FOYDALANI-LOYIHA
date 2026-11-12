@@ -447,9 +447,19 @@ class FileMonitor:
                     self._record("MOVED_PENDING", src, None, old,
                                  details=f"Ko'chirilgan fayl hali barqarorlashmagan: {dst}")
                     return
+                # Destination yo'li xeshlashdan oldin ham, keyin ham tekshiriladi:
+                # ko'chirish hodisasidan keyin symlink/junction bilan almashtirishni rad etamiz.
+                if self._path_has_reparse_component(destination):
+                    self._record("SECURITY_ERROR", dst, None,
+                                 details="Xeshlashdan oldin symlink/reparse point aniqlandi; ko'chirilgan fayl o'qilmadi")
+                    return
                 before = destination.stat()
                 new_hash = calculate_sha256(destination)
                 after = destination.stat()
+                if self._path_has_reparse_component(destination):
+                    self._record("SECURITY_ERROR", dst, None,
+                                 details="Xeshlash davomida symlink/reparse point aniqlandi; natija qabul qilinmadi")
+                    return
                 if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
                     self._queue("CREATED", dst, delay=2)
                     self._record("MOVED_PENDING", src, None, old,
