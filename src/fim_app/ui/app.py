@@ -499,8 +499,8 @@ class FIMDashboard:
                 ("PAST",
                  "Yangi fayl yaratilişi yoki foydalanuvçi tasdiği bilan muvaffaqiyatli tiklaş kabi odatiy hodisa."),
                 ("Ogohlantirişlar",
-                 "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantiriş sifatida çiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvçini ortiqça bezovta qilmaslik uçun qisqa muddat içida takroriy ogohlantiriş çeklanadi.")
-,                ("Faylni o'zgartirgan jarayon",
+                 "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantiriş sifatida çiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvçini ortiqça bezovta qilmaslik uçun qisqa muddat içida takroriy ogohlantiriş çeklanadi."),
+                ("Faylni o'zgartirgan jarayon",
                  "Jurnaldagi FIM PID'i kuzatuv dasturining o'z PID raqamidir. Tashqi dastur nomi va PID'i faqat Windows Security 4663 hodisasi hamda papka SACL auditi sozlangan bo'lsa qo'shiladi. Audit yoqilmagan yoki mos hodisa topilmagan bo'lsa, dastur jarayonni taxmin qilmaydi va «aniqlanmadi» deb yozadi.")
             ]),
             ("Tiklaş", [
