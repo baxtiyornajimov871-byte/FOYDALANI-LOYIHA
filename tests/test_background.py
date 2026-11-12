@@ -98,3 +98,31 @@ def test_active_worker_mutex_wins_over_stale_pid_file(monkeypatch):
     monkeypatch.setattr(background, "_pid_is_running", lambda _pid: False)
 
     assert background.background_worker_status() == (True, None)
+
+
+def test_worker_mutex_is_released_and_handle_cleared(monkeypatch):
+    calls = []
+    class FakeFunction:
+        def __init__(self):
+            self.argtypes = None
+            self.restype = None
+
+        def __call__(self, handle):
+            calls.append(handle)
+            return True
+
+    kernel32 = SimpleNamespace(
+        ReleaseMutex=FakeFunction(),
+        CloseHandle=FakeFunction(),
+    )
+    monkeypatch.setattr(
+        background, "ctypes",
+        SimpleNamespace(WinDLL=lambda *args, **kwargs: kernel32),
+    )
+    monkeypatch.setattr(background, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(background, "_WORKER_MUTEX_HANDLE", 456)
+
+    background._release_worker_mutex()
+
+    assert calls == [456, 456]
+    assert background._WORKER_MUTEX_HANDLE is None
