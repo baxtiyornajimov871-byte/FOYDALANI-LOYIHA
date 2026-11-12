@@ -4,7 +4,7 @@
 1. Foydalanuvchi kuzatiladigan katalogni tanlaydi.
 2. Scanner katalogni rekursiv ko'rib chiqadi va xatolarni alohida yig'adi.
 3. Birorta fayl yoki katalog o'qilmasa, qisman natija baseline o'rniga yozilmaydi.
-4. Hash engine har bir fayl uchun SHA-256 hisoblaydi.
+4. Hash engine faylni ochilgan deskriptor orqali 1 MiB bo'laklarda SHA-256 qiladi; xeshlashdan oldingi/keyingi deskriptor va yo'l identifikatorlari teng bo'lmasa natija rad etiladi.
 5. To'liq natija SQLite baseline jadvaliga yoziladi; yo'l, xesh, hajm, mtime va root katalog konteksti HMAC bilan imzolanadi. Imzo shu tranzaksiyada security_metadata jadvaliga yangilanadi.
 6. Watchdog fayl tizimidagi hodisalarni qabul qiladi.
 7. Har bir hodisa qayta tekshiriladi, baseline HMAC va root katalog mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
@@ -18,6 +18,8 @@
 - Baseline imzosi va baseline yozuvlari bitta SQLite tranzaksiyasida yangilanadi.
 - Baseline imzosi fayl hajmi, mtime va kuzatiladigan katalog root qiymatini ham qamrab oladi.
 - GUI va fon worker faqat imzolangan baseline root bilan mos katalogni kuzata oladi.
+- DB qatlami baseline yozuvlarini ham root ichiga cheklaydi; root tashqarisidagi yo'l, root katalogning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
+- Windows worker mutex chaqiruvi ctypes prototiplari bilan aniq tiplangan; monitorning umumiy retry/hash keshlari lock bilan himoyalangan.
 - Baseline imzosi tekshirilmasa, baseline o'qish va monitoring fail-closed tartibda bloklanadi.
 - Yangi hodisalar oldingi HMAC qiymatiga bog'lanib, zanjir shaklida imzolanadi.
 - Jurnal boshining HMAC anchor qiymati metadata'da saqlanadi; tail-truncation yoki anchor yo'qolishi tekshiruvni yiqitadi.
