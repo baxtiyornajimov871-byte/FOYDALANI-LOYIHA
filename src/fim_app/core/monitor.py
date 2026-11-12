@@ -841,10 +841,11 @@ class FileMonitor:
                     self._last_seen_hashes[dst] = new_hash
         except OSError as exc:
             self._record("ERROR", dst, None, old, details=f"Köçirilgan fayl xeşini hisoblaşda xato: {exc}")
-        self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}")
+        self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}", process_path=dst)
 
     def _record(self, event_type: str, path: str, new_hash: str | None,
-                old_hash: str | None = None, details: str | None = None) -> None:
+                old_hash: str | None = None, details: str | None = None,
+                process_path: str | None = None) -> None:
         # Directory-level Watchdog events va reconciliation child events bir xil
         # fayl hodisasini alohida yuborishi mumkin. Faqat aynan bir xil operatsiyani
         # qisqa vaqt ichida bitta audit yozuviga birlashtiramiz.
@@ -872,7 +873,7 @@ class FileMonitor:
         # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
         audit_details = (f"{details}\n" if details else "") + self._observer_context
         if event_type in {"CREATED", "MODIFIED", "DELETED", "MOVED"}:
-            process_info = self._process_attribution.resolve(path)
+            process_info = self._process_attribution.resolve(process_path or path)
             if process_info:
                 audit_details += (
                     "\nFaylga yozish/o'chirish jarayoni: "
