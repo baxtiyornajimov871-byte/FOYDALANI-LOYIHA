@@ -66,3 +66,33 @@ def test_search_refresh_debounces_rapid_keystrokes():
     callback()
     assert dashboard.refresh_calls == 1
     assert dashboard._search_refresh_after is None
+
+
+def test_failed_event_refresh_clears_stale_selection_cache():
+    class FakeTable:
+        def __init__(self):
+            self.items = []
+            self.inserted = []
+
+        def get_children(self):
+            return list(self.items)
+
+        def delete(self, item):
+            self.items.remove(item)
+
+        def insert(self, _parent, _index, *, values, tags):
+            self.inserted.append((values, tags))
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.table = FakeTable()
+    dashboard.table.items = ["old-row"]
+    dashboard._event_rows = {17: {"id": 17, "path": "stale.txt"}}
+    dashboard.database = type("BrokenDatabase", (), {
+        "get_events": lambda self, _limit: (_ for _ in ()).throw(OSError("journal unavailable"))
+    })()
+
+    dashboard._refresh_events()
+
+    assert dashboard._event_rows == {}
+    assert dashboard.table.items == []
+    assert dashboard.table.inserted[0][0][2] == "JURNAL XATOSI"
