@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import logging
 import subprocess
 import sys
 import time
@@ -13,6 +14,18 @@ from fim_app.storage.database import Database
 
 STOP_FILE = APP_DATA_DIR / "worker.stop"
 PID_FILE = APP_DATA_DIR / "worker.pid"
+WORKER_LOG = APP_DATA_DIR / "worker.log"
+
+
+def _worker_logger() -> logging.Logger:
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    logger = logging.getLogger("fim.worker")
+    if not logger.handlers:
+        handler = logging.FileHandler(WORKER_LOG, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+    return logger
 
 
 def _pid_is_running(pid: int) -> bool:
@@ -28,6 +41,11 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
     if os.name != "nt":
         return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
     APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not DATABASE_PATH.is_file():
+        return False, "Etalon baza topilmadi. Avval dasturda boshlang'ich skanerlashni bajaring."
+    database = Database(DATABASE_PATH)
+    if not database.verify_baseline_integrity():
+        return False, "Etalon baza HMAC tekshiruvidan o'tmadi. Fon monitoringi bloklandi."
     if PID_FILE.exists():
         try:
             pid = int(PID_FILE.read_text(encoding="ascii").strip())
@@ -68,16 +86,24 @@ def run_background_worker(directory: str | Path) -> int:
     # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
     # stop signali worker ishga tushishidan oldin yuborilgan bo'lishi mumkin.
     PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+    logger = _worker_logger()
     database = Database(DATABASE_PATH)
     monitor = FileMonitor(directory, database)
     try:
-        database.initialize()
+        if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
+            raise PermissionError("Etalon baza mavjud emas yoki HMAC tekshiruvidan o'tmadi.")
+        logger.info("Fon monitoringi ishga tushmoqda: %s", directory)
         monitor.start()
         while not STOP_FILE.exists():
             time.sleep(0.5)
+        logger.info("Fon monitoringi foydalanuvchi buyrug'i bilan to'xtadi.")
         return 0
     except Exception as exc:
-        database.add_event("ERROR", str(directory), details=f"Fon worker xatosi: {exc}")
+        logger.exception("Fon worker xatosi: %s", exc)
+        try:
+            database.add_event("ERROR", str(directory), details=f"Fon worker xatosi: {exc}")
+        except Exception:
+            pass
         return 1
     finally:
         monitor.stop()
