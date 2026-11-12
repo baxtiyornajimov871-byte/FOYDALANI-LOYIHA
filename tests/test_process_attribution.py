@@ -85,3 +85,10 @@ def test_resolver_queries_security_log_and_matches_exact_path(monkeypatch):
     assert result is not None
     assert result["process_id"] == 420
     assert result["process_name"].endswith("notepad.exe")
+
+
+def test_normalize_extended_windows_path_prefixes():
+    normalize = attribution.WindowsAuditProcessResolver._normalize_path
+    expected = normalize(r"C:\watched\report.txt")
+    assert normalize(r"\\?\C:\watched\report.txt") == expected
+    assert normalize(r"\??\C:\watched\report.txt") == expected
