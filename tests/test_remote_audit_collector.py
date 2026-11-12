@@ -668,32 +668,32 @@ def _raw_tls_collector_response(tmp_path, request_bytes):
 @pytest.mark.parametrize(
     ("headers", "expected_status"),
     [
-        (b"Transfer-Encoding: chunked\\r\\n", b"400 Bad Request"),
-        (b"Content-Length: 1\\r\\nContent-Length: 1\\r\\n", b"411 Length Required"),
-        (b"Content-Length: 1\\r\\nContent-Encoding: gzip\\r\\n", b"415 Unsupported Media Type"),
+        (b"Transfer-Encoding: chunked\r\n", b"400 Bad Request"),
+        (b"Content-Length: 1\r\nContent-Length: 1\r\n", b"411 Length Required"),
+        (b"Content-Length: 1\r\nContent-Encoding: gzip\r\n", b"415 Unsupported Media Type"),
     ],
 )
 def test_tls_collector_rejects_ambiguous_http_framing(tmp_path, headers, expected_status):
     request = (
-        b"POST /api/audit HTTP/1.1\\r\\n"
-        b"Host: localhost\\r\\n"
-        b"Content-Type: application/json\\r\\n"
+        b"POST /api/audit HTTP/1.1\r\n"
+        b"Host: localhost\r\n"
+        b"Content-Type: application/json\r\n"
         + headers
-        + b"Connection: close\\r\\n\\r\\n"
+        + b"Connection: close\r\n\r\n"
     )
     response = _raw_tls_collector_response(tmp_path, request)
-    assert expected_status in response.split(b"\\r\\n", 1)[0]
+    assert expected_status in response.split(b"\r\n", 1)[0]
 
 
 def test_tls_collector_rejects_incomplete_request_body(tmp_path):
     request = (
-        b"POST /api/audit HTTP/1.1\\r\\n"
-        b"Host: localhost\\r\\n"
-        b"Content-Type: application/json\\r\\n"
-        b"Content-Length: 100\\r\\n"
-        b"Connection: close\\r\\n\\r\\n"
+        b"POST /api/audit HTTP/1.1\r\n"
+        b"Host: localhost\r\n"
+        b"Content-Type: application/json\r\n"
+        b"Content-Length: 100\r\n"
+        b"Connection: close\r\n\r\n"
         b"{"
     )
     response = _raw_tls_collector_response(tmp_path, request)
-    assert b"400 Bad Request" in response.split(b"\\r\\n", 1)[0]
+    assert b"400 Bad Request" in response.split(b"\r\n", 1)[0]
 
