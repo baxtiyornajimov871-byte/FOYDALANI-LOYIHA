@@ -161,7 +161,6 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 Windows 11 qurilmasida, zaxirani yaratgan **o'sha Windows foydalanuvçi profili** ostida PowerShell'da:
 
 ```powershell
-Set-Location "D:\FOYDALANI-LOYIHA"
 python -m pip install -r requirements.txt
 $env:PYTHONPATH = "src"
 python -m pytest -q tests/test_backup_crypto.py
