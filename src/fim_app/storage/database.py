@@ -56,6 +56,7 @@ class Database:
             )
 
     def initialize(self) -> None:
+        database_was_present = self.database_path.is_file()
         with self._connect() as connection:
             connection.execute("PRAGMA journal_mode = WAL")
             connection.executescript("""
@@ -86,9 +87,9 @@ class Database:
             ).fetchone()
             if row is None:
                 records = self._records(connection)
-                legacy_ok = bool(records) and self.integrity.verify(records, self.signature_path)
-                if records and not legacy_ok:
-                    # Eski baseline imzosiz yoki buzilgan: uni avtomatik qayta imzolamaymiz.
+                if database_was_present and not self.integrity.verify(records, self.signature_path):
+                    # Mavjud eski DB uchun ham bo'sh baseline'ni avtomatik qayta imzolamaymiz.
+                    self._secure_storage_acl()
                     return
                 signature = self.integrity.sign_value(records)
                 connection.execute(
