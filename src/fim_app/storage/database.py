@@ -154,6 +154,7 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
                 output_stream.write(final)
             output_stream.flush()
             os.fsync(output_stream.fileno())
+        _restrict_acl(destination)
         if not zipfile.is_zipfile(destination):
             raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
         return destination
