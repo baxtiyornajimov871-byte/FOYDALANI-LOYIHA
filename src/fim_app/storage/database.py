@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -158,6 +159,9 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
         if not zipfile.is_zipfile(destination):
             raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
         return destination
+    except InvalidTag as exc:
+        destination.unlink(missing_ok=True)
+        raise PermissionError("AES-GCM autentifikatsiyasi tasdiqlanmadi; arxiv o'zgartirilgan yoki kalit mos emas.") from exc
     except Exception:
         destination.unlink(missing_ok=True)
         raise
