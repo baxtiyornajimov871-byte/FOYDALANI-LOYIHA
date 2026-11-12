@@ -164,33 +164,39 @@ class FileMonitor:
                 previous = current
                 time.sleep(0.25)
             if not is_stable:
-                attempt = self._retry_counts.get(path, 0) + 1
-                self._retry_counts[path] = attempt
+                with self._lock:
+                    attempt = self._retry_counts.get(path, 0) + 1
+                    self._retry_counts[path] = attempt
                 if attempt <= 3:
                     self._record("RETRY", path, None, details=f"Fayl barqarorlashmadi; {attempt}-qayta urinish rejalashtirildi")
                     self._queue(event_type, path, delay=min(2 ** attempt, 8))
                 else:
-                    self._retry_counts.pop(path, None)
+                    with self._lock:
+                        self._retry_counts.pop(path, None)
                     self._record("ERROR", path, None, details="Fayl 4 urinishdan keyin ham 30 soniya davomida barqarorlashmadi")
                 return
             before_hash = target.stat()
             digest = calculate_sha256(target)
             after_hash = target.stat()
             if (before_hash.st_dev, before_hash.st_ino, before_hash.st_size, before_hash.st_mtime_ns) != (after_hash.st_dev, after_hash.st_ino, after_hash.st_size, after_hash.st_mtime_ns):
-                attempt = self._retry_counts.get(path, 0) + 1
-                self._retry_counts[path] = attempt
+                with self._lock:
+                    attempt = self._retry_counts.get(path, 0) + 1
+                    self._retry_counts[path] = attempt
                 if attempt <= 3:
                     self._queue(event_type, path, delay=min(2 ** attempt, 8))
                 else:
-                    self._retry_counts.pop(path, None)
+                    with self._lock:
+                        self._retry_counts.pop(path, None)
                     self._record("ERROR", path, None, details="Fayl xeshlash vaqtida o'zgardi; qayta urinishlar tugadi")
                 return
-            self._retry_counts.pop(path, None)
+            with self._lock:
+                self._retry_counts.pop(path, None)
             baseline = self.database.get_baseline(path) if self.database else None
-            old_hash = self._last_seen_hashes.get(path, baseline["sha256"] if baseline else None)
-            if old_hash == digest:
-                return
-            self._last_seen_hashes[path] = digest
+            with self._lock:
+                old_hash = self._last_seen_hashes.get(path, baseline["sha256"] if baseline else None)
+                if old_hash == digest:
+                    return
+                self._last_seen_hashes[path] = digest
             self._record("MODIFIED" if old_hash else "CREATED", path, digest, old_hash)
         except PermissionError as exc:
             if self.database and not self.database.verify_baseline_integrity():
@@ -204,10 +210,11 @@ class FileMonitor:
 
     def _deleted(self, path: str) -> None:
         resolved = str(Path(path).resolve())
-        self._retry_counts.pop(resolved, None)
+        with self._lock:
+            self._retry_counts.pop(resolved, None)
+            old = self._last_seen_hashes.pop(resolved, None)
         if not self._trusted(resolved):
             return
-        old = self._last_seen_hashes.pop(resolved, None)
         try:
             baseline = self.database.get_baseline(resolved) if self.database else None
         except PermissionError:
@@ -258,10 +265,11 @@ class FileMonitor:
     def _moved(self, source: str, destination: str) -> None:
         src = str(Path(source).resolve())
         dst = str(Path(destination).resolve())
-        self._retry_counts.pop(src, None)
+        with self._lock:
+            self._retry_counts.pop(src, None)
+            old = self._last_seen_hashes.pop(src, None)
         if not self._trusted(src):
             return
-        old = self._last_seen_hashes.pop(src, None)
         try:
             baseline = self.database.get_baseline(src) if self.database else None
         except PermissionError:
@@ -296,7 +304,8 @@ class FileMonitor:
                     self._record("MOVED_PENDING", src, None, old,
                                  details=f"Xeshlash vaqtida o'zgardi; qayta tekshiriladi: {dst}")
                     return
-                self._last_seen_hashes[dst] = new_hash
+                with self._lock:
+                    self._last_seen_hashes[dst] = new_hash
         except OSError as exc:
             self._record("ERROR", dst, None, old, details=f"Ko'chirilgan fayl xeshini olishda xato: {exc}")
         self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}")
