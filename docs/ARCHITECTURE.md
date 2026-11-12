@@ -53,3 +53,10 @@
 
 ### Audit guard fayli ACL himoyasi
 Event journal uchun tashqi `.event.guard` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy guard fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu guard faylni oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki DB va guard'ni birgalikda rollback qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
+
+
+### Monitoring hodisalarini deduplikatsiya qilish
+Startup reconciliation va Watchdog bir xil o'chirish/ko'chirish amalini qayta yuborsa, monitor normallashtirilgan manzil va hodisa tafsilotlari bo'yicha qisqa vaqt oynasida takroriy audit yozuvini bostiradi. Kesh hajmi chegaralangan; bu turli vaqtda sodir bo'lgan haqiqiy o'zgarishlarni doimiy ravishda yashirmaydi.
+
+### Worker start/stop muvofiqlashtirish
+Worker launcher start va stop buyruqlarini `worker.control.lock` fayli orqali jarayonlararo lock bilan ketma-ket bajaradi. Windows'da `msvcrt` nonblocking lock, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni start jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; workerning Windows named mutex himoyasi qo'shimcha qatlam sifatida saqlanadi.
