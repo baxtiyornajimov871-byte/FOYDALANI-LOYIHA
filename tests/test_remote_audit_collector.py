@@ -344,3 +344,34 @@ def test_collector_fails_closed_if_integrity_key_changes_at_runtime(tmp_path):
 
     with pytest.raises(PermissionError, match="integrity key changed"):
         collector.count_events()
+
+
+def test_collector_signed_head_detects_tail_event_deletion(tmp_path):
+    events = _sender_events(tmp_path)
+    database_path = tmp_path / "collector.db"
+    collector = RemoteAuditCollector(database_path, TOKEN)
+    body = _body(events)
+    collector.accept_batch(body, TOKEN, _signature(body))
+
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "DELETE FROM remote_events WHERE device=? AND event_id=?",
+            ("test-device", events[-1]["id"]),
+        )
+
+    with pytest.raises(PermissionError, match="signed head"):
+        collector.verify_integrity()
+
+
+def test_collector_signed_head_detects_event_table_truncation(tmp_path):
+    events = _sender_events(tmp_path)
+    database_path = tmp_path / "collector.db"
+    collector = RemoteAuditCollector(database_path, TOKEN)
+    body = _body(events)
+    collector.accept_batch(body, TOKEN, _signature(body))
+
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("DELETE FROM remote_events WHERE device=?", ("test-device",))
+
+    with pytest.raises(PermissionError, match="events are missing"):
+        collector.verify_integrity()
