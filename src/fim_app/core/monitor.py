@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import getpass
+import math
 import socket
 from collections import OrderedDict
 import threading
@@ -60,10 +61,17 @@ class FileMonitor:
         self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         self.database, self.callback = database, callback
         self.exclude_patterns = tuple(exclude_patterns)
-        self.reconcile_interval_seconds = max(30.0, float(reconcile_interval_seconds))
+        try:
+            reconcile_interval_seconds = float(reconcile_interval_seconds)
+            debounce_seconds = float(debounce_seconds)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Monitoring interval sozlamalari noto'g'ri.") from exc
+        if not math.isfinite(reconcile_interval_seconds) or not math.isfinite(debounce_seconds):
+            raise ValueError("Monitoring interval qiymatlari chekli son bo'lishi kerak.")
+        self.reconcile_interval_seconds = min(86400.0, max(30.0, reconcile_interval_seconds))
         self._threat_detector = RansomwareDetector()
         self._process_attribution = WindowsAuditProcessResolver()
-        self.debounce_seconds = max(0.1, debounce_seconds)
+        self.debounce_seconds = min(60.0, max(0.1, debounce_seconds))
         self._observer: Observer | None = None
         self._timers: dict[str, threading.Timer] = {}
         self._lock = threading.RLock()
