@@ -49,3 +49,7 @@
 - Eski versiyadagi hodisalar HMAC imzosiz bo'lishi mumkin; ular dashboardda alohida belgilanadi.
 - Jurnal head-anchor'i DB ichida saqlanadi. DB va anchor metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil anchor bo'lmagani uchun rollback to'liq aniqlanishi kafolatlanmaydi.
 - Task Scheduler vazifasi foydalanuvchi tizimga kirganda worker'ni ishga tushiradi; worker Windows service emas.
+
+
+### Audit guard fayli ACL himoyasi
+Event journal uchun tashqi `.event.guard` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy guard fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu guard faylni oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki DB va guard'ni birgalikda rollback qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
