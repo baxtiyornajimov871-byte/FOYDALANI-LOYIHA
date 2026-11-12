@@ -296,6 +296,10 @@ class FIMDashboard:
                         raise RuntimeError(f"Fayl baseline yozilishidan oldin o'zgardi: {path}. Qayta skan qiling.")
                     records.append({"path": path, "sha256": digest,
                                     "size": after.st_size, "mtime_ns": after.st_mtime_ns})
+                # Baseline imzolanishidan oldin tekshirilgan mazmun zaxiraga olinadi.
+                # Zaxiralash xatosi bo'lsa, eski baseline o'zgarmaydi.
+                for record in records:
+                    self.backup_store.store_file(record["path"], record["sha256"])
                 self.database.replace_baseline(records, root=folder)
                 self.root.after(0, lambda: self._scan_done(len(records), len(errors)))
             except Exception as exc:
