@@ -240,6 +240,7 @@ def test_windows_collector_storage_gets_directory_and_file_acl(monkeypatch, tmp_
 
     assert calls == [
         ("directory", database_path.parent),
+        ("file", Path(str(database_path) + ".hmac.key")),
         ("file", database_path),
     ]
 
