@@ -93,9 +93,16 @@ class FileMonitor:
                 self._executor_shutdown = False
                 self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
                 self._active_jobs = 0
-            self._observer = Observer()
-            self._observer.schedule(_Handler(self), str(self.directory), recursive=True)
-            self._observer.start()
+            observer = Observer()
+            self._observer = observer
+            try:
+                observer.schedule(_Handler(self), str(self.directory), recursive=True)
+                observer.start()
+            except Exception:
+                self._observer = None
+                self._closed = True
+                self._process_cancel.set()
+                raise
         # Observer avval ishga tushadi, so'ng baseline bilan solishtiriladi:
         # skanerlash va kuzatuv orasidagi vaqt oralig'idagi o'zgarishlar ham topiladi.
         self._reconcile_cancel.clear()
