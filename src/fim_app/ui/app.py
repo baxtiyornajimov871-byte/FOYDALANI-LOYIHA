@@ -510,6 +510,10 @@ class FIMDashboard:
                  "Tiklaş faylning hozirgi mazmunini almaştiradi. Agar hozirgi mazmun ham kerak bölsa, avval uni boşqa joyga nusxalang. Dastur faqat kuzatilayotgan jild içiga tiklaydi; taşqi manzilga tiklaşga ruxsat bermaydi."),
                 ("Zaxira nusxalari qayerda?",
                  "Zaxiralar Windows foydalanuvçi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira örnini bosmaydi.")
+,                ("Ma'lumotlar bazasining himoyalangan arxivi",
+                 "Alohida .fimbackup arxivi SQLite bazasi, DPAPI kaliti va jurnal himoya belgisini saqlaydi. Yangi arxivlar AES-256-GCM bilan shifrlanadi, HMAC va SHA-256 bilan tekshiriladi. Eski shifrlanmagan arxivlar ham moslik uchun o'qiladi."),
+                ("To'liq zaxiradan tiklash",
+                 "«Zaxiradan to'liq tiklash» tugmasi tanlangan arxivdan baza, DPAPI kaliti va jurnal himoyasini qaytaradi. Avval mahalliy watcher va fon worker to'xtatiladi. Joriy holat ishonchli bo'lsa, %LOCALAPPDATA%\\FIM\\recovery ichida favqulodda shifrlangan nusxa yaratiladi. Xatoda oldingi fayllar rollback orqali qaytarishga uriniladi. Tiklash tugagach kuzatuvni qo'lda qayta yoqing.")
             ]),
             ("Fon", [
                 ("Oyna içidagi kuzatuv va fon kuzatuvi farqi",
@@ -565,7 +569,7 @@ class FIMDashboard:
                 ("F8 — yaxlitlikni tekşirish",
                  "Etalonning HMAC imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. Muammo topilsa, yozuvlar özgartirilmaydi."),
                 ("F9 — zaxira arxivini tekşirish",
-                 "Tanlangan .fimbackup arxivining HMAC imzosini, fayl xeshlarini, DPAPI kalitini va ichidagi ma'lumotlar bazasini tekshiradi. Arxiv ichidagi fayllarni tiklamaydi yoki özgartirmaydi."),
+                 "Tanlangan .fimbackup arxivining AES-GCM autentifikatsiyasini, HMAC imzosini, fayl xeshlarini, DPAPI kalitini va ichidagi ma'lumotlar bazasini tekshiradi. Arxiv ichidagi fayllarni tiklamaydi yoki özgartirmaydi."),
                 ("F10 — kuzatuv istisnolari",
                  "Fayl nomi naqshlari yoki nisbiy jild yo'llari orqali keraksiz fayllarni kuzatuvdan chiqarish oynasini ochadi. O'zgarishlar yangi etalon va qayta ishga tushirilgan kuzatuvda qo'llanadi."),
                 ("Ctrl + F — izlaş",
@@ -585,7 +589,7 @@ class FIMDashboard:
                 ("Ctrl + Shift + S — etalon",
                  "Tanlangan jild uçun yangi etalon yaratişni boşlaydi; avvalgi etalon yangilanişi mumkin."),
                 ("Ctrl + Shift + B — himoyalangan zaxira",
-                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini imzolangan arxivga saqlaydi. Arxivni boşqa Windows foydalanuvçisida oçib bölmaydi."),
+                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini AES-256-GCM bilan shifrlangan, HMAC imzoli arxivga saqlaydi. Arxivni faqat ayni Windows foydalanuvçisi DPAPI orqali oça oladi."),
                 ("Siçqonçaning öng tugmasi",
                  "Hodisa ustida bosilganda nusxalaş, tafsilotlarni oçiş va tiklaş buyruqlarini körsatadi."),
                 ("Esc — filtrlarni tozalaş",
