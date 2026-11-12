@@ -12,6 +12,7 @@ from fim_app.core.scanner import scan_directory_detailed
 from fim_app.core.hash_engine import calculate_sha256
 from fim_app.core.risk import classify_event_risk
 from fim_app.core.alerts import AlertManager
+from fim_app.core.backups import BackupStore
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
