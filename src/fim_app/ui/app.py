@@ -10,6 +10,7 @@ from pathlib import Path
 from fim_app.core.monitor import FileMonitor
 from fim_app.core.scanner import scan_directory_detailed
 from fim_app.core.hash_engine import calculate_sha256
+from fim_app.core.risk import classify_event_risk
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
@@ -105,16 +106,20 @@ class FIMDashboard:
         tk.Label(top, text="OXIRGI HODISALAR", bg=self.BG, fg=self.TEXT,
                  font=("Segoe UI Semibold", 11)).pack(side="left")
         ttk.Button(top, text="CSV hisobot", command=self._export).pack(side="right")
-        self.table = ttk.Treeview(section, columns=("time", "type", "path", "hash"), show="headings")
+        self.table = ttk.Treeview(section, columns=("time", "type", "risk", "path", "hash"), show="headings")
         for col, title, width in [
-            ("time", "VAQT", 165), ("type", "HODISA", 115),
-            ("path", "FAYL MANZILI", 550), ("hash", "YANGI SHA-256", 260)
+            ("time", "VAQT", 145), ("type", "HODISA", 115),
+            ("risk", "XAVF", 90), ("path", "FAYL MANZILI", 520),
+            ("hash", "YANGI SHA-256", 240)
         ]:
             self.table.heading(col, text=title)
             self.table.column(col, width=width, anchor="w")
         self.table.pack(fill="both", expand=True)
-        self.table.tag_configure("danger", foreground=self.RED)
-        self.table.tag_configure("normal", foreground=self.TEXT)
+        self.table.tag_configure("critical", foreground="#ff4d6d")
+        self.table.tag_configure("high", foreground="#ff8a5b")
+        self.table.tag_configure("medium", foreground="#e8bd62")
+        self.table.tag_configure("low", foreground=self.ACCENT)
+        self.table.tag_configure("unknown", foreground=self.MUTED)
 
         footer = tk.Frame(self.root, bg=self.BG)
         footer.pack(fill="x", padx=28, pady=(0, 17))
@@ -237,12 +242,17 @@ class FIMDashboard:
         for event in events:
             digest = event.get("new_sha256") or "—"
             event_type = event.get("event_type", "")
+            risk = classify_event_risk(event_type)
             if event.get("integrity_status") == "Eski yozuv — imzosiz":
                 event_type += " [ESKI, IMZOSIZ]"
+            risk_tag = {
+                "KRITIK": "critical", "YUQORI": "high",
+                "O'RTA": "medium", "PAST": "low",
+            }.get(risk, "unknown")
             self.table.insert("", "end", values=(
-                event.get("created_at", ""), event_type,
+                event.get("created_at", ""), event_type, risk,
                 event.get("path", ""), digest
-            ), tags=("danger" if event.get("event_type") in {"MODIFIED", "DELETED", "ERROR"} else "normal",))
+            ), tags=(risk_tag,))
 
     def _update_metrics(self) -> None:
         valid = self.database.verify_baseline_integrity()
