@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import sqlite3
+import struct
 import subprocess
 import tempfile
 import threading
@@ -13,6 +14,10 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
 from fim_app.core.hash_engine import has_reparse_component
@@ -27,6 +32,134 @@ def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
                 break
             digest.update(chunk)
     return digest.hexdigest()
+
+
+_BACKUP_ENCRYPTED_MAGIC = b"FIMENC1\\x00"
+_BACKUP_SALT_SIZE = 16
+_BACKUP_NONCE_SIZE = 12
+_BACKUP_TAG_SIZE = 16
+_BACKUP_MAX_KEY_BLOB = 64 * 1024
+
+
+def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
+    """DPAPI bilan saqlangan 256-bit kalitdan arxiv uchun alohida AES-256 kalit hosil qiladi."""
+    return HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        info=b"FOYDALANISH-LOYIHA FIM secure backup AES-256-GCM v1",
+    ).derive(key_material)
+
+
+def _encrypt_backup_file(
+    source: Path, destination: Path, key_material: bytes, key_blob: bytes
+) -> None:
+    """ZIP arxivini xotiraga to'liq yuklamasdan AES-256-GCM bilan shifrlaydi."""
+    if not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
+        raise ValueError("DPAPI kalit bloki ruxsat etilgan hajmda emas.")
+    salt = os.urandom(_BACKUP_SALT_SIZE)
+    nonce = os.urandom(_BACKUP_NONCE_SIZE)
+    header = (
+        _BACKUP_ENCRYPTED_MAGIC + salt + nonce
+        + struct.pack(">I", len(key_blob)) + key_blob
+    )
+    encryptor = Cipher(
+        algorithms.AES(_derive_backup_key(key_material, salt)),
+        modes.GCM(nonce),
+    ).encryptor()
+    encryptor.authenticate_additional_data(header)
+    with Path(source).open("rb") as input_stream, Path(destination).open("wb") as output_stream:
+        output_stream.write(header)
+        while True:
+            chunk = input_stream.read(1024 * 1024)
+            if not chunk:
+                break
+            encrypted = encryptor.update(chunk)
+            if encrypted:
+                output_stream.write(encrypted)
+        final = encryptor.finalize()
+        if final:
+            output_stream.write(final)
+        output_stream.write(encryptor.tag)
+        output_stream.flush()
+        os.fsync(output_stream.fileno())
+
+
+def _materialize_backup_zip(source: Path, destination: Path) -> Path:
+    """Yangi AES-GCM arxivini vaqtinchalik ZIPga ochadi; eski ZIP formatini ham o'qiydi."""
+    source = Path(source)
+    with source.open("rb") as stream:
+        prefix = stream.read(len(_BACKUP_ENCRYPTED_MAGIC))
+    if prefix != _BACKUP_ENCRYPTED_MAGIC:
+        # Avvalgi versiyadagi shifrlanmagan ZIP arxivlari bilan moslik saqlanadi.
+        if zipfile.is_zipfile(source):
+            return source
+        raise ValueError("Zaxira arxivi tanilmagan yoki shifrlangan sarlavhasi buzilgan.")
+
+    with source.open("rb") as stream:
+        magic = stream.read(len(_BACKUP_ENCRYPTED_MAGIC))
+        salt = stream.read(_BACKUP_SALT_SIZE)
+        nonce = stream.read(_BACKUP_NONCE_SIZE)
+        raw_length = stream.read(4)
+        if len(magic) != len(_BACKUP_ENCRYPTED_MAGIC) or len(salt) != _BACKUP_SALT_SIZE \
+                or len(nonce) != _BACKUP_NONCE_SIZE or len(raw_length) != 4:
+            raise ValueError("AES-GCM zaxira sarlavhasi to'liq emas.")
+        key_blob_length = struct.unpack(">I", raw_length)[0]
+        if not 1 <= key_blob_length <= _BACKUP_MAX_KEY_BLOB:
+            raise ValueError("AES-GCM zaxira sarlavhasidagi DPAPI kalit bloki noto'g'ri.")
+        key_blob = stream.read(key_blob_length)
+        if len(key_blob) != key_blob_length:
+            raise ValueError("AES-GCM zaxira sarlavhasidagi DPAPI kaliti kesilgan.")
+        header = magic + salt + nonce + raw_length + key_blob
+        ciphertext_start = stream.tell()
+        total_size = source.stat().st_size
+        ciphertext_size = total_size - ciphertext_start - _BACKUP_TAG_SIZE
+        if ciphertext_size < 0:
+            raise ValueError("AES-GCM zaxira arxivi hajmi noto'g'ri.")
+        stream.seek(total_size - _BACKUP_TAG_SIZE)
+        tag = stream.read(_BACKUP_TAG_SIZE)
+        if len(tag) != _BACKUP_TAG_SIZE:
+            raise ValueError("AES-GCM autentifikatsiya belgisi topilmadi.")
+
+    # DPAPI bloki faqat shu Windows foydalanuvchisi tomonidan ochilishi mumkin.
+    key_file = destination.with_name(destination.name + ".key.dpapi")
+    try:
+        with key_file.open("xb") as key_stream:
+            key_stream.write(key_blob)
+            key_stream.flush()
+            os.fsync(key_stream.fileno())
+        _restrict_acl(key_file)
+        key_material = BaselineIntegrity(key_file)._load_existing_key()
+        decryptor = Cipher(
+            algorithms.AES(_derive_backup_key(key_material, salt)),
+            modes.GCM(nonce, tag),
+        ).decryptor()
+        decryptor.authenticate_additional_data(header)
+        _restrict_acl(destination.parent)
+        with source.open("rb") as input_stream, destination.open("xb") as output_stream:
+            input_stream.seek(ciphertext_start)
+            remaining = ciphertext_size
+            while remaining:
+                chunk = input_stream.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    raise ValueError("AES-GCM shifrlangan ma'lumotlar kutilmaganda tugadi.")
+                remaining -= len(chunk)
+                plain = decryptor.update(chunk)
+                if plain:
+                    output_stream.write(plain)
+            final = decryptor.finalize()
+            if final:
+                output_stream.write(final)
+            output_stream.flush()
+            os.fsync(output_stream.fileno())
+        if not zipfile.is_zipfile(destination):
+            raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
+        return destination
+    except Exception:
+        destination.unlink(missing_ok=True)
+        raise
+    finally:
+        key_file.unlink(missing_ok=True)
 
 
 class Database:
@@ -703,6 +836,7 @@ class Database:
             )
             os.close(fd)
             temporary_archive = Path(temporary_name)
+            _restrict_acl(temporary_archive)
             try:
                 with zipfile.ZipFile(
                     temporary_archive, "w",
@@ -733,12 +867,19 @@ class Database:
                         if digest.hexdigest() != expected_hash:
                             raise OSError(f"Zaxira arxivida fayl xeşi mos emas: {archive_name}")
 
-                with temporary_archive.open("rb+") as archive_stream:
-                    archive_stream.flush()
-                    os.fsync(archive_stream.fileno())
-                _restrict_acl(temporary_archive)
-                os.replace(temporary_archive, target)
-                return target
+                encrypted_fd, encrypted_name = tempfile.mkstemp(
+                    prefix=f".{target.name}.", suffix=".enc.tmp", dir=target.parent
+                )
+                os.close(encrypted_fd)
+                encrypted_archive = Path(encrypted_name)
+                try:
+                    _restrict_acl(encrypted_archive)
+                    _encrypt_backup_file(temporary_archive, encrypted_archive, key_material, key_blob)
+                    _restrict_acl(encrypted_archive)
+                    os.replace(encrypted_archive, target)
+                    return target
+                finally:
+                    encrypted_archive.unlink(missing_ok=True)
             finally:
                 temporary_archive.unlink(missing_ok=True)
 
@@ -766,8 +907,10 @@ class Database:
             _restrict_acl(work)
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
+            plain_archive = work / "verified-backup.zip"
+            archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
 
-            with zipfile.ZipFile(archive_path, "r") as archive:
+            with zipfile.ZipFile(archive_to_read, "r") as archive:
                 names = archive.namelist()
                 if len(names) != len(set(names)) or set(names) != expected_entries:
                     raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilişga mos emas.")
@@ -890,11 +1033,13 @@ class Database:
                 staged_db = db_work / "fim.db"
                 staged_key = key_work / "security.key.dpapi"
                 staged_guard = db_work / "fim.db.event.guard"
+                plain_archive = db_work / "restore-source.zip"
+                archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
 
                 # Tekshiruvdan keyin arxiv o'zgartirilmaganini qayta tekshirish uchun
                 # boshlang'ich fayl holatini saqlaymiz.
                 archive_before = archive_path.stat()
-                with zipfile.ZipFile(archive_path, "r") as archive:
+                with zipfile.ZipFile(archive_to_read, "r") as archive:
                     with archive.open("database/fim.db", "r") as src, staged_db.open("wb") as dst:
                         shutil.copyfileobj(src, dst, length=1024 * 1024)
                         dst.flush()
