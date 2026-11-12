@@ -18,6 +18,8 @@
 - Baseline imzosi va baseline yozuvlari bitta SQLite tranzaksiyasida yangilanadi.
 - Baseline imzosi fayl hajmi, mtime va kuzatiladigan katalog root qiymatini ham qamrab oladi.
 - GUI va fon worker faqat imzolangan baseline root bilan mos katalogni kuzata oladi.
+- Monitor hodisa yo'lini root ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota kataloglarda symlink/reparse-point borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi.
+- Ichki katalog o'chirilishi yoki ko'chirilishida baseline yo'llari `resolve()` bilan symlink bo'ylab yechilmaydi; taqqoslash normallashtirilgan mutlaq yo'llar bilan bajariladi.
 - DB qatlami baseline yozuvlarini ham root ichiga cheklaydi; root tashqarisidagi yo'l, root katalogning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
 - Windows worker mutex chaqiruvi ctypes prototiplari bilan aniq tiplangan; monitorning umumiy retry/hash keshlari lock bilan himoyalangan.
 - Baseline imzosi tekshirilmasa, baseline o'qish va monitoring fail-closed tartibda bloklanadi.
@@ -33,10 +35,11 @@
 - DELETED — fayl o'chirildi.
 - MOVED — fayl nomi yoki joylashuvi o'zgardi; manba va manzil bitta hodisada bog'lanadi.
 - ERROR — faylni o'qish yoki tekshirishda xatolik yuz berdi.
-- SECURITY_ERROR — baseline HMAC buzilgani sabab monitoring to'xtatildi.
+- SECURITY_ERROR — baseline HMAC buzilishi yoki symlink/reparse-point orqali xavfli yo'l aniqlanishi qayd etildi.
 
 ## Ishonchlilik tamoyillari
 - Fayllar xotiraga to'liq yuklanmaydi; SHA-256 bo'laklab hisoblanadi.
+- Debounce navbati ko'pi bilan 256 ta timer bilan cheklanadi; ortiqcha hodisalar yo'qolib qolmasligi uchun navbat pasaygach baseline bilan qayta solishtirish ishga tushadi.
 - Fayl barqarorlashishini kutish 30 soniyagacha davom etadi; barqarorlashmasa chegaralangan backoff bilan uch martagacha qayta urinish amalga oshiriladi.
 - Skanerlash vaqtida o'zgargan fayl qayta xeshlanadi; UI baseline yozish oldidan xesh va statni yana tekshiradi.
 - Katalogga kirish huquqi ichki kataloglar bo'yicha rekursiv tekshiriladi.
