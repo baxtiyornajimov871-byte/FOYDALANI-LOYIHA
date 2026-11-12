@@ -195,14 +195,19 @@ class Database:
         return context or None
 
     def verify_baseline_exclusions(self, patterns: Iterable[str]) -> bool:
-        """Etalon aynan joriy istisno siyosati bilan yaratilganini tekshiradi."""
+        """Etalon va istisno siyosatini bitta SQLite snapshot ichida tekshiradi."""
         expected = tuple(str(item) for item in patterns)
         try:
-            if not self.verify_baseline_integrity():
-                return False
             with self._connect() as connection:
+                connection.execute("BEGIN")
+                signature = self._signature(connection)
+                if not signature:
+                    return False
+                context = self._baseline_signature_context(connection)
+                if not self.integrity.verify_value(self._records(connection), signature, context=context):
+                    return False
                 stored = self._baseline_exclusions(connection)
-            return stored == expected if stored is not None else not expected
+                return stored == expected if stored is not None else not expected
         except (OSError, ValueError, TypeError, sqlite3.Error):
             return False
 
