@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 
-if (-not $IsWindows -and $env:OS -ne "Windows_NT") {
+if ($env:OS -ne "Windows_NT") {
     throw "INTEGRIX release builds must run on Windows."
 }
 
