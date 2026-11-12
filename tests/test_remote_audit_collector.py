@@ -566,3 +566,25 @@ def test_tls_collector_rejects_invalid_listener_configuration(tmp_path, kwargs):
             private_key=tmp_path / "missing-key.pem",
             **kwargs,
         )
+
+@pytest.mark.parametrize("max_body_bytes", [True, False, 0, 1023, 1024 * 1024 + 1, 1.5, "4096", None])
+def test_collector_rejects_ambiguous_body_size_configuration(tmp_path, max_body_bytes):
+    with pytest.raises(ValueError, match="max_body_bytes"):
+        RemoteAuditCollector(
+            tmp_path / "collector" / "remote.db",
+            TOKEN,
+            max_body_bytes=max_body_bytes,
+        )
+
+
+@pytest.mark.parametrize("max_workers", [True, False, 0, 65, 1.5, "4", None])
+def test_collector_rejects_ambiguous_worker_limit(max_workers):
+    from http.server import BaseHTTPRequestHandler
+    from fim_app.security.remote_audit_collector import _BoundedThreadingHTTPServer
+
+    with pytest.raises(ValueError, match="max_workers"):
+        _BoundedThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            BaseHTTPRequestHandler,
+            max_workers=max_workers,
+        )
