@@ -140,3 +140,46 @@ def test_backup_zip_rejects_excessive_total_uncompressed_size(tmp_path, monkeypa
     with zipfile.ZipFile(archive_path, "r") as archive:
         with pytest.raises(ValueError, match="jami ochiladigan hajmi"):
             _validate_backup_zip_members(archive)
+
+@pytest.mark.parametrize("header_offset", [8, 24, 40])
+def test_backup_rejects_modified_authenticated_header_without_plaintext(tmp_path, header_offset):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", "secret payload")
+
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+
+    damaged = bytearray(encrypted.read_bytes())
+    damaged[header_offset] ^= 0x01
+    tampered = tmp_path / f"tampered-{header_offset}.fimbackup"
+    tampered.write_bytes(damaged)
+    destination = tmp_path / f"opened-{header_offset}.zip"
+
+    with pytest.raises(Exception):
+        _materialize_backup_zip(tampered, destination)
+
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+
+
+def test_backup_decryption_does_not_overwrite_existing_destination(tmp_path):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", "secret")
+
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+
+    destination = tmp_path / "opened.zip"
+    destination.write_bytes(b"do-not-overwrite")
+
+    with pytest.raises(FileExistsError):
+        _materialize_backup_zip(encrypted, destination)
+
+    assert destination.read_bytes() == b"do-not-overwrite"
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
