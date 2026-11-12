@@ -41,7 +41,7 @@ def _acquire_worker_mutex() -> bool:
     kernel32.CreateMutexW.restype = ctypes.c_void_p
     kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
     kernel32.CloseHandle.restype = ctypes.c_bool
-    handle = kernel32.CreateMutexW(None, True, "Local\\FOYDALANIŞ_LOYIHA_FIM_WORKER")
+    handle = kernel32.CreateMutexW(None, True, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
     if not handle:
         raise OSError(ctypes.get_last_error(), "FIM fon jarayoni uçun qulf yaratilmadi")
     if ctypes.get_last_error() == 183:
@@ -61,7 +61,7 @@ def _worker_mutex_is_active() -> bool:
     kernel32.CreateMutexW.restype = ctypes.c_void_p
     kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
     kernel32.CloseHandle.restype = ctypes.c_bool
-    handle = kernel32.CreateMutexW(None, False, "Local\\FOYDALANIŞ_LOYIHA_FIM_WORKER")
+    handle = kernel32.CreateMutexW(None, False, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
     if not handle:
         raise OSError(ctypes.get_last_error(), "FIM fon jarayoni qulfini tekşirib bölmadi")
     already_exists = ctypes.get_last_error() == 183
@@ -70,7 +70,7 @@ def _worker_mutex_is_active() -> bool:
 
 
 def background_worker_status() -> tuple[bool, int | None]:
-    """Fon jarayoni haqiqatan ishlayotganini nomlangan qulf orqali tekshiradi."""
+    """Fon jarayoni haqiqatan işlayotganini nomlangan qulf orqali tekşiradi."""
     if os.name != "nt":
         return False, None
     active = _worker_mutex_is_active()
