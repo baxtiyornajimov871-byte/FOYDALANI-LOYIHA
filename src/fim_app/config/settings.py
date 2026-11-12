@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-APP_NAME = "FIM — Fayl yaxlitligi monitoringi"
+APP_NAME = "FIM — Fayl yaxlitligini nazorat qilish"
 APP_VERSION = "0.3.0"
 DEFAULT_HASH_ALGORITHM = "sha256"
 DEFAULT_SCAN_CHUNK_SIZE = 1024 * 1024
