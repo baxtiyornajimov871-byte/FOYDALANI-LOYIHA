@@ -84,7 +84,6 @@ class BaselineIntegrity:
         key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
             raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bo'lishi kerak")
-        _restrict_acl(self.key_path)
         return key
 
     def _create_key(self) -> bytes:
