@@ -32,10 +32,10 @@ class Database:
     def _connect(self) -> sqlite3.Connection:
         # DB fayli yoki uning ota kataloglari link bo'lsa SQLite targetga ergashmasin.
         if has_reparse_component(self.database_path.parent):
-            raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
+            raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.database_path):
-            raise PermissionError("Ma'lumotlar bazasi fayli ramziy havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
+            raise PermissionError("Ma'lumotlar bazasi fayli ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
         if not self._storage_acl_ready:
             with self._acl_lock:
                 if not self._storage_acl_ready:
@@ -61,7 +61,7 @@ class Database:
         user = os.environ.get("USERNAME")
         domain = os.environ.get("USERDOMAIN")
         if not user:
-            raise PermissionError("Windows foydalanuvchisi aniqlanmadi; ma'lumotlar bazasiga kirish ruxsatlari o'rnatilmadi.")
+            raise PermissionError("Windows foydalanuvçisi aniqlanmadi; ma'lumotlar bazasiga kiriş ruxsatlari örnatilmadi.")
         account = f"{domain}\\{user}" if domain else user
         subprocess.run(
             ["icacls", str(self.database_path.parent), "/inheritance:r", "/grant:r",
@@ -131,10 +131,10 @@ class Database:
     def _normalize_root(directory: str | Path) -> str:
         raw_root = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         if has_reparse_component(raw_root):
-            raise ValueError("Etalonning asosiy jildi ramziy havola yoki Windows maxsus yo'naltirilgan manzili bo'lishi mumkin emas")
+            raise ValueError("Etalonning asosiy jildi ramziy havola yoki Windows maxsus yönaltirilgan manzili bölişi mumkin emas")
         root = raw_root.resolve(strict=False)
         if not root.is_dir():
-            raise ValueError("Etalonning asosiy jildi mavjud jild bo'lishi kerak")
+            raise ValueError("Etalonning asosiy jildi mavjud jild bölişi kerak")
         return os.path.normcase(str(root))
 
     @staticmethod
@@ -145,13 +145,13 @@ class Database:
         candidate = Path(os.path.abspath(os.path.expanduser(os.fspath(path))))
         normalized_root = Path(os.path.abspath(os.fspath(root)))
         if has_reparse_component(candidate):
-            raise ValueError(f"Etalon fayli ramziy havola yoki maxsus yo'naltirilgan manzil ichida joylashgan: {candidate}")
+            raise ValueError(f"Etalon fayli ramziy havola yoki maxsus yönaltirilgan manzil içida joylaşgan: {candidate}")
         try:
             common = Path(os.path.commonpath((str(normalized_root), str(candidate))))
         except ValueError as exc:
-            raise ValueError("Etalon fayli asosiy jilddan tashqarida") from exc
+            raise ValueError("Etalon fayli asosiy jilddan taşqarida") from exc
         if os.path.normcase(str(common)) != os.path.normcase(str(normalized_root)) or candidate == normalized_root:
-            raise ValueError(f"Etalon fayli asosiy jild ichida bo'lishi kerak: {candidate}")
+            raise ValueError(f"Etalon fayli asosiy jild içida bölişi kerak: {candidate}")
         return os.path.normcase(str(candidate))
 
     def verify_baseline_root(self, directory: str | Path) -> bool:
@@ -183,14 +183,14 @@ class Database:
     def _require_trusted_baseline(self) -> None:
         if not self.verify_baseline_integrity():
             raise PermissionError(
-                "Etalon baza imzosi noto'g'ri yoki mavjud emas. "
-                "Ma'lumotlarni avtomatik qayta imzolash xavfsizlik sababli bloklandi."
+                "Etalon baza imzosi notöğri yoki mavjud emas. "
+                "Ma'lumotlarni avtomatik qayta imzolaş xavfsizlik sababli bloklandi."
             )
 
     @staticmethod
     def _validate_digest(sha256: str) -> str:
         if len(sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha256):
-            raise ValueError("SHA-256 qiymati 64 ta o'n oltilik sanoq belgidan iborat bo'lishi kerak")
+            raise ValueError("SHA-256 qiymati 64 ta ön oltilik sanoq belgidan iborat bölişi kerak")
         return sha256.lower()
 
     def _write_signature(self, connection: sqlite3.Connection) -> None:
@@ -209,7 +209,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
-                raise PermissionError("Etalon bazasi ishonchli emas; almashtirish taqiqlandi.")
+                raise PermissionError("Etalon bazasi işonçli emas; almaştiriş taqiqlandi.")
             current_root = self._baseline_root(connection)
             effective_root = self._normalize_root(root) if root is not None else current_root
             for item in records:
@@ -218,7 +218,7 @@ class Database:
                 size = int(item.get("size", 0))
                 mtime_ns = int(item.get("mtime_ns", 0))
                 if size < 0 or mtime_ns < 0:
-                    raise ValueError("Fayl hajmi va o'zgartirilgan vaqt qiymati manfiy bo'lishi mumkin emas")
+                    raise ValueError("Fayl hajmi va özgartirilgan vaqt qiymati manfiy bölişi mumkin emas")
                 normalized.append((path, digest, size, mtime_ns))
             if root is not None:
                 connection.execute(
@@ -237,11 +237,11 @@ class Database:
     def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
         digest = self._validate_digest(sha256)
         if size < 0 or mtime_ns < 0:
-            raise ValueError("Fayl hajmi va o'zgartirilgan vaqt qiymati manfiy bo'lishi mumkin emas")
+            raise ValueError("Fayl hajmi va özgartirilgan vaqt qiymati manfiy bölişi mumkin emas")
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
-                raise PermissionError("Etalon bazasi ishonchli emas; o'zgartirish taqiqlandi.")
+                raise PermissionError("Etalon bazasi işonçli emas; özgartiriş taqiqlandi.")
             path = self._normalize_baseline_path(path, self._baseline_root(connection))
             connection.execute("""
                 INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
@@ -271,7 +271,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
-                raise PermissionError("Etalon bazasi ishonchli emas; o'zgartirish taqiqlandi.")
+                raise PermissionError("Etalon bazasi işonçli emas; özgartiriş taqiqlandi.")
             path = self._normalize_baseline_path(path, self._baseline_root(connection))
             connection.execute("DELETE FROM baseline WHERE path=?", (path,))
             self._write_signature(connection)
@@ -288,7 +288,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Nazorat jurnali yoki uning alohida himoya belgisi buzilgan; yangi yozuv qo'shish taqiqlandi.")
+                raise PermissionError("Nazorat jurnali yoki uning alohida himoya belgisi buzilgan; yangi yozuv qöşiş taqiqlandi.")
             previous = connection.execute(
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
@@ -385,10 +385,10 @@ class Database:
                     signature = row.get("event_hmac")
                     if not signature:
                         if saw_signed_event:
-                            raise ValueError("Imzolangan nazorat jurnalida imzosiz uzilish mavjud")
+                            raise ValueError("Imzolangan nazorat jurnalida imzosiz uziliş mavjud")
                         continue
                     if row.get("previous_hmac") != previous:
-                        raise ValueError("Nazorat jurnalidagi HMAC zanjiri bog'lanishi noto'g'ri")
+                        raise ValueError("Nazorat jurnalidagi HMAC zanjiri boğlanişi notöğri")
                     previous = str(signature)
                     last_signed = previous
                     saw_signed_event = True
@@ -456,10 +456,10 @@ class Database:
                         signature = row.get("event_hmac")
                         if not signature:
                             if saw_signed:
-                                raise ValueError("Imzolangan nazorat jurnalida imzosiz uzilish mavjud")
+                                raise ValueError("Imzolangan nazorat jurnalida imzosiz uziliş mavjud")
                             continue
                         if row.get("previous_hmac") != previous:
-                            raise ValueError("Nazorat jurnalidagi HMAC zanjiri bog'lanishi noto'g'ri")
+                            raise ValueError("Nazorat jurnalidagi HMAC zanjiri boğlanişi notöğri")
                         previous = str(signature)
                         last_signed = previous
                         saw_signed = True
@@ -485,14 +485,14 @@ class Database:
     def iter_events(self, limit: int | None = None, batch_size: int = 512):
         """Jurnalni yaxlitligini tekshirgach, kichik partiyalarda o'qiydi."""
         if limit is not None and limit < 1:
-            raise ValueError("Ko'rsatish chegarasi kamida 1 bo'lishi kerak")
+            raise ValueError("Körsatiş çegarasi kamida 1 bölişi kerak")
         if batch_size < 1:
-            raise ValueError("O'qish bo'lagi hajmi kamida 1 bo'lishi kerak")
+            raise ValueError("Öqiş bölagi hajmi kamida 1 bölişi kerak")
         with self._connect() as connection:
             # Bir xil SQLite read snapshot ichida tekshiruv va o'qish bajariladi.
             connection.execute("BEGIN")
             if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Nazorat jurnalining HMAC zanjiri buzilgan. Jurnalni ko'rsatish taqiqlandi.")
+                raise PermissionError("Nazorat jurnalining HMAC zanjiri buzilgan. Jurnalni körsatiş taqiqlandi.")
             sql = "SELECT * FROM events ORDER BY id DESC"
             params: tuple[Any, ...] = ()
             if limit is not None:
@@ -524,28 +524,28 @@ class Database:
     def export_secure_backup(self, destination: str | Path) -> Path:
         """Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini imzolangan arxivga saqlaydi."""
         if os.name != "nt":
-            raise OSError("Himoyalangan zaxira arxivi Windows DPAPI bilan ishlaydigan tizimda yaratiladi.")
+            raise OSError("Himoyalangan zaxira arxivi Windows DPAPI bilan işlaydigan tizimda yaratiladi.")
         target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
         if target.exists() and target.is_dir():
-            raise IsADirectoryError(f"Zaxira manzili jild bo'lishi mumkin emas: {target}")
+            raise IsADirectoryError(f"Zaxira manzili jild bölişi mumkin emas: {target}")
         if has_reparse_component(target) or has_reparse_component(target.parent):
-            raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yo'naltirilgan jild orqali o'tmasligi kerak.")
+            raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yönaltirilgan jild orqali ötmasligi kerak.")
         protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path)
         normalized_target = os.path.normcase(os.path.abspath(str(target)))
         for protected in protected_files:
             normalized_protected = os.path.normcase(os.path.abspath(str(protected)))
             if normalized_target == normalized_protected:
-                raise ValueError("Zaxira arxivini dastur ma'lumotlari fayli ustiga yozib bo'lmaydi.")
+                raise ValueError("Zaxira arxivini dastur ma'lumotlari fayli ustiga yozib bölmaydi.")
             if target.exists() and protected.exists():
                 try:
                     if os.path.samefile(target, protected):
-                        raise ValueError("Zaxira arxivini himoyalangan dastur faylining qattiq havolasi ustiga yozib bo'lmaydi.")
+                        raise ValueError("Zaxira arxivini himoyalangan dastur faylining qattiq havolasi ustiga yozib bölmaydi.")
                 except OSError:
                     pass
         if not self.verify_baseline_integrity():
-            raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; zaxira yaratish rad etildi.")
+            raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; zaxira yaratiş rad etildi.")
         if not self.verify_event_integrity():
-            raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi; zaxira yaratish rad etildi.")
+            raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi; zaxira yaratiş rad etildi.")
         if has_reparse_component(self.integrity.key_path) or not self.integrity.key_path.is_file():
             raise PermissionError("DPAPI kalit fayli topilmadi yoki xavfsiz manzilda emas.")
         # Kalitni ochib ko'rish uning joriy Windows foydalanuvchisida ishlashini tekshiradi.
@@ -555,7 +555,7 @@ class Database:
 
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
-            raise PermissionError("Zaxira saqlanadigan jild maxsus yo'naltirilgan manzilga almashtirildi.")
+            raise PermissionError("Zaxira saqlanadigan jild maxsus yönaltirilgan manzilga almaştirildi.")
 
         with tempfile.TemporaryDirectory(prefix=".fim-secure-backup-", dir=target.parent) as work_name:
             work = Path(work_name)
@@ -569,7 +569,7 @@ class Database:
                 source.backup(backup)
                 check = backup.execute("PRAGMA integrity_check").fetchone()
                 if not check or str(check[0]).lower() != "ok":
-                    raise sqlite3.DatabaseError("Zaxira ma'lumotlar bazasi SQLite yaxlitlik tekshiruvidan o'tmadi.")
+                    raise sqlite3.DatabaseError("Zaxira ma'lumotlar bazasi SQLite yaxlitlik tekşiruvidan ötmadi.")
 
             _restrict_acl(snapshot_db)
             snapshot_database = Database(snapshot_db, integrity=self.integrity)
@@ -599,7 +599,7 @@ class Database:
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "original_database_path": str(self.database_path),
                 "original_key_path": str(self.integrity.key_path),
-                "key_protection": "Windows DPAPI — joriy foydalanuvchi",
+                "key_protection": "Windows DPAPI — joriy foydalanuvçi",
                 "files": file_hashes,
             }
             manifest = {
@@ -630,11 +630,11 @@ class Database:
                     loaded = json.loads(archive.read("manifest.json").decode("utf-8"))
                     loaded_payload = loaded["payload"]
                     if not self.integrity.verify_payload(loaded_payload, str(loaded["signature"])):
-                        raise PermissionError("Zaxira arxivining manifest imzosi noto'g'ri.")
+                        raise PermissionError("Zaxira arxivining manifest imzosi notöğri.")
                     for archive_name, expected_hash in loaded_payload["files"].items():
                         actual_hash = hashlib.sha256(archive.read(archive_name)).hexdigest()
                         if actual_hash != expected_hash:
-                            raise OSError(f"Zaxira arxivida fayl xeshi mos emas: {archive_name}")
+                            raise OSError(f"Zaxira arxivida fayl xeşi mos emas: {archive_name}")
 
                 _restrict_acl(temporary_archive)
                 os.replace(temporary_archive, target)
