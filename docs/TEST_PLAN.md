@@ -219,7 +219,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 137 | QueryDosDeviceW API mavjud bo'lmasligi yoki drive xaritasi olinmasligi | Monitor xatoga uchramaydi; NT yo'l moslashtirilmaydi va jarayon noto'g'ri bog'lanmaydi |
 | 138 | SQLite yon fayllari (-wal, -shm yoki -journal) symlink/junctionga almashtirilishi | SQLite ulanishidan oldin himoyalangan yo'l rad etiladi; tashqi faylga murojaat qilinmaydi |
 | 139 | HMAC kalit, exclusions, event guard yoki eski baseline signature fayli reparse-point bo'lishi | Saqlashga ulanish fail-closed to'xtaydi; maxsus yo'naltirilgan manzilga yozilmaydi |
-| 140 | Windows ACL qattiqlashtirishda icacls xato qaytarishi | Ma'lumotlar bazasi ulanishi xavfsiz tomonga og'ib to'xtaydi; eski keng ACL bilan ish davom ettirilmaydi |
+| 140 | Windows PowerShell/.NET DACL yangilashida xato yuz berishi | Ma'lumotlar bazasi ulanishi xavfsiz tomonga og'ib to'xtaydi; eski keng ACL bilan ish davom ettirilmaydi |
 
 | 141 | Fon worker boshqaruv qulf fayli worker.control.lock yaratilishi yoki ochilishi | Windows'da fayl ACL'i darhol qattiqlashtiriladi; boshqa oddiy foydalanuvchi grantlari olib tashlanadi |
 | 142 | Tizim ishga tushgandan keyingi dastlabki 30 soniyada NT device path mapping so'rovi | Bo'sh xarita keshlanib qolmaydi; drive xaritasi birinchi so'rovdayoq olinadi |
@@ -261,7 +261,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 172 | Collector DB yozuvi vaqtida SQLite xatosi yuz berishi | 503 javob; sender cursorini oldinga surmaydi |
 | 173 | Monitoringda tashqi katalog kuzatiladigan root ichiga qisman xatolar bilan ko'chirilishi | O'qiladigan fayllar navbatga tushadi; DIRECTORY_MOVED va ERROR yoziladi |
 | 174 | MOVED hodisasida Windows 4663 jarayon attribution yo'li | Resolver manba emas, yangi destination path bo'yicha qidiradi |
-| 175 | ACL himoyasida avvaldan qo'shilgan begona explicit principal mavjud bo'lishi | ACL reset qilinib, faqat joriy foydalanuvchi va SYSTEM qayta beriladi |
+| 175 | ACL himoyasida avvaldan qo'shilgan begona explicit principal mavjud bo'lishi | bitta PowerShell DACL yangilashida barcha eski ACE'lar olib tashlanib, faqat joriy foydalanuvchi va SYSTEM qayta beriladi |
 | 176 | Remote cursor fayli 16 KiB dan katta yoki ACL o'rnatish muvaffaqiyatsiz | Cursor rad etiladi yoki nashr qilingan fayl o'chiriladi |
 
 | 177 | Windows himoyalangan faylida oldindan begona explicit ACE bo'lishi | PowerShell/.NET DACL yangilashidan keyin faqat foydalanuvchi/SYSTEM huquqlari qolishi tekshiriladi |
