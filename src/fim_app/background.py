@@ -82,7 +82,9 @@ def background_worker_status() -> tuple[bool, int | None]:
         return False, None
     pid = _read_worker_pid()
     if pid is not None and not _pid_is_running(pid):
-        return False, None
+        # Mutex faol bo'lsa, PID fayli ishonchsiz yoki eskirgan bo'lishi mumkin.
+        # Worker'ni to'xtagan deb noto'g'ri xulosa qilmaymiz.
+        return True, None
     return True, pid
 
 
