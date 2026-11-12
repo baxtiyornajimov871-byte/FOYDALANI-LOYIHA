@@ -111,7 +111,8 @@ class BaselineIntegrity:
                           separators=(",", ":"), default=str).encode("utf-8")
 
     def sign_payload(self, payload: Mapping[str, Any]) -> str:
-        return hmac.new(self._key_for_signing(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
+        # Hodisa imzolash hech qachon yo'qolgan kalitni qayta yaratmasligi kerak.
+        return hmac.new(self._load_existing_key(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
 
     def verify_payload(self, payload: Mapping[str, Any], signature: str) -> bool:
         try:
