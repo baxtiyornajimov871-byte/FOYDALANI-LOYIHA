@@ -70,7 +70,7 @@ Dastur bazasi, maxfiy kalitlar, fon jarayoni qaydlari va zaxira nusxalari Window
 
 **%LOCALAPPDATA%\\FIM**
 
-Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil mazmundagi fayllar takroran saqlanmaydi. Hozirça eski zaxiralarni avtomatik tozalaş mavjud emas; diskdagi böş joyni nazorat qiling. Yangi `.fimbackup` arxivlari AES-256-GCM bilan shifrlanadi va HMAC orqali tekshiriladi. Eski shifrlanmagan arxivlar moslik uçun öqilishi mumkin; ularni alohida maxfiy saqlang.
+Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil mazmundagi fayllar takroran saqlanmaydi. Hozirça eski zaxiralar va favqulodda tiklash arxivlarini avtomatik tozalaş mavjud emas; diskdagi böş joyni nazorat qiling. Yangi `.fimbackup` arxivlari AES-256-GCM bilan shifrlanadi va HMAC orqali tekshiriladi. Eski shifrlanmagan arxivlar moslik uçun öqilishi mumkin; ularni alohida maxfiy saqlang.
 
 ## Xavfsizlik çegaralari
 
