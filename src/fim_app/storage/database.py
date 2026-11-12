@@ -348,21 +348,10 @@ class Database:
         """Windows'da FIM ma'lumotlar katalogi va DB faylini foydalanuvchi/SYSTEM bilan cheklaydi."""
         if os.name != "nt":
             return
-        user = os.environ.get("USERNAME")
-        domain = os.environ.get("USERDOMAIN")
-        if not user:
-            raise PermissionError("Windows foydalanuvçisi aniqlanmadi; ma'lumotlar bazasiga kiriş ruxsatlari örnatilmadi.")
-        account = f"{domain}\\{user}" if domain else user
         if self.integrity.key_path.parent != self.database_path.parent:
             self.integrity.key_path.parent.mkdir(parents=True, exist_ok=True)
             _restrict_directory_acl(self.integrity.key_path.parent)
-        subprocess.run(
-            [
-                "icacls", str(self.database_path.parent), "/reset", "/inheritance:r",
-                "/grant:r", f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)",
-            ],
-            check=True, capture_output=True, text=True,
-        )
+        _restrict_directory_acl(self.database_path.parent)
         protected_files = (
             self.database_path,
             Path(str(self.database_path) + "-wal"),
