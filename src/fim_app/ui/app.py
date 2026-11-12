@@ -344,7 +344,7 @@ class FIMDashboard:
                  "Tanlangan jilddagi fayllarning boshlang'ich holatini hisoblaydi va himoyalangan etalon bazasiga yozadi. Shu bilan birga fayllarning tiklash nusxalari ham tayyorlanadi. Bu amalni faqat jildning ayni holati ishonchli ekaniga amin bo'lganingizda bajaring."),
                 ("Kuzatuvni boshlash / to'xtatish",
                  "Birinchi tugma haqiqiy vaqtdagi kuzatuvni ishga tushiradi. Ikkinchisi faqat shu dastur oynasidagi kuzatuvni to'xtatadi; alohida fon jarayonini to'xtatmaydi."),
-                ("Fonda kuzatishni boshlash / to'xtatish",
+                ("Fon kuzatuvini boshlash / to'xtatish",
                  "Fon jarayoni dastur oynasidan mustaqil ishlaydi. Oynani yopsangiz ham davom etadi. To'xtatish tugmasi unga xavfsiz to'xtash buyrug'ini yuboradi."),
                 ("Windows bilan avtomatik boshlash",
                  "Windows foydalanuvchisi tizimga kirganida fon jarayonini ishga tushiradigan vazifani rejalashtirgichga qo'shadi. Buning uchun avval etalon yaratilgan va aynan shu jild tanlangan bo'lishi kerak."),
