@@ -1007,12 +1007,36 @@ class Database:
                     target_stream.flush()
                     os.fsync(target_stream.fileno())
                 _restrict_acl(snapshot_db)
-                snapshot_database = Database(snapshot_db, integrity=archived_integrity)
+                if version == 2:
+                    with archive.open("settings/exclusions.json", "r") as source_stream, snapshot_exclusions.open("wb") as target_stream:
+                        shutil.copyfileobj(source_stream, target_stream, length=64 * 1024)
+                        target_stream.flush()
+                        os.fsync(target_stream.fileno())
+                    _restrict_acl(snapshot_exclusions)
+                    exclusion_patterns = ExclusionPolicy(
+                        snapshot_exclusions, integrity=archived_integrity
+                    ).load()
+                else:
+                    # Eski V1 arxivlarida alohida sozlama fayli bo'lmagan.
+                    # Baseline HMAC bilan himoyalangan siyosatni DBdan tiklaymiz.
+                    legacy_database = Database(snapshot_db, integrity=archived_integrity)
+                    with legacy_database._connect() as connection:
+                        connection.execute("BEGIN")
+                        exclusion_patterns = legacy_database._baseline_exclusions(connection) or ()
+                    ExclusionPolicy(
+                        snapshot_exclusions, integrity=archived_integrity
+                    ).save(exclusion_patterns)
+                snapshot_database = Database(
+                    snapshot_db, integrity=archived_integrity,
+                    exclusions_path=snapshot_exclusions,
+                )
                 snapshot_database._write_event_guard()
                 if not snapshot_database.verify_baseline_integrity():
                     raise PermissionError("Arxivdagi ma'lumotlar bazasining etalon imzosi tasdiqlanmadi.")
                 if not snapshot_database.verify_event_integrity():
                     raise PermissionError("Arxivdagi ma'lumotlar bazasining nazorat jurnali tasdiqlanmadi.")
+                if not snapshot_database.verify_baseline_exclusions(exclusion_patterns):
+                    raise PermissionError("Arxivdagi istisno sozlamalari baseline bilan mos emas.")
 
         after = archive_path.stat()
         before_state = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
