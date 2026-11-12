@@ -100,10 +100,10 @@ def test_backup_zip_rejects_path_traversal(tmp_path):
 @pytest.mark.parametrize(
     "unsafe_name",
     [
-        r"folder\\..\\outside.txt",
-        r"\\server\\share\\outside.txt",
-        r"C:\\outside.txt",
-        r"folder\\file.txt",
+        r"folder\..\outside.txt",
+        r"\\server\share\outside.txt",
+        r"C:\outside.txt",
+        r"folder\file.txt",
     ],
 )
 def test_backup_zip_rejects_windows_path_separators(tmp_path, unsafe_name):
