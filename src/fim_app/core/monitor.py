@@ -500,7 +500,7 @@ class FileMonitor:
 
     def _deleted_directory(self, directory: str) -> None:
         normalized = os.path.abspath(os.fspath(directory))
-        if not self._path_is_within_root(normalized) or not self._trusted(normalized):
+        if not self._path_is_within_root(normalized) or self._is_excluded_path(normalized, is_directory=True) or not self._trusted(normalized):
             return
         for path in self._paths_under(normalized):
             self._deleted(path)
@@ -510,8 +510,8 @@ class FileMonitor:
     def _moved_directory(self, source: str, destination: str) -> None:
         src_path = os.path.abspath(os.fspath(source))
         dst_root = Path(os.path.abspath(os.fspath(destination)))
-        source_inside = self._path_is_within_root(src_path)
-        destination_inside = self._path_is_within_root(dst_root)
+        source_inside = self._path_is_within_root(src_path) and not self._is_excluded_path(src_path, is_directory=True)
+        destination_inside = self._path_is_within_root(dst_root) and not self._is_excluded_path(dst_root, is_directory=True)
 
         # Tashqi katalog root ichiga ko'chirilsa, OS faqat directory move hodisasini
         # yuborishi mumkin. Yangi subtree'ni skan qilib, har bir faylni navbatga qo'shamiz.
