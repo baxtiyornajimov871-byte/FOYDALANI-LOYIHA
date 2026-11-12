@@ -356,8 +356,7 @@ class Database:
             _restrict_directory_acl(self.integrity.key_path.parent)
         subprocess.run(
             [
-                "icacls", str(self.database_path.parent), "/inheritance:r",
-                "/remove:g", "*S-1-1-0", "*S-1-5-11", "*S-1-5-32-545",
+                "icacls", str(self.database_path.parent), "/reset", "/inheritance:r",
                 "/grant:r", f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)",
             ],
             check=True, capture_output=True, text=True,
