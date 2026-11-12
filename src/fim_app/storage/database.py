@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
+from fim_app.security.baseline import BaselineIntegrity, _restrict_directory_acl, _restrict_acl
 from fim_app.config.settings import DATABASE_PATH, EXCLUSIONS_PATH
 from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.hash_engine import has_reparse_component
@@ -292,6 +292,7 @@ class Database:
             self.database_path.resolve(),
             self.integrity.key_path.resolve(),
             self.database_path.with_suffix(self.database_path.suffix + ".event.guard").resolve(),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor").resolve(),
             self.exclusions_path.resolve(),
         )
         if len(set(protected_paths)) != len(protected_paths):
@@ -307,6 +308,8 @@ class Database:
         if has_reparse_component(self.database_path.parent):
             raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
+        if self.integrity.key_path.parent != self.database_path.parent:
+            _restrict_directory_acl(self.integrity.key_path.parent)
         protected_files = (
             self.database_path,
             Path(str(self.database_path) + "-wal"),
@@ -366,6 +369,7 @@ class Database:
             self.integrity.key_path,
             self.exclusions_path,
             self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor"),
             self.signature_path,
         )
         for protected_file in protected_files:
