@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import ctypes
 import logging
 import subprocess
 import sys
@@ -15,6 +16,24 @@ from fim_app.storage.database import Database
 STOP_FILE = APP_DATA_DIR / "worker.stop"
 PID_FILE = APP_DATA_DIR / "worker.pid"
 WORKER_LOG = APP_DATA_DIR / "worker.log"
+_WORKER_MUTEX_HANDLE = None
+
+
+def _acquire_worker_mutex() -> bool:
+    """Windows named mutex bir foydalanuvchi sessiyasida faqat bitta worker'ga ruxsat beradi."""
+    global _WORKER_MUTEX_HANDLE
+    if os.name != "nt":
+        return False
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateMutexW.restype = ctypes.c_void_p
+    handle = kernel32.CreateMutexW(None, True, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
+    if not handle:
+        raise OSError(ctypes.get_last_error(), "FIM worker mutex yaratilmadi")
+    if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        kernel32.CloseHandle(ctypes.c_void_p(handle))
+        return False
+    _WORKER_MUTEX_HANDLE = handle  # jarayon tugaguncha handle ochiq qoladi
+    return True
 
 
 def _worker_logger() -> logging.Logger:
@@ -89,6 +108,9 @@ def run_background_worker(directory: str | Path) -> int:
     monitor = FileMonitor(directory, database)
     try:
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        if not _acquire_worker_mutex():
+            logger.info("Ikkinchi worker ishga tushishi bloklandi; faol worker mavjud.")
+            return 0
         # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
         # stop signali worker ishga tushishidan oldin yuborilgan bo'lishi mumkin.
         PID_FILE.write_text(str(os.getpid()), encoding="ascii")
