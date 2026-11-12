@@ -188,7 +188,7 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
                 command = [executable, str(entry), "--worker", str(Path(directory).resolve())]
             flags = (
                 getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                | getattr(subprocess, "DETAÇED_PROCESS", 0)
+                | getattr(subprocess, "DETACHED_PROCESS", 0)
             )
             process = subprocess.Popen(
                 command, cwd=str(project_root), creationflags=flags, close_fds=True
