@@ -59,6 +59,7 @@ Bu tugma dastur oynasi oçiq turganida işlaydi. Oynani yopsangiz, şu oynaga bo
 
 ## 4. Tugmalar vazifasi
 
+- **Istisnolar…** — keraksiz fayl va ichki jildlarni kuzatuvdan chiqarish qoidalarini boshqaradi.
 - **Jildni tanlaş** — kuzatiladigan jildni belgilaydi.
 - **Etalon yaratiş** — jildning joriy holatini etalon sifatida saqlaydi va tiklaş uçun fayl nusxalarini tayyorlaydi.
 - **Kuzatuvni boşlaş** — tanlangan jildni dastur oynasi orqali kuzatadi.
@@ -185,6 +186,7 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Shift + F7 | Fon kuzatuvini töxtatiş |
 | F8 | Etalon va nazorat jurnalining yaxlitligini tekşirish |
 | F9 | Tanlangan himoyalangan zaxira arxivini tekşirish |
+| F10 | Kuzatuv istisnolarini boshqarish oynasini ochish |
 | Ctrl + F | Izlaş maydoniga ötiş |
 | Ctrl + L | Izlaş maydoniga fokusni ötkaziş |
 | Ctrl + A | Izlaş maydoni fokusda bölsa, barça matnni tanlaş |
@@ -263,3 +265,35 @@ Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa
 ---
 
 **Yordam:** uşbu qöllanmani dastur içida yuqori öng burçakdagi **«?»** tugmasi yoki **F1** tugmasi orqali istalgan vaqtda oçişingiz mumkin.
+
+
+## 13. Kuzatuv istisnolari
+
+**F10** tugmasi yoki jild manzili yonidagi **«Istisnolar…»** tugmasi orqali kuzatuvdan chiqariladigan fayl va jildlarni belgilang. Har bir qoida alohida qatorda yoziladi.
+
+| Qoida namunasi | Ma'nosi |
+|---|---|
+| `*.tmp` | Istalgan ichki jilddagi `.tmp` bilan tugaydigan fayllar |
+| `~$*` | Vaqtinchalik Office hujjatlari |
+| `Cache/` | Nomi Cache bo'lgan ichki jildlar va ularning ichidagilar |
+| `build/**` | Asosiy jild ichidagi build jildi va uning tarkibi |
+| `hisobotlar/qoralama.docx` | Faqat ko'rsatilgan nisbiy manzil |
+
+`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi.
+
+**Muhim:** istisnolar etalon yaratish va skanerlashda ham qo'llanadi. Qoidalarni o'zgartirgandan keyin yangi etalon yaratish tavsiya etiladi. Oyna kuzatuvini qayta ishga tushiring; fon kuzatuvi esa eski qoidalar bilan ishlayotgan bo'lsa, uni to'xtatib qayta boshlang. Istisnoga kiritilgan fayllar nazorat qamroviga kirmaydi.
+
+## 14. To'lov dasturi hujumi alomatlari
+
+FIM qisqa vaqt ichida ko'p sonli turli fayllar o'zgartirilishi, o'chirilishi yoki ko'chirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — to'lov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
+
+Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham shunga o'xshash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
+
+Ogohlantirish chiqqanda:
+1. Shubhali faoliyat davom etayotgan bo'lsa, kompyuterni tarmoqdan uzishni ko'rib chiqing.
+2. Fayllarni ommaviy o'chirmang va yangi etalon yaratmang.
+3. Hodisa tafsilotlari, vaqt, fayl manzillari va fon qaydlarini saqlang.
+4. Ishonchli zaxira mavjudligini boshqa qurilmada tekshiring.
+5. Hodisa tasodifiy ommaviy amaliyot ekanini tasdiqlamaguncha tiklashni boshlamang.
+
+Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilanadi. Bu mexanizm to'liq antivirus yoki EDR o'rnini bosmaydi.
