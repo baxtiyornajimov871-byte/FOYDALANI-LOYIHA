@@ -203,3 +203,15 @@ def test_native_device_mapping_does_not_change_dos_path(monkeypatch):
     monkeypatch.setattr(attribution, "os", SimpleNamespace(name="posix"))
     path = r"C:\watched\report.txt"
     assert attribution._windows_device_path_to_dos(path) == path
+
+
+def test_native_device_mapping_api_failure_returns_original_path(monkeypatch):
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    monkeypatch.setattr(
+        attribution.ctypes, "WinDLL",
+        lambda *args, **kwargs: (_ for _ in ()).throw(OSError("API unavailable")),
+    )
+    path = r"\Device\HarddiskVolume4\watched\report.txt"
+    assert attribution._windows_device_path_to_dos(path) == path
