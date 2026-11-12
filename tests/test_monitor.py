@@ -411,6 +411,8 @@ def test_monitor_stops_and_reports_when_journal_is_tampered_at_runtime(tmp_path:
         connection.execute("UPDATE events SET path='tampered.txt' WHERE id=?", (event_id,))
     monitor._record("CREATED", str(watched / "new.txt"), "a" * 64)
     assert monitor._closed
+    assert monitor._process_cancel.is_set()
+    assert monitor._reconcile_cancel.is_set()
     assert reported
     assert reported[-1]["event_type"] == "JOURNAL_INTEGRITY_ERROR"
     monitor.stop()
