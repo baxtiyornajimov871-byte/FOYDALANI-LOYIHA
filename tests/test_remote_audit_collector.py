@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import ssl
+import socket
 import sqlite3
 import threading
 import urllib.error
@@ -448,3 +449,23 @@ def test_collector_does_not_start_when_stored_history_is_tampered(tmp_path, monk
     monkeypatch.setattr(collector, "verify_integrity", lambda: (_ for _ in ()).throw(PermissionError("tampered")))
     with pytest.raises(PermissionError, match="tampered"):
         module.create_collector_from_environment()
+
+
+def test_collector_http_server_bounds_concurrent_request_workers():
+    from http.server import BaseHTTPRequestHandler
+    from fim_app.security.remote_audit_collector import _BoundedThreadingHTTPServer
+
+    server = _BoundedThreadingHTTPServer(
+        ("127.0.0.1", 0), BaseHTTPRequestHandler, max_workers=1
+    )
+    client, request_socket = socket.socketpair()
+    try:
+        assert server._request_slots.acquire(blocking=False)
+        server.process_request(request_socket, ("local-test", 0))
+        response = client.recv(1024)
+        assert b"503 Service Unavailable" in response
+        assert server._request_slots._value == 0
+    finally:
+        server._request_slots.release()
+        client.close()
+        server.server_close()
