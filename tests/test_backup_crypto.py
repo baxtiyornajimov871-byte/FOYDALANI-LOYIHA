@@ -106,3 +106,18 @@ def test_backup_zip_rejects_duplicate_member_names(tmp_path):
     with zipfile.ZipFile(archive_path, "r") as archive:
         with pytest.raises(ValueError, match="takroriy fayl nomlari"):
             _validate_backup_zip_members(archive)
+
+
+
+def test_backup_zip_rejects_excessive_total_uncompressed_size(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    monkeypatch.setattr(database_module, "_BACKUP_MAX_TOTAL_UNCOMPRESSED", 10)
+    archive_path = tmp_path / "oversized-total.zip"
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr("one.bin", b"123456")
+        archive.writestr("two.bin", b"abcdef")
+
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        with pytest.raises(ValueError, match="jami ochiladigan hajmi"):
+            _validate_backup_zip_members(archive)
