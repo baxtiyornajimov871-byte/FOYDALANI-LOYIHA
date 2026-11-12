@@ -114,3 +114,8 @@ Desktop dashboard qoramtir professional ranglar, aniq vizual ierarxiya va moslas
 - Kuzatiladigan root katalogining o'zi yoki ota yo'llarida symlink/junction/reparse-point bo'lsa monitoring rad etiladi.
 - Windows'da fayl CreateFileW va FILE_FLAG_OPEN_REPARSE_POINT bilan ochilib, handle atributlari tekshiriladi; leaf reparse-point mazmuni o'qilmaydi. Fayl identifikatori xeshlashdan oldin va keyin solishtiriladi.
 - Rekursiv skaner symlink/junction bo'ylab yurishni qo'llab-quvvatlamaydi; follow_symlinks=True xavfsizlik sababli rad etiladi.
+
+- SQLite bazasi ochilishidan oldin uning yo'li reparse-point bo'yicha tekshiriladi; Windows'da ma'lumotlar katalogi ACL'i DB birinchi marta ochilishidan oldin cheklanadi.
+- Worker PID, stop-signal, log va boshqaruv lock fayllari symlink/reparse-point sifatida ishlatilmaydi; boshqaruv fayllariga Windows ACL qo'llanadi.
+- CSV hisobot avval noyob vaqtinchalik faylga to'liq yozilib, `fsync` qilinadi va faqat shundan keyin atomik almashtiriladi.
+- Task Scheduler buyruqlari katalog yo'lini qayta tekshiradi va tashqi jarayon uchun 30 soniyalik timeout bilan bajariladi.
