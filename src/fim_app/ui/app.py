@@ -74,6 +74,16 @@ class FIMDashboard:
         self._build_styles()
         self._build_layout()
         self._refresh_events()
+        if self.exclusion_load_error:
+            try:
+                self.database.add_event(
+                    "SECURITY_ERROR", str(EXCLUSIONS_PATH),
+                    details=("Istisnolar sozlamasining HMAC imzosi tekshiruvdan ötmadi. "
+                             "Yangi etalon va kuzatuv xavfsizlik sababli bloklandi."),
+                )
+                self._refresh_events()
+            except Exception:
+                pass
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.root.after(1200, self._poll_background_status)
 
