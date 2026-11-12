@@ -684,12 +684,17 @@ class FIMDashboard:
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
             font=("Segoe UI", 9),
         ).pack(fill="x", padx=20, pady=(0, 10))
+        editor_wrap = tk.Frame(window, bg=self.BG)
+        editor_wrap.pack(fill="both", expand=True, padx=20, pady=(0, 10))
         editor = tk.Text(
-            window, height=15, wrap="none", undo=True,
+            editor_wrap, height=15, wrap="word", undo=True,
             bg=self.PANEL, fg=self.TEXT, insertbackground=self.TEXT,
             relief="flat", font=("Consolas", 10), padx=12, pady=10,
         )
-        editor.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        editor_scroll = ttk.Scrollbar(editor_wrap, orient="vertical", command=editor.yview)
+        editor.configure(yscrollcommand=editor_scroll.set)
+        editor.pack(side="left", fill="both", expand=True)
+        editor_scroll.pack(side="right", fill="y")
         initial = "\n".join(self.exclusion_patterns)
         if self.exclusion_load_error:
             tk.Label(
@@ -709,7 +714,14 @@ class FIMDashboard:
 
         def save() -> None:
             try:
-                patterns = self.exclusion_policy.save(editor.get("1.0", "end").splitlines())
+                requested = ExclusionPolicy.validate(editor.get("1.0", "end").splitlines())
+                if any(pattern in {"*", "**"} for pattern in requested) and not messagebox.askyesno(
+                    "Butun jildni istisno qilish",
+                    "Bu keng qoida deyarli barcha fayl va ichki jildlarni kuzatuvdan chiqaradi. Davom etasizmi?",
+                    parent=window,
+                ):
+                    return
+                patterns = self.exclusion_policy.save(requested)
             except Exception as exc:
                 messagebox.showerror("Istisnolar saqlanmadi", str(exc), parent=window)
                 return
