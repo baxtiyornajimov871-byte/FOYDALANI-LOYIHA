@@ -87,6 +87,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 54 | Ctrl + R, Ctrl + C, Ctrl + Shift + C va siçqonçaning öng tugmasi | Tanlangan faylni tiklaş, manzil/xeş nusxalaş va tafsilotlarni oçiş işlaydi |
 | 55 | Ctrl + Shift + S va Ctrl + Shift + B | Etalon yaratiş va himoyalangan zaxira oynalari oçiladi |
 | 56 | Fon yoki oyna kuzatuvini majburan töxtatiş | Boşqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
+| 57 | F8 yoki «Yaxlitlikni tekşirish» tugmasini bosiş | Etalon HMAC imzosi va nazorat jurnalining HMAC zanjiri bitta tekshiruv amali bilan tasdiqlanadi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
