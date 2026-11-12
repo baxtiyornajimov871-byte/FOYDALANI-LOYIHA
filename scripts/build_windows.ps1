@@ -28,6 +28,10 @@ if (-not (Test-Path $BuildPython)) {
     if ($LASTEXITCODE -ne 0) { throw "Could not create the isolated release virtual environment." }
     if (-not (Test-Path $BuildPython)) { throw "Release virtual environment Python was not created." }
 }
+$BuildPythonVersion = & $BuildPython -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+if ($BuildPythonVersion -ne "3.13") {
+    throw "The .venv environment must use Python 3.13; found $BuildPythonVersion. Remove .venv and rerun the build."
+}
 
 Write-Host "[1/5] Installing build and test dependencies in .venv..." -ForegroundColor Cyan
 & $BuildPython -m pip install --upgrade pip
