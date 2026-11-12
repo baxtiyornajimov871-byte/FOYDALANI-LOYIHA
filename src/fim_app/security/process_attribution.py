@@ -1,6 +1,7 @@
 """Windows Security 4663 audit hodisalaridan faylga yozgan jarayonni topish."""
 from __future__ import annotations
 
+import ctypes
 import ntpath
 import os
 import re
@@ -11,9 +12,44 @@ import xml.etree.ElementTree as ET
 from collections import OrderedDict
 from datetime import datetime, timezone
 from typing import Any
+from ctypes import wintypes
 
 
 _EVENT_XML = re.compile(r"<Event\b.*?</Event>", re.DOTALL)
+
+
+
+_DEVICE_MAP_CACHE: tuple[float, tuple[tuple[str, str], ...]] = (0.0, ())
+_DEVICE_MAP_LOCK = threading.Lock()
+
+
+def _windows_device_path_to_dos(path: str) -> str:
+    """Windows 4663 ObjectName NT device yo'lini mavjud drive harfiga moslaydi."""
+    global _DEVICE_MAP_CACHE
+    if os.name != "nt" or not path.startswith("\\Device\\"):
+        return path
+    now = time.monotonic()
+    with _DEVICE_MAP_LOCK:
+        cached_at, mappings = _DEVICE_MAP_CACHE
+        if now - cached_at > 30.0:
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            query = kernel32.QueryDosDeviceW
+            query.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+            query.restype = wintypes.DWORD
+            found: list[tuple[str, str]] = []
+            for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+                buffer = ctypes.create_unicode_buffer(32768)
+                if query(f"{letter}:", buffer, len(buffer)):
+                    device = buffer.value.rstrip("\\")
+                    if device:
+                        found.append((device.casefold(), f"{letter}:"))
+            mappings = tuple(sorted(found, key=lambda item: len(item[0]), reverse=True))
+            _DEVICE_MAP_CACHE = (now, mappings)
+        folded = path.casefold()
+        for device, drive in mappings:
+            if folded == device or folded.startswith(device + "\\"):
+                return drive + path[len(device):]
+    return path
 _WRITE_ACCESS_MASK = (
     0x00000002  # FILE_WRITE_DATA / FILE_ADD_FILE
     | 0x00000004  # FILE_APPEND_DATA / FILE_ADD_SUBDIRECTORY
@@ -145,7 +181,7 @@ class WindowsAuditProcessResolver:
 
     @staticmethod
     def _normalize_path(path: str) -> str:
-        value = os.fspath(path).replace("/", "\\")
+        value = _windows_device_path_to_dos(os.fspath(path).replace("/", "\\"))
         for prefix in ("\\\\?\\", "\\??\\"):
             if value.startswith(prefix):
                 value = value[len(prefix):]
