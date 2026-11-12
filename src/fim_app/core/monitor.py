@@ -61,6 +61,8 @@ class FileMonitor:
         self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         self.database, self.callback = database, callback
         self.exclude_patterns = tuple(exclude_patterns)
+        if isinstance(reconcile_interval_seconds, bool) or isinstance(debounce_seconds, bool):
+            raise ValueError("Monitoring interval sozlamalari noto'g'ri.")
         try:
             reconcile_interval_seconds = float(reconcile_interval_seconds)
             debounce_seconds = float(debounce_seconds)
