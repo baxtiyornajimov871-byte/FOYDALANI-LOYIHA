@@ -90,3 +90,24 @@ def test_lost_key_blocks_baseline_updates_without_recreating_key(tmp_path: Path)
     except PermissionError:
         pass
     assert not key_path.exists()
+
+
+def test_baseline_and_signature_rollback_together_on_signing_error(tmp_path: Path, monkeypatch) -> None:
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    database = Database(tmp_path / "fim.db", integrity)
+    database.initialize()
+    database.set_baseline("old.txt", "a" * 64)
+    old_records = database.get_all_baseline()
+
+    def fail_signing(records):
+        raise OSError("simulated signature write failure")
+
+    monkeypatch.setattr(integrity, "sign_value", fail_signing)
+    try:
+        database.replace_baseline([{"path": "new.txt", "sha256": "b" * 64}])
+        assert False, "Failed signing must abort the baseline transaction"
+    except OSError:
+        pass
+    monkeypatch.undo()
+    assert database.get_all_baseline() == old_records
+    assert database.verify_baseline_integrity()
