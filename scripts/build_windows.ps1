@@ -93,12 +93,11 @@ public static class INTEGRIXNativeIcon {
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
 $DistDir = Join-Path $ProjectRoot "dist"
 $ExePath = Join-Path $DistDir "INTEGRIX.exe"
-$InstallerPath = Join-Path $DistDir "installer\\INTEGRIX-Setup-0.6.0.exe"
+$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.6.0.exe"
 Remove-Item -LiteralPath $ExePath -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $InstallerPath -Force -ErrorAction SilentlyContinue
 & $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
-$ExePath = Join-Path $ProjectRoot "dist\INTEGRIX.exe"
 if (-not (Test-Path $ExePath)) { throw "Expected executable was not created: $ExePath" }
 $Exe = Get-Item $ExePath
 if ($Exe.Length -lt 5MB) { throw "Executable is unexpectedly small; refusing to package it." }
