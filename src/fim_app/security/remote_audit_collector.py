@@ -494,6 +494,9 @@ def create_collector_from_environment() -> ThreadingHTTPServer:
     port = int(os.environ.get("FIM_REMOTE_COLLECTOR_PORT", "8765"))
     endpoint = os.environ.get("FIM_REMOTE_COLLECTOR_PATH", "/api/audit")
     collector = RemoteAuditCollector(database, token)
+    # Refuse to expose a collector whose previously stored audit history is
+    # already inconsistent; do not wait for the next incoming batch.
+    collector.verify_integrity()
     return create_tls_collector_server(
         collector, host=host, port=port, certificate=certificate,
         private_key=private_key, endpoint_path=endpoint,
