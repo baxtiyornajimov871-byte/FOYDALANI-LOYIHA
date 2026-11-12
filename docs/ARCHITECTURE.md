@@ -11,7 +11,7 @@
 8. Har bir hodisa qayta tekshiriladi, etalon HMAC imzosi va asosiy jild mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
 9. Yangi hodisa avvalgi HMAC bilan bog'lanib imzolanadi; imzolangan jurnal boshining tayanch imzo qiymati yangilanadi. Jurnal buzilgan bo'lsa yangi hodisa yozilmaydi.
 10. JIDDIY/YUQORI hodisalar deduplikatsiyalangan grafik ogohlantirishni chaqiradi; foydalanuvchi nazorat jadvalidan etalon zaxira nusxasini tasdiq bilan tiklashi mumkin.
-11. Fon kuzatuvi alohida jarayonda ishlaydi; xatolar fon jarayoni.log fayliga yoziladi.
+11. Fon kuzatuvi alohida jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
 
 ## Xavfsizlik qatlamlari
 - SHA-256 fayl tarkibidagi o'zgarishni aniqlaydi.
@@ -42,12 +42,12 @@
 
 ## Ishonchlilik tamoyillari
 - Fayllar xotiraga to'liq yuklanmaydi; SHA-256 bo'laklab hisoblanadi.
-- Debounce navbati ko'pi bilan 256 ta timer bilan cheklanadi; ortiqcha hodisalar yo'qolib qolmasligi uchun navbat pasaygach etalon bilan qayta solishtirish ishga tushadi.
+- Takroriy hodisalarni birlashtirish navbati ko'pi bilan 256 ta timer bilan cheklanadi; ortiqcha hodisalar yo'qolib qolmasligi uchun navbat pasaygach etalon bilan qayta solishtirish ishga tushadi.
 - Fayl barqarorlashishini kutish 30 soniyagacha davom etadi; barqarorlashmasa chegaralangan kutish oralig'ini bosqichma-bosqich oshirish bilan uch martagacha qayta urinish amalga oshiriladi.
 - Skanerlash vaqtida o'zgargan fayl qayta xeshlanadi; Grafik boshqaruv oynasi etalon yozish oldidan xesh va statni yana tekshiradi.
 - Katalogga kirish huquqi ichki jildlar bo'yicha rekursiv tekshiriladi.
 - Ruxsat bilan bog'liq xatolar va fon jarayoni xatolari qayd etiladi.
-- Qisman skan etalonni almashtira olmaydi.
+- Qisman tekshiruv etalonni almashtira olmaydi.
 - Fayl o'chirilganda yoki ko'chirilganda eski etalon yozuvi saqlanadi.
 - Dastur o'zgarishlarni aniqlaydi, ammo avtomatik bloklamaydi yoki tiklamaydi.
 
@@ -58,14 +58,14 @@
 
 
 ### Nazorat jurnalining tashqi himoya fayliga kirish ruxsatlari
-Nazorat jurnali uchun tashqi `.event.himoya belgisi` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy himoya fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu himoya faylini oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki Ma'lumotlar bazasi va himoya faylini birgalikda eski nusxaga qaytarish qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
+Nazorat jurnali uchun tashqi `.event.guard` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy himoya fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu himoya faylini oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki Ma'lumotlar bazasi va himoya faylini birgalikda eski nusxaga qaytarish qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
 
 
 ### Kuzatuv hodisalarini deduplikatsiya qilish
 Ishga tushishdagi qayta taqqoslash va Watchdog bir xil o'chirish/ko'chirish amalini qayta yuborsa, kuzatuv moduli normallashtirilgan manzil va hodisa tafsilotlari bo'yicha qisqa vaqt oynasida takroriy nazorat yozuvini bostiradi. Kesh hajmi chegaralangan; bu turli vaqtda sodir bo'lgan haqiqiy o'zgarishlarni doimiy ravishda yashirmaydi.
 
 ### Fon jarayonini boshlash va to'xtatishni muvofiqlashtirish
-Fon jarayonini ishga tushiruvchi qism boshlash va to'xtatish buyruqlarini `fon jarayoni.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni ishga tushirish jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; fon jarayonining Windows nomlangan jarayonlararo qulf himoyasi qo'shimcha qatlam sifatida saqlanadi.
+Fon jarayonini ishga tushiruvchi qism boshlash va to'xtatish buyruqlarini `worker.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni ishga tushirish jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; fon jarayonining Windows nomlangan jarayonlararo qulf himoyasi qo'shimcha qatlam sifatida saqlanadi.
 
 
 ### Ramziy havola va Windows maxsus yo'naltirilgan manzillarni filtrlash
@@ -88,7 +88,7 @@ Skaner ramziy havola/ulanish jildi bo'ylab yurishni ataylab qo'llab-quvvatlamayd
 SQLite ulanishi yaratilishidan avval DB fayli va ota jildlari maxsus yo'naltirilgan manzil bo'yicha tekshiriladi. Windows'da ma'lumotlar jildining ACL'i birinchi DB ochilishidan oldin joriy foydalanuvchi va SYSTEM bilan cheklanadi. Fon jarayonining raqam, to'xtatish belgisi, qayd va qulf fayllari manzillari ham maxsus yo'naltirilgan manzildan himoyalanadi. CSV jadval hisobotini saqlash to'liq yozilib `fsync` qilingandan keyingina atomik almashtiriladi; Windows vazifalar rejalashtirgichi chaqiruvlari vaqt chegarasi bilan cheklangan.
 
 
-Tashqaridan kuzatiladigan asosiy jild ichiga ko'chirilgan jild uchun jildning ichki tuzilmasi xavfsiz tekshiriladi; xatolar bo'lsa to'liq skan muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar etalon bilan solishtirish uchun kuzatuv navbatiga yuboriladi.
+Tashqaridan kuzatiladigan asosiy jild ichiga ko'chirilgan jild uchun jildning ichki tuzilmasi xavfsiz tekshiriladi; xatolar bo'lsa to'liq tekshiruv muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar etalon bilan solishtirish uchun kuzatuv navbatiga yuboriladi.
 
 
 ## Aqlli ogohlantirishlar
@@ -97,6 +97,6 @@ Tashqaridan kuzatiladigan asosiy jild ichiga ko'chirilgan jild uchun jildning ic
 
 ## Zaxira va tiklash oqimi
 
-`core/backups.py` fayllarni SHA-256 xeshi bo'yicha nomlangan zaxira nusxalari sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Zaxira nusxasi yozilishi vaqtinchalik fayl, `fsync`, xesh tekshiruvi va atomik nomini almashtirish orqali bajariladi; Windows'da zaxira jildlariga ACL qo'llanadi. Tiklash vaqtida xesh etalon yozuvidan olinadi (hodisaning vaqtinchalik oldingi xeshidan emas), zaxira nusxasi qayta xeshlanadi va faqat kuzatiladigan asosiy jild ichidagi manzilga atomik yoziladi. O'chirilgan ichki jild bo'lsa, zarur ota jildlar qayta yaratiladi va maxsus yo'naltirilgan manzil holati yana tekshiriladi. Har bir tiklash alohida RESTORED nazorat hodisasi bilan qayd etiladi.
+`core/backups.py` fayllarni SHA-256 xeshi bo'yicha nomlangan zaxira nusxalari sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Zaxira nusxasi avval vaqtinchalik faylga yoziladi, `fsync`, xesh tekshiruvi va atomik nomini almashtirish orqali bajariladi; Windows'da zaxira jildlariga ACL qo'llanadi. Tiklash vaqtida xesh etalon yozuvidan olinadi (hodisaning vaqtinchalik oldingi xeshidan emas), zaxira nusxasi qayta xeshlanadi va faqat kuzatiladigan asosiy jild ichidagi manzilga atomik yoziladi. O'chirilgan ichki jild bo'lsa, zarur ota jildlar qayta yaratiladi va maxsus yo'naltirilgan manzil holati yana tekshiriladi. Har bir tiklash alohida RESTORED nazorat hodisasi bilan qayd etiladi.
 
-Zaxira nusxalari hozircha avtomatik saqlash muddati tugagani uchun o'chirilmaydi. Zaxira ombori mahalliy foydalanuvchi profili ichida joylashadi va alohida tashqi yoki tarmoqdan uzilgan nusxa o'rnini bosmaydi.
+Hozircha eski zaxira nusxalarini avtomatik o'chirish mexanizmi mavjud emas. Zaxira ombori mahalliy foydalanuvchi profili ichida joylashadi va alohida tashqi yoki tarmoqdan uzilgan nusxa o'rnini bosmaydi.
