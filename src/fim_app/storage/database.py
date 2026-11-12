@@ -215,7 +215,11 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
             # Hard-link yakuniy nomni atomik va mavjud faylni ustidan yozmasdan
             # yaratadi. Manba va manzil bir jildda, demak bir fayl tizimida.
             os.link(temporary_plaintext, destination)
-            _restrict_acl(destination)
+            try:
+                _restrict_acl(destination)
+            except Exception:
+                destination.unlink(missing_ok=True)
+                raise
             temporary_plaintext.unlink(missing_ok=True)
             temporary_plaintext = None
             return destination
