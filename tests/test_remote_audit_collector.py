@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import ssl
+import sqlite3
 import threading
 import urllib.error
 import urllib.request
@@ -74,6 +75,7 @@ def test_collector_accepts_authenticated_batch_and_is_idempotent(tmp_path):
         "accepted_through": events[-1]["id"]
     }
     assert collector.count_events("test-device") == len(events)
+    assert collector.verify_integrity() is True
 
 
 def test_collector_rejects_wrong_bearer_token_and_body_signature(tmp_path):
@@ -320,3 +322,25 @@ def test_collector_refuses_sqlite_sidecar_symlink(tmp_path):
     with pytest.raises(PermissionError, match="sidecar"):
         RemoteAuditCollector(database_path, TOKEN)
     assert outside.read_bytes() == b"not a sqlite WAL"
+
+
+def test_collector_detects_at_rest_event_tampering(tmp_path):
+    events = _sender_events(tmp_path)
+    database_path = tmp_path / "collector.db"
+    collector = RemoteAuditCollector(database_path, TOKEN)
+    body = _body(events)
+    collector.accept_batch(body, TOKEN, _signature(body))
+
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE remote_events SET event_json='{}' WHERE event_id=1")
+
+    with pytest.raises(PermissionError, match="storage HMAC"):
+        collector.verify_integrity()
+
+
+def test_collector_fails_closed_if_integrity_key_changes_at_runtime(tmp_path):
+    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector.key_path.write_bytes(b"x" * 32)
+
+    with pytest.raises(PermissionError, match="integrity key changed"):
+        collector.count_events()
