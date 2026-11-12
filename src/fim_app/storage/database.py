@@ -1500,7 +1500,7 @@ class Database:
                         if not result or str(result[0]).lower() != "ok":
                             raise sqlite3.DatabaseError("Tiklangan baza yakuniy SQLite tekshiruvidan o'tmadi.")
                 except Exception as restore_error:
-                    # To'rtta faylni birgalikda almashtirish OS darajasida atomik emas.
+                    # Himoyalangan fayllarni birgalikda almashtirish OS darajasida atomik emas.
                     # Har bir rollback amali alohida himoyalanadi: bitta faylni qaytarish
                     # xatosi qolgan eski nusxalarni tiklashga urinishni to'xtatmasin.
                     rollback_errors: list[str] = []
