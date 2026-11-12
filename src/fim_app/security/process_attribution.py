@@ -9,7 +9,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 from collections import OrderedDict
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -51,7 +51,7 @@ def parse_security_4663_events(
     xml_text: str,
     *,
     now: datetime | None = None,
-    max_age_seconds: float = 10.0,
+    max_age_seconds: float = 5.0,
 ) -> list[dict[str, Any]]:
     """wevtutil XML javobidan aniq faylga yozish/o'chirish audit hodisalarini ajratadi."""
     now = now or datetime.now(timezone.utc)
@@ -133,7 +133,7 @@ class WindowsAuditProcessResolver:
         self,
         *,
         refresh_interval: float = 0.75,
-        max_age_seconds: float = 10.0,
+        max_age_seconds: float = 5.0,
         max_events: int = 128,
         timeout_seconds: float = 1.5,
     ) -> None:
@@ -161,7 +161,7 @@ class WindowsAuditProcessResolver:
             return []
         query = (
             "*[System[(EventID=4663) and "
-            "TimeCreated[timediff(@SystemTime) <= 10000]]]"
+            "TimeCreated[timediff(@SystemTime) <= 5000]]]"
         )
         command = [
             "wevtutil.exe", "qe", "Security",
@@ -200,23 +200,29 @@ class WindowsAuditProcessResolver:
             return None
         normalized = self._normalize_path(path)
         now = time.monotonic()
+        cache_ttl = min(0.5, self.refresh_interval)
         with self._lock:
             cached = self._cache.get(normalized)
-            if cached and now - cached[0] <= self.max_age_seconds:
+            if cached and now - cached[0] <= cache_ttl:
                 self._cache.move_to_end(normalized)
                 return dict(cached[1])
             if now - self._last_scan < self.refresh_interval:
-                return dict(cached[1]) if cached else None
+                return None
 
         if not self._scan_lock.acquire(blocking=False):
             with self._lock:
                 cached = self._cache.get(normalized)
-                return dict(cached[1]) if cached else None
+                if cached and now - cached[0] <= cache_ttl:
+                    return dict(cached[1])
+                return None
         try:
             events = self._query_recent_events()
             scanned_at = time.monotonic()
             with self._lock:
                 self._last_scan = scanned_at
+                # Old path mappings are discarded on each poll so a previous
+                # process is never attributed to a later write on the same file.
+                self._cache.clear()
                 for event in events:
                     key = self._normalize_path(event["object_name"])
                     self._cache[key] = (scanned_at, event)
