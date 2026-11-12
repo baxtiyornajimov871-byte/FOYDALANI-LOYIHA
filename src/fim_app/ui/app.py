@@ -817,6 +817,10 @@ class FIMDashboard:
                         raise RuntimeError(f"Fayl etalonga yozilişidan oldin özgardi: {path}. Qayta tekşiring.")
                     records.append({"path": path, "sha256": digest,
                                     "size": after.st_size, "mtime_ns": after.st_mtime_ns})
+                if self.exclusion_policy.load() != excluded_patterns:
+                    raise RuntimeError(
+                        "Skanerlash davomida istisno qoidalari o'zgardi. Yangi etalon yaratishni qayta boshlang."
+                    )
                 # Baseline imzolanishidan oldin tekshirilgan mazmun zaxiraga olinadi.
                 # Zaxiralash xatosi bo'lsa, eski baseline o'zgarmaydi.
                 for record in records:
