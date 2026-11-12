@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 import time
 from pathlib import Path
+import os
 from typing import Callable
 
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
@@ -28,11 +29,15 @@ class _Handler(FileSystemEventHandler):
             self.owner._queue("MODIFIED", event.src_path)
 
     def on_deleted(self, event: FileSystemEvent) -> None:
-        if not event.is_directory:
+        if event.is_directory:
+            self.owner._deleted_directory(event.src_path)
+        else:
             self.owner._deleted(event.src_path)
 
     def on_moved(self, event: FileSystemEvent) -> None:
-        if not event.is_directory:
+        if event.is_directory:
+            self.owner._moved_directory(event.src_path, event.dest_path)
+        else:
             self.owner._moved(event.src_path, event.dest_path)
 
 
@@ -64,6 +69,9 @@ class FileMonitor:
             self._observer = Observer()
             self._observer.schedule(_Handler(self), str(self.directory), recursive=True)
             self._observer.start()
+        # Observer avval ishga tushadi, so'ng baseline bilan solishtiriladi:
+        # skanerlash va kuzatuv orasidagi vaqt oralig'idagi o'zgarishlar ham topiladi.
+        self._reconcile_startup_state()
 
     def stop(self) -> None:
         with self._lock:
@@ -88,6 +96,30 @@ class FileMonitor:
             timer.daemon = True
             self._timers[key] = timer
             timer.start()
+
+    def _reconcile_startup_state(self) -> None:
+        if not self.database or not self._trusted(str(self.directory)):
+            return
+        try:
+            from fim_app.core.scanner import scan_directory_detailed
+            baseline_rows = self.database.get_all_baseline()
+            current, errors = scan_directory_detailed(self.directory)
+            if errors:
+                self._record("ERROR", str(self.directory), None,
+                             details=f"Boshlang'ich solishtirish to'liq emas: {len(errors)} ta skan xatosi")
+                return
+            expected = {row["path"]: row["sha256"] for row in baseline_rows}
+            for old_path in sorted(expected.keys() - current.keys()):
+                self._deleted(old_path)
+            for path, digest in current.items():
+                old_digest = expected.get(path)
+                if old_digest is None:
+                    self._queue("CREATED", path)
+                elif old_digest != digest:
+                    self._queue("MODIFIED", path)
+        except (OSError, PermissionError, ValueError) as exc:
+            self._record("ERROR", str(self.directory), None,
+                         details=f"Boshlang'ich holatni solishtirishda xato: {exc}")
 
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni to'xtatadi; buzilgan etalondan foydalanmaydi."""
@@ -186,6 +218,43 @@ class FileMonitor:
         # Aks holda o'chirish hodisasi keyingi tekshiruvlardan yashirinib qoladi.
         self._record("DELETED", resolved, None, old)
 
+    def _paths_under(self, directory: str) -> list[str]:
+        if not self.database:
+            return []
+        root = os.path.normcase(str(Path(directory).resolve()))
+        matches = []
+        for row in self.database.get_all_baseline():
+            candidate = os.path.normcase(str(Path(row["path"]).resolve()))
+            try:
+                if os.path.commonpath((root, candidate)) == root and candidate != root:
+                    matches.append(str(Path(row["path"]).resolve()))
+            except ValueError:
+                continue
+        return sorted(matches)
+
+    def _deleted_directory(self, directory: str) -> None:
+        if not self._trusted(directory):
+            return
+        for path in self._paths_under(directory):
+            self._deleted(path)
+        self._record("DIRECTORY_DELETED", str(Path(directory).resolve()), None,
+                     details="Ichki katalog va uning baseline fayllari o'chirilgan deb qayd etildi")
+
+    def _moved_directory(self, source: str, destination: str) -> None:
+        if not self._trusted(source):
+            return
+        src_root = Path(source).resolve()
+        dst_root = Path(destination).resolve()
+        for old_path in self._paths_under(str(src_root)):
+            try:
+                relative = Path(old_path).relative_to(src_root)
+                new_path = dst_root / relative
+            except ValueError:
+                continue
+            self._moved(old_path, str(new_path))
+        self._record("DIRECTORY_MOVED", str(src_root), None,
+                     details=f"Yangi katalog manzili: {dst_root}")
+
     def _moved(self, source: str, destination: str) -> None:
         src = str(Path(source).resolve())
         dst = str(Path(destination).resolve())
@@ -204,7 +273,29 @@ class FileMonitor:
         try:
             destination = Path(dst)
             if destination.is_file():
+                previous_state = None
+                stable = False
+                for _ in range(120):
+                    stat = destination.stat()
+                    state = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+                    if state == previous_state:
+                        stable = True
+                        break
+                    previous_state = state
+                    time.sleep(0.25)
+                if not stable:
+                    self._queue("CREATED", dst, delay=2)
+                    self._record("MOVED_PENDING", src, None, old,
+                                 details=f"Ko'chirilgan fayl hali barqarorlashmagan: {dst}")
+                    return
+                before = destination.stat()
                 new_hash = calculate_sha256(destination)
+                after = destination.stat()
+                if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+                    self._queue("CREATED", dst, delay=2)
+                    self._record("MOVED_PENDING", src, None, old,
+                                 details=f"Xeshlash vaqtida o'zgardi; qayta tekshiriladi: {dst}")
+                    return
                 self._last_seen_hashes[dst] = new_hash
         except OSError as exc:
             self._record("ERROR", dst, None, old, details=f"Ko'chirilgan fayl xeshini olishda xato: {exc}")
