@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 from fim_app.storage.database import Database
+from fim_app.core.risk import classify_event_risk
 
 
 def _safe_spreadsheet_cell(value):
@@ -26,10 +27,12 @@ class ReportExporter:
         with target.open("w", newline="", encoding="utf-8-sig") as stream:
             writer = csv.DictWriter(
                 stream,
-                fieldnames=["id", "created_at", "event_type", "path",
+                fieldnames=["id", "created_at", "event_type", "risk_level", "path",
                             "old_sha256", "new_sha256", "details"],
                 extrasaction="ignore",
             )
             writer.writeheader()
             for row in rows:
-                writer.writerow({key: _safe_spreadsheet_cell(row.get(key)) for key in writer.fieldnames})
+                safe_row = {key: _safe_spreadsheet_cell(row.get(key)) for key in writer.fieldnames}
+                safe_row["risk_level"] = classify_event_risk(row.get("event_type", ""))
+                writer.writerow(safe_row)
