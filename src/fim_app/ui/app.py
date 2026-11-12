@@ -474,7 +474,7 @@ class FIMDashboard:
             messagebox.showinfo("Hodisa tanlanmagan", "Tiklash uchun audit jadvalidan hodisani tanlang.")
             return
         values = self.table.item(selection[0], "values")
-        if not values:
+        if not values or values[2] == "HODISA TOPILMADI":
             return
         try:
             event_id = int(values[0])
