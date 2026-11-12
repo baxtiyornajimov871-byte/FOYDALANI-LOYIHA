@@ -58,6 +58,10 @@ class FileMonitor:
         # Qisqa deduplikatsiya oynasi aynan bir xil audit hodisasini takror yozishni to'xtatadi.
         self._recent_events: dict[tuple[str, str, str | None], float] = {}
         self._event_dedupe_window = max(1.0, self.debounce_seconds * 2)
+        self._reconcile_cancel = threading.Event()
+        self._reconcile_thread: threading.Thread | None = None
+        self._max_pending_events = 10000
+        self._overflow_reported = False
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -75,18 +79,25 @@ class FileMonitor:
             self._observer.start()
         # Observer avval ishga tushadi, so'ng baseline bilan solishtiriladi:
         # skanerlash va kuzatuv orasidagi vaqt oralig'idagi o'zgarishlar ham topiladi.
-        threading.Thread(target=self._reconcile_startup_state, name="fim-startup-reconcile", daemon=True).start()
+        self._reconcile_cancel.clear()
+        self._reconcile_thread = threading.Thread(target=self._reconcile_startup_state, name="fim-startup-reconcile", daemon=True)
+        self._reconcile_thread.start()
 
     def stop(self) -> None:
         with self._lock:
             self._closed = True
+            self._reconcile_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
             observer, self._observer = self._observer, None
+            reconcile_thread = self._reconcile_thread
+            self._reconcile_thread = None
         for timer in timers:
             timer.cancel()
         if observer:
             observer.stop()
             observer.join(timeout=5)
+        if reconcile_thread and reconcile_thread.is_alive() and reconcile_thread is not threading.current_thread():
+            reconcile_thread.join(timeout=5)
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = str(Path(path).resolve())
@@ -96,6 +107,11 @@ class FileMonitor:
             old = self._timers.pop(key, None)
             if old:
                 old.cancel()
+            if len(self._timers) >= self._max_pending_events:
+                if not self._overflow_reported:
+                    self._overflow_reported = True
+                    self._record("ERROR", str(self.directory), None, details=f"Monitoring navbati {self._max_pending_events} ta kutilayotgan hodisa chegarasiga yetdi; qayta solishtirish talab qilinadi")
+                return
             timer = threading.Timer(self.debounce_seconds if delay is None else max(0.1, delay), self._process, args=(event_type, key))
             timer.daemon = True
             self._timers[key] = timer
@@ -114,8 +130,12 @@ class FileMonitor:
                 return
             expected = {row["path"]: row["sha256"] for row in baseline_rows}
             for old_path in sorted(expected.keys() - current.keys()):
+                if self._reconcile_cancel.is_set():
+                    return
                 self._deleted(old_path)
             for path, digest in current.items():
+                if self._reconcile_cancel.is_set():
+                    return
                 old_digest = expected.get(path)
                 if old_digest is None:
                     self._queue("CREATED", path)
@@ -124,6 +144,9 @@ class FileMonitor:
         except (OSError, PermissionError, ValueError) as exc:
             self._record("ERROR", str(self.directory), None,
                          details=f"Boshlang'ich holatni solishtirishda xato: {exc}")
+        finally:
+            with self._lock:
+                self._overflow_reported = False
 
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni to'xtatadi; buzilgan etalondan foydalanmaydi."""
