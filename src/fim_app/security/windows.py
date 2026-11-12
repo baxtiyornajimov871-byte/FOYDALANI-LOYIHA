@@ -36,14 +36,23 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
         return False, f"Katalog topilmadi: {path}"
     if not path.is_dir():
         return False, f"Ko'rsatilgan yo'l katalog emas: {path}"
-    try:
-        with os.scandir(path) as entries:
-            next(entries, None)
-        return True, None
-    except PermissionError:
-        return False, "Ruxsat yetarli emas. Dasturni administrator sifatida ishga tushiring."
-    except OSError as exc:
-        return False, f"Katalogni o'qishda xatolik: {exc}"
+    # Barcha ichki kataloglar tekshiriladi; symlink orqali tashqi daraxtga kirmaymiz.
+    stack = [path]
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(Path(entry.path))
+                    except OSError as exc:
+                        return False, f"Ichki katalog ruxsatini tekshirishda xatolik ({entry.path}): {exc}"
+        except PermissionError:
+            return False, f"Ichki katalogga ruxsat yetarli emas: {current}"
+        except OSError as exc:
+            return False, f"Katalogni o'qishda xatolik ({current}): {exc}"
+    return True, None
 
 def protected_path_warning(directory: str | Path) -> str | None:
     if is_protected_path(directory) and not is_windows_admin():
