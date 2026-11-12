@@ -1,0 +1,229 @@
+"""Windows Security 4663 audit hodisalaridan faylga yozgan jarayonni topish."""
+from __future__ import annotations
+
+import ntpath
+import os
+import re
+import subprocess
+import threading
+import time
+import xml.etree.ElementTree as ET
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+
+_EVENT_XML = re.compile(r"<Event\b.*?</Event>", re.DOTALL)
+_WRITE_ACCESS_MASK = (
+    0x00000002  # FILE_WRITE_DATA / FILE_ADD_FILE
+    | 0x00000004  # FILE_APPEND_DATA / FILE_ADD_SUBDIRECTORY
+    | 0x00000010  # FILE_WRITE_EA
+    | 0x00000100  # FILE_WRITE_ATTRIBUTES
+    | 0x00010000  # DELETE
+    | 0x00040000  # WRITE_DAC
+    | 0x00080000  # WRITE_OWNER
+    | 0x10000000  # GENERIC_ALL
+    | 0x40000000  # GENERIC_WRITE
+)
+
+
+def _local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _parse_process_id(value: str) -> int | None:
+    value = value.strip()
+    try:
+        return int(value, 16) if value.lower().startswith("0x") else int(value, 10)
+    except ValueError:
+        return None
+
+
+def _parse_access_mask(value: str) -> int | None:
+    value = value.strip()
+    try:
+        return int(value, 16) if value.lower().startswith("0x") else int(value, 10)
+    except ValueError:
+        return None
+
+
+def parse_security_4663_events(
+    xml_text: str,
+    *,
+    now: datetime | None = None,
+    max_age_seconds: float = 10.0,
+) -> list[dict[str, Any]]:
+    """wevtutil XML javobidan aniq faylga yozish/o'chirish audit hodisalarini ajratadi."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    results: list[dict[str, Any]] = []
+    for raw_event in _EVENT_XML.findall(xml_text or ""):
+        try:
+            root = ET.fromstring(raw_event)
+        except ET.ParseError:
+            continue
+
+        event_id = None
+        event_time = None
+        record_id = None
+        data: dict[str, str] = {}
+        for element in root.iter():
+            name = _local_name(element.tag)
+            if name == "EventID":
+                try:
+                    event_id = int((element.text or "").strip())
+                except ValueError:
+                    pass
+            elif name == "TimeCreated":
+                raw_time = element.attrib.get("SystemTime", "")
+                try:
+                    event_time = datetime.fromisoformat(raw_time.replace("Z", "+00:00"))
+                    if event_time.tzinfo is None:
+                        event_time = event_time.replace(tzinfo=timezone.utc)
+                except ValueError:
+                    pass
+            elif name == "EventRecordID":
+                try:
+                    record_id = int((element.text or "").strip())
+                except ValueError:
+                    pass
+            elif name == "Data":
+                key = element.attrib.get("Name")
+                if key:
+                    data[key] = (element.text or "").strip()
+
+        if event_id != 4663 or event_time is None:
+            continue
+        age = (now - event_time.astimezone(timezone.utc)).total_seconds()
+        if age < -2.0 or age > max_age_seconds:
+            continue
+
+        object_name = data.get("ObjectName", "")
+        process_name = data.get("ProcessName", "")
+        process_id = _parse_process_id(data.get("ProcessId", ""))
+        access_mask = _parse_access_mask(data.get("AccessMask", ""))
+        if not object_name or not process_name or process_id is None or access_mask is None:
+            continue
+        if not (access_mask & _WRITE_ACCESS_MASK):
+            continue
+
+        results.append({
+            "object_name": object_name,
+            "process_name": process_name,
+            "process_id": process_id,
+            "access_mask": f"0x{access_mask:08X}",
+            "event_time": event_time.astimezone(timezone.utc).isoformat(timespec="milliseconds"),
+            "event_record_id": record_id,
+            "source": "Windows Security 4663",
+        })
+
+    results.sort(key=lambda item: item["event_time"], reverse=True)
+    return results
+
+
+class WindowsAuditProcessResolver:
+    """Audit yoqilgan bo'lsa, yaqindagi 4663 yozuvlarini keshlab jarayonni bog'laydi.
+
+    Resolver audit siyosati yoki SACL'larni o'zi o'zgartirmaydi. Ularni administrator
+    alohida yoqmagan bo'lsa, None qaytaradi va jarayonni taxmin qilmaydi.
+    """
+
+    def __init__(
+        self,
+        *,
+        refresh_interval: float = 0.75,
+        max_age_seconds: float = 10.0,
+        max_events: int = 128,
+        timeout_seconds: float = 1.5,
+    ) -> None:
+        self.refresh_interval = max(0.25, float(refresh_interval))
+        self.max_age_seconds = max(1.0, float(max_age_seconds))
+        self.max_events = max(16, min(512, int(max_events)))
+        self.timeout_seconds = max(0.25, float(timeout_seconds))
+        self._lock = threading.Lock()
+        self._scan_lock = threading.Lock()
+        self._last_scan = 0.0
+        self._cache: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
+        self._last_error: str | None = None
+
+    @staticmethod
+    def _normalize_path(path: str) -> str:
+        return ntpath.normcase(ntpath.normpath(os.fspath(path).replace("/", "\\")))
+
+    @property
+    def last_error(self) -> str | None:
+        with self._lock:
+            return self._last_error
+
+    def _query_recent_events(self) -> list[dict[str, Any]]:
+        if os.name != "nt":
+            return []
+        query = (
+            "*[System[(EventID=4663) and "
+            "TimeCreated[timediff(@SystemTime) <= 10000]]]"
+        )
+        command = [
+            "wevtutil.exe", "qe", "Security",
+            f"/q:{query}", "/rd:true", "/f:xml", f"/c:{self.max_events}",
+        ]
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        try:
+            completed = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=self.timeout_seconds,
+                creationflags=flags,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            with self._lock:
+                self._last_error = str(exc)
+            return []
+        if completed.returncode != 0:
+            with self._lock:
+                self._last_error = (completed.stderr or "Security audit jurnali o'qilmadi").strip()[:500]
+            return []
+        with self._lock:
+            self._last_error = None
+        return parse_security_4663_events(
+            completed.stdout,
+            max_age_seconds=self.max_age_seconds,
+        )
+
+    def resolve(self, path: str) -> dict[str, Any] | None:
+        """Aynan mos yo'lga yozish/o'chirish huquqi ishlatilgan jarayonni qaytaradi."""
+        if os.name != "nt":
+            return None
+        normalized = self._normalize_path(path)
+        now = time.monotonic()
+        with self._lock:
+            cached = self._cache.get(normalized)
+            if cached and now - cached[0] <= self.max_age_seconds:
+                self._cache.move_to_end(normalized)
+                return dict(cached[1])
+            if now - self._last_scan < self.refresh_interval:
+                return dict(cached[1]) if cached else None
+
+        if not self._scan_lock.acquire(blocking=False):
+            with self._lock:
+                cached = self._cache.get(normalized)
+                return dict(cached[1]) if cached else None
+        try:
+            events = self._query_recent_events()
+            scanned_at = time.monotonic()
+            with self._lock:
+                self._last_scan = scanned_at
+                for event in events:
+                    key = self._normalize_path(event["object_name"])
+                    self._cache[key] = (scanned_at, event)
+                    self._cache.move_to_end(key)
+                while len(self._cache) > 512:
+                    self._cache.popitem(last=False)
+                cached = self._cache.get(normalized)
+                return dict(cached[1]) if cached else None
+        finally:
+            self._scan_lock.release()
