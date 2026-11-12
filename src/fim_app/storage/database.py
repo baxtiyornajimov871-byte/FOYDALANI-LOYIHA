@@ -183,6 +183,14 @@ class Database:
             self.exclusions_path = Path(EXCLUSIONS_PATH).resolve()
         else:
             self.exclusions_path = self.database_path.parent / "exclusions.json"
+        protected_paths = (
+            self.database_path.resolve(),
+            self.integrity.key_path.resolve(),
+            self.database_path.with_suffix(self.database_path.suffix + ".event.guard").resolve(),
+            self.exclusions_path.resolve(),
+        )
+        if len(set(protected_paths)) != len(protected_paths):
+            raise ValueError("Ma'lumotlar bazasi, DPAPI kaliti, jurnal guardi va istisno fayli alohida manzillarda bo'lishi kerak.")
         self._storage_acl_ready = os.name != "nt"
         self._acl_lock = threading.Lock()
         # Eski versiyadagi tashqi imzo faylini migratsiya uchun saqlab qolamiz.
