@@ -137,7 +137,7 @@ Boşqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **
 - nazorat jurnalining alohida himoya belgisi;
 - har bir fayl xeşi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
 
-Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Uni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. **Eslatma:** HMAC imzosi arxivning özgarmaganini tekshiradi, ammo arxivdagi ma'lumotlar bazasini şifrlamaydi. Unda fayl manzillari, hodisalar va xeshlar bor; arxivni begona odamlar kira olmaydigan joyda saqlang. F9 tekşiruvi arxiv içidagi DPAPI kalit nusxasidan foydalanadi. Agar dastur joriy kalit fayli yöqolgani sababli oçilmasa, arxivni quyidagi PowerShell buyruği orqali tekşiring. Arxiv baribir ayni Windows foydalanuvçisi profilida DPAPI bilan oçiladi.
+Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Yangi `.fimbackup` arxivining ZIP mazmuni AES-256-GCM bilan oqimli şifrlanadi; tasodifiy salt, nonce va autentifikatsiya belgisi ishlatiladi. AES kaliti DPAPI bilan himoyalangan HMAC kalitidan HKDF-SHA256 orqali hosil qilinadi. Arxivni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. F9 tekşiruvi avval AES-GCM autentifikatsiyasini, keyin manifest HMAC imzosini, har bir fayl xeşini va SQLite yaxlitligini tekşiradi. Eski versiyadagi shifrlanmagan ZIP-format `.fimbackup` arxivlari moslik uçun öqiladi, lekin ular maxfiy emas. Arxivni ayni Windows foydalanuvçisi DPAPI orqali oça oladi.
 
 Dastur oynasi açılamasa ham, arxivni PowerShell orqali tekşirish mumkin. Loyiha jildida quyidagi buyruqni bajaring:
 
@@ -147,15 +147,7 @@ python .\run.py --zaxirani-tekşir "D:\Zaxiralar\FIM-backup.fimbackup"
 
 Tekşiruv muvaffaqiyatli tugasa, buyruq 0 chiqiş kodini qaytaradi. Xato topilsa, 2 chiqiş kodi va sababini körsatadi. Bu buyruq joriy ma'lumotlar bazasini ochmaydi; arxivdagi DPAPI kalitidan foydalanadi.
 
-**Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. Hozirça arxivni dastur içidan avtomatik tiklaş tugmasi yöq. Qölda tiklaş tartibi:
-
-1. FIM dasturini va fon kuzatuvini töliq töxtating.
-2. `%LOCALAPPDATA%\FIM` jildining joriy nusxasini boşqa joyga saqlang.
-3. Arxivdagi `database/fim.db` faylini manifestdagi `original_database_path` manziliga köçiring.
-4. `security/security.key.dpapi` faylini manifestdagi `original_key_path` manziliga köçiring.
-5. `integrity/fim.db.event.guard` faylini ma'lumotlar bazasi manziliga `.event.guard` qöşilgan yo'lga köçiring (odatda `fim.db.event.guard`).
-6. Dastur yopiq ekanini tekşiring. Eski `fim.db-wal` va `fim.db-shm` vaqtinçalik fayllari qolgan bölsa, joriy papka nusxasini saqlagandan keyingina ularni olib taşlang.
-7. FIM dasturini qayta oçing va F8 orqali etalon hamda nazorat jurnali yaxlitligini tekşiring.
+**Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. To'liq tiklash uchun boşqaruv oynasidagi **«Zaxiradan to'liq tiklash»** tugmasidan foydalaning. Dastur mahalliy kuzatuvni töxtatadi, fon workeriga töxtaş signalini yuboradi va 15 soniya içida worker yopilmasa tiklashni bekor qiladi. Arxivni tekşirgach, joriy baza, kalit va guard nusxalarini saqlaydi; tiklash xato bilan tugasa, avvalgi fayllarni rollback qilişga urinadi. Tiklash muvaffaqiyatli tugagach, kuzatuv avtomatik qayta yoqilmaydi. Yangi `.fimbackup` arxivlari AES-256-GCM bilan şifrlanadi; eski shifrlanmagan arxivlar faqat moslik uçun öqiladi.
 
 ## 7. Fon kuzatuvi va avtomatik boşlaş
 
