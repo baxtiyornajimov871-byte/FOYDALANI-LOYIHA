@@ -64,8 +64,17 @@ class FIMDashboard:
         _enable_windows_dpi_awareness()
         self.root = tk.Tk()
         self.root.title(f"{APP_NAME}  ·  v{APP_VERSION}")
-        self.root.geometry("1380x900")
-        self.root.minsize(1080, 720)
+        self.root.update_idletasks()
+        screen_width = self.root.winfo_screenwidth()
+        screen_height = self.root.winfo_screenheight()
+        window_width = min(1440, max(1000, screen_width - 64))
+        window_height = min(940, max(680, screen_height - 88))
+        window_x = max(0, (screen_width - window_width) // 2)
+        window_y = max(0, (screen_height - window_height) // 2)
+        self.root.geometry(
+            f"{window_width}x{window_height}+{window_x}+{window_y}"
+        )
+        self.root.minsize(min(1040, window_width), min(680, window_height))
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(
