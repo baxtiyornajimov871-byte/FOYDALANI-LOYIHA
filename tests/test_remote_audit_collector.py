@@ -553,7 +553,7 @@ def test_tls_collector_rejects_symlinked_private_key(tmp_path):
         {"port": 65536},
         {"port": True},
         {"endpoint_path": "api/audit"},
-        {"endpoint_path": "/api/audit\\nX-Injected: yes"},
+        {"endpoint_path": "/api/audit\nX-Injected: yes"},
         {"endpoint_path": "/x" * 1100},
     ],
 )
