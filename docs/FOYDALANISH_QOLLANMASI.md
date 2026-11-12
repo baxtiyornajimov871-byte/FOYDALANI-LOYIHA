@@ -194,8 +194,6 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Ctrl + Shift + C | Hodisalar jadvali fokusda bölganda SHA-256 xeşidan nusxa oliş |
 | Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
 | Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlaş |
-
-
 | Esc | Izlaş va xavf filtrini tozalaş |
 | Qator ustiga ikki marta bosiş | Hodisa tafsilotlarini oçiş |
 | Qator ustida siçqonçaning öng tugmasi | Manzil yoki xeş nusxalaş, tafsilotlarni oçiş yoki tiklaş amallarini körsatiş |
