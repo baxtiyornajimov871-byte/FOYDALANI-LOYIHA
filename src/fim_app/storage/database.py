@@ -1574,7 +1574,7 @@ class Database:
                             prefix="fim-rollback-failure-", dir=recovery_root
                         ))
                         try:
-                            _restrict_acl(recovery_dir)
+                            _restrict_directory_acl(recovery_dir)
                             recovery_manifest: dict[str, Any] = {
                                 "format": "FIM-ROLLBACK-RECOVERY",
                                 "created_at": datetime.now(timezone.utc).isoformat(),
