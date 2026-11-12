@@ -1,4 +1,7 @@
 from pathlib import Path
+import hashlib
+import hmac
+import json
 import sqlite3
 
 from fim_app.security.baseline import BaselineIntegrity
@@ -181,3 +184,24 @@ def test_baseline_size_and_mtime_are_hmac_protected(tmp_path: Path) -> None:
     with sqlite3.connect(database_path) as connection:
         connection.execute("UPDATE baseline SET size=999")
     assert not database.verify_baseline_integrity()
+
+
+def test_transitional_baseline_signature_remains_verifiable(tmp_path: Path) -> None:
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    integrity.ensure_key()
+    records = [{
+        "path": "sample.txt",
+        "sha256": "a" * 64,
+        "size": 7,
+        "mtime_ns": 123,
+        "updated_at": "2026-11-12 00:00:00",
+    }]
+    old_payload = {
+        "records": json.loads(integrity._canonical(records)),
+        "context": {},
+    }
+    key = integrity._load_existing_key()
+    signature = hmac.new(
+        key, integrity._canonical_payload(old_payload), hashlib.sha256
+    ).hexdigest()
+    assert integrity.verify_value(records, signature)
