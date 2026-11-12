@@ -234,3 +234,25 @@ def test_restore_rolls_back_when_second_file_replacement_fails(tmp_path, monkeyp
     assert database.verify_event_integrity()
     assert database.integrity._load_existing_key()
     assert ExclusionPolicy(database.exclusions_path, integrity=database.integrity).load() == ()
+
+
+
+def test_restore_refuses_stale_sqlite_rollback_journal(tmp_path):
+    source_database = _database(tmp_path)
+    source_database.add_event("CREATED", r"C:\\FIM-test\\source.txt")
+    archive = source_database.export_secure_backup(tmp_path / "source.fimbackup")
+
+    target_dir = tmp_path / "restore-target"
+    target_dir.mkdir()
+    target = Database(
+        target_dir / "fim.db",
+        integrity=BaselineIntegrity(target_dir / "security.key.dpapi"),
+    )
+    stale_journal = Path(str(target.database_path) + "-journal")
+    stale_journal.write_bytes(b"stale rollback journal")
+
+    with pytest.raises(RuntimeError, match="rollback jurnal"):
+        target.restore_secure_backup_bundle(archive)
+
+    assert not target.database_path.exists()
+    assert stale_journal.is_file()
