@@ -105,17 +105,27 @@ class FIMDashboard:
                  font=("Segoe UI Semibold", 9)).pack(side="right", padx=(12, 0))
         tk.Label(top_right, text="MAHALLIY HIMOYA", bg=self.PANEL_ALT, fg=self.MUTED,
                  padx=12, pady=7, font=("Segoe UI Semibold", 8)).pack(side="right")
-        help_button = tk.Button(
-            top_right, text="?", command=self._show_help,
-            bg=self.PANEL_ALT, fg=self.ACCENT, activebackground="#24476a",
-            activeforeground="#ffffff", relief="flat", bd=0,
-            font=("Segoe UI Semibold", 16), width=3, height=1,
-            cursor="hand2", takefocus=True,
+        help_area = tk.Frame(top_right, bg=self.BG)
+        help_area.pack(side="right", padx=(0, 10))
+        help_circle = tk.Canvas(
+            help_area, width=42, height=42, bg=self.BG,
+            highlightthickness=0, cursor="hand2", takefocus=True,
         )
-        help_button.pack(side="right", padx=(0, 10))
-        help_button.configure(highlightthickness=1, highlightbackground=self.BORDER)
-        help_button.bind("<Enter>", lambda _event: help_button.configure(bg="#1d344b"))
-        help_button.bind("<Leave>", lambda _event: help_button.configure(bg=self.PANEL_ALT))
+        help_circle.pack(side="left")
+        help_shape = help_circle.create_oval(
+            2, 2, 40, 40, fill=self.PANEL_ALT, outline=self.BORDER, width=1
+        )
+        help_text = help_circle.create_text(
+            21, 20, text="?", fill=self.ACCENT,
+            font=("Segoe UI Semibold", 18),
+        )
+        help_circle.bind("<Button-1>", lambda _event: self._show_help())
+        help_circle.bind("<Return>", lambda _event: self._show_help())
+        help_circle.bind("<space>", lambda _event: self._show_help())
+        help_circle.bind("<Enter>", lambda _event: help_circle.itemconfigure(help_shape, fill="#1d344b"))
+        help_circle.bind("<Leave>", lambda _event: help_circle.itemconfigure(help_shape, fill=self.PANEL_ALT))
+        tk.Label(help_area, text="Yordam  ·  F1", bg=self.BG, fg=self.MUTED,
+                 font=("Segoe UI", 8)).pack(side="left", padx=(5, 0))
 
         # Metric cards
         cards = tk.Frame(shell, bg=self.BG)
