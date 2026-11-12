@@ -389,3 +389,56 @@ def test_collector_refuses_to_regenerate_missing_key_for_existing_history(tmp_pa
     with pytest.raises(PermissionError, match="refusing to create a replacement"):
         RemoteAuditCollector(database_path, TOKEN)
     assert not collector.key_path.exists()
+
+
+def test_collector_reads_integrx_environment_and_verifies_before_listen(tmp_path, monkeypatch):
+    import fim_app.security.remote_audit_collector as module
+
+    captured = {}
+    class FakeCollector:
+        def __init__(self, database, token):
+            captured["database"] = database
+            captured["token"] = token
+        def verify_integrity(self):
+            captured["verified"] = True
+
+    monkeypatch.setattr(module, "RemoteAuditCollector", FakeCollector)
+    monkeypatch.setattr(
+        module, "create_tls_collector_server",
+        lambda collector, **kwargs: (collector, kwargs),
+    )
+    values = {
+        "INTEGRIX_COLLECTOR_TOKEN": TOKEN,
+        "INTEGRIX_COLLECTOR_CERT": str(tmp_path / "cert.pem"),
+        "INTEGRIX_COLLECTOR_KEY": str(tmp_path / "key.pem"),
+        "INTEGRIX_COLLECTOR_DB": str(tmp_path / "remote.db"),
+        "INTEGRIX_COLLECTOR_BIND": "127.0.0.1",
+        "INTEGRIX_COLLECTOR_PORT": "9443",
+        "INTEGRIX_COLLECTOR_PATH": "/audit",
+    }
+    for key, value in values.items():
+        monkeypatch.setenv(key, value)
+    server = module.create_collector_from_environment()
+    assert captured["token"] == TOKEN
+    assert captured["database"] == str(tmp_path / "remote.db")
+    assert captured["verified"] is True
+    assert server[1]["host"] == "127.0.0.1"
+    assert server[1]["port"] == 9443
+    assert server[1]["endpoint_path"] == "/audit"
+
+
+def test_collector_does_not_start_when_stored_history_is_tampered(tmp_path, monkeypatch):
+    import fim_app.security.remote_audit_collector as module
+
+    collector = RemoteAuditCollector(tmp_path / "remote.db", TOKEN)
+    monkeypatch.setattr(module, "RemoteAuditCollector", lambda *args: collector)
+    monkeypatch.setattr(module, "create_tls_collector_server", lambda *args, **kwargs: pytest.fail("listener must not start"))
+    monkeypatch.setenv("INTEGRIX_COLLECTOR_TOKEN", TOKEN)
+    monkeypatch.setenv("INTEGRIX_COLLECTOR_CERT", str(tmp_path / "cert.pem"))
+    monkeypatch.setenv("INTEGRIX_COLLECTOR_KEY", str(tmp_path / "key.pem"))
+    with pytest.raises(PermissionError):
+        collector.verify_integrity()
+    # The factory must run verification before exposing the listener.
+    monkeypatch.setattr(collector, "verify_integrity", lambda: (_ for _ in ()).throw(PermissionError("tampered")))
+    with pytest.raises(PermissionError, match="tampered"):
+        module.create_collector_from_environment()
