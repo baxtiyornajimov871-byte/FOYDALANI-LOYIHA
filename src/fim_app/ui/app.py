@@ -1127,12 +1127,15 @@ class FIMDashboard:
                 "BACKUP_VERIFIED", source,
                 "Himoyalangan zaxira arxivining imzosi, xeshlari, DPAPI kaliti va ma'lumotlar bazasi tekshirildi",
             )
+            created_at = str(payload.get("created_at") or "Noma'lum")
+            original_path = str(payload.get("original_database_path") or "Manzil körsatilmagan")
+            file_count = len(payload.get("files", {}))
             messagebox.showinfo(
                 "Zaxira arxivi ishonçli",
-                f"Arxivning barcha tekshiruvlari muvaffaqiyatli o'tdi.\n\n"
-                f"Yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n"
-                f"Arxiv fayllari: {len(payload.get('files', {}))} ta\n"
-                f"Asl ma'lumotlar bazasi: {payload.get('original_database_path', 'Ko'rsatilmagan')}",
+                f"Arxivning barcha tekshiruvlari muvaffaqiyatli ötdi.\n\n"
+                f"Yaratilgan vaqt: {created_at}\n"
+                f"Arxiv fayllari: {file_count} ta\n"
+                f"Asl ma'lumotlar bazasi: {original_path}",
                 parent=self.root,
             )
         except Exception as exc:
