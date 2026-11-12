@@ -594,3 +594,19 @@ def test_stop_reports_undrained_jobs_and_blocks_unsafe_restart(tmp_path):
         monitor._active_jobs = 0
         monitor._jobs_drained.set()
     assert monitor.stop(wait_timeout=0.01) is True
+
+
+def test_stop_reports_observer_that_did_not_exit(tmp_path):
+    class StuckObserver:
+        def stop(self):
+            pass
+
+        def join(self, timeout=None):
+            pass
+
+        def is_alive(self):
+            return True
+
+    monitor = FileMonitor(tmp_path)
+    monitor._observer = StuckObserver()
+    assert monitor.stop(wait_timeout=0.01) is False
