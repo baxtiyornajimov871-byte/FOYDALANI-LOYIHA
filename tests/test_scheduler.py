@@ -25,6 +25,7 @@ def test_install_logon_task_uses_valid_command_entry_and_cli_switch(tmp_path, mo
     calls = []
     _mock_windows(monkeypatch, calls)
     monkeypatch.setattr(scheduler.sys, "frozen", False, raising=False)
+    monkeypatch.setattr(scheduler, "is_windows_admin", lambda: False)
 
     success, _message = scheduler.install_logon_task(tmp_path)
 
@@ -34,6 +35,7 @@ def test_install_logon_task_uses_valid_command_entry_and_cli_switch(tmp_path, mo
     create_args = calls[1][0]
     assert create_args[0] == "schtasks.exe"
     assert create_args[1] == "/Create"
+    assert create_args[create_args.index("/RL") + 1] == "LIMITED"
     action = create_args[create_args.index("/TR") + 1]
     expected_entry = Path(scheduler.__file__).resolve().parents[3] / "run.py"
     assert str(expected_entry) in action
@@ -63,3 +65,16 @@ def test_remove_logon_task_uses_real_schtasks_executable(monkeypatch):
     assert success
     assert len(calls) == 2
     assert all(call[0][0] == "schtasks.exe" for call in calls)
+
+
+def test_admin_logon_task_uses_highest_run_level(tmp_path, monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+    monkeypatch.setattr(scheduler.sys, "frozen", False, raising=False)
+    monkeypatch.setattr(scheduler, "is_windows_admin", lambda: True)
+
+    success, _message = scheduler.install_logon_task(tmp_path)
+
+    assert success
+    create_args = calls[1][0]
+    assert create_args[create_args.index("/RL") + 1] == "HIGHEST"
