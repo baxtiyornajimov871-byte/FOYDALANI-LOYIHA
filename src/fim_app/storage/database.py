@@ -829,8 +829,13 @@ class Database:
                 raise PermissionError("Zaxira vaqtida DPAPI kalit fayli özgardi; arxiv yaratiş bekor qilindi.")
             if BaselineIntegrity(snapshot_key)._load_existing_key() != key_material:
                 raise PermissionError("Zaxiradagi DPAPI kaliti asl kalit bilan mos kelmadi.")
-            if not self.verify_baseline_integrity() or not self.verify_event_integrity():
-                raise PermissionError("Zaxira tayyorlanayotgan vaqtda manba yaxlitligi özgardi.")
+            if (
+                not self.verify_baseline_integrity()
+                or not self.verify_event_integrity()
+                or not self.verify_baseline_exclusions(exclusion_patterns)
+                or ExclusionPolicy(self.exclusions_path, integrity=self.integrity).load() != exclusion_patterns
+            ):
+                raise PermissionError("Zaxira tayyorlanayotgan vaqtda manba yaxlitligi yoki istisno siyosati özgardi.")
 
             entries = {
                 "database/fim.db": snapshot_db,
