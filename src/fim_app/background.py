@@ -12,12 +12,20 @@ from pathlib import Path
 
 from fim_app.config.settings import APP_DATA_DIR, DATABASE_PATH
 from fim_app.core.monitor import FileMonitor
+from fim_app.core.hash_engine import has_reparse_component
+from fim_app.security.baseline import _restrict_acl
 from fim_app.storage.database import Database
 
 STOP_FILE = APP_DATA_DIR / "worker.stop"
 PID_FILE = APP_DATA_DIR / "worker.pid"
 WORKER_LOG = APP_DATA_DIR / "worker.log"
 _WORKER_MUTEX_HANDLE = None
+
+
+def _validate_control_path(path: Path) -> None:
+    """Worker boshqaruv fayllari link orqali boshqa manzilga yo'naltirilmasin."""
+    if has_reparse_component(path):
+        raise PermissionError(f"Worker boshqaruv yo'li symlink/reparse-point: {path}")
 
 
 def _acquire_worker_mutex() -> bool:
@@ -62,6 +70,7 @@ def _worker_mutex_is_active() -> bool:
 def _read_worker_pid() -> int | None:
     """PID faylini xavfsiz o'qiydi; noto'g'ri yoki manfiy qiymatni rad etadi."""
     try:
+        _validate_control_path(PID_FILE)
         pid = int(PID_FILE.read_text(encoding="ascii").strip())
     except (OSError, ValueError):
         return None
@@ -70,11 +79,13 @@ def _read_worker_pid() -> int | None:
 
 def _worker_logger() -> logging.Logger:
     APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    _validate_control_path(WORKER_LOG)
     logger = logging.getLogger("fim.worker")
     if not logger.handlers:
         handler = logging.FileHandler(WORKER_LOG, encoding="utf-8")
         handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s"))
         logger.addHandler(handler)
+        _restrict_acl(WORKER_LOG)
         logger.setLevel(logging.INFO)
     return logger
 
@@ -92,6 +103,7 @@ def _worker_control_lock():
     """Launcher start/stop buyruqlarini jarayonlararo lock bilan ketma-ket bajaradi."""
     APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
     lock_path = APP_DATA_DIR / "worker.control.lock"
+    _validate_control_path(lock_path)
     with lock_path.open("a+b") as lock_file:
         lock_file.seek(0, os.SEEK_END)
         if lock_file.tell() == 0:
@@ -147,6 +159,7 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
             PID_FILE.unlink(missing_ok=True)
         # Start/stop amallari bir xil lock bilan ketma-ket bajariladi:
         # stop signali Popen oldidan tasodifan o'chirib yuborilmaydi.
+        _validate_control_path(STOP_FILE)
         STOP_FILE.unlink(missing_ok=True)
         project_root = Path(__file__).resolve().parents[2]
         entry = project_root / "run.py"
@@ -169,7 +182,9 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
 def stop_background_worker() -> tuple[bool, str]:
     """Fon worker'iga xavfsiz to'xtash signalini beradi."""
     with _worker_control_lock():
+        _validate_control_path(STOP_FILE)
         STOP_FILE.write_text("stop", encoding="ascii")
+        _restrict_acl(STOP_FILE)
     return True, "Fon monitoringiga to'xtash buyrug'i yuborildi."
 
 
@@ -187,7 +202,9 @@ def run_background_worker(directory: str | Path) -> int:
         owns_worker = True
         # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
         # stop signali worker ishga tushishidan oldin yuborilgan bo'lishi mumkin.
+        _validate_control_path(PID_FILE)
         PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+        _restrict_acl(PID_FILE)
         logger = _worker_logger()
         if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
             raise PermissionError("Etalon baza mavjud emas yoki HMAC tekshiruvidan o'tmadi.")
