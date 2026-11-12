@@ -478,8 +478,15 @@ def create_tls_collector_server(
     endpoint_path: str = "/api/audit",
 ) -> ThreadingHTTPServer:
     """Create a TLS 1.2+ HTTPS receiver; caller controls server lifetime."""
-    if not endpoint_path.startswith("/") or "?" in endpoint_path or "#" in endpoint_path:
-        raise ValueError("Collector endpoint path must be an absolute URL path")
+    if (
+        not isinstance(host, str) or not host.strip()
+        or type(port) is not int or not 1 <= port <= 65535
+        or not isinstance(endpoint_path, str) or not endpoint_path.startswith("/")
+        or "?" in endpoint_path or "#" in endpoint_path
+        or any(ord(char) < 32 or ord(char) == 127 for char in endpoint_path)
+        or len(endpoint_path) > 2048
+    ):
+        raise ValueError("Collector host, port or endpoint path is invalid")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "INTEGRIXRemoteAudit/1"
@@ -511,7 +518,7 @@ def create_tls_collector_server(
             if self.headers.get_content_type() != "application/json":
                 self._reply(415, {"error": "application_json_required"})
                 return
-            if self.headers.get("Content-Encoding") not in (None, "identity"):
+            if (self.headers.get("Content-Encoding") or "identity").strip().lower() != "identity":
                 self._reply(415, {"error": "content_encoding_not_supported"})
                 return
             if self.headers.get("Transfer-Encoding") is not None:
