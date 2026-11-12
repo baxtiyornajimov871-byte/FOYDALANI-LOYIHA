@@ -127,6 +127,19 @@ Tiklaş faylning hozirgi mazmunini almaştiradi. Hozirgi mazmun ham kerak bölsa
 
 Zaxiralar Windows foydalanuvçi profilidagi **%LOCALAPPDATA%\\FIM\\backups** jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Uşbu ombor şu kompyuter va foydalanuvçi profilida joylaşadi, alohida disk yoki masofaviy zaxira örnini bosmaydi.
 
+### Ma'lumotlar bazasining himoyalangan nusxasi
+
+Boshqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **Ctrl + Shift + B** orqali alohida `.fimbackup` arxivini yaratishingiz mumkin. Arxiv tarkibiga quyidagilar kiradi:
+
+- SQLite ma'lumotlar bazasining izchil nusxasi;
+- Windows DPAPI bilan himoyalangan HMAC kaliti;
+- nazorat jurnalining alohida himoya belgisi;
+- har bir fayl xeshi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
+
+Dastur arxivni saqlashdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeshi va arxiv imzosini tekshiradi. Uni kompyuterdan alohida, ishonchli tashqi diskda saqlash tavsiya etiladi.
+
+**Muhim:** DPAPI kaliti aynan shu Windows foydalanuvchisiga bog'langan. Arxivni boshqa Windows foydalanuvchisida yoki boshqa kompyuterda ochish kafolatlanmaydi. Hozircha arxivni dastur ichidan avtomatik tiklash tugmasi yo'q. Tiklashdan oldin FIM dasturini yoping, arxivdagi fayllarni manifestda ko'rsatilgan asl manzillarga qaytaring va joriy ma'lumotlar papkasining alohida nusxasini saqlab qo'ying.
+
 ## 7. Fon kuzatuvi va avtomatik boşlaş
 
 Fon kuzatuvi dastur oynasi yopilgandan keyin ham işlaşda davom etişi mumkin.
@@ -160,6 +173,7 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Ctrl + C | Tanlangan hodisaning fayl manzilidan nusxa oliş |
 | Ctrl + Shift + C | Tanlangan hodisaning SHA-256 xeşidan nusxa oliş |
 | Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
+| Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlash |
 | Esc | Izlaş va xavf filtrini tozalaş |
 | Qator ustiga ikki marta bosiş | Hodisa tafsilotlarini oçiş |
 | Qator ustida siçqonçaning öng tugmasi | Manzil yoki xeş nusxalaş, tafsilotlarni oçiş yoki tiklaş amallarini körsatiş |
