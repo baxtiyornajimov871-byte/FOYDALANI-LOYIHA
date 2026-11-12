@@ -41,6 +41,33 @@ def _acquire_worker_mutex() -> bool:
     return True
 
 
+def _worker_mutex_is_active() -> bool:
+    """PID fayli eskirgan bo'lsa ham, haqiqiy worker mutexini tekshiradi."""
+    if os.name != "nt":
+        return False
+    ctypes.set_last_error(0)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+    kernel32.CreateMutexW.restype = ctypes.c_void_p
+    kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+    kernel32.CloseHandle.restype = ctypes.c_bool
+    handle = kernel32.CreateMutexW(None, False, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
+    if not handle:
+        raise OSError(ctypes.get_last_error(), "FIM worker mutex holatini tekshirib bo'lmadi")
+    already_exists = ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
+    kernel32.CloseHandle(handle)
+    return already_exists
+
+
+def _read_worker_pid() -> int | None:
+    """PID faylini xavfsiz o'qiydi; noto'g'ri yoki manfiy qiymatni rad etadi."""
+    try:
+        pid = int(PID_FILE.read_text(encoding="ascii").strip())
+    except (OSError, ValueError):
+        return None
+    return pid if pid > 0 else None
+
+
 def _worker_logger() -> logging.Logger:
     APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger("fim.worker")
@@ -109,13 +136,14 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
             return False, "Etalon baza HMAC tekshiruvidan o'tmadi. Fon monitoringi bloklandi."
         if not database.verify_baseline_root(directory):
             return False, "Tanlangan katalog baseline bilan mos emas. Shu katalog uchun qayta skan qiling."
+        pid = _read_worker_pid()
+        mutex_active = _worker_mutex_is_active()
+        if mutex_active:
+            suffix = f" (PID {pid})" if pid and _pid_is_running(pid) else ""
+            return False, f"Fon monitoringi allaqachon ishlayapti{suffix}."
+        # PID qayta ishlatilgan bo'lishi mumkin. Worker mutexi mavjud bo'lmasa,
+        # PIDning o'zi faol worker borligini isbotlamaydi.
         if PID_FILE.exists():
-            try:
-                pid = int(PID_FILE.read_text(encoding="ascii").strip())
-                if _pid_is_running(pid):
-                    return False, f"Fon monitoringi allaqachon ishlayapti (PID {pid})."
-            except (OSError, ValueError):
-                pass
             PID_FILE.unlink(missing_ok=True)
         # Start/stop amallari bir xil lock bilan ketma-ket bajariladi:
         # stop signali Popen oldidan tasodifan o'chirib yuborilmaydi.
