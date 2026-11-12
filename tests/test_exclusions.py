@@ -3,11 +3,14 @@ from pathlib import Path
 import pytest
 
 from fim_app.core.exclusions import ExclusionPolicy, is_path_excluded
+from fim_app.security.baseline import BaselineIntegrity
 from fim_app.core.scanner import scan_directory_detailed
 
 
 def test_exclusion_policy_validates_and_deduplicates_patterns(tmp_path: Path):
-    policy = ExclusionPolicy(tmp_path / "settings" / "exclusions.json")
+    integrity = BaselineIntegrity(tmp_path / "security.key")
+    integrity.ensure_key()
+    policy = ExclusionPolicy(tmp_path / "settings" / "exclusions.json", integrity)
     saved = policy.save(["*.tmp", "Cache/", "*.tmp", "# comment", "reports/draft.docx"])
     assert saved == ("*.tmp", "Cache/", "reports/draft.docx")
     assert policy.load() == saved
@@ -50,3 +53,15 @@ def test_scanner_skips_excluded_files_and_subdirectories(tmp_path: Path):
     assert errors == []
     assert len(result) == 1
     assert next(iter(result)).endswith("final.txt")
+
+
+def test_exclusion_policy_rejects_tampered_settings(tmp_path: Path):
+    integrity = BaselineIntegrity(tmp_path / "security.key")
+    integrity.ensure_key()
+    path = tmp_path / "exclusions.json"
+    policy = ExclusionPolicy(path, integrity)
+    policy.save(["*.tmp"])
+    data = path.read_text(encoding="utf-8").replace("*.tmp", "*.exe")
+    path.write_text(data, encoding="utf-8")
+    with pytest.raises(ValueError, match="HMAC"):
+        policy.load()
