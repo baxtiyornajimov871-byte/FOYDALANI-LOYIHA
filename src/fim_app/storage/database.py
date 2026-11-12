@@ -58,8 +58,8 @@ def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
         name = info.filename
         if (
             not name
-            or name.startswith(("/", "\\\\"))
-            or "\\\\" in name
+            or name.startswith(("/", "\\"))
+            or "\\" in name
             or any(part in {"", ".", ".."} for part in name.split("/"))
             or ":" in name
             or info.is_dir()
