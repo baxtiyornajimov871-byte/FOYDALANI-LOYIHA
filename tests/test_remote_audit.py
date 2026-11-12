@@ -163,3 +163,26 @@ def test_remote_cursor_acl_failure_removes_published_file(tmp_path, monkeypatch)
         forwarder._write_cursor(0, "GENESIS")
     assert len(calls) == 2
     assert not db.remote_audit_cursor_path.exists()
+
+
+def test_remote_audit_device_id_distinguishes_database_profiles(tmp_path, monkeypatch):
+    from fim_app.security.remote_audit import RemoteAuditForwarder
+    from fim_app.storage.database import Database
+    from fim_app.security.baseline import BaselineIntegrity
+
+    db_one = Database(tmp_path / "profile-one" / "fim.db", BaselineIntegrity(tmp_path / "profile-one" / "key"))
+    db_two = Database(tmp_path / "profile-two" / "fim.db", BaselineIntegrity(tmp_path / "profile-two" / "key"))
+    for db in (db_one, db_two):
+        db.initialize()
+        db.add_event("CREATED", str(tmp_path / "file.txt"), new_sha256="a" * 64)
+    forwarder_one = RemoteAuditForwarder(db_one, "https://collector.example/audit", "x" * 40)
+    forwarder_two = RemoteAuditForwarder(db_two, "https://collector.example/audit", "x" * 40)
+    monkeypatch.setattr(forwarder_one, "_opener", _Opener(_Response(b'{"accepted_through":1}')))
+    monkeypatch.setattr(forwarder_two, "_opener", _Opener(_Response(b'{"accepted_through":1}')))
+
+    forwarder_one.sync_once()
+    forwarder_two.sync_once()
+
+    body_one = json.loads(forwarder_one._opener.request.data)
+    body_two = json.loads(forwarder_two._opener.request.data)
+    assert body_one["device"] != body_two["device"]
