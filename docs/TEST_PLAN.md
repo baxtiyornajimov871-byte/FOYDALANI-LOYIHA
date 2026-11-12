@@ -101,6 +101,8 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 68 | F10 tugmasini bosish | Kuzatuv istisnolarini boshqarish oynasi ochiladi |
 | 69 | Davriy solishtirish vaqtida kuzatuvni to'xtatish | Davriy oqim bekor qilinadi va yangi solishtirish boshlanmaydi |
 | 70 | Boshlang'ich, davriy va navbat tiklash solishtirishlarini bir vaqtda chaqirish | Bir vaqtda faqat bitta to'liq solishtirish bajariladi |
+| 71 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
+| 72 | Istisno manzili kuzatuv jildi ichidan tashqariga ko'chirilishi | Tashqariga ko'chirish hodisasi yo'qolmaydi; kuzatuv ichiga kirgan istisno bo'lmagan fayl CREATED sifatida qayd etiladi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
