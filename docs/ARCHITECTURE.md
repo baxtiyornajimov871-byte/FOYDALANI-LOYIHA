@@ -56,6 +56,8 @@
 - Jurnal boşining tayanç imzosi ma'lumotlar bazasi içida saqlanadi. Ma'lumotlar bazasi va tayanç imzo metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil tayanç imzo bölmagani uçun eski nusxaga qaytariş töliq aniqlanişi kafolatlanmaydi.
 - Windows vazifalar rejalaştirgiçidagi vazifa foydalanuvçi tizimga kirganda fon jarayonini işga tuşiradi; fon jarayoni Windows xizmati emas.
 - Grafik boshqaruv oynasi `Local\\FOYDALANISH_LOYIHA_FIM_GUI` nomli Windows mutex bilan bitta nusxaga cheklanadi. Ikkinchi GUI nusxasi ma'lumotlar bazasiga parallel yozish yoki tiklash vaqtida raqobat qilish o'rniga ogohlantirish bilan yopiladi. Fon workerining alohida mutex'i saqlanadi.
+- Fon workerini ishga tushirish va to'liq zaxira tiklash bir xil jarayonlararo `worker.control.lock` qulfidan foydalanadi. Worker mutexni olmaguncha qulfni bo'shatmaydi; tiklash ham qulfni butun operatsiya davomida ushlab, worker holatini qayta tekshiradi. Bu tekshiruvdan keyingi worker-start poygasini yopadi.
+- Fon workerining tartibli yakunida PID/stop fayllari tozalanib, Windows mutex `ReleaseMutex` va `CloseHandle` bilan aniq bo'shatiladi.
 - Faylni o'zgartirgan tashqi jarayon oddiy Watchdog hodisasidan aniqlanmaydi. Ixtiyoriy `WindowsAuditProcessResolver` Security Event 4663 yozuvlarini `wevtutil` orqali o'qiydi va faqat yaqindagi aniq yo'l mosligi hamda yozish/o'chirish AccessMask'i topilganda PID va jarayon nomini qo'shadi. Audit File System siyosati va kuzatiladigan papka SACL'i administrator tomonidan sozlanmagan bo'lsa, natija `aniqlanmadi`; dastur siyosat yoki SACL'ni avtomatik o'zgartirmaydi.
 
 
