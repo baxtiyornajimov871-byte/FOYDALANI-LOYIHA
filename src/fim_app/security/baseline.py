@@ -82,6 +82,27 @@ def _restrict_acl(path: Path) -> None:
     )
 
 
+def _restrict_directory_acl(path: Path) -> None:
+    """Kalit katalogini faqat joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
+    if os.name != "nt":
+        return
+    user = os.environ.get("USERNAME")
+    domain = os.environ.get("USERDOMAIN")
+    if not user:
+        raise OSError("Windows foydalanuvchisi aniqlanmadi; kalit katalogi ACL'i o'rnatilmadi")
+    if has_reparse_component(path):
+        raise PermissionError(f"Kalit katalogi reparse-point bo'lishi mumkin emas: {path}")
+    username = f"{domain}\\\\{user}" if domain else user
+    subprocess.run(
+        [
+            "icacls", str(path), "/inheritance:r",
+            "/remove:g", "*S-1-1-0", "*S-1-5-11", "*S-1-5-32-545",
+            "/grant:r", f"{username}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)",
+        ],
+        check=True, capture_output=True, text=True,
+    )
+
+
 class BaselineIntegrity:
     """HMAC kalitini Windows'da DPAPI (current user) bilan shifrlab saqlaydi."""
     def __init__(self, key_path: str | Path | None = None) -> None:
@@ -100,6 +121,7 @@ class BaselineIntegrity:
     def _create_key(self) -> bytes:
         """Kalitni faqat bir marta yaratadi; ACL xatosida himoyasiz faylni qoldirmaydi."""
         self.key_path.parent.mkdir(parents=True, exist_ok=True)
+        _restrict_directory_acl(self.key_path.parent)
         if has_reparse_component(self.key_path):
             raise PermissionError(f"HMAC kalit yo'li reparse-point bo'lishi mumkin emas: {self.key_path}")
         key = secrets.token_bytes(32)
