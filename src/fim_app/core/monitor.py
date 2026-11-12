@@ -271,7 +271,7 @@ class FileMonitor:
         semaphore.release()
 
     def _reconcile_startup_state(self) -> None:
-        """Bir vaqtda faqat bitta to'liq solishtirish bajarilishiga ruxsat beradi."""
+        """Bir vaqtda faqat bitta töliq soliştiriş bajarilishiga ruxsat beradi."""
         if not self._reconcile_lock.acquire(blocking=False):
             return
         try:
@@ -280,7 +280,7 @@ class FileMonitor:
             self._reconcile_lock.release()
 
     def _periodic_reconciliation(self) -> None:
-        """Watchdog o'tkazib yuborgan hodisalarni davriy to'liq solishtirish bilan qoplaydi."""
+        """Watchdog ötkazib yuborgan hodisalarni davriy töliq soliştiriş bilan qoplaydi."""
         while not self._reconcile_cancel.wait(self.reconcile_interval_seconds):
             with self._lock:
                 if self._closed:
@@ -337,7 +337,7 @@ class FileMonitor:
 
     def _recover_after_overflow(self) -> None:
         # Har bir qayta solishtirishdan oldin navbatning bo'shashini kutamiz.
-        # Katta kataloglarda bir necha sikl kerak bo'lishi mumkin.
+        # Katta kataloglarda bir necha sikl kerak bölişi mumkin.
         while not self._reconcile_cancel.is_set():
             while not self._reconcile_cancel.is_set():
                 with self._lock:
@@ -516,7 +516,7 @@ class FileMonitor:
             self._halt_for_integrity_error(resolved)
             return
         old = old or (baseline["sha256"] if baseline else None)
-        # Muhim: o'chirilgan faylning baseline yozuvi saqlanadi.
+        # Muhim: öçirilgan faylning baseline yozuvi saqlanadi.
         # Aks holda o'chirish hodisasi keyingi tekshiruvlardan yashirinib qoladi.
         self._record("DELETED", resolved, None, old)
 
@@ -551,7 +551,7 @@ class FileMonitor:
         source_inside = self._path_is_within_root(src_path) and not self._is_excluded_path(src_path, is_directory=True)
         destination_inside = self._path_is_within_root(dst_root) and not self._is_excluded_path(dst_root, is_directory=True)
 
-        # Tashqi katalog root ichiga ko'chirilsa, OS faqat directory move hodisasini
+        # Tashqi katalog root ichiga köçirilsa, OS faqat directory move hodisasini
         # yuborishi mumkin. Yangi subtree'ni skan qilib, har bir faylni navbatga qo'shamiz.
         if not source_inside and destination_inside:
             if not self._trusted(str(dst_root)):
@@ -727,7 +727,7 @@ class FileMonitor:
                         f"{signal.unique_paths} ta alohida manzil aniqlandi. "
                         f"Vaqt oralig'i: {signal.window_seconds:g} soniya. "
                         f"Kengaytmalar: {extension_text}. "
-                        "Bu tölov dasturi alomati bo'lishi mumkin; avtomatik bloklash bajarilmadi. "
+                        "Bu tölov dasturi alomati bölişi mumkin; avtomatik bloklash bajarilmadi. "
                         "Tarmoqdan uzish va muhim ma'lumotlarni tekshirishni körib çiqing."
                     ),
                 )
