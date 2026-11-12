@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import sqlite3
+import stat
 import struct
 import subprocess
 import tempfile
@@ -42,6 +43,45 @@ _BACKUP_SALT_SIZE = 16
 _BACKUP_NONCE_SIZE = 12
 _BACKUP_TAG_SIZE = 16
 _BACKUP_MAX_KEY_BLOB = 64 * 1024
+_BACKUP_MAX_TOTAL_UNCOMPRESSED = 8 * 1024 * 1024 * 1024 + 3 * 1024 * 1024
+_BACKUP_MAX_COMPRESSION_RATIO = 1000
+
+
+def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
+    """ZIP ichidagi yo'llar, fayl turlari va ochiladigan hajmni tekshiradi."""
+    infos = archive.infolist()
+    names = [info.filename for info in infos]
+    if len(names) != len(set(names)):
+        raise ValueError("Zaxira ZIP arxivida takroriy fayl nomlari mavjud.")
+    total_size = 0
+    for info in infos:
+        name = info.filename
+        if (
+            not name
+            or name.startswith(("/", "\\\\"))
+            or "\\\\" in name
+            or any(part in {"", ".", ".."} for part in name.split("/"))
+            or ":" in name
+            or info.is_dir()
+        ):
+            raise ValueError(f"Zaxira ZIP arxivida xavfsiz bo'lmagan fayl yo'li mavjud: {name!r}")
+        mode = (info.external_attr >> 16) & 0xFFFF
+        file_type = stat.S_IFMT(mode)
+        if file_type not in (0, stat.S_IFREG):
+            raise ValueError(f"Zaxira ZIP arxivida oddiy fayl bo'lmagan obyekt mavjud: {name!r}")
+        if info.flag_bits & 0x1:
+            raise ValueError("Ichki ZIP shifrlashi qo'llab-quvvatlanmaydi.")
+        if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            raise ValueError(f"Zaxira ZIP arxivida qo'llab-quvvatlanmaydigan siqish turi bor: {name!r}")
+        if info.file_size < 0 or info.compress_size < 0:
+            raise ValueError("Zaxira ZIP arxivida noto'g'ri fayl hajmi mavjud.")
+        total_size += info.file_size
+        if total_size > _BACKUP_MAX_TOTAL_UNCOMPRESSED:
+            raise ValueError("Zaxira ZIP arxivining jami ochiladigan hajmi 8 GiB chegarasidan katta.")
+        if info.file_size:
+            if info.compress_size == 0 or info.file_size / info.compress_size > _BACKUP_MAX_COMPRESSION_RATIO:
+                raise ValueError(f"Zaxira ZIP arxivida haddan tashqari siqilgan fayl aniqlandi: {name!r}")
+
 
 
 def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
@@ -954,8 +994,9 @@ class Database:
             archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
 
             with zipfile.ZipFile(archive_to_read, "r") as archive:
+                _validate_backup_zip_members(archive)
                 names = archive.namelist()
-                if len(names) != len(set(names)) or set(names) not in (legacy_entries, current_entries):
+                if set(names) not in (legacy_entries, current_entries):
                     raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilişga mos emas.")
                 manifest_info = archive.getinfo("manifest.json")
                 key_info = archive.getinfo("security/security.key.dpapi")
