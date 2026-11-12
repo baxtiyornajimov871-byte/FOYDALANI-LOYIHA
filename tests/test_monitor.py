@@ -257,3 +257,25 @@ def test_delete_outside_root_is_ignored(tmp_path: Path) -> None:
     monitor._deleted(str(outside))
     assert database.get_events(10) == []
     monitor.stop()
+
+
+def test_process_logs_security_event_for_symlink_without_hashing(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    external = tmp_path / "external.txt"
+    external.write_text("secret", encoding="utf-8")
+    link = watched / "link.txt"
+    try:
+        link.symlink_to(external)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are not available on this platform")
+    recorded = []
+    monitor = FileMonitor(watched, callback=recorded.append)
+
+    def forbidden_hash(_path):
+        raise AssertionError("Symlink target must never be hashed")
+
+    monkeypatch.setattr("fim_app.core.monitor.calculate_sha256", forbidden_hash)
+    monitor._process("CREATED", str(link))
+    assert any(item["event_type"] == "SECURITY_ERROR" for item in recorded)
+    monitor.stop()
