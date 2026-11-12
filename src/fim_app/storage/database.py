@@ -232,6 +232,7 @@ class Database:
                 rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
                 previous = "GENESIS"
                 saw_signed_event = False
+                signatures: list[tuple[dict[str, Any], str]] = []
                 for raw in rows:
                     row = dict(raw)
                     signature = row.get("event_hmac")
@@ -241,11 +242,10 @@ class Database:
                         continue  # Faqat yangi zanjirdan oldingi eski yozuvlar imzosiz bo'lishi mumkin.
                     if row.get("previous_hmac") != previous:
                         return False
-                    if not self.integrity.verify_payload(self._event_payload(row), str(signature)):
-                        return False
+                    signatures.append((self._event_payload(row), str(signature)))
                     previous = str(signature)
                     saw_signed_event = True
-                return True
+                return self.integrity.verify_payloads(signatures)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
