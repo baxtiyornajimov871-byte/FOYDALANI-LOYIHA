@@ -425,3 +425,37 @@ def test_monitor_event_deduplication_cache_has_a_hard_limit(tmp_path: Path) -> N
         monitor._record("DELETED", str(tmp_path / f"removed-{index}.txt"), None)
     assert len(monitor._recent_events) <= 2048
     monitor.stop()
+
+
+def test_monitor_ignores_excluded_paths_for_queue_and_deletion(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    ignored = watched / "ignored"
+    ignored.mkdir(parents=True)
+    temp_file = watched / "scratch.tmp"
+    temp_file.write_text("temporary", encoding="utf-8")
+    ignored_file = ignored / "secret.txt"
+    ignored_file.write_text("ignored", encoding="utf-8")
+    reported = []
+    monitor = FileMonitor(
+        watched, callback=reported.append,
+        exclude_patterns=("*.tmp", "ignored/"),
+    )
+    monitor._queue("CREATED", str(temp_file), delay=60)
+    monitor._queue("CREATED", str(ignored_file), delay=60)
+    monitor._deleted(str(temp_file))
+    monitor._deleted(str(ignored_file))
+    assert monitor._timers == {}
+    assert reported == []
+    monitor.stop()
+
+
+def test_monitor_records_ransomware_like_burst_as_critical_event(tmp_path: Path) -> None:
+    reported = []
+    monitor = FileMonitor(tmp_path, callback=reported.append)
+    monitor._threat_detector.minimum_events = 5
+    monitor._threat_detector.minimum_unique_paths = 5
+    for index in range(5):
+        monitor._record("MODIFIED", str(tmp_path / f"document-{index}.txt"), "a" * 64, "b" * 64)
+    assert reported[-1]["event_type"] == "RANSOMWARE_SUSPECTED"
+    assert "5 ta fayl hodisasi" in (reported[-1]["details"] or "")
+    monitor.stop()
