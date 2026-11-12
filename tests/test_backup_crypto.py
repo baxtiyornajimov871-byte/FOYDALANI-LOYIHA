@@ -94,3 +94,15 @@ def test_backup_zip_rejects_path_traversal(tmp_path):
     with zipfile.ZipFile(archive_path, "r") as archive:
         with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
             _validate_backup_zip_members(archive)
+
+
+
+def test_backup_zip_rejects_duplicate_member_names(tmp_path):
+    archive_path = tmp_path / "duplicate.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("database/fim.db", b"first")
+        archive.writestr("database/fim.db", b"second")
+
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        with pytest.raises(ValueError, match="takroriy fayl nomlari"):
+            _validate_backup_zip_members(archive)
