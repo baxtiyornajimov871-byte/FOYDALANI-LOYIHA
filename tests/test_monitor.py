@@ -62,7 +62,7 @@ def test_monitor_requires_same_root_as_signed_baseline(tmp_path: Path) -> None:
     database.initialize()
     database.replace_baseline([], root=watched)
     wrong_monitor = FileMonitor(other, database)
-    with pytest.raises(PermissionError, match="boshqa katalog"):
+    with pytest.raises(PermissionError, match="boşqa jild"):
         wrong_monitor.start()
     right_monitor = FileMonitor(watched, database)
     right_monitor.start()
@@ -378,3 +378,39 @@ def test_monitor_audit_records_observer_context(tmp_path: Path) -> None:
     assert "foydalanuvchi=" in details
     assert "kompyuter=" in details
     assert "PID=" in details
+
+
+
+def test_monitor_refuses_untrusted_event_journal_on_startup(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    database.add_event("CREATED", "original.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+    monitor = FileMonitor(watched, database)
+    with pytest.raises(PermissionError, match="Nazorat jurnali"):
+        monitor.start()
+
+
+def test_monitor_stops_and_reports_when_journal_is_tampered_at_runtime(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    event_id = database.add_event("CREATED", "original.txt")
+    reported = []
+    monitor = FileMonitor(watched, database, callback=reported.append)
+    monitor.start()
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=?", (event_id,))
+    monitor._record("CREATED", str(watched / "new.txt"), "a" * 64)
+    assert monitor._closed
+    assert reported
+    assert reported[-1]["event_type"] == "JOURNAL_INTEGRITY_ERROR"
+    monitor.stop()
