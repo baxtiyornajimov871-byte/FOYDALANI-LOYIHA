@@ -203,10 +203,12 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
     try:
         with key_file.open("xb") as key_stream:
             key_file_created = True
+            # Fayl bo'sh turganida ACL'ni cheklaymiz; DPAPI kalit bloki
+            # himoyalanmagan standart meros ruxsatlari ostida yozilmasin.
+            _restrict_acl(key_file)
             key_stream.write(key_blob)
             key_stream.flush()
             os.fsync(key_stream.fileno())
-        _restrict_acl(key_file)
         key_material = BaselineIntegrity(key_file)._load_existing_key()
         decryptor = Cipher(
             algorithms.AES(_derive_backup_key(key_material, salt)),
