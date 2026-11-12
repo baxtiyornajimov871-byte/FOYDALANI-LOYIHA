@@ -134,7 +134,7 @@ class BaselineIntegrity:
 
     def sign_value(self, records: Iterable[Mapping[str, Any]], context: Mapping[str, Any] | None = None) -> str:
         # Context (masalan, kuzatiladigan root katalog) ham baseline imzosiga kiradi.
-        payload = {"records": json.loads(self._canonical(records)), "context": dict(context or {})}
+        payload = {"records": json.loads(self._canonical_full(records)), "context": dict(context or {})}
         return hmac.new(self._load_existing_key(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
 
     def verify_value(self, records: Iterable[Mapping[str, Any]], signature: str,
@@ -143,15 +143,28 @@ class BaselineIntegrity:
             key = self._load_existing_key()
         except (OSError, ValueError, subprocess.SubprocessError):
             return False
-        payload = {"records": json.loads(self._canonical(records)), "context": dict(context or {})}
+        payload = {"records": json.loads(self._canonical_full(records)), "context": dict(context or {})}
         actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
         if hmac.compare_digest(signature, actual):
             return True
-        # Old baseline format compatibility: legacy signatures covered records only.
+        # Old baseline format compatibility: legacy signatures covered only path + SHA-256.
         if context is None:
             legacy = hmac.new(key, self._canonical(records), hashlib.sha256).hexdigest()
             return hmac.compare_digest(signature, legacy)
         return False
+
+    @staticmethod
+    def _canonical_full(records: Iterable[Mapping[str, Any]]) -> bytes:
+        normalized = []
+        for item in records:
+            row = {"path": str(item["path"]), "sha256": str(item["sha256"])}
+            for key in ("size", "mtime_ns", "updated_at"):
+                if key in item:
+                    row[key] = item[key]
+            normalized.append(row)
+        normalized.sort(key=lambda x: x["path"].casefold())
+        return json.dumps(normalized, ensure_ascii=False, sort_keys=True,
+                          separators=(",", ":"), default=str).encode("utf-8")
 
     @staticmethod
     def _canonical(records: Iterable[Mapping[str, Any]]) -> bytes:
