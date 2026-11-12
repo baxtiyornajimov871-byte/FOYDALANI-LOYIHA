@@ -26,7 +26,7 @@
     def _validate_control_path(path: Path) -> None:
         """Worker boshqaruv fayllari link orqali boshqa manzilga yo'naltirilmasin."""
         if has_reparse_component(path):
-            raise PermissionError(f"Worker boshqaruv yo'li symlink/reparse-point: {path}")
+            raise PermissionError(f"Fon jarayonini boshqarish yo'lida ramziy havola yoki maxsus yo'naltirish mavjud: {path}")
 
 
     def _acquire_worker_mutex() -> bool:
@@ -122,7 +122,7 @@
                     except OSError:
                         time.sleep(0.05)
                 if not acquired:
-                    raise TimeoutError("Worker boshqaruv lock'ini 10 soniyada olib bo'lmadi")
+                    raise TimeoutError("Fon jarayonini boshqarish qulfini 10 soniyada olib bo'lmadi")
                 try:
                     yield
                 finally:
@@ -140,22 +140,22 @@
     def start_background_worker(directory: str | Path) -> tuple[bool, str]:
     """Fon worker'ini mustaqil jarayonda ishga tushiradi."""
     if os.name != "nt":
-        return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
+        return False, "Fon rejimi hozircha faqat Windows tizimida ishlaydi."
     try:
         with _worker_control_lock():
             _validate_control_path(DATABASE_PATH)
             if not DATABASE_PATH.is_file():
-                return False, "Etalon baza topilmadi. Avval dasturda boshlang'ich skanerlashni bajaring."
+                return False, "Etalon bazasi topilmadi. Avval dasturda etalon yarating."
             database = Database(DATABASE_PATH)
             if not database.verify_baseline_integrity():
-                return False, "Etalon baza HMAC tekshiruvidan o'tmadi. Fon monitoringi bloklandi."
+                return False, "Etalon bazasining HMAC imzosi tekshiruvdan o'tmadi. Xavfsizlik sababli fon kuzatuvi to'xtatildi."
             if not database.verify_baseline_root(directory):
-                return False, "Tanlangan katalog baseline bilan mos emas. Shu katalog uchun qayta skan qiling."
+                return False, "Tanlangan jild etalon yaratilgan jildga mos emas. To'g'ri jildni tanlang."
             pid = _read_worker_pid()
             mutex_active = _worker_mutex_is_active()
             if mutex_active:
                 suffix = f" (PID {pid})" if pid and _pid_is_running(pid) else ""
-                return False, f"Fon monitoringi allaqachon ishlayapti{suffix}."
+                return False, f"Fon kuzatuvi allaqachon ishlayapti{suffix}."
             # PID qayta ishlatilgan bo'lishi mumkin; haqiqiy worker mutex bilan aniqlanadi.
             _validate_control_path(PID_FILE)
             PID_FILE.unlink(missing_ok=True)
@@ -174,23 +174,23 @@
             process = subprocess.Popen(
                 command, cwd=str(project_root), creationflags=flags, close_fds=True
             )
-            return True, f"Fon monitoringi ishga tushirildi (PID {process.pid})."
+            return True, f"Fon kuzatuvi ishga tushirildi (jarayon raqami {process.pid})."
     except Exception as exc:
-        return False, f"Fon monitoringini ishga tushirib bo'lmadi: {exc}"
+        return False, f"Fon kuzatuvini ishga tushirib bo'lmadi: {exc}"
 
 
 def stop_background_worker() -> tuple[bool, str]:
     """Fon worker'iga xavfsiz to'xtash signalini beradi."""
     if os.name != "nt":
-        return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
+        return False, "Fon rejimi hozircha faqat Windows tizimida ishlaydi."
     try:
         with _worker_control_lock():
             _validate_control_path(STOP_FILE)
             STOP_FILE.write_text("stop", encoding="ascii")
             _restrict_acl(STOP_FILE)
-        return True, "Fon monitoringiga to'xtash buyrug'i yuborildi."
+        return True, "Fon kuzatuviga xavfsiz to'xtash buyrug'i yuborildi."
     except Exception as exc:
-        return False, f"Fon monitoringini to'xtatib bo'lmadi: {exc}"
+        return False, f"Fon kuzatuvini to'xtatib bo'lmadi: {exc}"
 
 
 def run_background_worker(directory: str | Path) -> int:
@@ -202,7 +202,7 @@ def run_background_worker(directory: str | Path) -> int:
     try:
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
         if not _acquire_worker_mutex():
-            logger.info("Ikkinchi worker ishga tushishi bloklandi; faol worker mavjud.")
+            logger.info("Ikkinchi fon jarayonining ishga tushishi to'xtatildi; boshqa jarayon allaqachon faol.")
             return 0
         owns_worker = True
         # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
@@ -212,22 +212,22 @@ def run_background_worker(directory: str | Path) -> int:
         _restrict_acl(PID_FILE)
         logger = _worker_logger()
         if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
-            raise PermissionError("Etalon baza mavjud emas yoki HMAC tekshiruvidan o'tmadi.")
+            raise PermissionError("Etalon bazasi mavjud emas yoki HMAC imzosi tekshiruvdan o'tmadi.")
         if not database.verify_baseline_root(directory):
-            raise PermissionError("Fon worker katalogi baseline bilan mos emas.")
-        logger.info("Fon monitoringi ishga tushmoqda: %s", directory)
+            raise PermissionError("Fon jarayoni uchun tanlangan jild etalon bilan mos emas.")
+        logger.info("Fon kuzatuvi ishga tushmoqda: %s", directory)
         monitor.start()
         while True:
             _validate_control_path(STOP_FILE)
             if STOP_FILE.exists():
                 break
             time.sleep(0.5)
-        logger.info("Fon monitoringi foydalanuvchi buyrug'i bilan to'xtadi.")
+        logger.info("Fon kuzatuvi foydalanuvchi buyrug'i bilan to'xtatildi.")
         return 0
     except Exception as exc:
-        logger.exception("Fon worker xatosi: %s", exc)
+        logger.exception("Fon jarayonida xatolik yuz berdi: %s", exc)
         try:
-            database.add_event("ERROR", str(directory), details=f"Fon worker xatosi: {exc}")
+            database.add_event("ERROR", str(directory), details=f"Fon jarayonida xatolik yuz berdi: {exc}")
         except Exception:
             pass
         return 1
