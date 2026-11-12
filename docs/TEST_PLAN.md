@@ -215,3 +215,8 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 134 | HMAC kalit ota katalogini symlink yoki junctionga almashtirish | Kalit yaratish rad etiladi; boshqa katalogga fayl yozilmaydi |
 | 135 | Windows ACL'da Everyone, Authenticated Users va BUILTIN Users grant ACE'lari mavjud bo'lishi | ACL yangilanishida ushbu keng guruhlarning grant ACE'lari olib tashlanadi; joriy foydalanuvchi va SYSTEM qoladi |
 | 136 | Security 4663 ObjectName NT device manzili ko'rinishida kelishi | QueryDosDeviceW orqali drive harfi aniqlanadi; aniq yo'l mosligi saqlanadi |
+
+| 137 | QueryDosDeviceW API mavjud bo'lmasligi yoki drive xaritasi olinmasligi | Monitor xatoga uchramaydi; NT yo'l moslashtirilmaydi va jarayon noto'g'ri bog'lanmaydi |
+| 138 | SQLite yon fayllari (-wal, -shm yoki -journal) symlink/junctionga almashtirilishi | SQLite ulanishidan oldin himoyalangan yo'l rad etiladi; tashqi faylga murojaat qilinmaydi |
+| 139 | HMAC kalit, exclusions, event guard yoki eski baseline signature fayli reparse-point bo'lishi | Saqlashga ulanish fail-closed to'xtaydi; maxsus yo'naltirilgan manzilga yozilmaydi |
+| 140 | Windows ACL qattiqlashtirishda icacls xato qaytarishi | Ma'lumotlar bazasi ulanishi xavfsiz tomonga og'ib to'xtaydi; eski keng ACL bilan ish davom ettirilmaydi |
