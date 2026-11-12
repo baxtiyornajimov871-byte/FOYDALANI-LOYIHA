@@ -469,3 +469,30 @@ def test_collector_http_server_bounds_concurrent_request_workers():
         server._request_slots.release()
         client.close()
         server.server_close()
+
+
+def test_collector_fails_closed_when_unix_directory_permissions_cannot_be_restricted(tmp_path, monkeypatch):
+    import fim_app.security.remote_audit_collector as module
+
+    def fail_chmod(_path, _mode):
+        raise OSError("chmod denied")
+
+    monkeypatch.setattr(module.os, "chmod", fail_chmod)
+    with pytest.raises(PermissionError, match="directory permissions"):
+        RemoteAuditCollector(tmp_path / "collector" / "remote.db", TOKEN)
+
+
+def test_collector_fails_closed_when_unix_database_permissions_cannot_be_restricted(tmp_path, monkeypatch):
+    import fim_app.security.remote_audit_collector as module
+
+    database_path = tmp_path / "collector" / "remote.db"
+    real_chmod = os.chmod
+
+    def fail_database_chmod(path, mode):
+        if Path(path) == database_path:
+            raise OSError("database chmod denied")
+        return real_chmod(path, mode)
+
+    monkeypatch.setattr(module.os, "chmod", fail_database_chmod)
+    with pytest.raises(PermissionError, match="database permissions"):
+        RemoteAuditCollector(database_path, TOKEN)
