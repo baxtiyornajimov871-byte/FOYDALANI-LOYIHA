@@ -448,13 +448,79 @@ class FIMDashboard:
         if not selection:
             return
         values = self.table.item(selection[0], "values")
-        if not values or values[1] == "HODISA TOPILMADI":
+        if not values or values[2] == "HODISA TOPILMADI":
             return
-        labels = ("Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "SHA-256")
+        labels = ("Hodisa ID", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "SHA-256")
         details = "\n\n".join(
             f"{label}:\n{value}" for label, value in zip(labels, values)
         )
         messagebox.showinfo("Hodisa tafsilotlari", details, parent=self.root)
+
+    def _restore_selected_event(self) -> None:
+        selection = self.table.selection()
+        if not selection:
+            messagebox.showinfo("Hodisa tanlanmagan", "Tiklash uchun audit jadvalidan hodisani tanlang.")
+            return
+        values = self.table.item(selection[0], "values")
+        if not values:
+            return
+        try:
+            event_id = int(values[0])
+        except (TypeError, ValueError):
+            return
+        event = self._event_rows.get(event_id)
+        if not event:
+            messagebox.showwarning("Hodisa topilmadi", "Jadvalni yangilang va hodisani qayta tanlang.")
+            return
+        event_type = str(event.get("event_type") or "")
+        if event_type not in {"MODIFIED", "DELETED", "MOVED"}:
+            messagebox.showwarning(
+                "Tiklash mumkin emas",
+                "Faqat o'zgartirilgan, o'chirilgan yoki ko'chirilgan faylni tiklash mumkin."
+            )
+            return
+        path = str(event.get("path") or "")
+        old_digest = str(event.get("old_sha256") or "")
+        folder = self.folder.get().strip()
+        if not path or not old_digest or not folder:
+            messagebox.showwarning("Baseline ma'lumoti yetarli emas", "Oldingi xesh yoki kuzatiladigan katalog aniqlanmadi.")
+            return
+        if not self.database.verify_baseline_root(folder):
+            messagebox.showwarning("Katalog mos emas", "Tanlangan katalog ushbu baseline bilan mos emas.")
+            return
+        if not self.backup_store.has_snapshot(old_digest):
+            messagebox.showerror("Zaxira nusxasi topilmadi", "Baseline uchun tekshirilgan zaxira nusxasi mavjud emas.")
+            return
+        confirmed = messagebox.askyesno(
+            "Faylni tiklashni tasdiqlang",
+            f"Quyidagi fayl baseline'dagi oldingi holatiga qaytariladi:\n\n{path}\n\n"
+            "Hozirgi mazmun zaxira nusxasi bilan almashtiriladi. Davom etasizmi?",
+            parent=self.root,
+        )
+        if not confirmed:
+            return
+        try:
+            restored = self.backup_store.restore_file(path, old_digest, folder)
+            try:
+                self.database.add_event(
+                    "RESTORED", path,
+                    old_sha256=str(event.get("new_sha256") or "") or None,
+                    new_sha256=old_digest,
+                    details=f"Foydalanuvchi tasdig'i bilan baseline nusxasi tiklandi; manba hodisa ID={event_id}",
+                )
+            except Exception as audit_error:
+                messagebox.showwarning(
+                    "Tiklandi, ammo audit yozuvi xato berdi",
+                    f"Fayl tiklandi: {restored}\nAudit jurnaliga yozishda xato: {audit_error}",
+                    parent=self.root,
+                )
+                self._refresh_events()
+                return
+            self._refresh_events()
+            self._update_metrics()
+            messagebox.showinfo("Tiklash yakunlandi", f"Fayl baseline holatiga qaytarildi:\n{restored}", parent=self.root)
+        except Exception as exc:
+            self._show_error(f"Faylni tiklab bo'lmadi: {exc}")
 
     def _update_metrics(self) -> None:
         valid = self.database.verify_baseline_integrity()
