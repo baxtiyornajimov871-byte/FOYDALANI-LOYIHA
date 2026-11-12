@@ -273,6 +273,7 @@ def test_incomplete_rollback_preserves_all_snapshots_for_manual_recovery(tmp_pat
     import fim_app.storage.database as database_module
 
     database = _database(tmp_path)
+    ExclusionPolicy(database.exclusions_path, integrity=database.integrity).save(())
     database.add_event("CREATED", r"C:\\FIM-test\\before.txt")
     archive = database.export_secure_backup(tmp_path / "rollback-failure.fimbackup")
     database.add_event("MODIFIED", r"C:\\FIM-test\\after.txt")
