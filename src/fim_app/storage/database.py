@@ -168,6 +168,7 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
 
     # DPAPI bloki faqat shu Windows foydalanuvchisi tomonidan ochilishi mumkin.
     key_file = destination.with_name(destination.name + ".key.dpapi")
+    temporary_plaintext: Path | None = None
     try:
         with key_file.open("xb") as key_stream:
             key_stream.write(key_blob)
@@ -181,33 +182,53 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
         ).decryptor()
         decryptor.authenticate_additional_data(header)
         _restrict_acl(destination.parent)
-        with source.open("rb") as input_stream, destination.open("xb") as output_stream:
-            input_stream.seek(ciphertext_start)
-            remaining = ciphertext_size
-            while remaining:
-                chunk = input_stream.read(min(1024 * 1024, remaining))
-                if not chunk:
-                    raise ValueError("AES-GCM shifrlangan ma'lumotlar kutilmaganda tugadi.")
-                remaining -= len(chunk)
-                plain = decryptor.update(chunk)
-                if plain:
-                    output_stream.write(plain)
-            final = decryptor.finalize()
-            if final:
-                output_stream.write(final)
-            output_stream.flush()
-            os.fsync(output_stream.fileno())
-        _restrict_acl(destination)
-        if not zipfile.is_zipfile(destination):
-            raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
-        return destination
+
+        # Autentifikatsiya finalize() bilan tasdiqlanmaguncha ochilgan ZIP
+        # yakuniy nomda ko'rinmasin. Jarayon majburan to'xtasa, faqat ACL bilan
+        # himoyalangan vaqtinchalik fayl qoladi va keyingi ishga tushishda uni
+        # yakuniy zaxira deb adashtirib bo'lmaydi.
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{destination.name}.", suffix=".decrypting", dir=destination.parent
+        )
+        temporary_plaintext = Path(temporary_name)
+        try:
+            _restrict_acl(temporary_plaintext)
+            with source.open("rb") as input_stream, os.fdopen(fd, "wb") as output_stream:
+                input_stream.seek(ciphertext_start)
+                remaining = ciphertext_size
+                while remaining:
+                    chunk = input_stream.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        raise ValueError("AES-GCM shifrlangan ma'lumotlar kutilmaganda tugadi.")
+                    remaining -= len(chunk)
+                    plain = decryptor.update(chunk)
+                    if plain:
+                        output_stream.write(plain)
+                final = decryptor.finalize()
+                if final:
+                    output_stream.write(final)
+                output_stream.flush()
+                os.fsync(output_stream.fileno())
+            if not zipfile.is_zipfile(temporary_plaintext):
+                raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
+            _restrict_acl(temporary_plaintext)
+            os.replace(temporary_plaintext, destination)
+            temporary_plaintext = None
+            _restrict_acl(destination)
+            return destination
+        except Exception:
+            # mkstemp FDsi fdopen orqali yopilgan; ochilishdan oldin xato bo'lsa
+            # descriptorni ham yopishga harakat qilamiz.
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            raise
     except InvalidTag as exc:
-        destination.unlink(missing_ok=True)
         raise PermissionError("AES-GCM autentifikatsiyasi tasdiqlanmadi; arxiv o'zgartirilgan yoki kalit mos emas.") from exc
-    except Exception:
-        destination.unlink(missing_ok=True)
-        raise
     finally:
+        if temporary_plaintext is not None:
+            temporary_plaintext.unlink(missing_ok=True)
         key_file.unlink(missing_ok=True)
 
 
