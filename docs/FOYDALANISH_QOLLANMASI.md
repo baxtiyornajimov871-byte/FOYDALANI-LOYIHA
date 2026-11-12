@@ -190,15 +190,17 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Ctrl + A | Izlaş maydoni fokusda bölsa, barça matnni tanlaş |
 | Ctrl + E | Jadval hisobotini saqlaş |
 | Ctrl + R | Tanlangan hodisadagi faylni tiklaşni boşlaş |
-| Ctrl + C | Hodisalar jadvali fokusda bo'lganda tanlangan fayl manzilidan nusxa oliş |
-| Ctrl + Shift + C | Hodisalar jadvali fokusda bo'lganda SHA-256 xeşidan nusxa oliş |
+| Ctrl + C | Hodisalar jadvali fokusda bölganda tanlangan fayl manzilidan nusxa oliş |
+| Ctrl + Shift + C | Hodisalar jadvali fokusda bölganda SHA-256 xeşidan nusxa oliş |
 | Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
 | Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlaş |
 
-Boshqaruv oynasidagi **«Yaxlitlikni tekşirish»** tugmasi ham F8 bilan bir xil vazifani bajaradi. U etalon imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi.
+
 | Esc | Izlaş va xavf filtrini tozalaş |
 | Qator ustiga ikki marta bosiş | Hodisa tafsilotlarini oçiş |
 | Qator ustida siçqonçaning öng tugmasi | Manzil yoki xeş nusxalaş, tafsilotlarni oçiş yoki tiklaş amallarini körsatiş |
+
+Boshqaruv oynasidagi **«Yaxlitlikni tekşirish»** tugmasi ham F8 bilan bir xil vazifani bajaradi. U etalon imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. F9 yoki **«Zaxira arxivini tekşirish»** tugmasi tashqi `.fimbackup` arxivining imzosi, xeshlari, DPAPI kaliti va içidagi ma'lumotlar bazasini tekshiradi. Bu amal arxivdan fayllarni tiklamaydi.
 
 Yuqori öng burçakdagi doira içidagi **«?»** tugmasi ham qöllanmani oçadi.
 
