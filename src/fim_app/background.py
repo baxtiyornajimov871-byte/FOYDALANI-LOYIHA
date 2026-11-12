@@ -171,6 +171,9 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
                 )
             if not database.verify_baseline_root(directory):
                 return False, "Tanlangan jild etalon yaratilgan jildga mos emas. Töğri jildni tanlang."
+            exclusion_patterns = ExclusionPolicy(EXCLUSIONS_PATH).load()
+            if not database.verify_baseline_exclusions(exclusion_patterns):
+                return False, "Etalon istisno qoidalariga mos emas. Yangi istisnolar bilan qayta etalon yarating."
             pid = _read_worker_pid()
             if _worker_mutex_is_active():
                 suffix = f" (jarayon raqami {pid})" if pid and _pid_is_running(pid) else ""
