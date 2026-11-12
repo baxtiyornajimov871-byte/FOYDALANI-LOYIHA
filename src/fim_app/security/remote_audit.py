@@ -38,7 +38,7 @@ class RemoteAuditForwarder:
         timeout_seconds: float = 5.0, batch_size: int = 50,
     ) -> None:
         endpoint_text = str(endpoint).strip()
-        if not endpoint_text or len(endpoint_text) > 2048 or any(ord(ch) < 32 for ch in endpoint_text):
+        if not endpoint_text or len(endpoint_text) > 2048 or any(ord(ch) < 32 or ord(ch) == 127 for ch in endpoint_text):
             raise ValueError("Masofaviy audit endpoint bo'sh, juda uzun yoki boshqaruv belgilariga ega")
         try:
             parsed = urllib.parse.urlsplit(endpoint_text)
