@@ -71,3 +71,11 @@ Rekursiv skaner standart rejimda symlink fayl/kataloglarni, Windows `FILE_ATTRIB
 
 ### Ko'chirilgan fayl manzilini qayta tekshirish
 Ko'chirish hodisasida yangi manzil fayli xeshlashdan oldin va keyin yana symlink/reparse-point bo'yicha tekshiriladi. Agar xeshlash oralig'ida oddiy fayl link yoki junction bilan almashtirilsa, xesh natijasi qabul qilinmaydi va SECURITY_ERROR qayd etiladi. Bu tekshiruv poyga oynasini qisqartiradi, ammo Windows parent-handle zanjirini atomik ochish kafolatini bermaydi.
+
+
+## Ish yukini cheklash va Windows handle himoyasi
+Monitoring hodisalari debounce timerlaridan so'ng 4 ishchili ThreadPoolExecutor orqali xeshlanadi. Semaphore faol va navbatdagi xeshlash ishlarini 256 taga cheklaydi. Limit oshganda hodisalar tashlab ketilishi mumkinligi auditga yoziladi va navbat pasaygach baseline bilan to'liq reconciliation ishga tushadi. To'xtatish signali barqarorlashish kutishlarini uzadi, navbatdagi vazifalar bekor qilinadi.
+
+Windows'da xesh dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT ishlatadi va ochilgan handle'dagi FileAttributeTagInfo atributini tekshiradi. Bu leaf symlink/reparse-pointni targetiga ergashmasdan aniqlaydi. Yo'lning ota komponentlari ham xeshlashdan oldin/keyin tekshiriladi; fayl identifikatori handle va yo'l metadata orqali solishtiriladi. Bu user-mode tekshiruvlar poyga oynasini kamaytiradi, lekin barcha parent directory handle'larini atomik zanjir qilib ochishning to'liq kafolati emas.
+
+Skaner symlink/junction bo'ylab yurishni ataylab qo'llab-quvvatlamaydi. follow_symlinks=True chaqiruvi aniq xato bilan rad etiladi, chunki kuzatiladigan root tashqarisiga chiqish monitoring chegarasini buzishi mumkin.
