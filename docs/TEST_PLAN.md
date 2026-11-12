@@ -220,3 +220,6 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 138 | SQLite yon fayllari (-wal, -shm yoki -journal) symlink/junctionga almashtirilishi | SQLite ulanishidan oldin himoyalangan yo'l rad etiladi; tashqi faylga murojaat qilinmaydi |
 | 139 | HMAC kalit, exclusions, event guard yoki eski baseline signature fayli reparse-point bo'lishi | Saqlashga ulanish fail-closed to'xtaydi; maxsus yo'naltirilgan manzilga yozilmaydi |
 | 140 | Windows ACL qattiqlashtirishda icacls xato qaytarishi | Ma'lumotlar bazasi ulanishi xavfsiz tomonga og'ib to'xtaydi; eski keng ACL bilan ish davom ettirilmaydi |
+
+| 141 | Fon worker boshqaruv qulf fayli worker.control.lock yaratilishi yoki ochilishi | Windows'da fayl ACL'i darhol qattiqlashtiriladi; boshqa oddiy foydalanuvchi grantlari olib tashlanadi |
+| 142 | Tizim ishga tushgandan keyingi dastlabki 30 soniyada NT device path mapping so'rovi | Bo'sh xarita keshlanib qolmaydi; drive xaritasi birinchi so'rovdayoq olinadi |
