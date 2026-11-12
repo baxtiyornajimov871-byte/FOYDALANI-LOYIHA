@@ -31,7 +31,7 @@ def has_reparse_component(file_path: str | Path) -> bool:
 
 
 def _open_file_descriptor(path: Path, flags: int) -> int:
-    """Windows'da leaf reparse-pointni ochiq handle orqali tekshiradi."""
+    """Windows'da CreateFileW handle atributi orqali leaf reparse-pointni tekshiradi."""
     if os.name != "nt":
         return os.open(path, flags)
 
