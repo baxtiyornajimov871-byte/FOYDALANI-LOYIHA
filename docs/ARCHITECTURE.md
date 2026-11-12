@@ -5,11 +5,13 @@
 2. Scanner katalogni rekursiv ko'rib chiqadi va xatolarni alohida yig'adi.
 3. Birorta fayl yoki katalog o'qilmasa, qisman natija baseline o'rniga yozilmaydi.
 4. Hash engine faylni ochilgan deskriptor orqali 1 MiB bo'laklarda SHA-256 qiladi; xeshlashdan oldingi/keyingi deskriptor va yo'l identifikatorlari teng bo'lmasa natija rad etiladi.
-5. To'liq natija SQLite baseline jadvaliga yoziladi; yo'l, xesh, hajm, mtime va root katalog konteksti HMAC bilan imzolanadi. Imzo shu tranzaksiyada security_metadata jadvaliga yangilanadi.
-6. Watchdog fayl tizimidagi hodisalarni qabul qiladi.
-7. Har bir hodisa qayta tekshiriladi, baseline HMAC va root katalog mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
-8. Yangi hodisa avvalgi HMAC bilan bog'lanib imzolanadi; imzolangan jurnal boshining anchor qiymati yangilanadi. Jurnal buzilgan bo'lsa yangi hodisa yozilmaydi.
-9. Fon worker mustaqil jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
+5. Baseline yozilishidan oldin har bir faylning mazmuni SHA-256 bo'yicha tekshirilib, content-addressed backup omboriga atomik saqlanadi. Zaxiralash xatosi bo'lsa baseline tranzaksiyasi boshlanmaydi.
+6. To'liq natija SQLite baseline jadvaliga yoziladi; yo'l, xesh, hajm, mtime va root katalog konteksti HMAC bilan imzolanadi. Imzo shu tranzaksiyada security_metadata jadvaliga yangilanadi.
+7. Watchdog fayl tizimidagi hodisalarni qabul qiladi.
+8. Har bir hodisa qayta tekshiriladi, baseline HMAC va root katalog mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
+9. Yangi hodisa avvalgi HMAC bilan bog'lanib imzolanadi; imzolangan jurnal boshining anchor qiymati yangilanadi. Jurnal buzilgan bo'lsa yangi hodisa yozilmaydi.
+10. KRITIK/YUQORI hodisalar deduplikatsiyalangan GUI ogohlantirishini chaqiradi; foydalanuvchi audit jadvalidan baseline snapshot'ini tasdiq bilan tiklashi mumkin.
+11. Fon worker mustaqil jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
 
 ## Xavfsizlik qatlamlari
 - SHA-256 fayl tarkibidagi o'zgarishni aniqlaydi.
@@ -91,3 +93,9 @@ Tashqaridan kuzatiladigan root ichiga ko'chirilgan katalog uchun subtree xavfsiz
 ## Aqlli ogohlantirishlar
 
 `core/alerts.py` hodisa turini mavjud xavf klassifikatori orqali baholaydi. Faqat KRITIK va YUQORI darajadagi hodisalar GUI bildirishnomasini keltirib chiqaradi; O'RTA va PAST hodisalar audit jurnalida saqlanadi. Takroriy bildirishnomalar hodisa turi, normallashtirilgan fayl yo'li va xesh fingerprint'i bo'yicha 30 soniya davomida cheklanadi. Yangi xesh bilan qayd etilgan o'zgarish alohida signal bo'lib qoladi. Dashboard bildirishnomasi modal emas va 8 soniyadan keyin avtomatik yopiladi; hodisaning o'zi HMAC bilan himoyalangan audit jurnalida saqlanishda davom etadi.
+
+## Zaxira va tiklash oqimi
+
+`core/backups.py` fayllarni SHA-256 digest bo'yicha nomlangan, content-addressed snapshot sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Snapshot yozilishi vaqtinchalik fayl, `fsync`, digest tekshiruvi va atomik rename orqali bajariladi; Windows'da backup kataloglariga ACL qo'llanadi. Tiklash vaqtida digest baseline yozuvidan olinadi (hodisaning vaqtinchalik oldingi xeshidan emas), snapshot qayta xeshlanadi va faqat kuzatiladigan root ichidagi manzilga atomik yoziladi. O'chirilgan ichki katalog bo'lsa, zarur ota kataloglar qayta yaratiladi va reparse-point holati yana tekshiriladi. Har bir tiklash alohida RESTORED audit hodisasi bilan qayd etiladi.
+
+Snapshotlar hozircha avtomatik retention bilan o'chirilmaydi. Backup ombori lokal profil ichida joylashadi va mustaqil tashqi/offline nusxa o'rnini bosmaydi.
