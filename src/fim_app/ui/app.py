@@ -237,7 +237,7 @@ class FIMDashboard:
         try:
             events = self.database.get_events(150)
         except Exception as exc:
-            self.table.insert("", "end", values=("", "JURNAL XATOSI", str(exc), "—"), tags=("danger",))
+            self.table.insert("", "end", values=("", "JURNAL XATOSI", "KRITIK", str(exc), "—"), tags=("critical",))
             return
         for event in events:
             digest = event.get("new_sha256") or "—"
