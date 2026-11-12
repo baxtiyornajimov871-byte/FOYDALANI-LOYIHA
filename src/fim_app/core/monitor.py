@@ -60,6 +60,7 @@ class FileMonitor:
         self._recent_events: dict[tuple[str, str, str | None], float] = {}
         self._event_dedupe_window = max(1.0, self.debounce_seconds * 2)
         self._reconcile_cancel = threading.Event()
+        self._process_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
         self._max_pending_events = 256
         # Watchdog timer'lari faqat debounce qiladi; xeshlash cheklangan worker hovuzida.
@@ -85,6 +86,7 @@ class FileMonitor:
             if self._observer and self._observer.is_alive():
                 return
             self._closed = False
+            self._process_cancel.clear()
             if self._executor_shutdown:
                 self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
                 self._executor_shutdown = False
@@ -102,6 +104,7 @@ class FileMonitor:
         with self._lock:
             self._closed = True
             self._reconcile_cancel.set()
+            self._process_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
             observer, self._observer = self._observer, None
             reconcile_thread = self._reconcile_thread
@@ -190,6 +193,7 @@ class FileMonitor:
     def _dispatch_process(self, event_type: str, path: str) -> None:
         """Hodisalarni cheklangan worker hovuziga uzatadi; thread bo'roniga yo'l qo'ymaydi."""
         with self._lock:
+            self._timers.pop(path, None)
             if self._closed:
                 self._timers.pop(path, None)
                 return
@@ -333,7 +337,8 @@ class FileMonitor:
                     is_stable = True
                     break
                 previous = current
-                time.sleep(0.25)
+                if self._process_cancel.wait(0.25):
+                    return
             if not is_stable:
                 with self._lock:
                     attempt = self._retry_counts.get(path, 0) + 1
@@ -496,7 +501,8 @@ class FileMonitor:
                         stable = True
                         break
                     previous_state = state
-                    time.sleep(0.25)
+                    if self._process_cancel.wait(0.25):
+                        return
                 if not stable:
                     self._queue("CREATED", dst, delay=2)
                     self._record("MOVED_PENDING", src, None, old,
