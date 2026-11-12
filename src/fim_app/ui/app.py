@@ -5,6 +5,7 @@ import ctypes
 import getpass
 import os
 import socket
+import sys
 import threading
 import time
 import tkinter as tk
@@ -76,6 +77,7 @@ class FIMDashboard:
         )
         self.root.minsize(min(1040, window_width), min(680, window_height))
         self.root.configure(bg=self.BG)
+        self._apply_window_icon()
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(
             value=(
@@ -110,6 +112,20 @@ class FIMDashboard:
                 pass
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.root.after(1200, self._poll_background_status)
+
+    def _apply_window_icon(self) -> None:
+        candidates = []
+        bundle_root = getattr(sys, "_MEIPASS", None)
+        if bundle_root:
+            candidates.append(Path(bundle_root) / "assets" / "INTEGRIX.ico")
+        candidates.append(Path(__file__).resolve().parents[3] / "build" / "INTEGRIX.ico")
+        for icon_path in candidates:
+            if icon_path.is_file():
+                try:
+                    self.root.iconbitmap(default=str(icon_path))
+                    return
+                except tk.TclError:
+                    continue
 
     def _build_styles(self) -> None:
         style = ttk.Style(self.root)
