@@ -68,6 +68,9 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
     )
     database = object.__new__(Database)
     database.database_path = tmp_path / "fim.db"
+    database.integrity = baseline.BaselineIntegrity(tmp_path / "security.key")
+    database.exclusions_path = tmp_path / "exclusions.json"
+    database.signature_path = tmp_path / "fim.db.baseline.sig"
     database._secure_storage_acl()
     assert len(calls) == 1
     command = calls[0]
