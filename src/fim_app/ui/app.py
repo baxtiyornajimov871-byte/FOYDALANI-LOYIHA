@@ -1079,14 +1079,16 @@ class FIMDashboard:
         popup.after(8000, lambda: popup.destroy() if popup.winfo_exists() else None)
 
     def _refresh_events(self) -> None:
+        # Clear both the visible rows and backing selection cache together;
+        # otherwise a failed journal read could leave stale event details actionable.
         for item in self.table.get_children():
             self.table.delete(item)
+        self._event_rows = {}
         try:
             events = self.database.get_events(150)
         except Exception as exc:
             self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni öqib bölmadi: " + str(exc), "—"), tags=("critical",))
             return
-        self._event_rows = {}
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
         if query == "hodisani izlaş...":
             query = ""
