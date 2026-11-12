@@ -317,3 +317,13 @@ Jarayon nomi va PID faqat Windows Security jurnalidagi mos 4663 yozuvidan olinad
 6. Hodisa tafsilotida jarayon nomi va PID chiqmasa, dastur taxminiy jarayon ko'rsatmaydi; audit siyosati, SACL va Security jurnalini o'qish huquqini tekshiring.
 
 Auditni butun diskka yoqish jurnal hajmini keskin oshirishi mumkin. Faqat kerakli kuzatuv papkasiga SACL qo'llang. Windows Security 4663 har bir fayl amali uchun kafolatli yozuv bermaydi; bu imkoniyat qo'shimcha dalil, to'liq EDR himoyasi emas.
+
+
+## Masofaviy himoyalangan audit jurnali (ixtiyoriy)
+Masofaviy collector oldindan tayyorlangan HTTPS endpoint bo'lishi kerak. Windows'da FIM ishga tushadigan foydalanuvchi muhitiga quyidagi ikkita qiymatni kiriting:
+- FIM_REMOTE_AUDIT_URL — collector'ning HTTPS POST endpoint manzili.
+- FIM_REMOTE_AUDIT_TOKEN — kamida 32 belgili maxfiy token (collector bilan bir xil sir).
+
+Ikkala qiymat mavjud bo'lsa, kuzatuv ishga tushganda fon uzatish oqimi yoqiladi. Har 15 soniyada 100 tadan ko'p bo'lmagan hodisa partiyasi yuboriladi. Collector JSON formatdagi fim.remote-audit.v1 hujjatini, Authorization: Bearer va X-FIM-Signature: sha256=... sarlavhalarini tekshirishi, Idempotency-Key bo'yicha takroriy partiyani qayta yozmasligi va muvaffaqiyatda {"accepted_through": oxirgi_hodisa_ID} javobini qaytarishi kerak. Javob ID mos kelmasa, mahalliy cursor oldinga siljimaydi. Cursor HMAC bilan imzolanadi; uni qo'lda o'zgartirish uzatishni bloklaydi. Endpoint faqat HTTPS bo'lishi kerak; HTTP manzillar qabul qilinmaydi.
+
+Bu imkoniyat masofaviy collector xizmatini yaratmaydi. Tokenni kodga yozmang va uni boshqa shaxslarga bermang. Collector serverining zaxira nusxasi, kirish nazorati va saqlash muddati alohida sozlanadi. Tarmoq bo'lmasa, hodisalar mahalliy himoyalangan jurnalda qoladi va keyingi siklda qayta yuboriladi.
