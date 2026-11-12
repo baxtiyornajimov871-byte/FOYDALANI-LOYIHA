@@ -13,7 +13,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligini nazorat qiliş")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--fon-kuzatuvi", metavar="JILD_MANZILI", help="Grafik oynasiz fon kuzatuvini boşlaş")
-    modes.add_argument("--zaxirani-tekshir", metavar="ARXIV_MANZILI", help="DPAPI bilan himoyalangan zaxira arxivini tekşirish")
+    modes.add_argument("--zaxirani-tekşir", dest="zaxirani_tekshir", metavar="ARXIV_MANZILI", help="DPAPI bilan himoyalangan zaxira arxivini tekşirish")
     args = parser.parse_args()
     if args.zaxirani_tekshir:
         from fim_app.config.settings import DATABASE_PATH
