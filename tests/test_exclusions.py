@@ -4,6 +4,7 @@ import pytest
 
 from fim_app.core.exclusions import ExclusionPolicy, is_path_excluded
 from fim_app.security.baseline import BaselineIntegrity
+from fim_app.storage.database import Database
 from fim_app.core.scanner import scan_directory_detailed
 
 
@@ -69,3 +70,16 @@ def test_exclusion_policy_rejects_tampered_settings(tmp_path: Path):
         policy.load()
 
 
+
+
+def test_baseline_signature_binds_exact_exclusion_policy(tmp_path: Path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    integrity = BaselineIntegrity(tmp_path / "security.key")
+    database = Database(tmp_path / "fim.db", integrity)
+    database.initialize()
+    database.replace_baseline([], root=watched, exclusions=("Cache/", "*.tmp"))
+    assert database.verify_baseline_integrity()
+    assert database.verify_baseline_exclusions(("Cache/", "*.tmp"))
+    assert not database.verify_baseline_exclusions(())
+    assert not database.verify_baseline_exclusions(("Cache/",))
