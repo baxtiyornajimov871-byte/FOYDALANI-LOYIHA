@@ -19,7 +19,8 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - JIDDIY, YUQORI, ÖRTA va PAST xavf darajalarini körsatiş.
 - Bir xil xavfli hodisalar uçun takroriy ogohlantirişlarni çeklaş.
 - F10 orqali nisbiy naqshlar bilan fayl va ichki jildlarni istisno qiliş; istisnolar etalon skaneri, oyna va fon kuzatuvida bir xil qo'llanadi.
-- Qisqa vaqt ichida ko'p sonli turli fayllar o'zgartirilishi yoki o'chirilishi kabi tölov dasturi alomatlarini aniqlash va JIDDIY ogohlantirish yaratish.
+- Qisqa vaqt ichida köp sonli turli fayllar özgartirilishi yoki öçirilishi kabi tölov dasturi alomatlarini aniqlash va JIDDIY ogohlantirish yaratish.
+- Fayl tizimi bildirishnomalari o'tkazib yuborilgan holatlarni topish uchun har 15 daqiqada etalon bilan davriy to'liq solishtirish.
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
 - SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli alohida `.fimbackup` arxiviga saqlaş.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
