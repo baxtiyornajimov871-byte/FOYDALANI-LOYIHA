@@ -1,7 +1,6 @@
 """Single-instance mutex tests."""
 from __future__ import annotations
 
-import os
 from types import SimpleNamespace
 
 from fim_app.security import instance_lock
