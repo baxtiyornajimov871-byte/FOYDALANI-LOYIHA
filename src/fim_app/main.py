@@ -1,5 +1,5 @@
-"""FIM ilovasining ishga tushirish nuqtasi."""
-from fim_app.config.settings import DATABASE_PATH
+"""INTEGRIX ilovasining ishga tushirish nuqtasi."""
+from fim_app.config.settings import APP_NAME, DATABASE_PATH
 from fim_app.storage.database import Database
 from fim_app.ui.app import FIMDashboard
 from fim_app.security.instance_lock import SingleInstanceGuard
@@ -12,12 +12,12 @@ def main() -> None:
             import ctypes
             ctypes.windll.user32.MessageBoxW(
                 None,
-                "FIM grafik oynasi allaqaçon işlayapti. Yangi oyna oçilmadi.",
-                "FIM — Fayl yaxlitligini nazorat qiliş",
+                "INTEGRIX grafik oynasi allaqaçon işlayapti. Yangi oyna oçilmadi.",
+                "INTEGRIX — Xavfsiz fayl yaxlitligi nazorati",
                 0x40,
             )
         except Exception:
-            print("FIM grafik oynasi allaqaçon işlayapti.", flush=True)
+            print("INTEGRIX grafik oynasi allaqaçon işlayapti.", flush=True)
         return
     try:
         database = Database(DATABASE_PATH)
