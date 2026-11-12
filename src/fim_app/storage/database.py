@@ -38,6 +38,24 @@ def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def _copy_file_durable(source: Path, destination: Path) -> str:
+    """Faylni yangi manzilga nusxalaydi, diskka flush qiladi va SHA-256 qaytaradi."""
+    source = Path(source)
+    destination = Path(destination)
+    digest = hashlib.sha256()
+    with source.open("rb") as input_stream, destination.open("xb") as output_stream:
+        while True:
+            chunk = input_stream.read(1024 * 1024)
+            if not chunk:
+                break
+            output_stream.write(chunk)
+            digest.update(chunk)
+        output_stream.flush()
+        os.fsync(output_stream.fileno())
+    shutil.copystat(source, destination, follow_symlinks=False)
+    return digest.hexdigest()
+
+
 _BACKUP_ENCRYPTED_MAGIC = b"FIMENC1\x00"
 _BACKUP_SALT_SIZE = 16
 _BACKUP_NONCE_SIZE = 12
@@ -1377,7 +1395,7 @@ class Database:
                 for index, old_path in enumerate(old_paths):
                     if old_path.exists():
                         snapshot = (key_work if old_path == key_target else rollback_dir) / f"old-{index}.bin"
-                        shutil.copy2(old_path, snapshot)
+                        _copy_file_durable(old_path, snapshot)
                         old_snapshots[old_path] = snapshot
                     else:
                         old_snapshots[old_path] = None
@@ -1417,7 +1435,10 @@ class Database:
                                 old_path.unlink(missing_ok=True)
                             elif snapshot.exists():
                                 rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
-                                shutil.copy2(snapshot, rollback_temp)
+                                rollback_temp.unlink(missing_ok=True)
+                                _copy_file_durable(snapshot, rollback_temp)
+                                if old_path in (key_target, guard_target, exclusions_target):
+                                    _restrict_acl(rollback_temp)
                                 os.replace(rollback_temp, old_path)
                         except Exception as rollback_error:
                             rollback_errors.append(f"{old_path}: {rollback_error}")
@@ -1465,9 +1486,11 @@ class Database:
                                 }
                                 if snapshot is not None and snapshot.is_file():
                                     preserved = recovery_dir / f"old-{index}.bin"
-                                    shutil.copy2(snapshot, preserved)
+                                    snapshot_digest = _copy_file_durable(snapshot, preserved)
                                     _restrict_acl(preserved)
                                     entry["snapshot"] = preserved.name
+                                    entry["sha256"] = snapshot_digest
+                                    entry["size"] = preserved.stat().st_size
                                 recovery_manifest["files"][old_path.name] = entry
                             manifest_path = recovery_dir / "recovery.json"
                             manifest_path.write_text(
