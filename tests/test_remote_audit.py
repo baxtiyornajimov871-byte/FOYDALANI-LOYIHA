@@ -118,3 +118,23 @@ def test_remote_batch_reader_rejects_tampered_local_event_chain(tmp_path):
         connection.execute("UPDATE events SET details='forged' WHERE id=1")
     with pytest.raises(PermissionError, match="yaxlitligi"):
         db.iter_events_after(0, limit=10)
+
+
+def test_remote_audit_rejects_boolean_acknowledgement(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    monkeypatch.setattr(forwarder, "_opener", _Opener(_Response(b'{"accepted_through":true}')))
+    with pytest.raises(OSError, match="tasdiq javobi"):
+        forwarder.sync_once()
+    assert not db.remote_audit_cursor_path.exists()
+
+
+def test_remote_audit_cursor_rejects_unknown_fields(tmp_path):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    forwarder._write_cursor(1, db.get_event_hmac(1) or "")
+    document = json.loads(db.remote_audit_cursor_path.read_text(encoding="utf-8"))
+    document["untrusted"] = "ignored?"
+    db.remote_audit_cursor_path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(PermissionError, match="formatga mos emas"):
+        forwarder._read_cursor()
