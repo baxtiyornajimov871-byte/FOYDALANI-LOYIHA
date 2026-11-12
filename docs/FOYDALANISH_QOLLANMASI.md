@@ -141,7 +141,7 @@ Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir
 Dastur oynasi açılamasa ham, arxivni PowerShell orqali tekşirish mumkin. Loyiha jildida quyidagi buyruqni bajaring:
 
 ```powershell
-python .\run.py --verify-backup "D:\\Zaxiralar\\FIM-backup.fimbackup"
+python .\run.py --zaxirani-tekshir "D:\\Zaxiralar\\FIM-backup.fimbackup"
 ```
 
 Tekşiruv muvaffaqiyatli tugasa, buyruq 0 chiqiş kodini qaytaradi. Xato topilsa, 2 chiqiş kodi va sababini körsatadi. Bu buyruq joriy ma'lumotlar bazasini ochmaydi; arxivdagi DPAPI kalitidan foydalanadi.
