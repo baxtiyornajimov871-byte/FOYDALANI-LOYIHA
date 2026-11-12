@@ -241,6 +241,10 @@ class FIMDashboard:
             backup_line, text="Zaxira arxivini tekşirish",
             command=self._verify_secure_backup,
         ).pack(side="right", padx=(0, 8))
+        ttk.Button(
+            backup_line, text="Zaxiradan to'liq tiklash",
+            style="Danger.TButton", command=self._restore_secure_backup,
+        ).pack(side="right", padx=(0, 8))
         tk.Label(
             backup_line,
             text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoya belgisi",
@@ -1357,6 +1361,63 @@ class FIMDashboard:
             )
         except Exception as exc:
             self._show_error(f"Zaxira arxivi ishonçli emas yoki tekşirib bölmadi: {exc}")
+
+    def _restore_secure_backup(self) -> None:
+        """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
+        source = filedialog.askopenfilename(
+            title="Tiklanadigan FIM zaxira arxivini tanlang",
+            filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
+        )
+        if not source:
+            return
+        confirmed = messagebox.askyesno(
+            "To'liq tiklashni tasdiqlang",
+            "Tanlangan arxivdagi ma'lumotlar bazasi, DPAPI kaliti va jurnal himoyasi "
+            "joriy holat bilan almashtiriladi.\n\n"
+            "Tiklashdan oldin arxiv to'liq tekshiriladi. Davom etasizmi?",
+            icon="warning", parent=self.root,
+        )
+        if not confirmed:
+            return
+
+        try:
+            # Mahalliy watcher to'xtatiladi va fon workeriga aniq stop signali yuboriladi.
+            self._stop_monitor()
+            active, _pid = background_worker_status()
+            if active:
+                stopped, message = stop_background_worker()
+                if not stopped:
+                    raise RuntimeError(f"Fon kuzatuvini to'xtatib bo'lmadi: {message}")
+                deadline = time.monotonic() + 15.0
+                while time.monotonic() < deadline:
+                    active, _pid = background_worker_status()
+                    if not active:
+                        break
+                    time.sleep(0.1)
+                if active:
+                    raise TimeoutError("Fon kuzatuvi 15 soniyada to'xtamadi. Ma'lumotlar bazasiga tegilmadi.")
+
+            payload = self.database.restore_secure_backup_bundle(source)
+            self._refresh_events()
+            self._update_metrics()
+            self._record_ui_action(
+                "BACKUP_RESTORED", source,
+                "Foydalanuvchi tasdig'i bilan tekshirilgan zaxiradan baza, DPAPI kaliti va jurnal himoyasi tiklandi",
+            )
+            self.status.set("To'liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan")
+            messagebox.showinfo(
+                "Tiklash yakunlandi",
+                "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoyasi muvaffaqiyatli tiklandi.\n\n"
+                f"Zaxira yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n\n"
+                "Xavfsizlik uchun kuzatuv avtomatik qayta yoqilmadi. Etalon jildi va istisnolarni "
+                "tekshirib, kerak bo'lsa kuzatuvni qo'lda boshlang.",
+                parent=self.root,
+            )
+        except Exception as exc:
+            self._show_error(
+                "To'liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\n\n"
+                f"Sabab: {exc}"
+            )
 
     def _export_secure_backup(self) -> None:
         destination = filedialog.asksaveasfilename(
