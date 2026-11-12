@@ -40,6 +40,7 @@ def test_database_baseline_and_events(tmp_path: Path):
     db.initialize()
     db.set_baseline("C:/test.txt", "abc", 3, 123)
     assert db.get_baseline("C:/test.txt")["sha256"] == "abc"
+    assert db.verify_baseline_integrity()
     event_id = db.add_event("MODIFIED", "C:/test.txt", "abc", "def")
     assert event_id > 0
     assert db.get_events()[0]["new_sha256"] == "def"
