@@ -31,7 +31,7 @@ class Database:
     @staticmethod
     def _records(connection: sqlite3.Connection) -> list[dict[str, Any]]:
         return [dict(row) for row in connection.execute(
-            "SELECT path, sha256 FROM baseline ORDER BY path"
+            "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
         ).fetchall()]
 
     def _secure_storage_acl(self) -> None:
@@ -271,6 +271,10 @@ class Database:
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
             (json.dumps(anchor, sort_keys=True, separators=(",", ":")),),
         )
+        connection.execute(
+            "INSERT INTO security_metadata(key,value) VALUES('event_anchor_initialized','1') "
+            "ON CONFLICT(key) DO UPDATE SET value='1'"
+        )
 
     def _verify_event_integrity_connection(self, connection: sqlite3.Connection) -> bool:
         import json
@@ -294,6 +298,11 @@ class Database:
             saw_signed_event = True
         if not self.integrity.verify_payloads(signatures):
             return False
+        initialized = connection.execute(
+            "SELECT value FROM security_metadata WHERE key='event_anchor_initialized'"
+        ).fetchone()
+        if not initialized or initialized["value"] != "1":
+            return False
         anchor_row = connection.execute(
             "SELECT value FROM security_metadata WHERE key='event_anchor'"
         ).fetchone()
@@ -315,7 +324,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if connection.execute(
-                "SELECT 1 FROM security_metadata WHERE key='event_anchor'"
+                "SELECT 1 FROM security_metadata WHERE key='event_anchor_initialized'"
             ).fetchone():
                 return
             rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
