@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import sqlite3
+import threading
 
 import pytest
 
@@ -192,4 +193,53 @@ def test_overflow_recovery_waits_for_pending_queue_to_drain(tmp_path: Path, monk
     monitor._queue("CREATED", str(tmp_path / "first.txt"), delay=0.1)
     monitor._queue("CREATED", str(tmp_path / "second.txt"), delay=0.1)
     assert called.wait(3)
+    monitor.stop()
+
+
+def test_monitor_does_not_follow_symlink_outside_root(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    outside = tmp_path / "outside"
+    watched.mkdir()
+    outside.mkdir()
+    secret = outside / "secret.txt"
+    secret.write_text("private", encoding="utf-8")
+    link = watched / "linked.txt"
+    try:
+        link.symlink_to(secret)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are not available on this platform")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._queue("CREATED", str(link), delay=0.1)
+    assert str(link) not in monitor._timers
+    assert monitor._path_is_within_root(link)
+    assert not monitor._path_is_within_root(secret)
+    monitor.stop()
+
+
+def test_monitor_rejects_event_path_outside_root(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    outside = tmp_path / "outside.txt"
+    watched.mkdir()
+    outside.write_text("outside", encoding="utf-8")
+    monitor = FileMonitor(watched)
+    monitor._queue("CREATED", str(outside), delay=60)
+    assert not monitor._timers
+    monitor.stop()
+
+
+def test_monitor_identifies_reparse_point_before_hashing(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    target = watched / "linked.txt"
+    external = tmp_path / "external.txt"
+    external.write_text("external", encoding="utf-8")
+    try:
+        target.symlink_to(external)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are not available on this platform")
+    monitor = FileMonitor(watched)
+    assert monitor._is_reparse_or_symlink(target)
     monitor.stop()
