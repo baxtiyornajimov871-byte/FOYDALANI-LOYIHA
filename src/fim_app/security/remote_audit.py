@@ -1,0 +1,159 @@
+"""HTTPS orqali masofaviy, HMAC bilan tasdiqlanadigan audit jurnal uzatish."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import socket
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+from fim_app.core.hash_engine import has_reparse_component
+from fim_app.security.baseline import _restrict_acl
+from fim_app.storage.database import Database
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class RemoteAuditForwarder:
+    """Local HMAC jurnalini HTTPS collector'ga idempotent partiyalarda yuboradi.
+
+    Collector accepted_through maydonida aynan qabul qilgan oxirgi event ID'ni
+    qaytarishi shart. Token bearer autentifikatsiyasi va request-body HMAC uchun ishlatiladi.
+    """
+
+    def __init__(
+        self, database: Database, endpoint: str, token: str, *,
+        timeout_seconds: float = 5.0, batch_size: int = 50,
+    ) -> None:
+        parsed = urllib.parse.urlsplit(str(endpoint).strip())
+        if parsed.scheme.lower() != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
+            raise ValueError("Masofaviy audit endpoint faqat haqiqiy HTTPS manzili bo'lishi kerak")
+        if len(token) < 32:
+            raise ValueError("Masofaviy audit tokeni kamida 32 belgidan iborat bo'lishi kerak")
+        self.database = database
+        self.endpoint = urllib.parse.urlunsplit(parsed)
+        self.token = token.encode("utf-8")
+        self.timeout_seconds = min(10.0, max(1.0, float(timeout_seconds)))
+        self.batch_size = min(100, max(1, int(batch_size)))
+        self._opener = urllib.request.build_opener(_NoRedirect())
+
+    @classmethod
+    def from_environment(cls, database: Database) -> "RemoteAuditForwarder | None":
+        endpoint = os.environ.get("FIM_REMOTE_AUDIT_URL", "").strip()
+        token = os.environ.get("FIM_REMOTE_AUDIT_TOKEN", "")
+        if not endpoint and not token:
+            return None
+        if not endpoint or not token:
+            raise ValueError("Masofaviy audit uchun FIM_REMOTE_AUDIT_URL va FIM_REMOTE_AUDIT_TOKEN ikkalasi ham kerak")
+        return cls(database, endpoint, token)
+
+    def _cursor_payload(self, event_id: int, event_hmac: str) -> dict[str, Any]:
+        return {
+            "version": 1,
+            "database": str(self.database.database_path),
+            "endpoint_sha256": hashlib.sha256(self.endpoint.encode("utf-8")).hexdigest(),
+            "last_event_id": int(event_id),
+            "last_event_hmac": str(event_hmac),
+        }
+
+    def _read_cursor(self) -> tuple[int, str]:
+        path = self.database.remote_audit_cursor_path
+        if not path.exists():
+            return 0, "GENESIS"
+        if has_reparse_component(path):
+            raise PermissionError("Remote audit cursor symlink yoki reparse-point bo'lishi mumkin emas")
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        payload = {key: raw[key] for key in (
+            "version", "database", "endpoint_sha256", "last_event_id", "last_event_hmac"
+        )}
+        signature = str(raw["signature"])
+        if not self.database.integrity.verify_payload(payload, signature):
+            raise PermissionError("Remote audit cursor HMAC tekshiruvidan o'tmadi")
+        expected = self._cursor_payload(payload["last_event_id"], payload["last_event_hmac"])
+        if payload != expected or int(payload["last_event_id"]) < 0:
+            raise PermissionError("Remote audit cursor boshqa baza yoki endpointga tegishli")
+        return int(payload["last_event_id"]), str(payload["last_event_hmac"])
+
+    def _write_cursor(self, event_id: int, event_hmac: str) -> None:
+        path = self.database.remote_audit_cursor_path
+        if has_reparse_component(path) or has_reparse_component(path.parent):
+            raise PermissionError("Remote audit cursor xavfsiz oddiy fayl manzilida bo'lishi kerak")
+        payload = self._cursor_payload(event_id, event_hmac)
+        document = {**payload, "signature": self.database.integrity.sign_payload(payload)}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+        temporary = Path(name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+                json.dump(document, stream, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                stream.flush()
+                os.fsync(stream.fileno())
+            _restrict_acl(temporary)
+            os.replace(temporary, path)
+            _restrict_acl(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def sync_once(self) -> dict[str, Any]:
+        """Bitta cheklangan partiyani uzatadi; xatoda cursor siljimaydi."""
+        last_id, _ = self._read_cursor()
+        events = self.database.iter_events_after(last_id, limit=self.batch_size)
+        if not events:
+            return {"sent": 0, "last_event_id": last_id, "status": "up-to-date"}
+        exported = [{
+            key: event.get(key) for key in (
+                "id", "event_type", "path", "old_sha256", "new_sha256",
+                "details", "created_at", "previous_hmac", "event_hmac",
+            )
+        } for event in events]
+        document = {
+            "schema": "fim.remote-audit.v1",
+            "device": socket.gethostname()[:128],
+            "first_event_id": int(exported[0]["id"]),
+            "last_event_id": int(exported[-1]["id"]),
+            "events": exported,
+        }
+        body = json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if len(body) > 1024 * 1024:
+            raise ValueError("Masofaviy audit partiyasi 1 MiB chegarasidan oshdi")
+        signature = hmac.new(self.token, body, hashlib.sha256).hexdigest()
+        request = urllib.request.Request(
+            self.endpoint,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + self.token.decode("utf-8"),
+                "X-FIM-Signature": "sha256=" + signature,
+                "Idempotency-Key": f"fim-{exported[0]['id']}-{exported[-1]['id']}",
+            },
+            method="POST",
+        )
+        try:
+            response = self._opener.open(request, timeout=self.timeout_seconds)
+            with response:
+                raw_reply = response.read(65537)
+        except urllib.error.HTTPError as exc:
+            raise OSError(f"Masofaviy audit serveri HTTP {exc.code} qaytardi") from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise OSError(f"Masofaviy audit uzatilmadi: {exc}") from exc
+        if len(raw_reply) > 65536:
+            raise OSError("Masofaviy audit serveri javobi ruxsat etilgan hajmdan katta")
+        try:
+            reply = json.loads(raw_reply.decode("utf-8"))
+            accepted = int(reply["accepted_through"])
+        except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            raise OSError("Masofaviy audit serverining tasdiq javobi noto'g'ri") from exc
+        expected_last = int(exported[-1]["id"])
+        if accepted != expected_last:
+            raise OSError("Masofaviy audit serveri partiyaning aynan oxirgi ID'sini tasdiqlamadi")
+        self._write_cursor(accepted, str(exported[-1]["event_hmac"] or ""))
+        return {"sent": len(exported), "last_event_id": accepted, "status": "delivered"}
