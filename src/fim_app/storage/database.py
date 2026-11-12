@@ -999,6 +999,15 @@ class Database:
         if os.name != "nt":
             raise OSError("Himoyalangan zaxirani tiklash Windows DPAPI bilan bajariladi.")
 
+        # Backend darajasida ham mustaqil fon workerining faol emasligini tekshiramiz.
+        # Import metod ichida: background moduli Database sinfini o'zi ham import qiladi.
+        from fim_app.background import background_worker_status
+        worker_active, worker_pid = background_worker_status()
+        if worker_active:
+            raise RuntimeError(
+                f"Fon kuzatuvi faol (PID {worker_pid or 'noma'lum'}); to'liq tiklashdan oldin uni to'xtating."
+            )
+
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
