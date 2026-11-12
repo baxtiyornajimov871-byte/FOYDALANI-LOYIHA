@@ -1,13 +1,23 @@
-"""FIM dasturining ishga tushirish nuqtasi."""
+"""FIM ilovasini GUI yoki fon worker rejimida ishga tushirish."""
+from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
-# src-layout paketini o‘rnatmasdan ham loyiha ildizidan ishga tushirish.
-SRC_DIR = Path(__file__).resolve().parent / "src"
-sys.path.insert(0, str(SRC_DIR))
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
 
-from fim_app.main import main
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligi monitoringi")
+    parser.add_argument("--worker", metavar="DIRECTORY", help="GUI'siz fon monitoringini ishga tushirish")
+    args = parser.parse_args()
+    if args.worker:
+        from fim_app.background import run_background_worker
+        raise SystemExit(run_background_worker(args.worker))
+    from fim_app.main import main as run_gui
+    run_gui()
 
 
 if __name__ == "__main__":
