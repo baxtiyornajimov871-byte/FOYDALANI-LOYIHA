@@ -21,3 +21,23 @@ def test_detailed_scan_reports_unreadable_files(tmp_path: Path, monkeypatch) -> 
     assert str(bad.resolve()) not in hashes
     assert len(errors) == 1
     assert errors[0].path == str(bad)
+
+
+def test_scan_retries_when_file_changes_during_hash(tmp_path: Path, monkeypatch) -> None:
+    target = tmp_path / "changing.txt"
+    target.write_text("first", encoding="utf-8")
+    real_hash = scanner.calculate_sha256
+    calls = {"count": 0}
+
+    def changing_hash(path):
+        calls["count"] += 1
+        digest = real_hash(path)
+        if calls["count"] == 1:
+            target.write_text("second-content", encoding="utf-8")
+        return digest
+
+    monkeypatch.setattr(scanner, "calculate_sha256", changing_hash)
+    hashes, errors = scanner.scan_directory_detailed(tmp_path)
+    assert not errors
+    assert calls["count"] >= 2
+    assert hashes[str(target.resolve())] == real_hash(target)
