@@ -154,7 +154,7 @@
             pid = _read_worker_pid()
             mutex_active = _worker_mutex_is_active()
             if mutex_active:
-                suffix = f" (PID {pid})" if pid and _pid_is_running(pid) else ""
+                suffix = f" (jarayon raqami {pid})" if pid and _pid_is_running(pid) else ""
                 return False, f"Fon kuzatuvi allaqachon ishlayapti{suffix}."
             # PID qayta ishlatilgan bo'lishi mumkin; haqiqiy worker mutex bilan aniqlanadi.
             _validate_control_path(PID_FILE)
