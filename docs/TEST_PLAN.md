@@ -264,7 +264,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 175 | ACL himoyasida avvaldan qo'shilgan begona explicit principal mavjud bo'lishi | ACL reset qilinib, faqat joriy foydalanuvchi va SYSTEM qayta beriladi |
 | 176 | Remote cursor fayli 16 KiB dan katta yoki ACL o'rnatish muvaffaqiyatsiz | Cursor rad etiladi yoki nashr qilingan fayl o'chiriladi |
 
-| 177 | Windows himoyalangan faylida oldindan begona explicit ACE bo'lishi | ACL reset va inheritance removal'dan keyin faqat foydalanuvchi/SYSTEM huquqlari qolishi tekshiriladi |
+| 177 | Windows himoyalangan faylida oldindan begona explicit ACE bo'lishi | PowerShell/.NET DACL yangilashidan keyin faqat foydalanuvchi/SYSTEM huquqlari qolishi tekshiriladi |
 | 178 | Windows collector DB katalogida meros yoki eski explicit ACE bo'lishi | Collector katalogi va DB fayli least-privilege ACL bilan qayta himoyalanadi |
 
 | 179 | Collector SQLite ichidagi event JSON qo'lda o'zgartirilishi | Collector-side HMAC zanjiri verify_integrity orqali buzilishni aniqlaydi |
