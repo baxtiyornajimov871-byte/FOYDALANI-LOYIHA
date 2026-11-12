@@ -25,7 +25,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
 - SQLite ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va HMAC imzoli istisno sozlamalarini AES-256-GCM bilan shifrlangan `.fimbackup` arxiviga saqlash; shifrlash kaliti DPAPI bilan joriy Windows foydalanuvchisiga bog'lanadi.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
-- Boşqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan tekşirilgan arxivdan SQLite bazasi, DPAPI kaliti va jurnal himoya faylini birgalikda qaytariş; xatoda avvalgi fayllarni rollback qilişga urinish.
+- Boshqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan SQLite bazasi, DPAPI kaliti, jurnal himoya fayli va istisno sozlamalarini birgalikda qaytarish; xatoda barcha oldingi fayllarni rollback qilishga urinish.
 - Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin `%LOCALAPPDATA%\\FIM\\recovery` ichida alohida AES-256-GCM favqulodda arxiv yaratish.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
 - FIM kuzatuv jarayonining PID'i, Windows foydalanuvchisi va kompyuter nomini qayd etish; tashqi dastur PID'ini faqat Security 4663 auditi bilan tasdiqlash.
