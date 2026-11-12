@@ -190,21 +190,22 @@ class FIMDashboard:
         risk_select.pack(side="left", padx=(0, 7))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
         ttk.Button(tools, text="Yangilash", command=self._refresh_events).pack(side="left", padx=(0, 7))
+        ttk.Button(tools, text="Tanlangan faylni tiklash", command=self._restore_selected_event).pack(side="left", padx=(0, 7))
         ttk.Button(tools, text="CSV eksport", command=self._export).pack(side="left")
 
         table_wrap = tk.Frame(section, bg=self.PANEL)
         table_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
-        columns = ("time", "type", "risk", "path", "hash")
+        columns = ("event_id", "time", "type", "risk", "path", "hash")
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
                                   selectmode="browse")
         headings = [
-            ("time", "VAQT", 150), ("type", "HODISA", 145),
+            ("event_id", "ID", 0), ("time", "VAQT", 150), ("type", "HODISA", 145),
             ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
             ("hash", "SHA-256", 260)
         ]
         for column, title, width in headings:
             self.table.heading(column, text=title)
-            self.table.column(column, width=width, minwidth=85 if column != "path" else 180,
+            self.table.column(column, width=width, minwidth=0 if column == "event_id" else (85 if column != "path" else 180),
                               anchor="w", stretch=column == "path")
         y_scroll = ttk.Scrollbar(table_wrap, orient="vertical", command=self.table.yview)
         x_scroll = ttk.Scrollbar(table_wrap, orient="horizontal", command=self.table.xview)
