@@ -1,0 +1,53 @@
+"""Windows Security 4663 process attribution parser tests."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+from fim_app.security.process_attribution import parse_security_4663_events
+
+
+def _event_xml(*, event_id=4663, seconds_ago=0, access_mask="0x2"):
+    created = (datetime.now(timezone.utc) - timedelta(seconds=seconds_ago))
+    timestamp = created.isoformat(timespec="seconds").replace("+00:00", "Z")
+    return f"""<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+<System>
+  <EventID>{event_id}</EventID>
+  <TimeCreated SystemTime="{timestamp}" />
+  <EventRecordID>7788</EventRecordID>
+</System>
+<EventData>
+  <Data Name="ObjectName">C:\\watched\\report.txt</Data>
+  <Data Name="ProcessName">C:\\Windows\\System32\\notepad.exe</Data>
+  <Data Name="ProcessId">0x1A4</Data>
+  <Data Name="AccessMask">{access_mask}</Data>
+</EventData>
+</Event>"""
+
+
+def test_parse_recent_file_write_event_and_process_identity():
+    events = parse_security_4663_events(_event_xml())
+
+    assert len(events) == 1
+    assert events[0]["object_name"] == r"C:\watched\report.txt"
+    assert events[0]["process_name"] == r"C:\Windows\System32\notepad.exe"
+    assert events[0]["process_id"] == 420
+    assert events[0]["access_mask"] == "0x00000002"
+    assert events[0]["event_record_id"] == 7788
+    assert events[0]["source"] == "Windows Security 4663"
+
+
+def test_parser_ignores_read_only_audit_access():
+    assert parse_security_4663_events(_event_xml(access_mask="0x1")) == []
+
+
+def test_parser_ignores_other_event_ids_and_old_records():
+    xml = _event_xml(event_id=4656) + _event_xml(seconds_ago=30)
+    assert parse_security_4663_events(xml, max_age_seconds=5) == []
+
+
+def test_parser_rejects_incomplete_or_invalid_process_fields():
+    xml = _event_xml().replace(
+        '<Data Name="ProcessId">0x1A4</Data>',
+        '<Data Name="ProcessId">not-a-pid</Data>',
+    )
+    assert parse_security_4663_events(xml) == []
