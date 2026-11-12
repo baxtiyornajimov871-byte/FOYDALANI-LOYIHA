@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 
 from fim_app.core import scanner
 
@@ -41,3 +42,22 @@ def test_scan_retries_when_file_changes_during_hash(tmp_path: Path, monkeypatch)
     assert not errors
     assert calls["count"] >= 2
     assert hashes[str(target.resolve())] == real_hash(target)
+
+
+
+def test_scanner_skips_symlink_directory_by_default(tmp_path: Path) -> None:
+    import os
+    root = tmp_path / "root"
+    outside = tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    target = outside / "secret.txt"
+    target.write_text("not monitored", encoding="utf-8")
+    link = root / "linked"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are not available on this platform")
+    results, errors = scan_directory_detailed(root)
+    assert str(target.resolve()) not in results
+    assert not errors
