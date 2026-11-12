@@ -92,3 +92,43 @@ def test_normalize_extended_windows_path_prefixes():
     expected = normalize(r"C:\watched\report.txt")
     assert normalize(r"\\?\C:\watched\report.txt") == expected
     assert normalize(r"\??\C:\watched\report.txt") == expected
+
+
+def test_parser_ignores_metadata_only_access_masks():
+    # FILE_WRITE_EA, FILE_WRITE_ATTRIBUTES, WRITE_DAC va WRITE_OWNER
+    # fayl mazmunini yozish/o'chirishni isbotlamaydi.
+    for mask in ("0x10", "0x100", "0x40000", "0x80000"):
+        assert parse_security_4663_events(_event_xml(access_mask=mask)) == []
+
+
+def test_parser_accepts_append_and_delete_access_masks():
+    append = parse_security_4663_events(_event_xml(access_mask="0x4"))
+    delete = parse_security_4663_events(_event_xml(access_mask="0x10000"))
+    assert len(append) == 1
+    assert len(delete) == 1
+
+
+def test_resolver_does_not_match_different_path(monkeypatch):
+    xml = _event_xml()
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    monkeypatch.setattr(
+        attribution.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=xml, stderr=""),
+    )
+    resolver = attribution.WindowsAuditProcessResolver()
+    assert resolver.resolve(r"C:\\watched\\other.txt") is None
+
+
+def test_resolver_fails_closed_when_security_log_query_fails(monkeypatch):
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    def denied(*args, **kwargs):
+        raise PermissionError("access denied")
+    monkeypatch.setattr(attribution.subprocess, "run", denied)
+    resolver = attribution.WindowsAuditProcessResolver()
+    assert resolver.resolve(r"C:\\watched\\report.txt") is None
+    assert "access denied" in (resolver.last_error or "")
