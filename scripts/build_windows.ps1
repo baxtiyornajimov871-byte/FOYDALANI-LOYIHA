@@ -46,7 +46,18 @@ $Graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $Graphics.Clear([System.Drawing.Color]::FromArgb(11, 18, 32))
 $Rectangle = New-Object System.Drawing.Rectangle 12, 12, 232, 232
 $Brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(18, 59, 56))
-$Graphics.FillRoundedRectangle($Brush, $Rectangle, 44)
+$Rounded = New-Object System.Drawing.Drawing2D.GraphicsPath
+$Diameter = 44
+$Arc = New-Object System.Drawing.Rectangle 12, 12, $Diameter, $Diameter
+$Rounded.AddArc($Arc, 180, 90)
+$Arc.X = 200; $Arc.Y = 12
+$Rounded.AddArc($Arc, 270, 90)
+$Arc.X = 200; $Arc.Y = 200
+$Rounded.AddArc($Arc, 0, 90)
+$Arc.X = 12; $Arc.Y = 200
+$Rounded.AddArc($Arc, 90, 90)
+$Rounded.CloseFigure()
+$Graphics.FillPath($Brush, $Rounded)
 $Font = New-Object System.Drawing.Font "Segoe UI", 142, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
 $TextBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(54, 199, 160))
 $Format = New-Object System.Drawing.StringFormat
@@ -66,6 +77,7 @@ $Brush.Dispose()
 $Font.Dispose()
 $TextBrush.Dispose()
 $Format.Dispose()
+$Rounded.Dispose()
 
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
 & python -m PyInstaller --clean --noconfirm INTEGRIX.spec
