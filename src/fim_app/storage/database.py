@@ -1023,14 +1023,25 @@ class Database:
             if has_reparse_component(sidecar):
                 raise PermissionError(f"SQLite yordamchi fayli ramziy havola yoki maxsus yo'naltirilgan manzil: {sidecar}")
         with self._lock:
-            # WAL dagi tasdiqlangan yozuvlarni DB fayliga birlashtirishga harakat qilamiz.
-            connection = self._connect()
-            try:
-                checkpoint = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
-                if not checkpoint or int(checkpoint[0]) != 0:
-                    raise RuntimeError("SQLite WAL checkpoint band: boshqa ulanishlar hali bazadan foydalanmoqda.")
-            finally:
-                connection.close()
+            # Mavjud DB bo'lsa WAL checkpoint qilamiz. Baza yo'q bo'lsa _connect()
+            # orqali tasodifan bo'sh baza yaratmaymiz.
+            if database_target.exists():
+                connection = self._connect()
+                try:
+                    try:
+                        checkpoint = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+                    except sqlite3.DatabaseError as exc:
+                        # Buzilgan DBni ham tiklash mumkin, ammo unda checkpoint qilinmagan
+                        # WAL bo'lsa eski holatni xavfsiz saqlash kafolatlanmaydi.
+                        if wal_path.exists() and wal_path.stat().st_size > 0:
+                            raise RuntimeError("Baza buzilgan va WAL bo'sh emas; xavfsiz tiklash uchun avval alohida nusxa oling.") from exc
+                    else:
+                        if not checkpoint or int(checkpoint[0]) != 0:
+                            raise RuntimeError("SQLite WAL checkpoint band: boshqa ulanishlar hali bazadan foydalanmoqda.")
+                finally:
+                    connection.close()
+            elif wal_path.exists() or shm_path.exists():
+                raise RuntimeError("Ma'lumotlar bazasi yo'q, ammo SQLite yordamchi fayllari qolgan; tiklash bekor qilindi.")
 
             # Har bir maqsad jildida staging ishlatiladi: os.replace bir disk ichida atomik.
             with tempfile.TemporaryDirectory(prefix=".fim-restore-db-", dir=database_target.parent) as db_work_name, \
