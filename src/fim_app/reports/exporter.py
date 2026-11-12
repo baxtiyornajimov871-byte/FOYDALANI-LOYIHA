@@ -5,6 +5,16 @@ from pathlib import Path
 from fim_app.storage.database import Database
 
 
+def _safe_spreadsheet_cell(value):
+    """Excel/LibreOffice formula injection'ni oldini olish uchun xavfli matnni neytrallaydi."""
+    if not isinstance(value, str):
+        return value
+    stripped = value.lstrip(" \\t\\r\\n")
+    if stripped.startswith(("=", "+", "-", "@", "\\t", "\\r")):
+        return "'" + value
+    return value
+
+
 class ReportExporter:
     def __init__(self, database: Database) -> None:
         self.database = database
@@ -21,4 +31,5 @@ class ReportExporter:
                 extrasaction="ignore",
             )
             writer.writeheader()
-            writer.writerows(rows)
+            for row in rows:
+                writer.writerow({key: _safe_spreadsheet_cell(row.get(key)) for key in writer.fieldnames})
