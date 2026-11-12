@@ -173,6 +173,39 @@ class Database:
         except (OSError, sqlite3.Error, ValueError):
             return False
 
+    def _baseline_exclusions(self, connection: sqlite3.Connection) -> tuple[str, ...] | None:
+        row = connection.execute(
+            "SELECT value FROM security_metadata WHERE key='baseline_exclusions'"
+        ).fetchone()
+        if not row:
+            return None
+        values = json.loads(str(row["value"]))
+        if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
+            raise ValueError("Etalon istisnolari metama'lumoti noto'g'ri.")
+        return tuple(values)
+
+    def _baseline_signature_context(self, connection: sqlite3.Connection) -> dict[str, Any] | None:
+        context: dict[str, Any] = {}
+        root = self._baseline_root(connection)
+        if root:
+            context["root"] = root
+        exclusions = self._baseline_exclusions(connection)
+        if exclusions is not None:
+            context["exclusions"] = list(exclusions)
+        return context or None
+
+    def verify_baseline_exclusions(self, patterns: Iterable[str]) -> bool:
+        """Etalon aynan joriy istisno siyosati bilan yaratilganini tekshiradi."""
+        expected = tuple(str(item) for item in patterns)
+        try:
+            if not self.verify_baseline_integrity():
+                return False
+            with self._connect() as connection:
+                stored = self._baseline_exclusions(connection)
+            return stored == expected if stored is not None else not expected
+        except (OSError, ValueError, TypeError, sqlite3.Error):
+            return False
+
     def _signature(self, connection: sqlite3.Connection) -> str | None:
         row = connection.execute(
             "SELECT value FROM security_metadata WHERE key='baseline_hmac'"
@@ -186,8 +219,7 @@ class Database:
                 signature = self._signature(connection)
                 if not signature:
                     return False
-                root = self._baseline_root(connection)
-                context = {"root": root} if root else None
+                context = self._baseline_signature_context(connection)
                 return self.integrity.verify_value(self._records(connection), signature, context=context)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
@@ -199,8 +231,7 @@ class Database:
             signature = self._signature(connection)
             if not signature:
                 raise PermissionError("Etalon imzosi mavjud emas; fayllar sonini işonçli aniqlab bölmaydi.")
-            root = self._baseline_root(connection)
-            context = {"root": root} if root else None
+            context = self._baseline_signature_context(connection)
             if not self.integrity.verify_value(self._records(connection), signature, context=context):
                 raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; fayllar soni körsatilmaydi.")
             row = connection.execute("SELECT COUNT(*) AS total FROM baseline").fetchone()
@@ -220,8 +251,7 @@ class Database:
         return sha256.lower()
 
     def _write_signature(self, connection: sqlite3.Connection) -> None:
-        root = self._baseline_root(connection)
-        context = {"root": root} if root else None
+        context = self._baseline_signature_context(connection)
         signature = self.integrity.sign_value(self._records(connection), context=context)
         connection.execute(
             """INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)
@@ -229,7 +259,10 @@ class Database:
             (signature,),
         )
 
-    def replace_baseline(self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None) -> int:
+    def replace_baseline(
+        self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None,
+        exclusions: Iterable[str] | None = None,
+    ) -> int:
         """Faqat to'liq skan natijasini bitta atomik tranzaksiyada almashtirish uchun."""
         normalized = []
         with self._lock, self._connect() as connection:
@@ -251,6 +284,16 @@ class Database:
                     "INSERT INTO security_metadata(key,value) VALUES('baseline_root',?) "
                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                     (effective_root,),
+                )
+            if exclusions is not None:
+                exclusions_payload = json.dumps(
+                    [str(item) for item in exclusions], ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+                connection.execute(
+                    "INSERT INTO security_metadata(key,value) VALUES('baseline_exclusions',?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (exclusions_payload,),
                 )
             connection.execute("DELETE FROM baseline")
             connection.executemany("""
