@@ -738,14 +738,19 @@ class FileMonitor:
                 current, errors = scan_directory_detailed(
                     dst_root, excluded_patterns=self.exclude_patterns
                 )
-                if errors:
-                    self._record("ERROR", str(dst_root), None,
-                                 details=f"Köçirilgan jildni töliq tekşirib bölmadi: {len(errors)} ta xato")
-                    return
                 for path in current:
                     self._queue("CREATED", path)
-                self._record("DIRECTORY_MOVED", str(dst_root), None,
-                             details=f"Taşqi jild kuzatiladigan asosiy jild içiga köçirildi: {src_path}")
+                self._record(
+                    "DIRECTORY_MOVED", str(dst_root), None,
+                    details=(
+                        f"Tashqi jild kuzatiladigan asosiy jild ichiga ko'chirildi: {src_path}; "
+                        f"{len(current)} ta mavjud fayl navbatga qo'shildi"
+                        + (f"; {len(errors)} ta skan xatosi bor" if errors else "")
+                    ),
+                )
+                if errors:
+                    self._record("ERROR", str(dst_root), None,
+                                 details=f"Ko'chirilgan jildni to'liq tekshirib bo'lmadi: {len(errors)} ta xato")
             except (OSError, ValueError) as exc:
                 self._record("ERROR", str(dst_root), None,
                              details=f"Köçirilgan jildni tekşirişda xato: {exc}")
