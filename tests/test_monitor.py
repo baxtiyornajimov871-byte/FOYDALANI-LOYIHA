@@ -414,3 +414,12 @@ def test_monitor_stops_and_reports_when_journal_is_tampered_at_runtime(tmp_path:
     assert reported
     assert reported[-1]["event_type"] == "JOURNAL_INTEGRITY_ERROR"
     monitor.stop()
+
+
+
+def test_monitor_event_deduplication_cache_has_a_hard_limit(tmp_path: Path) -> None:
+    monitor = FileMonitor(tmp_path)
+    for index in range(2500):
+        monitor._record("DELETED", str(tmp_path / f"removed-{index}.txt"), None)
+    assert len(monitor._recent_events) <= 2048
+    monitor.stop()
