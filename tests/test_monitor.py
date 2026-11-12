@@ -856,3 +856,27 @@ def test_watch_root_disappearance_stops_monitor_and_records_security_event(tmp_p
         and "asosiy jild" in (event["details"] or "")
         for event in events
     )
+
+
+def test_root_health_detects_directory_replaced_at_same_path(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    recorded = []
+    monitor = FileMonitor(watched, callback=recorded.append)
+    original_identity = monitor._directory_identity()
+    assert original_identity is not None
+    monitor._root_identity = original_identity
+    old_path = tmp_path / "old-watched"
+    watched.rename(old_path)
+    watched.mkdir()
+    assert monitor._directory_identity() != original_identity
+    monkeypatch.setattr(monitor._reconcile_cancel, "wait", lambda _timeout: False)
+
+    monitor._watch_root_health()
+
+    assert monitor._closed
+    assert any(
+        event["event_type"] == "SECURITY_ERROR"
+        and "almashtirildi" in (event.get("details") or "")
+        for event in recorded
+    )
