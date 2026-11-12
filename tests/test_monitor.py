@@ -893,3 +893,16 @@ def test_root_health_detects_directory_replaced_at_same_path(tmp_path, monkeypat
 def test_monitor_rejects_non_finite_timing_configuration(tmp_path, kwargs):
     with pytest.raises(ValueError, match="chekli son"):
         FileMonitor(tmp_path, **kwargs)
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"reconcile_interval_seconds": True},
+        {"reconcile_interval_seconds": False},
+        {"debounce_seconds": True},
+        {"debounce_seconds": False},
+    ],
+)
+def test_monitor_rejects_boolean_timing_configuration(tmp_path, kwargs):
+    with pytest.raises(ValueError, match="sozlamalari"):
+        FileMonitor(tmp_path, **kwargs)
