@@ -321,7 +321,9 @@ class FileMonitor:
                 self._record("ERROR", path, None, details=str(exc))
 
     def _deleted(self, path: str) -> None:
-        resolved = str(Path(path).resolve())
+        resolved = os.path.abspath(os.fspath(path))
+        if not self._path_is_within_root(resolved):
+            return
         with self._lock:
             self._retry_counts.pop(resolved, None)
             old = self._last_seen_hashes.pop(resolved, None)
@@ -352,18 +354,20 @@ class FileMonitor:
         return sorted(matches)
 
     def _deleted_directory(self, directory: str) -> None:
-        if not self._trusted(directory):
+        normalized = os.path.abspath(os.fspath(directory))
+        if not self._path_is_within_root(normalized) or not self._trusted(normalized):
             return
-        for path in self._paths_under(directory):
+        for path in self._paths_under(normalized):
             self._deleted(path)
-        self._record("DIRECTORY_DELETED", str(Path(directory).resolve()), None,
+        self._record("DIRECTORY_DELETED", normalized, None,
                      details="Ichki katalog va uning baseline fayllari o'chirilgan deb qayd etildi")
 
     def _moved_directory(self, source: str, destination: str) -> None:
-        if not self._trusted(source):
+        src_path = os.path.abspath(os.fspath(source))
+        if not self._path_is_within_root(src_path) or not self._trusted(src_path):
             return
-        src_root = Path(source).resolve()
-        dst_root = Path(destination).resolve()
+        src_root = Path(src_path)
+        dst_root = Path(os.path.abspath(os.fspath(destination)))
         for old_path in self._paths_under(str(src_root)):
             try:
                 relative = Path(old_path).relative_to(src_root)
