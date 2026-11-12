@@ -737,12 +737,12 @@ class FIMDashboard:
                 if self.monitor is not None:
                     messagebox.showinfo(
                         "Istisnolar saqlandi",
-                        "Joriy oyna kuzatuvi eski qoidalar bilan ishlashda davom etadi. Yangi qoidalarni qo'llash uchun kuzatuvni qayta boshlang.",
+                        "Joriy kuzatuv eski qoidalar bilan ishlashda davom etadi. Avval uni va fon kuzatuvini to'xtating, yangi etalon yarating, keyin kuzatuvlarni qayta boshlang.",
                         parent=self.root,
                     )
                 else:
                     self.status.set(
-                        f"Istisnolar saqlandi: {len(patterns)} ta qoida. Yangi etalon yarating; fon kuzatuvi faol bo'lsa, uni qayta boshlang."
+                        f"Istisnolar saqlandi: {len(patterns)} ta qoida. Yangi etalon yaratmaguncha kuzatuv boshlanmaydi."
                     )
 
         ttk.Button(buttons, text="Bekor qilish", command=window.destroy).pack(side="right")
