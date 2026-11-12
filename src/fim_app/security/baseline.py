@@ -113,13 +113,20 @@ class BaselineIntegrity:
         # Hodisa imzolash hech qachon yo'qolgan kalitni qayta yaratmasligi kerak.
         return hmac.new(self._load_existing_key(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
 
-    def verify_payload(self, payload: Mapping[str, Any], signature: str) -> bool:
+    def verify_payloads(self, items: Iterable[tuple[Mapping[str, Any], str]]) -> bool:
+        """Bir nechta hodisani bitta kalit o'qish/DPAPI ochish amali bilan tekshiradi."""
         try:
             key = self._load_existing_key()
         except (OSError, ValueError, subprocess.SubprocessError):
             return False
-        actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
-        return hmac.compare_digest(signature, actual)
+        for payload, signature in items:
+            actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(signature, actual):
+                return False
+        return True
+
+    def verify_payload(self, payload: Mapping[str, Any], signature: str) -> bool:
+        return self.verify_payloads([(payload, signature)])
 
     def ensure_key(self) -> None:
         """Faqat yangi, ishonchli omborni boshlashda kalit yaratishga ruxsat beradi."""
