@@ -1,4 +1,4 @@
-# FIM arxitekturasi
+# INTEGRIX arxitekturasi
 
 ## Ma'lumotlar oqimi
 1. Foydalanuvçi kuzatiladigan jildni tanlaydi.
