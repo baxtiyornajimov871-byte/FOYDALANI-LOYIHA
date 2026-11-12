@@ -315,6 +315,11 @@ def test_incomplete_rollback_preserves_all_snapshots_for_manual_recovery(tmp_pat
     assert manifest["format"] == "FIM-ROLLBACK-RECOVERY"
     assert len(manifest["files"]) == 4
     assert len(list(recovery_dir.glob("old-*.bin"))) == 4
+    for entry in manifest["files"].values():
+        if entry["existed_before_restore"]:
+            snapshot = recovery_dir / entry["snapshot"]
+            assert snapshot.stat().st_size == entry["size"]
+            assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == entry["sha256"]
 
     # Bitta rollback qadami ataylab yiqitilgan bo'lsa ham, qolgan fayllar qaytarilishi kerak.
     assert database.count_events() == before_count
