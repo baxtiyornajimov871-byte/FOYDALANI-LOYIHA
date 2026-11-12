@@ -666,6 +666,11 @@ class FIMDashboard:
 
     def _manage_exclusions(self) -> None:
         """Foydalanuvchiga nisbiy fayl/jild istisnolarini boshqarish imkonini beradi."""
+        try:
+            self.exclusion_patterns = self.exclusion_policy.load()
+            self.exclusion_load_error = None
+        except Exception as exc:
+            self.exclusion_load_error = str(exc)
         window = tk.Toplevel(self.root)
         window.title("Kuzatuv istisnolari")
         window.geometry("700x560")
@@ -859,6 +864,21 @@ class FIMDashboard:
             )
 
     def _start_monitor(self) -> None:
+        try:
+            current_exclusions = self.exclusion_policy.load()
+            self.exclusion_load_error = None
+        except Exception as exc:
+            self.exclusion_load_error = str(exc)
+            messagebox.showerror("Istisnolar fayli xatosi", "Istisnolarni F10 orqali tekshirib, qayta saqlang.\n\n" + self.exclusion_load_error, parent=self.root)
+            return
+        if current_exclusions != self.exclusion_patterns:
+            self.exclusion_patterns = current_exclusions
+            messagebox.showwarning(
+                "Istisnolar o'zgargan",
+                "Istisno qoidalari dastur oynasi ochilgandan keyin yangilangan. Avval yangi qoidalar bilan etalon yarating, so'ng kuzatuvni boshlang.",
+                parent=self.root,
+            )
+            return
         if self.exclusion_load_error:
             messagebox.showerror("Istisnolar fayli xatosi", "Istisnolarni F10 orqali tekshirib, qayta saqlang.\n\n" + self.exclusion_load_error, parent=self.root)
             return
