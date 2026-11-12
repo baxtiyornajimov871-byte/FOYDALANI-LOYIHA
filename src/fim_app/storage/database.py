@@ -420,27 +420,39 @@ class Database:
                 if self._verify_event_integrity_connection(connection):
                     self._write_event_guard()
                 return
-            rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
+            cursor = connection.execute("SELECT * FROM events ORDER BY id ASC")
             previous = "GENESIS"
             last_signed = "GENESIS"
             saw_signed = False
-            signatures: list[tuple[dict[str, Any], str]] = []
-            for raw in rows:
-                row = dict(raw)
-                signature = row.get("event_hmac")
-                if not signature:
-                    if saw_signed:
-                        return
-                    continue
-                if row.get("previous_hmac") != previous:
-                    return
-                signatures.append((self._event_payload(row), str(signature)))
-                previous = str(signature)
-                last_signed = str(signature)
-                saw_signed = True
-            if not self.integrity.verify_payloads(signatures):
+            last_id = 0
+
+            def signed_rows():
+                nonlocal previous, last_signed, saw_signed, last_id
+                while True:
+                    batch = cursor.fetchmany(512)
+                    if not batch:
+                        break
+                    for raw in batch:
+                        row = dict(raw)
+                        last_id = int(row["id"])
+                        signature = row.get("event_hmac")
+                        if not signature:
+                            if saw_signed:
+                                raise ValueError("Signed journal contains an unsigned gap")
+                            continue
+                        if row.get("previous_hmac") != previous:
+                            raise ValueError("Journal HMAC chain link is invalid")
+                        previous = str(signature)
+                        last_signed = previous
+                        saw_signed = True
+                        yield self._event_payload(row), previous
+
+            try:
+                trusted = self.integrity.verify_payloads(signed_rows())
+            except (ValueError, KeyError, TypeError):
                 return
-            last_id = int(rows[-1]["id"]) if rows else 0
+            if not trusted:
+                return
             self._write_event_anchor(connection, last_id, last_signed)
 
     def verify_event_integrity(self) -> bool:
