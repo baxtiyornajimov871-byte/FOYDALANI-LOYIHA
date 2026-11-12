@@ -742,7 +742,9 @@ class FIMDashboard:
         self._refresh_events()
         self._update_metrics()
         event_type = str(event.get("event_type") or "UNKNOWN")
-        if event_type == "JOURNAL_INTEGRITY_ERROR":
+        if event_type == "JOURNAL_INTEGRITY_ERROR" or (
+            event_type == "SECURITY_ERROR" and self.monitor is not None and self.monitor._closed
+        ):
             self._local_monitor_failure_reported = True
             self.metric_state.config(text="XATO", fg=self.RED)
         path = str(event.get("path") or "")
