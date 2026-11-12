@@ -60,7 +60,7 @@ class FileMonitor:
         self._event_dedupe_window = max(1.0, self.debounce_seconds * 2)
         self._reconcile_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
-        self._max_pending_events = 10000
+        self._max_pending_events = 256
         self._overflow_reported = False
         self._recovery_thread: threading.Thread | None = None
         self._recovery_lock = threading.Lock()
