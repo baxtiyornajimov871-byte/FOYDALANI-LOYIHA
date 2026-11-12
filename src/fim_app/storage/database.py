@@ -837,3 +837,186 @@ class Database:
         if before_state != after_state:
             raise OSError("Tekşiriş vaqtida zaxira arxivi özgardi yoki almaştirildi.")
         return payload
+
+
+    def restore_secure_backup_bundle(self, source: str | Path) -> dict[str, Any]:
+        """Tekshirilgan zaxirani DB, DPAPI kaliti va event guard bilan qaytaradi.
+
+        MUHIM: chaqiruvchi barcha FIM kuzatuvchilari va fon workerini to'xtatgan
+        bo'lishi shart. Funksiya DB WAL checkpointini tekshiradi, fayllarni
+        bir jilddagi vaqtinchalik fayllarga tayyorlaydi va xatoda oldingi
+        fayllarni qaytarishga urinadi.
+        """
+        if os.name != "nt":
+            raise OSError("Himoyalangan zaxirani tiklash Windows DPAPI bilan bajariladi.")
+
+        archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
+        if has_reparse_component(archive_path) or not archive_path.is_file():
+            raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
+
+        # Arxivni almashtirishdan oldin uning imzosi, xeshlari, DPAPI kaliti,
+        # SQLite bazasi va jurnal zanjiri to'liq tekshiriladi.
+        payload = self.verify_secure_backup_bundle(archive_path)
+        database_target = self.database_path
+        key_target = self.integrity.key_path
+        guard_target = self._event_guard_path
+        for target in (database_target, key_target, guard_target):
+            if has_reparse_component(target) or has_reparse_component(target.parent):
+                raise PermissionError(f"Tiklash manzili havola yoki maxsus yo'naltirilgan jild ichida: {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if has_reparse_component(target.parent):
+                raise PermissionError(f"Tiklash jildi tekshiruv vaqtida o'zgardi: {target.parent}")
+
+        wal_path = Path(str(database_target) + "-wal")
+        shm_path = Path(str(database_target) + "-shm")
+        with self._lock:
+            # WAL dagi tasdiqlangan yozuvlarni DB fayliga birlashtirishga harakat qilamiz.
+            connection = self._connect()
+            try:
+                checkpoint = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+                if not checkpoint or int(checkpoint[0]) != 0:
+                    raise RuntimeError("SQLite WAL checkpoint band: boshqa ulanishlar hali bazadan foydalanmoqda.")
+            finally:
+                connection.close()
+
+            # Har bir maqsad jildida staging ishlatiladi: os.replace bir disk ichida atomik.
+            with tempfile.TemporaryDirectory(prefix=".fim-restore-db-", dir=database_target.parent) as db_work_name, \
+                 tempfile.TemporaryDirectory(prefix=".fim-restore-key-", dir=key_target.parent) as key_work_name:
+                db_work = Path(db_work_name)
+                key_work = Path(key_work_name)
+                staged_db = db_work / "fim.db"
+                staged_key = key_work / "security.key.dpapi"
+                staged_guard = db_work / "fim.db.event.guard"
+
+                # Tekshiruvdan keyin arxiv o'zgartirilmaganini qayta tekshirish uchun
+                # boshlang'ich fayl holatini saqlaymiz.
+                archive_before = archive_path.stat()
+                with zipfile.ZipFile(archive_path, "r") as archive:
+                    with archive.open("database/fim.db", "r") as src, staged_db.open("wb") as dst:
+                        shutil.copyfileobj(src, dst, length=1024 * 1024)
+                        dst.flush()
+                        os.fsync(dst.fileno())
+                    with archive.open("security/security.key.dpapi", "r") as src, staged_key.open("wb") as dst:
+                        shutil.copyfileobj(src, dst, length=64 * 1024)
+                        dst.flush()
+                        os.fsync(dst.fileno())
+
+                _restrict_acl(staged_db)
+                _restrict_acl(staged_key)
+                restored_integrity = BaselineIntegrity(staged_key)
+                restored_integrity._load_existing_key()
+
+                # Event guard asl yo'lga bog'langan. Zaxira boshqa katalogdan
+                # tiklanayotgan bo'lsa, shu kalit bilan joriy yo'l uchun qayta imzolanadi.
+                guard_payload = {
+                    "version": 1,
+                    "database": str(database_target.resolve()),
+                }
+                guard_record = {
+                    **guard_payload,
+                    "signature": restored_integrity.sign_payload(guard_payload),
+                }
+                with staged_guard.open("w", encoding="utf-8", newline="") as stream:
+                    stream.write(json.dumps(guard_record, sort_keys=True, separators=(",", ":")))
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                _restrict_acl(staged_guard)
+
+                # Fayl tizimi darajasidagi va FIM darajasidagi tekshiruvlar.
+                check_db = sqlite3.connect(staged_db)
+                try:
+                    integrity_result = check_db.execute("PRAGMA integrity_check").fetchone()
+                    if not integrity_result or str(integrity_result[0]).lower() != "ok":
+                        raise sqlite3.DatabaseError("Tiklanadigan SQLite bazasi integrity_check tekshiruvidan o'tmadi.")
+                    foreign_key_errors = check_db.execute("PRAGMA foreign_key_check").fetchall()
+                    if foreign_key_errors:
+                        raise sqlite3.DatabaseError("Tiklanadigan bazada tashqi kalit bog'lanishlari buzilgan.")
+                finally:
+                    check_db.close()
+
+                staged_database = Database(staged_db, integrity=restored_integrity)
+                # Guard staging yo'liga mos bo'lishi kerak; yuqoridagi guard maqsad yo'liga
+                # bog'langan, shuning uchun baseline/jurnal tekshiruvi alohida bajariladi.
+                if not staged_database.verify_baseline_integrity():
+                    raise PermissionError("Tiklanadigan bazaning etalon HMAC imzosi tasdiqlanmadi.")
+                if not staged_database._verify_event_integrity_connection_for_restore():
+                    raise PermissionError("Tiklanadigan bazaning jurnal HMAC zanjiri tasdiqlanmadi.")
+
+                archive_after = archive_path.stat()
+                before_state = (
+                    archive_before.st_dev, archive_before.st_ino, archive_before.st_size,
+                    archive_before.st_mtime_ns, archive_before.st_ctime_ns,
+                )
+                after_state = (
+                    archive_after.st_dev, archive_after.st_ino, archive_after.st_size,
+                    archive_after.st_mtime_ns, archive_after.st_ctime_ns,
+                )
+                if before_state != after_state:
+                    raise OSError("Tiklash davomida zaxira arxivi o'zgardi.")
+
+                # WAL checkpointdan keyin eski yordamchi fayllar qolmasligi kerak.
+                for sidecar in (wal_path, shm_path):
+                    if sidecar.exists():
+                        try:
+                            sidecar.unlink()
+                        except OSError as exc:
+                            raise RuntimeError(f"SQLite yordamchi faylini yopib bo'lmadi: {sidecar}") from exc
+
+                # O'zgarishdan oldingi holatni rollback uchun saqlaymiz.
+                rollback_dir = db_work / "rollback"
+                rollback_dir.mkdir()
+                old_paths = (database_target, key_target, guard_target)
+                old_snapshots: dict[Path, Path | None] = {}
+                for index, old_path in enumerate(old_paths):
+                    if old_path.exists():
+                        snapshot = (key_work if old_path == key_target else rollback_dir) / f"old-{index}.bin"
+                        shutil.copy2(old_path, snapshot)
+                        old_snapshots[old_path] = snapshot
+                    else:
+                        old_snapshots[old_path] = None
+
+                staged_targets = (
+                    (staged_key, key_target),
+                    (staged_db, database_target),
+                    (staged_guard, guard_target),
+                )
+                try:
+                    # Kalit avval, DB keyin, guard oxirida o'rnatiladi.
+                    for staged, target in staged_targets:
+                        os.replace(staged, target)
+                    self._storage_acl_ready = False
+                    self._secure_storage_acl()
+                    _restrict_acl(key_target)
+                    _restrict_acl(guard_target)
+                    if not self.verify_baseline_integrity() or not self.verify_event_integrity():
+                        raise PermissionError("O'rnatilgan tiklash nusxasining HMAC tekshiruvi muvaffaqiyatsiz.")
+                    with self._connect() as restored_connection:
+                        result = restored_connection.execute("PRAGMA integrity_check").fetchone()
+                        if not result or str(result[0]).lower() != "ok":
+                            raise sqlite3.DatabaseError("Tiklangan baza yakuniy SQLite tekshiruvidan o'tmadi.")
+                except Exception:
+                    # Uch faylni birgalikda almashtirish OS darajasida atomik emas;
+                    # xatoda mavjud fayllarni oldingi nusxasiga qaytaramiz.
+                    for old_path in reversed(old_paths):
+                        snapshot = old_snapshots[old_path]
+                        if snapshot is None:
+                            old_path.unlink(missing_ok=True)
+                        elif snapshot.exists():
+                            rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
+                            shutil.copy2(snapshot, rollback_temp)
+                            os.replace(rollback_temp, old_path)
+                    self._storage_acl_ready = False
+                    self._secure_storage_acl()
+                    raise
+
+        return payload
+
+
+    def _verify_event_integrity_connection_for_restore(self) -> bool:
+        """Tiklash staging bazasida guard manzili vaqtinchalik bo'lgani uchun HMAC zanjirini tekshiradi."""
+        try:
+            with self._connect() as connection:
+                connection.execute("BEGIN")
+                return self._verify_event_integrity_connection(connection)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            return False
