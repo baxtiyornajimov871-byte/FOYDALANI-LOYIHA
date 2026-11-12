@@ -55,6 +55,24 @@ def _acquire_worker_mutex() -> bool:
     return True
 
 
+def _release_worker_mutex() -> None:
+    """Fon workeri to'xtaganda Windows mutex tutqichini aniq bo'shatadi."""
+    global _WORKER_MUTEX_HANDLE
+    handle = _WORKER_MUTEX_HANDLE
+    if handle is None or os.name != "nt":
+        return
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.ReleaseMutex.argtypes = [wintypes.HANDLE]
+    kernel32.ReleaseMutex.restype = wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel32.CloseHandle.restype = wintypes.BOOL
+    try:
+        kernel32.ReleaseMutex(handle)
+    finally:
+        kernel32.CloseHandle(handle)
+        _WORKER_MUTEX_HANDLE = None
+
+
 def _worker_mutex_is_active() -> bool:
     """Haqiqiy fon jarayoni qulfini tekşiradi."""
     if os.name != "nt":
@@ -315,5 +333,8 @@ def run_background_worker(directory: str | Path) -> int:
         if monitor is not None:
             monitor.stop()
         if owns_worker:
-            PID_FILE.unlink(missing_ok=True)
-            STOP_FILE.unlink(missing_ok=True)
+            try:
+                PID_FILE.unlink(missing_ok=True)
+                STOP_FILE.unlink(missing_ok=True)
+            finally:
+                _release_worker_mutex()
