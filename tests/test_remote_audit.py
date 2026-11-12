@@ -219,3 +219,38 @@ def test_remote_device_identity_stays_within_collector_schema_limit(tmp_path, mo
     monkeypatch.setattr(remote_audit.socket, "gethostname", lambda: "H" * 250)
     forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
     assert len(forwarder._device_id()) <= 128
+
+
+def test_remote_audit_adapts_batch_size_to_collector_body_limit(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    for index in range(80):
+        db.add_event("MODIFIED", str(tmp_path / f"large-{index}.txt"), details="d" * 16000)
+    forwarder = RemoteAuditForwarder(
+        db, "https://collector.example/audit", "x" * 40, batch_size=100
+    )
+
+    class DynamicAckOpener:
+        request = None
+        def open(self, request, timeout):
+            self.request = request
+            last_id = json.loads(request.data)["last_event_id"]
+            return _Response(json.dumps({"accepted_through": last_id}).encode())
+
+    opener = DynamicAckOpener()
+    monkeypatch.setattr(forwarder, "_opener", opener)
+    result = forwarder.sync_once()
+    assert result["sent"] < 81
+    assert len(opener.request.data) <= 1024 * 1024
+    assert forwarder._read_cursor()[0] == result["last_event_id"]
+
+
+def test_remote_audit_rejects_duplicate_ack_json_keys(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    monkeypatch.setattr(
+        forwarder, "_opener",
+        _Opener(_Response(b'{"accepted_through":1,"accepted_through":1}')),
+    )
+    with pytest.raises(OSError, match="tasdiq javobi noto'g'ri"):
+        forwarder.sync_once()
+    assert not db.remote_audit_cursor_path.exists()
