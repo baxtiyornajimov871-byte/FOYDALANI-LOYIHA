@@ -221,10 +221,18 @@ class FIMDashboard:
     def _refresh_events(self) -> None:
         for item in self.table.get_children():
             self.table.delete(item)
-        for event in self.database.get_events(150):
+        try:
+            events = self.database.get_events(150)
+        except Exception as exc:
+            self.table.insert("", "end", values=("", "JURNAL XATOSI", str(exc), "—"), tags=("danger",))
+            return
+        for event in events:
             digest = event.get("new_sha256") or "—"
+            event_type = event.get("event_type", "")
+            if event.get("integrity_status") == "Eski yozuv — imzosiz":
+                event_type += " [ESKI, IMZOSIZ]"
             self.table.insert("", "end", values=(
-                event.get("created_at", ""), event.get("event_type", ""),
+                event.get("created_at", ""), event_type,
                 event.get("path", ""), digest
             ), tags=("danger" if event.get("event_type") in {"MODIFIED", "DELETED", "ERROR"} else "normal",))
 
@@ -235,7 +243,10 @@ class FIMDashboard:
         except Exception:
             count, valid = "—", False
         self.metric_files.config(text=str(count))
-        self.metric_events.config(text=str(len(self.database.get_events(100000))))
+        try:
+            self.metric_events.config(text=str(len(self.database.get_events(100000))))
+        except Exception:
+            self.metric_events.config(text="XATO", fg=self.RED)
         self.metric_integrity.config(text="Ishonchli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
 
