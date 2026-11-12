@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import hashlib
 import sqlite3
 import threading
@@ -473,4 +474,31 @@ def test_move_from_watched_root_to_outside_is_still_audited_with_exclusions(tmp_
     monitor = FileMonitor(watched, callback=reported.append, exclude_patterns=("*.tmp",))
     monitor._moved(str(source), str(destination))
     assert any(event["event_type"] == "MOVED" for event in reported)
+    monitor.stop()
+
+
+def test_move_from_monitored_to_excluded_path_is_audited(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    (watched / "ignored").mkdir(parents=True)
+    source = watched / "important.txt"
+    destination = watched / "ignored" / "important.txt"
+    source.write_text("important", encoding="utf-8")
+    destination.write_text("important", encoding="utf-8")
+    reported = []
+    monitor = FileMonitor(watched, callback=reported.append, exclude_patterns=("ignored/",))
+    monitor._moved(str(source), str(destination))
+    assert any(event["event_type"] == "MOVED" for event in reported)
+    monitor.stop()
+
+
+def test_move_from_excluded_to_monitored_path_is_seen_as_created(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    (watched / "ignored").mkdir(parents=True)
+    source = watched / "ignored" / "new.txt"
+    destination = watched / "new.txt"
+    source.write_text("new", encoding="utf-8")
+    destination.write_text("new", encoding="utf-8")
+    monitor = FileMonitor(watched, exclude_patterns=("ignored/",))
+    monitor._moved(str(source), str(destination))
+    assert os.path.abspath(str(destination)) in monitor._timers
     monitor.stop()
