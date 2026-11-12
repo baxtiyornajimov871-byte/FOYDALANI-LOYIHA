@@ -515,7 +515,7 @@ class FIMDashboard:
                 ("Ma'lumotlar bazasining himoyalangan arxivi",
                  "Alohida .fimbackup arxivi SQLite bazasi, DPAPI kaliti va jurnal himoya belgisini saqlaydi. Yangi arxivlar AES-256-GCM bilan shifrlanadi, HMAC va SHA-256 bilan tekshiriladi. Eski shifrlanmagan arxivlar ham moslik uchun o'qiladi."),
                 ("To'liq zaxiradan tiklash",
-                 "«Zaxiradan to'liq tiklash» tugmasi tanlangan arxivdan baza, DPAPI kaliti va jurnal himoyasini qaytaradi. Avval mahalliy watcher va fon worker to'xtatiladi. Joriy holat ishonchli bo'lsa, %LOCALAPPDATA%\\FIM\\recovery ichida favqulodda shifrlangan nusxa yaratiladi. Xatoda oldingi fayllar rollback orqali qaytarishga uriniladi. Tiklash tugagach kuzatuvni qo'lda qayta yoqing.")
+                 "«Zaxiradan to'liq tiklash» tugmasi tanlangan arxivdan baza, DPAPI kaliti, jurnal himoyasi va HMAC imzoli istisno sozlamalarini qaytaradi. Avval mahalliy watcher va fon worker to'xtatiladi. ZIP tarkibi, fayl turlari, yo'llar, hajmlar, AES-GCM, HMAC va SHA-256 tekshiriladi. Joriy holat ishonchli bo'lsa, %LOCALAPPDATA%\\FIM\\recovery ichida favqulodda shifrlangan nusxa yaratiladi. O'rnatish xatosida to'rtta faylning avvalgi holati rollback qilinadi; rollbackning o'zi ham xato bersa, bu alohida ogohlantiriladi. Tiklash tugagach kuzatuvni qo'lda qayta yoqing.")
             ]),
             ("Fon", [
                 ("Oyna içidagi kuzatuv va fon kuzatuvi farqi",
