@@ -609,7 +609,91 @@ def test_tls_collector_rejects_control_characters_in_bind_host(tmp_path):
     with pytest.raises(ValueError, match="host, port or endpoint"):
         create_tls_collector_server(
             collector,
-            host="127.0.0.1\\nX-Injected",
+            host="127.0.0.1\nX-Injected",
             certificate=tmp_path / "missing-cert.pem",
             private_key=tmp_path / "missing-key.pem",
         )
+
+def _raw_tls_collector_response(tmp_path, request_bytes):
+    collector = RemoteAuditCollector(tmp_path / "raw-http" / "remote.db", TOKEN)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(subject)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(datetime.utcnow() - timedelta(minutes=1))
+        .not_valid_after(datetime.utcnow() + timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "raw-http.crt"
+    key_path = tmp_path / "raw-http.key"
+    cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.TraditionalOpenSSL,
+        serialization.NoEncryption(),
+    ))
+    server = create_tls_collector_server(
+        collector, host="127.0.0.1", port=0,
+        certificate=cert_path, private_key=key_path,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        context = ssl._create_unverified_context()
+        with socket.create_connection(server.server_address, timeout=5) as raw:
+            with context.wrap_socket(raw, server_hostname="localhost") as secure:
+                secure.settimeout(5)
+                secure.sendall(request_bytes)
+                chunks = []
+                while True:
+                    try:
+                        part = secure.recv(4096)
+                    except (ConnectionResetError, ssl.SSLError):
+                        break
+                    if not part:
+                        break
+                    chunks.append(part)
+        return b"".join(chunks)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+@pytest.mark.parametrize(
+    ("headers", "expected_status"),
+    [
+        (b"Transfer-Encoding: chunked\\r\\n", b"400 Bad Request"),
+        (b"Content-Length: 1\\r\\nContent-Length: 1\\r\\n", b"411 Length Required"),
+        (b"Content-Length: 1\\r\\nContent-Encoding: gzip\\r\\n", b"415 Unsupported Media Type"),
+    ],
+)
+def test_tls_collector_rejects_ambiguous_http_framing(tmp_path, headers, expected_status):
+    request = (
+        b"POST /api/audit HTTP/1.1\\r\\n"
+        b"Host: localhost\\r\\n"
+        b"Content-Type: application/json\\r\\n"
+        + headers
+        + b"Connection: close\\r\\n\\r\\n"
+    )
+    response = _raw_tls_collector_response(tmp_path, request)
+    assert expected_status in response.split(b"\\r\\n", 1)[0]
+
+
+def test_tls_collector_rejects_incomplete_request_body(tmp_path):
+    request = (
+        b"POST /api/audit HTTP/1.1\\r\\n"
+        b"Host: localhost\\r\\n"
+        b"Content-Type: application/json\\r\\n"
+        b"Content-Length: 100\\r\\n"
+        b"Connection: close\\r\\n\\r\\n"
+        b"{"
+    )
+    response = _raw_tls_collector_response(tmp_path, request)
+    assert b"400 Bad Request" in response.split(b"\\r\\n", 1)[0]
+
