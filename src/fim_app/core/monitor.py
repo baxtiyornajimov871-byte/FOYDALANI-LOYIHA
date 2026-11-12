@@ -138,8 +138,11 @@ class FileMonitor:
                 return
             self._last_seen_hashes[path] = digest
             self._record("MODIFIED" if old_hash else "CREATED", path, digest, old_hash)
-        except PermissionError:
-            self._halt_for_integrity_error(path)
+        except PermissionError as exc:
+            if self.database and not self.database.verify_baseline_integrity():
+                self._halt_for_integrity_error(path)
+            else:
+                self._record("ERROR", path, None, details=f"Faylga kirish ruxsati yo'q: {exc}")
         except FileNotFoundError:
             self._deleted(path)
         except OSError as exc:
