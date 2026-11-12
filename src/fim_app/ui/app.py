@@ -5,6 +5,7 @@ import getpass
 import os
 import socket
 import threading
+import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
@@ -53,6 +54,7 @@ class FIMDashboard:
         self._background_was_active = False
         self._background_stop_requested = False
         self._background_failure_reported = False
+        self._background_start_requested_at: float | None = None
         self._local_monitor_failure_reported = False
         self._build_styles()
         self._build_layout()
@@ -1065,6 +1067,7 @@ class FIMDashboard:
                 self.background_status.set(f"Fon kuzatuvi: FAOL{suffix}")
                 self.background_status_label.config(fg=self.ACCENT)
                 self._background_was_active = True
+                self._background_start_requested_at = None
                 self._background_stop_requested = False
                 self._background_failure_reported = False
             else:
@@ -1082,6 +1085,22 @@ class FIMDashboard:
                         except Exception:
                             pass
                         messagebox.showwarning("Fon kuzatuvi töxtadi", details, parent=self.root)
+                if (
+                    self._background_start_requested_at is not None
+                    and not self._background_stop_requested
+                    and not self._background_failure_reported
+                    and time.monotonic() - self._background_start_requested_at >= 10.0
+                ):
+                    self._background_start_requested_at = None
+                    self._background_failure_reported = True
+                    details = "Fon kuzatuvi 10 soniya içida işga tuşmadi. Fon qaydlarini tekşiring."
+                    try:
+                        self.database.add_event("ERROR", str(WORKER_LOG), details=details)
+                        self._refresh_events()
+                        self._update_metrics()
+                    except Exception:
+                        pass
+                    messagebox.showwarning("Fon kuzatuvi işga tuşmadi", details, parent=self.root)
                 self._background_stop_requested = False
         except Exception as exc:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
@@ -1227,6 +1246,8 @@ class FIMDashboard:
         ok, message = start_background_worker(folder)
         if ok:
             self._background_stop_requested = False
+            self._background_failure_reported = False
+            self._background_start_requested_at = time.monotonic()
             self._record_ui_action("BACKGROUND_START_REQUESTED", folder, "Alohida fon kuzatuvini işga tuşiriş buyruği yuborildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
@@ -1235,6 +1256,7 @@ class FIMDashboard:
         ok, message = stop_background_worker()
         if ok:
             self._background_stop_requested = True
+            self._background_start_requested_at = None
             self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga töxtaş buyruği yuborildi")
         self.status.set(message)
         messagebox.showinfo("Fon kuzatuvi", message)
