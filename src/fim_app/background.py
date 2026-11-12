@@ -46,6 +46,8 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
     database = Database(DATABASE_PATH)
     if not database.verify_baseline_integrity():
         return False, "Etalon baza HMAC tekshiruvidan o'tmadi. Fon monitoringi bloklandi."
+    if not database.verify_baseline_root(directory):
+        return False, "Tanlangan katalog baseline bilan mos emas. Shu katalog uchun qayta skan qiling."
     if PID_FILE.exists():
         try:
             pid = int(PID_FILE.read_text(encoding="ascii").strip())
