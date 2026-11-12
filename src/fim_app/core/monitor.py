@@ -657,18 +657,20 @@ class FileMonitor:
             current, errors = scan_directory_detailed(
                 target, excluded_patterns=self.exclude_patterns
             )
+            for path in current:
+                self._queue("CREATED", path)
+            self._record(
+                "DIRECTORY_CREATED", normalized, None,
+                details=(
+                    f"Yangi katalog aniqlandi; {len(current)} ta mavjud fayl tekshiruv navbatiga qo'shildi"
+                    + (f"; {len(errors)} ta skan xatosi bor" if errors else "")
+                ),
+            )
             if errors:
                 self._record(
                     "ERROR", normalized, None,
                     details=f"Yangi katalog ichini to'liq tekshirib bo'lmadi: {len(errors)} ta xato",
                 )
-                return
-            for path in current:
-                self._queue("CREATED", path)
-            self._record(
-                "DIRECTORY_CREATED", normalized, None,
-                details=f"Yangi katalog aniqlandi; {len(current)} ta mavjud fayl tekshiruv navbatiga qo'shildi",
-            )
         except (OSError, ValueError) as exc:
             self._record("ERROR", normalized, None, details=f"Yangi katalogni tekshirishda xato: {exc}")
 
