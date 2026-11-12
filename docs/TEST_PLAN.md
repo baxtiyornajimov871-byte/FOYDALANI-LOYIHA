@@ -276,3 +276,6 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 184 | Collector DB va head birgalikda oldingi haqiqiy snapshotga qaytarilishi | Lokal HMAC tekshiruvi buni aniqlay olmasligi hujjatlashtiriladi; tashqi backup/checkpoint zarur |
 
 Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira arxiviga kiritilmaydi. Muvaffaqiyatli full restore cursor bilan birga ushbu sidecar'ni ham o'chiradi; keyingi uzatish yangi imzolangan UUID bilan alohida collector device sifatida boshlanadi. Restore rollback bo'lsa eski identity sidecar qayta tiklanadi.
+
+| 185 | Full restore'dan keyin eski remote device UUID qolib ketishi | Device identity sidecar va cursor o'chiriladi; yangi UUID bilan collector'da yangi device stream boshlanadi |
+| 186 | Restore install bosqichida xato yuz berishi | Eski remote device identity va cursor rollback snapshotidan qaytariladi |
