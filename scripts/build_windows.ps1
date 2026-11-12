@@ -31,9 +31,10 @@ if (-not (Test-Path $BuildPython)) {
     if ($LASTEXITCODE -ne 0) { throw "Could not create the isolated release virtual environment." }
     if (-not (Test-Path $BuildPython)) { throw "Release virtual environment Python was not created." }
 }
-$BuildPythonVersion = & $BuildPython -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
-if ($BuildPythonVersion -ne "3.13") {
-    throw "The .venv environment must use Python 3.13; found $BuildPythonVersion. Remove .venv and rerun the build."
+$BuildPythonInfo = & $BuildPython -c "import struct,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}|{struct.calcsize(chr(80))*8}')"
+$BuildPythonParts = $BuildPythonInfo -split '\|'
+if ($BuildPythonParts[0] -ne "3.13" -or $BuildPythonParts[1] -ne "64") {
+    throw "The .venv environment must use 64-bit Python 3.13; found $BuildPythonInfo. Remove .venv and recreate it."
 }
 
 Write-Host "[1/5] Installing build and test dependencies in .venv..." -ForegroundColor Cyan
@@ -131,4 +132,10 @@ $ChecksumPath = "$ExePath.sha256"
 Set-Content -LiteralPath $ChecksumPath -Value "$ExeHash  INTEGRIX.exe" -Encoding ascii
 Write-Host "SHA-256: $ExeHash"
 Write-Host "Checksum: $ChecksumPath"
-if (Test-Path $InstallerPath) { Write-Host "Installer: $InstallerPath" }
+if (Test-Path $InstallerPath) {
+    $InstallerHash = (Get-FileHash -LiteralPath $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $InstallerChecksumPath = "$InstallerPath.sha256"
+    Set-Content -LiteralPath $InstallerChecksumPath -Value "$InstallerHash  INTEGRIX-Setup-0.6.0.exe" -Encoding ascii
+    Write-Host "Installer: $InstallerPath"
+    Write-Host "Installer SHA-256: $InstallerHash"
+}
