@@ -1389,10 +1389,60 @@ class Database:
                     except Exception as acl_error:
                         rollback_errors.append(f"Windows ACL: {acl_error}")
                     if rollback_errors:
+                        # TemporaryDirectory tugaganda staging snapshotlari o'chib ketmasligi
+                        # kerak: rollback chala qolgan bo'lsa, eski fayllarning nusxasi
+                        # foydalanuvchi qo'lda tiklay oladigan doimiy joyda saqlanadi.
+                        recovery_root = database_target.parent / "recovery"
+                        if has_reparse_component(recovery_root):
+                            raise RuntimeError(
+                                "Rollback to'liq bajarilmadi va favqulodda nusxa jildi xavfsiz emas. "
+                                "Dastur katalogini o'zgartirmang; qo'lda tekshirish zarur."
+                            ) from restore_error
+                        recovery_root.mkdir(parents=True, exist_ok=True)
+                        if has_reparse_component(recovery_root):
+                            raise RuntimeError(
+                                "Rollback to'liq bajarilmadi va favqulodda nusxa jildi yo'naltirilgan manzilga aylandi."
+                            ) from restore_error
+                        recovery_dir = Path(tempfile.mkdtemp(
+                            prefix="fim-rollback-failure-", dir=recovery_root
+                        ))
+                        try:
+                            _restrict_acl(recovery_dir)
+                            recovery_manifest: dict[str, Any] = {
+                                "format": "FIM-ROLLBACK-RECOVERY",
+                                "created_at": datetime.now(timezone.utc).isoformat(),
+                                "restore_error": str(restore_error),
+                                "rollback_errors": rollback_errors,
+                                "files": {},
+                            }
+                            for index, old_path in enumerate(old_paths):
+                                snapshot = old_snapshots[old_path]
+                                entry: dict[str, Any] = {
+                                    "target": str(old_path),
+                                    "existed_before_restore": snapshot is not None,
+                                }
+                                if snapshot is not None and snapshot.is_file():
+                                    preserved = recovery_dir / f"old-{index}.bin"
+                                    shutil.copy2(snapshot, preserved)
+                                    _restrict_acl(preserved)
+                                    entry["snapshot"] = preserved.name
+                                recovery_manifest["files"][old_path.name] = entry
+                            manifest_path = recovery_dir / "recovery.json"
+                            manifest_path.write_text(
+                                json.dumps(recovery_manifest, ensure_ascii=False, indent=2),
+                                encoding="utf-8",
+                            )
+                            _restrict_acl(manifest_path)
+                        except Exception as preserve_error:
+                            raise RuntimeError(
+                                "Rollback to'liq bajarilmadi; eski nusxalarni doimiy joyga saqlash ham "
+                                f"muvaffaqiyatsiz bo'ldi: {preserve_error}. Tekshirish zarur: {recovery_dir}"
+                            ) from restore_error
                         details = "; ".join(rollback_errors)
                         raise RuntimeError(
                             "Tiklash jarayonida xato yuz berdi va oldingi holatni to'liq qaytarish "
-                            f"ham muvaffaqiyatsiz bo'ldi. Qo'lda tekshirish zarur: {details}"
+                            f"muvaffaqiyatsiz bo'ldi. Eski fayllarning qutqaruv nusxalari saqlandi: "
+                            f"{recovery_dir}. Qo'lda tekshirish zarur: {details}"
                         ) from restore_error
                     raise
 
