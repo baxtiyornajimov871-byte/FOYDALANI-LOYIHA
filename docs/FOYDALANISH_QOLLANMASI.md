@@ -254,7 +254,7 @@ Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan m
 2. **Advanced Audit Policy Configuration → System Audit Policies → Object Access → Audit File System** bo'limida Success auditini yoqing. Zarur bo'lsa Failure auditini ham yoqing.
 3. Kuzatiladigan papka ustida **Properties → Security → Advanced → Auditing → Add** bo'limiga o'ting.
 4. Kerakli foydalanuvchi yoki guruhni tanlang; Success auditini va kerakli Write data, Append data, Delete ruxsatlarini belgilang. Qoida ichki fayl va papkalarga ham tatbiq etilishini tekshiring.
-5. Sozlamalarni saqlang va FIM kuzatuvini qayta boshlang. Security jurnaliga 4663 hodisalari yozilayotganini tekshiring.
+5. Sozlamalarni saqlang va FIM kuzatuvini qayta boshlang. Security jurnaliga 4663 hodisalari yozilayotganini tekshiring. Security jurnalini o'qish huquqi cheklangan bo'lsa, FIMni administrator sifatida ishga tushirish talab qilinishi mumkin.
 
 **Chegaralar:** jarayon faqat Security jurnalida yaqinda yozilgan 4663 hodisasi topilsa, fayl yo'li aniq mos kelsa va AccessMask yozish/o'chirish huquqini ko'rsatsa qayd etiladi. Audit/SACL yoqilmagan, jurnalga kirish taqiqlangan, hodisa kechikkan yoki Windows boshqa yo'l ko'rinishini qaytargan bo'lsa, dastur «aniqlanmadi» deb yozadi. Bu usul barcha fayl amallarini kafolatli aniqlamaydi va jarayonni bloklamaydi.
 
