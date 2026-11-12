@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
 from fim_app.security.baseline import BaselineIntegrity
+from fim_app.security.remote_audit import RemoteAuditForwarder
 from fim_app.security.remote_audit_collector import RemoteAuditCollector, create_tls_collector_server
 from fim_app.storage.database import Database
 
@@ -234,3 +235,57 @@ def test_windows_collector_storage_gets_directory_and_file_acl(monkeypatch, tmp_
         ("directory", database_path.parent),
         ("file", database_path),
     ]
+
+
+def test_sender_and_tls_collector_complete_end_to_end_delivery(tmp_path):
+    import urllib.request
+
+    sender = Database(tmp_path / "sender" / "fim.db", BaselineIntegrity(tmp_path / "sender" / "security.key"))
+    sender.initialize()
+    sender.add_event("CREATED", str(tmp_path / "e2e.txt"), new_sha256="b" * 64)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "remote.db", TOKEN)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(subject)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(datetime.utcnow() - timedelta(minutes=1))
+        .not_valid_after(datetime.utcnow() + timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "e2e.crt"
+    key_path = tmp_path / "e2e.key"
+    cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.TraditionalOpenSSL,
+        serialization.NoEncryption(),
+    ))
+    server = create_tls_collector_server(
+        collector, host="127.0.0.1", port=0,
+        certificate=cert_path, private_key=key_path,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        forwarder = RemoteAuditForwarder(
+            sender,
+            f"https://127.0.0.1:{server.server_address[1]}/api/audit",
+            TOKEN,
+        )
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPSHandler(context=ssl._create_unverified_context())
+        )
+        forwarder._opener = opener
+
+        assert forwarder.sync_once()["status"] == "delivered"
+        assert collector.count_events() == 1
+        assert forwarder.sync_once()["status"] == "up-to-date"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
