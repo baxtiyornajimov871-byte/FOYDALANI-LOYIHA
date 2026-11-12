@@ -11,6 +11,7 @@ from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
 from fim_app.core.monitor import FileMonitor
+from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.scanner import scan_directory_detailed
 from fim_app.core.hash_engine import calculate_sha256
 from fim_app.core.risk import classify_event_risk
@@ -24,6 +25,7 @@ from fim_app.background import (
     background_worker_status, WORKER_LOG,
 )
 from fim_app.security.scheduler import install_logon_task, remove_logon_task
+from fim_app.config.settings import EXCLUSIONS_PATH
 
 
 class FIMDashboard:
@@ -38,6 +40,13 @@ class FIMDashboard:
 
     def __init__(self, database: Database) -> None:
         self.database = database
+        self.exclusion_policy = ExclusionPolicy(EXCLUSIONS_PATH)
+        try:
+            self.exclusion_patterns = self.exclusion_policy.load()
+            self.exclusion_load_error: str | None = None
+        except Exception as exc:
+            self.exclusion_patterns = ()
+            self.exclusion_load_error = str(exc)
         self.root = tk.Tk()
         self.root.title("FIM | Fayl yaxlitligi nazorati")
         self.root.geometry("1380x900")
@@ -173,6 +182,7 @@ class FIMDashboard:
                  font=("Segoe UI Semibold", 8)).pack(side="left", padx=(0, 12))
         ttk.Entry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
         ttk.Button(path_row, text="Jildni tanlaş  ↗", command=self._choose_folder).pack(side="left", padx=(9, 0))
+        ttk.Button(path_row, text="Istisnolar…", command=self._manage_exclusions).pack(side="left", padx=(7, 0))
 
         actions = tk.Frame(controls, bg=self.PANEL)
         actions.pack(fill="x", padx=18, pady=(0, 14))
@@ -292,6 +302,7 @@ class FIMDashboard:
         self.root.bind("<Shift-F7>", lambda _event: self._stop_background())
         self.root.bind("<F8>", lambda _event: self._verify_integrity())
         self.root.bind("<F9>", lambda _event: self._verify_secure_backup())
+        self.root.bind("<F10>", lambda _event: self._manage_exclusions())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
         self.root.bind("<Control-l>", lambda _event: search.focus_set())
         self.root.bind("<Control-a>", self._select_all_search)
@@ -349,6 +360,8 @@ class FIMDashboard:
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
             "DATABASE_TAMPERED": "Ma'lumotlar bazasi özgartirilgan",
             "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
+            "RANSOMWARE_SUSPECTED": "To'lov dasturi hujumi alomati",
+            "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
             "UNKNOWN": "Noma'lum hodisa",
         }
         return labels.get(str(event_type or "UNKNOWN").upper(), "BOŞQA HODISA")
@@ -629,7 +642,80 @@ class FIMDashboard:
                 )
         self.folder.set(selected)
 
+    def _manage_exclusions(self) -> None:
+        """Foydalanuvchiga nisbiy fayl/jild istisnolarini boshqarish imkonini beradi."""
+        window = tk.Toplevel(self.root)
+        window.title("Kuzatuv istisnolari")
+        window.geometry("700x560")
+        window.minsize(560, 440)
+        window.configure(bg=self.BG)
+        window.transient(self.root)
+        window.grab_set()
+        tk.Label(
+            window, text="Kuzatuvdan chiqariladigan fayl va jildlar",
+            bg=self.BG, fg=self.TEXT, font=("Segoe UI Semibold", 15),
+        ).pack(anchor="w", padx=20, pady=(20, 6))
+        tk.Label(
+            window,
+            text=("Har bir qoidani alohida qatorda yozing. Qoidalar faqat tanlangan kuzatuv jildi ichida ishlaydi. "
+                  "O'zgarishlar yangi etalon va kuzatuv qayta ishga tushirilganda to'liq qo'llanadi."),
+            bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
+            font=("Segoe UI", 9),
+        ).pack(fill="x", padx=20, pady=(0, 10))
+        editor = tk.Text(
+            window, height=15, wrap="none", undo=True,
+            bg=self.PANEL, fg=self.TEXT, insertbackground=self.TEXT,
+            relief="flat", font=("Consolas", 10), padx=12, pady=10,
+        )
+        editor.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        initial = "\n".join(self.exclusion_patterns)
+        if self.exclusion_load_error:
+            tk.Label(
+                window, text=f"Avvalgi istisnolar faylida xato: {self.exclusion_load_error}",
+                bg=self.BG, fg=self.RED, wraplength=650, justify="left",
+            ).pack(fill="x", padx=20, pady=(0, 6))
+        editor.insert("1.0", initial)
+        tk.Label(
+            window,
+            text=("Misollar:  *.tmp   |   ~$*   |   Cache/   |   build/**   |   hisobotlar/qoralama.docx\n"
+                  "Izoh: # bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzil va .. taqiqlanadi."),
+            bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
+            font=("Segoe UI", 8),
+        ).pack(fill="x", padx=20, pady=(0, 12))
+        buttons = tk.Frame(window, bg=self.BG)
+        buttons.pack(fill="x", padx=20, pady=(0, 18))
+
+        def save() -> None:
+            try:
+                patterns = self.exclusion_policy.save(editor.get("1.0", "end").splitlines())
+            except Exception as exc:
+                messagebox.showerror("Istisnolar saqlanmadi", str(exc), parent=window)
+                return
+            changed = patterns != self.exclusion_patterns or self.exclusion_load_error is not None
+            self.exclusion_patterns = patterns
+            self.exclusion_load_error = None
+            window.destroy()
+            if changed:
+                self._record_ui_action(
+                    "EXCLUSIONS_UPDATED", str(EXCLUSIONS_PATH),
+                    f"Kuzatuv istisnolari yangilandi; qoidalar soni={len(patterns)}",
+                )
+                if self.monitor is not None:
+                    messagebox.showinfo(
+                        "Istisnolar saqlandi",
+                        "Joriy oyna kuzatuvi eski qoidalar bilan ishlashda davom etadi. Yangi qoidalarni qo'llash uchun kuzatuvni qayta boshlang.",
+                        parent=self.root,
+                    )
+                else:
+                    self.status.set(f"Istisnolar saqlandi: {len(patterns)} ta qoida. Yangi etalon yaratish tavsiya etiladi.")
+
+        ttk.Button(buttons, text="Bekor qilish", command=window.destroy).pack(side="right")
+        ttk.Button(buttons, text="Saqlash", style="Accent.TButton", command=save).pack(side="right", padx=(0, 8))
+
     def _scan_baseline(self) -> None:
+        if self.exclusion_load_error:
+            messagebox.showerror("Istisnolar fayli xatosi", "Istisnolarni F10 orqali tekshirib, qayta saqlang.\n\n" + self.exclusion_load_error, parent=self.root)
+            return
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
@@ -660,7 +746,9 @@ class FIMDashboard:
         self.status.set("Jild tekşirilmoqda…")
         def worker() -> None:
             try:
-                hashes, errors = scan_directory_detailed(folder)
+                hashes, errors = scan_directory_detailed(
+                    folder, excluded_patterns=self.exclusion_patterns
+                )
                 if errors:
                     details = "\n".join(f"{item.path}: {item.error}" for item in errors[:20])
                     extra = f"\n... yana {len(errors) - 20} ta xato" if len(errors) > 20 else ""
@@ -719,6 +807,9 @@ class FIMDashboard:
             )
 
     def _start_monitor(self) -> None:
+        if self.exclusion_load_error:
+            messagebox.showerror("Istisnolar fayli xatosi", "Istisnolarni F10 orqali tekshirib, qayta saqlang.\n\n" + self.exclusion_load_error, parent=self.root)
+            return
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
@@ -734,8 +825,11 @@ class FIMDashboard:
         try:
             if self.monitor:
                 self.monitor.stop()
-            self.monitor = FileMonitor(folder, self.database,
-                                       callback=lambda event: self.root.after(0, self._on_event, event))
+            self.monitor = FileMonitor(
+                folder, self.database,
+                callback=lambda event: self.root.after(0, self._on_event, event),
+                exclude_patterns=self.exclusion_patterns,
+            )
             self.monitor.start()
             self._record_ui_action("MONITOR_STARTED", folder, "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan boşlandi")
             self._local_monitor_failure_reported = False
