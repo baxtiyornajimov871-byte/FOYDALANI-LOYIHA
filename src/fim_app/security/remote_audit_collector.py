@@ -54,8 +54,8 @@ class RemoteAuditCollector:
         else:
             try:
                 os.chmod(self.database_path.parent, 0o700)
-            except OSError:
-                pass
+            except OSError as exc:
+                raise PermissionError("Collector data directory permissions could not be restricted to 0700") from exc
         self._integrity_key = self._load_or_create_integrity_key()
         self._initialize()
 
@@ -256,8 +256,8 @@ class RemoteAuditCollector:
         else:
             try:
                 os.chmod(self.database_path, 0o600)
-            except OSError:
-                pass
+            except OSError as exc:
+                raise PermissionError("Collector database permissions could not be restricted to 0600") from exc
 
     @staticmethod
     def _validate_event(event: Any) -> dict[str, Any]:
