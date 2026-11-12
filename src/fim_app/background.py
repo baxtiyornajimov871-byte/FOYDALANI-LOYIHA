@@ -212,7 +212,10 @@ def run_background_worker(directory: str | Path) -> int:
             raise PermissionError("Fon worker katalogi baseline bilan mos emas.")
         logger.info("Fon monitoringi ishga tushmoqda: %s", directory)
         monitor.start()
-        while not STOP_FILE.exists():
+        while True:
+            _validate_control_path(STOP_FILE)
+            if STOP_FILE.exists():
+                break
             time.sleep(0.5)
         logger.info("Fon monitoringi foydalanuvchi buyrug'i bilan to'xtadi.")
         return 0
