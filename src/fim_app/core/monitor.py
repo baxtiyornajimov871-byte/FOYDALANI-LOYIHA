@@ -781,7 +781,8 @@ class FileMonitor:
                     "\nFaylga yozish/o'chirish jarayoni: "
                     f"{process_info['process_name']}; PID={process_info['process_id']}; "
                     f"AccessMask={process_info['access_mask']}; "
-                    f"manba={process_info['source']}; vaqt={process_info['event_time']}"
+                    f"manba={process_info['source']}; vaqt={process_info['event_time']}; "
+                    f"audit yozuvi={process_info.get('event_record_id') or 'noma’lum'}"
                 )
             elif os.name == "nt":
                 audit_details += (
