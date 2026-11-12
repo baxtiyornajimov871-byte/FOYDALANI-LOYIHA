@@ -154,3 +154,5 @@ Collector serveri sender dasturidan alohida jarayon va alohida HTTPS hostda ishg
 
 
 Windows ACL hardening faqat ma'lum guruhlarni olib tashlash bilan cheklanmaydi: `icacls /reset` orqali avvalgi explicit/inherited ruxsatlar tozalanadi, inheritance o'chiriladi va faqat joriy foydalanuvchi hamda SYSTEM uchun kerakli huquqlar qayta beriladi. Bu oddiy boshqa foydalanuvchilarning oldindan qo'shilgan explicit ACE'lari saqlanib qolishining oldini oladi. Bu administrator yoki SYSTEM darajasidagi hujumchiga qarshi himoya emas.
+
+Collector qabul qilgan yozuvlar alohida lokal 32-baytli integrity key bilan ikkinchi HMAC zanjiriga ulanadi. Kalit DB yonidagi .hmac.key faylida saqlanadi, ACL/chmod bilan himoyalanadi va har DB ulanishida o'zgarmagani tekshiriladi. Collector DB ichidagi event JSON, sender HMAC va collector HMAC bog'lanishi o'zgartirilsa, keyingi qabul/verify_integrity tekshiruvi fail-closed ishlaydi. Kalit yo'qolsa yoki o'zgarsa, eski jurnalni yangi kalit bilan avtomatik imzolashga urinilmaydi.
