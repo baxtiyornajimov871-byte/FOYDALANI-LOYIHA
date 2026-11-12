@@ -34,23 +34,23 @@ def scan_directory(directory: str | Path, *, follow_symlinks: bool = False) -> d
     if errors:
         preview = "; ".join(f"{item.path}: {item.error}" for item in errors[:5])
         suffix = f"; yana {len(errors) - 5} ta xato" if len(errors) > 5 else ""
-        raise OSError(f"Katalogni to'liq skanerlash bajarilmadi: {preview}{suffix}")
+        raise OSError(f"Jildni to'liq tekshirish bajarilmadi: {preview}{suffix}")
     return results
 
 
 def _stable_sha256(path: Path, attempts: int = 3) -> str:
     """Fayl identifikatori, metadata va yo'l xavfsizligini xeshlash oldi/keyin tekshiradi."""
     if attempts < 1:
-        raise ValueError("attempts kamida 1 bo'lishi kerak")
+        raise ValueError("Qayta urinishlar soni kamida 1 bo'lishi kerak")
     last_error: OSError | None = None
     for attempt in range(attempts):
         try:
             if has_reparse_component(path):
-                raise OSError(f"Symlink/reparse-point yo'l rad etildi: {path}")
+                raise OSError(f"Ramziy havola yoki maxsus yo'naltirilgan manzil rad etildi: {path}")
             before = path.stat()
             digest = calculate_sha256(path)
             if has_reparse_component(path):
-                raise OSError(f"Xeshlash davomida yo'l symlink/reparse-point bilan almashtirildi: {path}")
+                raise OSError(f"Xeshlash davomida manzil ramziy havola yoki maxsus yo'naltirilgan manzil bilan almashtirildi: {path}")
             after = path.stat()
             identity_before = (before.st_dev, before.st_ino, before.st_size,
                                before.st_mtime_ns, before.st_ctime_ns)
@@ -80,11 +80,11 @@ def scan_directory_detailed(
         )
     root = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not root.exists():
-        raise FileNotFoundError(f"Katalog topilmadi: {root}")
+        raise FileNotFoundError(f"Jild topilmadi: {root}")
     if not root.is_dir():
         raise NotADirectoryError(f"Katalog emas: {root}")
     if not follow_symlinks and has_reparse_component(root):
-        raise OSError(f"Kuzatuv root katalogi symlink/reparse-point bo'lishi mumkin emas: {root}")
+        raise OSError(f"Kuzatuvning asosiy jildi ramziy havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {root}")
 
     results: dict[str, str] = {}
     errors: list[ScanError] = []
