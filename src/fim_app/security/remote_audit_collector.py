@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import sqlite3
 import ssl
 from contextlib import contextmanager
@@ -38,13 +39,14 @@ class RemoteAuditCollector:
         if len(token) < 32 or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
             raise ValueError("Collector token must contain at least 32 printable ASCII characters")
         self.database_path = Path(database_path)
+        self.key_path = Path(str(self.database_path) + ".hmac.key")
         self.token = token.encode("ascii")
         self.max_body_bytes = min(1024 * 1024, max(1024, int(max_body_bytes)))
         if has_reparse_component(self.database_path.parent):
             raise PermissionError("Collector database directory cannot contain symlinks or reparse points")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        if has_reparse_component(self.database_path.parent) or has_reparse_component(self.database_path):
-            raise PermissionError("Collector database path cannot contain symlinks or reparse points")
+        if any(has_reparse_component(path) for path in (self.database_path.parent, self.database_path, self.key_path)):
+            raise PermissionError("Collector database and integrity-key paths cannot contain symlinks or reparse points")
         if os.name == "nt":
             _restrict_directory_acl(self.database_path.parent)
         else:
@@ -52,11 +54,87 @@ class RemoteAuditCollector:
                 os.chmod(self.database_path.parent, 0o700)
             except OSError:
                 pass
+        self._integrity_key = self._load_or_create_integrity_key()
         self._initialize()
+
+    def _load_or_create_integrity_key(self) -> bytes:
+        if has_reparse_component(self.key_path):
+            raise PermissionError("Collector integrity key cannot be a symlink or reparse point")
+        try:
+            key = self.key_path.read_bytes()
+        except FileNotFoundError:
+            key = secrets.token_bytes(32)
+            try:
+                fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                return self._load_or_create_integrity_key()
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(key)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                if os.name == "nt":
+                    _restrict_acl(self.key_path)
+                else:
+                    os.chmod(self.key_path, 0o600)
+            except Exception:
+                self.key_path.unlink(missing_ok=True)
+                raise
+            return key
+        if len(key) != 32:
+            raise PermissionError("Collector integrity key must be exactly 32 bytes")
+        return key
+
+    def _collector_hmac(self, device: str, event_id: int, event_json: str, previous: str) -> str:
+        payload = json.dumps(
+            {"device": device, "event_id": event_id, "event_json": event_json, "previous": previous},
+            sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")
+        return hmac.new(self._integrity_key, b"FIM-COLLECTOR-LOG-v1\\0" + payload, hashlib.sha256).hexdigest()
+
+    def _verify_device_chain(self, connection: sqlite3.Connection, device: str) -> tuple[int, str | None, str | None]:
+        rows = connection.execute(
+            "SELECT event_id,event_hmac,event_json,collector_previous_hmac,collector_hmac "
+            "FROM remote_events WHERE device=? ORDER BY event_id",
+            (device,),
+        ).fetchall()
+        previous_collector_hmac = "GENESIS"
+        previous_event_id = 0
+        previous_sender_hmac: str | None = None
+        for row in rows:
+            event_id = int(row["event_id"])
+            if event_id <= previous_event_id or row["collector_previous_hmac"] != previous_collector_hmac:
+                raise PermissionError("Collector audit storage chain is discontinuous")
+            expected = self._collector_hmac(
+                device, event_id, str(row["event_json"]), previous_collector_hmac
+            )
+            if not hmac.compare_digest(str(row["collector_hmac"]), expected):
+                raise PermissionError("Collector audit storage HMAC verification failed")
+            try:
+                event = json.loads(row["event_json"])
+            except (TypeError, json.JSONDecodeError) as exc:
+                raise PermissionError("Collector audit storage contains invalid event JSON") from exc
+            if event.get("id") != event_id or event.get("event_hmac") != row["event_hmac"]:
+                raise PermissionError("Collector audit storage row does not match its signed event")
+            previous_event_id = event_id
+            previous_sender_hmac = str(row["event_hmac"])
+            previous_collector_hmac = str(row["collector_hmac"])
+        return previous_event_id, previous_sender_hmac, previous_collector_hmac if rows else None
+
+    def verify_integrity(self) -> bool:
+        with self._connection() as connection:
+            devices = [
+                str(row["device"])
+                for row in connection.execute("SELECT DISTINCT device FROM remote_events").fetchall()
+            ]
+            for device in devices:
+                self._verify_device_chain(connection, device)
+        return True
 
     def _connect(self) -> sqlite3.Connection:
         protected = (
             self.database_path,
+            self.key_path,
             Path(str(self.database_path) + "-wal"),
             Path(str(self.database_path) + "-shm"),
             Path(str(self.database_path) + "-journal"),
@@ -90,10 +168,21 @@ class RemoteAuditCollector:
                     event_id INTEGER NOT NULL,
                     event_hmac TEXT NOT NULL,
                     event_json TEXT NOT NULL,
+                    collector_previous_hmac TEXT NOT NULL,
+                    collector_hmac TEXT NOT NULL,
                     received_at TEXT NOT NULL,
                     PRIMARY KEY(device, event_id)
                 )
             """)
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(remote_events)")}
+            if "collector_previous_hmac" not in columns or "collector_hmac" not in columns:
+                count = int(connection.execute("SELECT COUNT(*) FROM remote_events").fetchone()[0])
+                if count:
+                    raise PermissionError("Existing collector events lack at-rest HMAC protection; export and reinitialize securely")
+                if "collector_previous_hmac" not in columns:
+                    connection.execute("ALTER TABLE remote_events ADD COLUMN collector_previous_hmac TEXT NOT NULL DEFAULT 'GENESIS'")
+                if "collector_hmac" not in columns:
+                    connection.execute("ALTER TABLE remote_events ADD COLUMN collector_hmac TEXT NOT NULL DEFAULT ''")
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_remote_events_received ON remote_events(received_at)"
             )
@@ -193,12 +282,7 @@ class RemoteAuditCollector:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            head = connection.execute(
-                "SELECT event_id, event_hmac FROM remote_events WHERE device=? ORDER BY event_id DESC LIMIT 1",
-                (device,),
-            ).fetchone()
-            head_id = int(head["event_id"]) if head else 0
-            head_hmac = str(head["event_hmac"]) if head else None
+            head_id, head_hmac, head_collector_hmac = self._verify_device_chain(connection, device)
 
             for event, event_json in zip(events, canonical):
                 event_id = event["id"]
@@ -214,11 +298,21 @@ class RemoteAuditCollector:
                     raise PermissionError("An unknown historical event ID is older than the stored collector head")
                 if head_hmac is not None and event["previous_hmac"] != head_hmac:
                     raise PermissionError("New event does not continue the stored collector HMAC chain")
-                connection.execute(
-                    "INSERT INTO remote_events(device,event_id,event_hmac,event_json,received_at) VALUES(?,?,?,?,?)",
-                    (device, event_id, event["event_hmac"], event_json, now),
+                collector_previous = head_collector_hmac or "GENESIS"
+                collector_signature = self._collector_hmac(
+                    device, event_id, event_json, collector_previous
                 )
-                head_id, head_hmac = event_id, event["event_hmac"]
+                connection.execute(
+                    "INSERT INTO remote_events(device,event_id,event_hmac,event_json,collector_previous_hmac,collector_hmac,received_at) "
+                    "VALUES(?,?,?,?,?,?,?)",
+                    (
+                        device, event_id, event["event_hmac"], event_json,
+                        collector_previous, collector_signature, now,
+                    ),
+                )
+                head_id, head_hmac, head_collector_hmac = (
+                    event_id, event["event_hmac"], collector_signature
+                )
 
         return {"accepted_through": ids[-1]}
 
