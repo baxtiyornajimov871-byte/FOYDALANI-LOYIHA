@@ -158,6 +158,19 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 5. Grafik boşqaruv oynasini oçiş, qöllanma va barça tugmalarni sinaş.
 6. Faylni zaxiralaş, özgartiriş va qayta tiklaşni amalda tekşiriş.
 
+Windows 11 qurilmasida, zaxirani yaratgan **o'sha Windows foydalanuvçi profili** ostida PowerShell'da:
+
+```powershell
+Set-Location "D:\FOYDALANI-LOYIHA"
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = "src"
+python -m pytest -q tests/test_backup_crypto.py
+python -m pytest -q tests/test_secure_backup_restore.py
+python -m pytest -q
+```
+
+DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni kalit ochilishini kafolatlamaydi. Sinov uchun alohida vaqtinchalik ma'lumotlar katalogidan foydalaning; haqiqiy FIM bazasini tajriba sinovida almashtirmang.
+
 **Eslatma:** uşbu reja tekşiruvlar röyxatidir. Sinov amalda bajarilib, natijasi qayd etilmagunça holatni «muvaffaqiyatli» deb belgilaş mumkin emas.
 
 
