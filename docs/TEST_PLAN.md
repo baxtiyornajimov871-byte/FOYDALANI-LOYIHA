@@ -240,3 +240,9 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 154 | To'liq zaxira tiklangandan keyin eski remote cursor joriy event zanjiriga mos kelmasligi | Restore cursorni o'chiradi; keyingi uzatish qayta boshlanadi va collector takroriy event ID'larni idempotent qabul qiladi |
 | 155 | Remote cursor ID'si bazadagi mavjud event ID'dan oldinga o'tib ketishi | Cursor imzosi to'g'ri bo'lsa ham joriy event zanjiri bilan solishtiriladi va mos kelmasa uzatish fail-closed to'xtaydi |
 | 156 | O'zgarmagan remote audit jurnali 15 soniyalik pollingda tekshirilishi | Event head/cursor mosligi kichik so'rov bilan tekshiriladi; to'liq HMAC zanjiri faqat yangi partiya uzatishdan oldin qayta tekshiriladi |
+
+| 157 | HMAC kaliti ma'lumotlar bazasidan alohida katalogda saqlanishi | Kalit katalogi yaratiladi va Windows'da ACL DB katalogidan alohida qattiqlashtiriladi |
+| 158 | Remote audit cursor faylini symlink yoki junction bilan almashtirish | SQLite ulanishidan oldin cursor manzili fail-closed rad etiladi |
+| 159 | 4663 ObjectName NT device path bo'lishi va QueryDosDeviceW xaritasi bo'sh qaytishi | Jarayon noto'g'ri bog'lanmaydi; yo'l asl holida qoladi |
+| 160 | Windows Security 4663 faqat metadata/ACL huquqlarini qaytarishi | FILE_WRITE_EA, FILE_WRITE_ATTRIBUTES, WRITE_DAC va WRITE_OWNER kontent yozuvi sifatida talqin qilinmaydi |
+| 161 | Yangi katalog yaratilishi takroriy Watchdog xabari bilan kelishi | DIRECTORY_CREATED hodisasi qisqa deduplikatsiya oynasida bir marta qayd etiladi |
