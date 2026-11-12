@@ -9,7 +9,7 @@ Windows 11 x64, Python 3.13 x64 muhitida repo ildizidan:
 ```powershell
 git checkout feature/advanced-threat-detection
 git pull origin feature/advanced-threat-detection
-.scripts\build_windows.ps1
+.\scripts\build_windows.ps1
 ```
 
 Skript testlar muvaffaqiyatsiz bo'lsa release EXE yaratishni to'xtatishi kerak. Natijadan pytest jami/pass/fail/skip soni va xato traceback'larini saqlang. Faqat testlar muvaffaqiyatli tugaganidan keyin keyingi bosqichga o'ting.
@@ -67,7 +67,7 @@ Production deploy uchun alohida host, firewall, service manager, monitoring, rat
 
 ## 6. EXE va Setup build/install/uninstall
 
-`.scripts\build_windows.ps1` testlar o'tganidan keyin portable EXE yaratadi. Inno Setup 6 o'rnatilgan bo'lsa Setup ham yaratiladi.
+`.\scripts\build_windows.ps1` testlar o'tganidan keyin portable EXE yaratadi. Inno Setup 6 o'rnatilgan bo'lsa Setup ham yaratiladi.
 
 - `dist\INTEGRIX.exe` va mavjud Setup faylining SHA-256 checksum'larini tekshiring.
 - EXE'ni oddiy foydalanuvchi sifatida ishga tushiring.
