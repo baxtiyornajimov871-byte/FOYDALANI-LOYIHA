@@ -669,7 +669,6 @@ class Database:
                     os.fsync(archive_stream.fileno())
                 _restrict_acl(temporary_archive)
                 os.replace(temporary_archive, target)
-                _restrict_acl(target)
                 return target
             finally:
                 temporary_archive.unlink(missing_ok=True)
