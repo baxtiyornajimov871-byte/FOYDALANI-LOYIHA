@@ -4,25 +4,26 @@
 
 FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, hodisalarni qayd etish va baseline ma'lumotlarining yaxlitligini HMAC-SHA256 bilan tekshirish uchun ishlab chiqilayotgan Windows dasturi.
 
-## Hozirgi kod holati
+## Hozirgi holat
 
 - SHA-256 fayllarni 1 MiB bo'laklarda o'qiydi; katta fayllar RAM'ga to'liq yuklanmaydi.
 - Rekursiv skaner symlink kataloglarni standart holatda kuzatmaydi va o'qish xatolarini alohida qaytara oladi.
 - SQLite baseline va hodisalar jadvallarini saqlaydi.
-- Baseline o'zgarishlari HMAC-SHA256 bilan imzolanadi; imzo fayli ma'lumotlar bazasidan alohida saqlanadi.
-- Watchdog monitoringida debounce, fayl yozilishi tugashini kutish va takroriy hodisalarni kamaytirish mavjud.
-- Windows administrator huquqi va katalogga kirish imkoniyatini tekshiruvchi yordamchi modul qo'shilgan.
-- Asosiy modullar uchun pytest testlari yozilgan.
+- Baseline o'zgarishlari HMAC-SHA256 bilan imzolanadi; mavjud imzo tekshiruvdan o'tmasa, dastur baseline'ni jim qayta imzolamaydi.
+- Watchdog monitoringida debounce va fayl yozilishi tugashini kutish mexanizmi bor.
+- O'zbekcha dark desktop dashboard, boshlang'ich skanerlash, monitoring boshqaruvi va CSV eksporti ulandi.
+- Ma'lumotlar bazasi Windows'da foydalanuvchining LOCALAPPDATA katalogida saqlanadi.
+- Asosiy modullar uchun pytest testlari mavjud.
 
-**Muhim:** kodlar GitHub'ga joylandi, ammo testlar hali Windows kompyuterida ishga tushirilib tasdiqlanmagan. Grafik interfeys, ilova yopilganda mustaqil fon monitoringi va EXE yig'ish hali tayyor emas.
+**Muhim:** GitHub'ga kod joylandi, ammo testlar hali Windows kompyuterida ishga tushirilib tasdiqlanmagan. Ilova oynasi yopilganda mustaqil fon monitoringi va EXE yig'ish hali yakunlanmagan.
 
-## Hozirgi xavfsizlik chegaralari
+## Xavfsizlik chegaralari
 
-1. SHA-256 fayl o'zgarganini aniqlaydi, lekin o'zgarishni bloklamaydi.
-2. HMAC baseline ma'lumotlarining o'zgarganini aniqlaydi. Kalit hozircha foydalanuvchi profilidagi alohida faylda saqlanadi; Windows DPAPI va ACL bilan mustahkamlash keyingi xavfsizlik ishidir.
-3. Administrator bo'lmagan jarayon himoyalangan tizim kataloglarini to'liq o'qiy olmasligi mumkin. Bunday xatolarni yashirmaslik va foydalanuvchiga ko'rsatish kerak.
-4. Hozirgi monitoring jarayon ishlayotgan vaqtda faol. Ilova yopilganda kuzatuvni davom ettirish uchun alohida fon agenti va Windows Task Scheduler integratsiyasi zarur.
-5. Katta fayllar bo'laklab xeshlanadi, lekin dastlabki to'liq skanerlash vaqti disk tezligi hamda fayl hajmiga bog'liq.
+1. SHA-256 fayl o'zgarganini aniqlaydi, lekin o'zgarishni bloklamaydi yoki o'z-o'zidan tiklamaydi.
+2. HMAC baseline ma'lumotlarining o'zgarganini aniqlaydi. Kalit hozircha foydalanuvchi profilidagi alohida faylda saqlanadi; Windows DPAPI va ACL bilan mustahkamlash hali bajarilishi kerak.
+3. Administrator bo'lmagan jarayon himoyalangan tizim kataloglarini to'liq o'qiy olmasligi mumkin. Bunday xatolar yashirilmasligi kerak.
+4. Monitoring hozircha ilova ishlayotgan paytda faol. Oyna yopilganda kuzatuvni davom ettirish uchun alohida fon agenti va Windows Task Scheduler integratsiyasi zarur.
+5. Katta fayllar bo'laklab xeshlanadi, lekin dastlabki skanerlash vaqti disk tezligi va fayl hajmiga bog'liq.
 
 ## Texnologiyalar
 
@@ -33,6 +34,7 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 | Watchdog | Fayl tizimi hodisalari |
 | SQLite | Baseline va hodisalar |
 | HMAC-SHA256 | Baseline yaxlitligini tekshirish |
+| Tkinter / ttk | Desktop interfeys |
 | Pytest | Avtomatlashtirilgan testlar |
 | PyInstaller | Windows EXE yig'ish |
 
@@ -42,12 +44,13 @@ PowerShell'da loyiha papkasida:
 
 ```powershell
 py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
 pytest -q
+python run.py
 ```
 
-Hozirgi bosqichda grafik interfeys to'liq ulanmagan; testlar o'tgach, monitoring va UI integratsiyasi yakunlanadi.
+Agar PowerShell virtual muhit skriptini ishga tushirishni bloklasa, joriy oynada `Set-ExecutionPolicy -Scope Process Bypass` buyrug'idan foydalanish mumkin.
 
 ## Loyiha tuzilmasi
 
@@ -59,11 +62,11 @@ Hozirgi bosqichda grafik interfeys to'liq ulanmagan; testlar o'tgach, monitoring
 - `tests` — avtomatlashtirilgan testlar
 - `docs` — arxitektura va sinov hujjatlari
 
-## Keyingi tuzatishlar tartibi
+## Keyingi tuzatishlar
 
 1. Windows'da testlarni ishga tushirish va topilgan xatolarni tuzatish.
 2. Baseline HMAC kalitini DPAPI/ACL bilan himoyalash.
 3. Fon agenti va Windows Task Scheduler orqali ilova oynasi yopilganda monitoringni davom ettirish.
 4. Administrator huquqlari va ruxsat berilmagan kataloglar uchun UI ogohlantirishlari.
-5. Skanerlash va monitoringni GUI bilan bog'lash.
+5. Monitoringning move/delete edge-case holatlarini mustahkamlash.
 6. Yakuniy xavfsizlik sinovlari va Windows EXE yig'ish.
