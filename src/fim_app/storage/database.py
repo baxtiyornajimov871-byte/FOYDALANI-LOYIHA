@@ -1146,8 +1146,14 @@ class Database:
                 archived_integrity._load_existing_key()
 
                 manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
-                payload = manifest["payload"]
-                signature = str(manifest["signature"])
+                if not isinstance(manifest, dict) or set(manifest) != {"payload", "signature"}:
+                    raise ValueError("Zaxira manifesti noto'g'ri tuzilgan.")
+                payload = manifest.get("payload")
+                signature = manifest.get("signature")
+                if not isinstance(payload, dict) or not isinstance(signature, str):
+                    raise ValueError("Zaxira manifestida payload yoki imzo turi noto'g'ri.")
+                if len(signature) != 64 or any(char not in "0123456789abcdefABCDEF" for char in signature):
+                    raise ValueError("Zaxira manifestining HMAC imzosi formati noto'g'ri.")
                 version = payload.get("version")
                 expected_entries = (
                     legacy_entries if version == 1 else current_entries
@@ -1158,8 +1164,22 @@ class Database:
                 if set(names) != expected_entries:
                     raise ValueError("Zaxira arxivi versiyasiga mos tarkibga ega emas.")
                 required_files = expected_entries - {"manifest.json"}
-                if set(payload.get("files", {})) != required_files:
+                file_hashes = payload.get("files")
+                if not isinstance(file_hashes, dict) or set(file_hashes) != required_files:
                     raise ValueError("Zaxira tavsifida kerakli fayllar röyxati töliq emas.")
+                for entry_name, expected_digest in file_hashes.items():
+                    if (
+                        not isinstance(expected_digest, str)
+                        or len(expected_digest) != 64
+                        or any(char not in "0123456789abcdefABCDEF" for char in expected_digest)
+                    ):
+                        raise ValueError(f"Zaxira tavsifida noto'g'ri SHA-256 qiymati bor: {entry_name}")
+                if not isinstance(payload.get("original_database_path"), str) or not payload["original_database_path"]:
+                    raise ValueError("Zaxira tavsifida asl ma'lumotlar bazasi manzili ko'rsatilmagan.")
+                if not isinstance(payload.get("original_key_path"), str) or not payload["original_key_path"]:
+                    raise ValueError("Zaxira tavsifida DPAPI kalit manzili ko'rsatilmagan.")
+                if not isinstance(payload.get("created_at"), str) or not payload["created_at"]:
+                    raise ValueError("Zaxira tavsifida yaratilgan vaqt ko'rsatilmagan.")
                 if not archived_integrity.verify_payload(payload, signature):
                     raise PermissionError("Zaxira arxivining HMAC imzosi notöğri yoki boşqa kalit bilan yaratilgan.")
 
