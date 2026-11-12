@@ -80,6 +80,13 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 47 | F1 tugmasini bosiş | Özbekça qöllanma oçiladi |
 | 48 | Qöllanmaning barça bölimlarini köriş | Har bir bölim öqiladi, uzun matnlar aylantiriş paneli bilan körinadi |
 | 49 | 1080×720 ölçamdagi asosiy oyna | Boşqaruv elementlari körinadi va foydalaniş mumkin böladi |
+| 50 | Ctrl + Shift + B orqali himoyalangan zaxira yaratish | Arxivda ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va imzolangan tavsif mavjud |
+| 51 | Zaxira arxividagi fayl baytlarini o'zgartirish | Arxiv xeshi yoki tavsif imzosi tekshiruvdan o'tmaydi; noto'g'ri arxiv qabul qilinmaydi |
+| 52 | Arxivni boshqa Windows foydalanuvchisida ochish | DPAPI kaliti ochilmaydi; boshqa foydalanuvchida tiklash kafolatlanmaydi |
+| 53 | F2 bilan mavjud etalonni yangilash | Avvalgi etalon almashtirilishidan oldin foydalanuvchidan rozilik so'raladi |
+| 54 | Ctrl + R, Ctrl + C, Ctrl + Shift + C va sichqonchaning o'ng tugmasi | Tanlangan faylni tiklash, manzil/xesh nusxalash va tafsilotlarni ochish ishlaydi |
+| 55 | Ctrl + Shift + S va Ctrl + Shift + B | Etalon yaratish va himoyalangan zaxira oynalari ochiladi |
+| 56 | Fon yoki oyna kuzatuvini majburan to'xtatish | Boshqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
