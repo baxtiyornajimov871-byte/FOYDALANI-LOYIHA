@@ -9,7 +9,7 @@ from fim_app.core.scanner import scan_directory_detailed
 def test_exclusion_policy_validates_and_deduplicates_patterns(tmp_path: Path):
     policy = ExclusionPolicy(tmp_path / "settings" / "exclusions.json")
     saved = policy.save(["*.tmp", "Cache/", "*.tmp", "# comment", "reports/draft.docx"])
-    assert saved == ("*.tmp", "Cache", "reports/draft.docx")
+    assert saved == ("*.tmp", "Cache/", "reports/draft.docx")
     assert policy.load() == saved
 
 
@@ -24,11 +24,17 @@ def test_exclusion_matching_supports_names_directories_and_relative_paths():
     assert is_path_excluded("notes.tmp", patterns)
     assert is_path_excluded("nested/notes.tmp", patterns)
     assert is_path_excluded("Cache", patterns, is_directory=True)
+    assert not is_path_excluded("Cache", patterns, is_directory=False)
     assert is_path_excluded("Cache/data.bin", patterns)
+    assert is_path_excluded("cache/data.bin", patterns)
+    assert is_path_excluded("CACHE", ("cache/",), is_directory=True)
+    assert not is_path_excluded("Cache.txt", patterns)
     assert is_path_excluded("reports/draft.docx", patterns)
     assert is_path_excluded("build/output/app.exe", patterns)
     assert not is_path_excluded("reports/final.docx", patterns)
     assert not is_path_excluded("important.tmpx", patterns)
+    assert is_path_excluded(r"Cache\\data.bin", patterns)
+    assert is_path_excluded("build", patterns, is_directory=True)
 
 
 def test_scanner_skips_excluded_files_and_subdirectories(tmp_path: Path):
