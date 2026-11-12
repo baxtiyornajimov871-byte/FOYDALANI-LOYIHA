@@ -995,25 +995,26 @@ class Database:
 
 
     def restore_secure_backup_bundle(self, source: str | Path) -> dict[str, Any]:
-        """Tekshirilgan zaxirani DB, DPAPI kaliti va event guard bilan qaytaradi.
-
-        MUHIM: chaqiruvchi barcha FIM kuzatuvchilari va fon workerini to'xtatgan
-        bo'lishi shart. Funksiya DB WAL checkpointini tekshiradi, fayllarni
-        bir jilddagi vaqtinchalik fayllarga tayyorlaydi va xatoda oldingi
-        fayllarni qaytarishga urinadi.
-        """
+        """Worker ishga tushishi va tiklash o'rtasida jarayonlararo qulfni saqlaydi."""
         if os.name != "nt":
             raise OSError("Himoyalangan zaxirani tiklash Windows DPAPI bilan bajariladi.")
+        # Worker mutexini tekshirishning o'zi yetarli emas: tekshiruvdan keyin
+        # yangi worker start bo'lishi mumkin. Start/restore bir xil OS qulfidan foydalanadi.
+        from fim_app.background import _worker_control_lock, background_worker_status
+        with _worker_control_lock():
+            worker_active, worker_pid = background_worker_status()
+            if worker_active:
+                raise RuntimeError(
+                    f"Fon kuzatuvi faol (PID {worker_pid or 'noma'lum'}); to'liq tiklashdan oldin uni to'xtating."
+                )
+            return self._restore_secure_backup_bundle_locked(source)
 
-        # Backend darajasida ham mustaqil fon workerining faol emasligini tekshiramiz.
-        # Import metod ichida: background moduli Database sinfini o'zi ham import qiladi.
-        from fim_app.background import background_worker_status
-        worker_active, worker_pid = background_worker_status()
-        if worker_active:
-            raise RuntimeError(
-                f"Fon kuzatuvi faol (PID {worker_pid or 'noma'lum'}); to'liq tiklashdan oldin uni to'xtating."
-            )
+    def _restore_secure_backup_bundle_locked(self, source: str | Path) -> dict[str, Any]:
+        """Tekshirilgan zaxirani DB, DPAPI kaliti va event guard bilan qaytaradi.
 
+        Chaqiruvchi mahalliy watcher va worker oqimlarini to'xtatishi kerak.
+        Fayllar staging orqali almashtiriladi va xatoda rollback qilinadi.
+        """
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
