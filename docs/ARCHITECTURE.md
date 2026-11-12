@@ -137,3 +137,7 @@ Security 4663 ObjectName ba'zi tizimlarda DOS drive harfi o'rniga NT device yo'l
 
 ### Windows FIM ma'lumotlarining o'zini himoyalash
 FIM ma'lumotlar katalogi va kalit fayllarida ACL merosi o'chiriladi; Everyone, Authenticated Users va BUILTIN Users guruhlarining grant ACE'lari olib tashlanadi. To'liq nazorat joriy foydalanuvchi va SYSTEM SID'lariga beriladi. HMAC kalit fayli va uning ota yo'llari symlink/junction/reparse-point bo'lsa, kalit o'qish yoki yaratish amali fail-closed rad etiladi. Bu oddiy foydalanuvchi huquqlari bilan ruxsatsiz o'zgartirishni kamaytiradi, lekin administrator hujumiga qarshi mutlaq kafolat bermaydi.
+
+
+## Masofaviy himoyalangan audit uzatish
+Ixtiyoriy remote audit forwarder mahalliy HMAC zanjiri tekshirilgan hodisalarni HTTPS collector'ga 100 tagacha bo'lgan kichik partiyalarda yuboradi. So'rov bearer token bilan autentifikatsiya qilinadi va JSON tanasi shu token asosida HMAC-SHA256 bilan imzolanadi. Redirect'lar taqiqlangan, TLS sertifikat tekshiruvi standart holatda yoqilgan va so'rov timeout bilan cheklangan. Server faqat qabul qilgan oxirgi event ID'ni accepted_through sifatida tasdiqlasa, lokal cursor atomik yoziladi; cursor mahalliy DPAPI/HMAC kaliti bilan imzolanadi va ACL bilan himoyalanadi. Tarmoq uzilishi mahalliy kuzatuvni to'xtatmaydi, partiya keyingi siklda qayta yuboriladi. Collector event ID diapazoni bo'yicha idempotent qabul qilish va token HMAC tekshiruvini amalga oshirishi shart. Dastur collector serverini o'zi joylashtirmaydi.
