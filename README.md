@@ -15,7 +15,7 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 - Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit, ma'lumotlar bazasi va FIM saqlash katalogiga ACL cheklovi qo'llanadi. Fon worker mutex API chaqiruvida Windows ctypes argument va qaytish turlari aniq ko'rsatilgan.
 - Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, barqarorlashmagan fayllar uchun chegaralangan qayta urinishlar, fayl va katalog create/modify/delete/move hodisalari mavjud. Monitoring ishga tushgach, kuzatuvchi avval faollashadi va keyin boshlang'ich holat baseline bilan solishtiriladi.
 - Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi; hodisa etalonni o'chirib yubormaydi.
-- O'zbekcha dark desktop dashboard, boshlang'ich skanerlash, monitoring boshqaruvi va CSV eksporti mavjud.
+- O'zbekcha dark desktop dashboard hodisalarni KRITIK/YUQORI/O'RTA/PAST xavf darajalariga ajratib ko'rsatadi; CSV hisobotida ham xavf darajasi alohida ustun sifatida beriladi.
 - Himoyalangan Windows kataloglari uchun administrator huquqi tekshiriladi va ogohlantirish ko'rsatiladi.
 - Alohida fon worker jarayoni baseline HMAC tekshiruvisiz ishga tushmaydi; Windows named mutex parallel worker'larning bir vaqtda faol bo'lishiga yo'l qo'ymaydi; worker xatolari LOCALAPPDATA\\FIM\\worker.log fayliga yoziladi.
 - Dashboard'da Task Scheduler vazifasini o'rnatish/o'chirish va worker logini ochish boshqaruvlari mavjud.
