@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 
@@ -34,6 +35,10 @@ def test_secure_backup_restore_returns_database_key_and_journal(tmp_path):
     payload = database.restore_secure_backup_bundle(archive)
 
     assert payload["format"] == "FIM-SECURE-BACKUP"
+    emergency = Path(payload["pre_restore_recovery"])
+    assert emergency.is_file()
+    assert emergency.suffix == ".fimbackup"
+    assert database.verify_secure_backup_bundle(emergency)["format"] == "FIM-SECURE-BACKUP"
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
     assert database.count_events() == 1
