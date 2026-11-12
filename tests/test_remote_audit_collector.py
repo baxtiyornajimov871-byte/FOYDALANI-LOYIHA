@@ -186,6 +186,8 @@ def test_tls_http_collector_accepts_authenticated_post(tmp_path):
         certificate=cert_path,
         private_key=key_path,
     )
+    if os.name != "nt":
+        assert stat.S_IMODE(key_path.stat().st_mode) == 0o600
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -523,3 +525,20 @@ def test_collector_rejects_directory_in_place_of_protected_file(tmp_path, protec
     (storage / protected_name).mkdir()
     with pytest.raises(PermissionError, match="regular file"):
         RemoteAuditCollector(storage / "remote.db", TOKEN)
+
+
+def test_tls_collector_rejects_symlinked_private_key(tmp_path):
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
+    certificate = tmp_path / "certificate.pem"
+    certificate.write_text("placeholder certificate", encoding="utf-8")
+    real_key = tmp_path / "real-private-key.pem"
+    real_key.write_text("private key", encoding="utf-8")
+    linked_key = tmp_path / "linked-private-key.pem"
+    try:
+        linked_key.symlink_to(real_key)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    with pytest.raises(PermissionError, match="regular non-reparse"):
+        create_tls_collector_server(
+            collector, certificate=certificate, private_key=linked_key
+        )
