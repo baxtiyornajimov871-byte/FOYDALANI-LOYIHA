@@ -28,7 +28,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Boşqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan tekşirilgan arxivdan SQLite bazasi, DPAPI kaliti va jurnal himoya faylini birgalikda qaytariş; xatoda avvalgi fayllarni rollback qilişga urinish.
 - Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin `%LOCALAPPDATA%\\FIM\\recovery` ichida alohida AES-256-GCM favqulodda arxiv yaratish.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
-- Kuzatuvçi foydalanuvçi, kompyuter va jarayon raqamini qayd etiş; faylni özgartirgan taşqi dastur yoki şaxsni Windows auditisiz tasdiqlamaslik.
+- FIM kuzatuv jarayonining PID'i, Windows foydalanuvchisi va kompyuter nomini qayd etish; tashqi dastur PID'ini faqat Security 4663 auditi bilan tasdiqlash.
 - Windows Security 4663 va papka SACL auditi oldindan sozlangan bo'lsa, faylga yozish/o'chirish huquqi bilan murojaat qilgan tashqi jarayon nomi va PID'ini hodisaga qo'shish; audit mavjud bo'lmasa, jarayonni taxmin qilmaslik.
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
 - Jadval hisobotini özbekça ustunlar bilan CSV şaklida saqlaş.
