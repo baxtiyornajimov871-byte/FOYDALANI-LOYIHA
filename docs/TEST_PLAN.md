@@ -156,3 +156,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 90 | 4663 hodisasida faqat o'qish AccessMask'i mavjud | Jarayon faylni o'zgartirgan deb noto'g'ri ko'rsatilmaydi |
 | 91 | Audit File System yoki papka SACL'i sozlanmagan | Jarayon "aniqlanmadi" deb qayd etiladi; PID taxmin qilinmaydi |
 | 92 | 4663 hodisasi yo'li mos emas yoki 5 soniyadan eski | Boshqa jarayon fayl hodisasiga bog'lanmaydi |
+| 93 | Windows logon vazifasini yaratish | `schtasks.exe` haqiqiy bajariladigan fayli, `run.py` to'g'ri manzili va `--fon-kuzatuvi` CLI kaliti ishlatiladi |
