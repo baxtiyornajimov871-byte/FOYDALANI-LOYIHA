@@ -170,6 +170,8 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | F8 | Etalon va nazorat jurnalining yaxlitligini tekşirish |
 | F9 | Tanlangan himoyalangan zaxira arxivini tekşirish |
 | Ctrl + F | Izlaş maydoniga ötiş |
+| Ctrl + L | Izlaş maydoniga fokusni ötkaziş |
+| Ctrl + A | Izlaş maydoni fokusda bölsa, barça matnni tanlaş |
 | Ctrl + E | Jadval hisobotini saqlaş |
 | Ctrl + R | Tanlangan hodisadagi faylni tiklaşni boşlaş |
 | Ctrl + C | Hodisalar jadvali fokusda bo'lganda tanlangan fayl manzilidan nusxa oliş |
