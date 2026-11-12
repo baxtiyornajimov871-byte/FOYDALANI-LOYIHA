@@ -103,7 +103,7 @@ def parse_security_4663_events(
         process_name = data.get("ProcessName", "").replace("\r", " ").replace("\n", " ")[:1024]
         process_id = _parse_process_id(data.get("ProcessId", ""))
         access_mask = _parse_access_mask(data.get("AccessMask", ""))
-        if not object_name or not process_name or process_id is None or access_mask is None:
+        if not object_name or not process_name or process_id is None or process_id <= 0 or access_mask is None:
             continue
         if not (access_mask & _WRITE_ACCESS_MASK):
             continue
