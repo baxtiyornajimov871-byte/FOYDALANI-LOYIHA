@@ -26,6 +26,9 @@ def test_secure_backup_contains_signed_database_key_and_event_guard(tmp_path) ->
     result = database.export_secure_backup(destination)
     assert result == destination
     assert destination.is_file()
+    verified = database.verify_secure_backup_bundle(destination)
+    assert verified["format"] == "FIM-SECURE-BACKUP"
+    assert verified["original_database_path"] == str(database_path)
 
     with zipfile.ZipFile(destination, "r") as archive:
         names = set(archive.namelist())
@@ -42,3 +45,25 @@ def test_secure_backup_contains_signed_database_key_and_event_guard(tmp_path) ->
 
         for name, expected_digest in payload["files"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == expected_digest
+
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Secure backup bundle requires Windows DPAPI")
+def test_secure_backup_verifier_rejects_changed_archive_payload(tmp_path) -> None:
+    database_path = tmp_path / "app-data" / "fim.db"
+    key_path = tmp_path / "app-data" / "security.key.dpapi"
+    database = Database(database_path, BaselineIntegrity(key_path))
+    database.initialize()
+    destination = tmp_path / "valid.fimbackup"
+    database.export_secure_backup(destination)
+
+    tampered = tmp_path / "tampered.fimbackup"
+    with zipfile.ZipFile(destination, "r") as source, zipfile.ZipFile(tampered, "w") as target:
+        for name in source.namelist():
+            data = source.read(name)
+            if name == "database/fim.db":
+                data += b"tampered"
+            target.writestr(name, data)
+
+    with pytest.raises(PermissionError):
+        database.verify_secure_backup_bundle(tampered)
