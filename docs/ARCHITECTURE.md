@@ -11,7 +11,7 @@
 8. Har bir hodisa qayta tekshiriladi, etalon HMAC imzosi va asosiy jild mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
 9. Yangi hodisa avvalgi HMAC bilan bog'lanib imzolanadi; imzolangan jurnal boshining tayanch imzo qiymati yangilanadi. Jurnal buzilgan bo'lsa yangi hodisa yozilmaydi.
 10. JIDDIY/YUQORI hodisalar deduplikatsiyalangan grafik ogohlantirishni chaqiradi; foydalanuvchi nazorat jadvalidan etalon zaxira nusxasini tasdiq bilan tiklashi mumkin.
-11. Fon kuzatuvi alohida jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
+11. Fon kuzatuvi alohida jarayonda ishlaydi; xatolar fon jarayoni.log fayliga yoziladi.
 
 ## Xavfsizlik qatlamlari
 - SHA-256 fayl tarkibidagi o'zgarishni aniqlaydi.
@@ -22,14 +22,14 @@
 - grafik boshqaruv oynasi va fon jarayoni faqat imzolangan etalonning asosiy jildi bilan mos jildni kuzata oladi.
 - Kuzatuv moduli hodisa manzilini asosiy jild ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota jildlarda ramziy havola yoki maxsus yo'naltirilgan manzil borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi. Xeshlashdan oldin va keyin tekshiruv takrorlanadi; bu poyga oynasini qisqartiradi, ammo foydalanuvchi darajasidagi Python yo'l API'lari bilan barcha ota jildlarni atomik fayl tutqichi zanjiri sifatida ochish kafolatlanmaydi.
 - Ichki jild o'chirilishi yoki ko'chirilishida etalon yo'llari `resolve()` bilan ramziy havola bo'ylab yechilmaydi; taqqoslash normallashtirilgan mutlaq yo'llar bilan bajariladi.
-- DB qatlami etalon yozuvlarini ham asosiy jild ichiga cheklaydi; asosiy jilddan tashqaridagi yo'l, asosiy jildning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
+- Ma'lumotlar bazasi qatlami etalon yozuvlarini ham asosiy jild ichiga cheklaydi; asosiy jilddan tashqaridagi yo'l, asosiy jildning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
 - Windows jarayonlararo qulf chaqiruvi ctypes prototiplari bilan aniq tiplangan; kuzatuv modulining umumiy qayta urinish va xesh keshlari qulf bilan himoyalangan.
 - Etalon imzosi tekshirilmasa, etalon o'qish va kuzatuv xavfsizlikni birinchi o'ringa qo'ygan holda bloklanadi.
 - Yangi hodisalar oldingi HMAC qiymatiga bog'lanib, zanjir shaklida imzolanadi.
-- Jurnal boshining HMAC tayanch imzosi qiymati metadata'da saqlanadi; jurnal oxiridan yozuvlarni o'chirish yoki tayanch imzo yo'qolishi tekshiruvni yiqitadi.
+- Jurnal boshining HMAC tayanch imzosi qiymati metama'lumotlarda saqlanadi; jurnal oxiridan yozuvlarni o'chirish yoki tayanch imzo yo'qolishi tekshiruvni yiqitadi.
 - Mavjud jurnal yaxlitligi tekshirilmasdan yangi hodisa qo'shilmaydi.
 - Jadval faylidagi formula sifatida bajarilishi mumkin bo'lgan matn oldiga apostrof qo'yiladi.
-- Windows kirish ruxsatlari (ACL) FIM saqlash jildi va DB fayliga qo'llanadi.
+- Windows kirish ruxsatlari (ACL) FIM saqlash jildi va ma'lumotlar bazasi fayliga qo'llanadi.
 
 ## Hodisa turlari
 - CREATED — yangi fayl yaratildi.
@@ -53,19 +53,19 @@
 
 ## Cheklovlar
 - Eski versiyadagi hodisalar HMAC imzosiz bo'lishi mumkin; ular boshqaruv oynasida alohida belgilanadi.
-- Jurnal boshining tayanch imzosi DB ichida saqlanadi. DB va tayanch imzo metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil tayanch imzo bo'lmagani uchun rollback to'liq aniqlanishi kafolatlanmaydi.
+- Jurnal boshining tayanch imzosi ma'lumotlar bazasi ichida saqlanadi. Ma'lumotlar bazasi va tayanch imzo metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil tayanch imzo bo'lmagani uchun eski nusxaga qaytarish to'liq aniqlanishi kafolatlanmaydi.
 - Windows vazifalar rejalashtirgichidagi vazifa foydalanuvchi tizimga kirganda fon jarayonini ishga tushiradi; fon jarayoni Windows xizmati emas.
 
 
 ### Nazorat jurnalining tashqi himoya fayliga kirish ruxsatlari
-Nazorat jurnali uchun tashqi `.event.guard` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy guard fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu himoya faylini oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki DB va guard'ni birgalikda rollback qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
+Nazorat jurnali uchun tashqi `.event.himoya belgisi` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy himoya fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu himoya faylini oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki Ma'lumotlar bazasi va himoya faylini birgalikda eski nusxaga qaytarish qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
 
 
-### Monitoring hodisalarini deduplikatsiya qilish
+### Kuzatuv hodisalarini deduplikatsiya qilish
 Ishga tushishdagi qayta taqqoslash va Watchdog bir xil o'chirish/ko'chirish amalini qayta yuborsa, kuzatuv moduli normallashtirilgan manzil va hodisa tafsilotlari bo'yicha qisqa vaqt oynasida takroriy nazorat yozuvini bostiradi. Kesh hajmi chegaralangan; bu turli vaqtda sodir bo'lgan haqiqiy o'zgarishlarni doimiy ravishda yashirmaydi.
 
 ### Fon jarayonini boshlash va to'xtatishni muvofiqlashtirish
-Fon jarayonini ishga tushiruvchi qism boshlash va to'xtatish buyruqlarini `worker.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni start jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; fon jarayonining Windows nomlangan jarayonlararo qulf himoyasi qo'shimcha qatlam sifatida saqlanadi.
+Fon jarayonini ishga tushiruvchi qism boshlash va to'xtatish buyruqlarini `fon jarayoni.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni ishga tushirish jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; fon jarayonining Windows nomlangan jarayonlararo qulf himoyasi qo'shimcha qatlam sifatida saqlanadi.
 
 
 ### Ramziy havola va Windows maxsus yo'naltirilgan manzillarni filtrlash
@@ -77,7 +77,7 @@ Ko'chirish hodisasida yangi manzil fayli xeshlashdan oldin va keyin yana ramziy 
 
 
 ## Ish yukini cheklash va Windows fayl tutqichi himoyasi
-Monitoring hodisalari takroriy hodisalarni birlashtiruvchi taymerlardan so'ng 4 ishchi oqimdan iborat vazifalar hovuzi orqali xeshlanadi. Cheklovchi hisoblagich faol va navbatdagi xeshlash ishlarini 256 taga cheklaydi. Chegara oshganda hodisalar tashlab ketilishi mumkinligi nazorat jurnaliga yoziladi va navbat pasaygach etalon bilan to'liq qayta taqqoslash ishga tushadi. To'xtatish signali barqarorlashish kutishlarini uzadi, navbatdagi vazifalar bekor qilinadi.
+Kuzatuv hodisalari takroriy hodisalarni birlashtiruvchi taymerlardan so'ng 4 ishchi oqimdan iborat vazifalar hovuzi orqali xeshlanadi. Cheklovchi hisoblagich faol va navbatdagi xeshlash ishlarini 256 taga cheklaydi. Chegara oshganda hodisalar tashlab ketilishi mumkinligi nazorat jurnaliga yoziladi va navbat pasaygach etalon bilan to'liq qayta taqqoslash ishga tushadi. To'xtatish signali barqarorlashish kutishlarini uzadi, navbatdagi vazifalar bekor qilinadi.
 
 Windows'da xesh dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT ishlatadi va ochilgan fayl tutqichidagi FileAttributeTagInfo atributini tekshiradi. Bu yakuniy fayldagi ramziy havola yoki maxsus yo'naltirilgan manzilni ko'rsatilgan manzilga o'tmasdan aniqlaydi. Yo'lning ota komponentlari ham xeshlashdan oldin/keyin tekshiriladi; fayl aynanligi fayl tutqichi va yo'l metama'lumotlari orqali solishtiriladi. Bu foydalanuvchi darajasidagi tekshiruvlar poyga oynasini kamaytiradi, lekin barcha ota jild fayl tutqichlarini atomik zanjir qilib ochishning to'liq kafolati emas.
 
