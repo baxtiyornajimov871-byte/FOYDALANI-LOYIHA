@@ -176,10 +176,11 @@ def test_stop_cancels_startup_reconciliation(tmp_path: Path) -> None:
     database.replace_baseline([], root=watched)
     monitor = FileMonitor(watched, database)
     monitor.start()
+    periodic_thread = monitor._periodic_reconcile_thread
     monitor.stop()
     assert monitor._reconcile_cancel.is_set()
     assert monitor._closed
-    assert monitor._periodic_reconcile_thread is None or not monitor._periodic_reconcile_thread.is_alive()
+    assert periodic_thread is None or not periodic_thread.is_alive()
 
 
 def test_overflow_recovery_waits_for_pending_queue_to_drain(tmp_path: Path, monkeypatch) -> None:
