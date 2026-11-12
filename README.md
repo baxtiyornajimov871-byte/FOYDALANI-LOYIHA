@@ -29,6 +29,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin `%LOCALAPPDATA%\\FIM\\recovery` ichida alohida AES-256-GCM favqulodda arxiv yaratish.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
 - Kuzatuvçi foydalanuvçi, kompyuter va jarayon raqamini qayd etiş; faylni özgartirgan taşqi dastur yoki şaxsni Windows auditisiz tasdiqlamaslik.
+- Windows Security 4663 va papka SACL auditi oldindan sozlangan bo'lsa, faylga yozish/o'chirish huquqi bilan murojaat qilgan tashqi jarayon nomi va PID'ini hodisaga qo'shish; audit mavjud bo'lmasa, jarayonni taxmin qilmaslik.
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
 - Jadval hisobotini özbekça ustunlar bilan CSV şaklida saqlaş.
 - Dastur oynasidan mustaqil fon kuzatuvi va Windows tizimiga kirişda avtomatik boşlaş.
