@@ -119,8 +119,9 @@ class BackupStore:
             if has_reparse_component(target.parent):
                 raise PermissionError("Zaxira katalogi yozish vaqtida reparse-point bilan almashtirildi")
             if target.exists():
-                if _hash_file(target) != expected:
+                if has_reparse_component(target) or _hash_file(target) != expected:
                     raise OSError("Zaxira nusxasi bilan nomlangan SHA-256 mos kelmadi")
+                _restrict_acl(target)
                 return target
             os.replace(temporary, target)
             _restrict_acl(target)
