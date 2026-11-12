@@ -19,6 +19,7 @@ from fim_app.core.exclusions import is_path_excluded
 from fim_app.core.threat_detection import RansomwareDetector
 from fim_app.storage.database import Database
 from fim_app.security.process_attribution import WindowsAuditProcessResolver
+from fim_app.security.remote_audit import RemoteAuditForwarder
 
 EventCallback = Callable[[dict[str, str | None]], None]
 
@@ -76,6 +77,9 @@ class FileMonitor:
         self._process_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
         self._periodic_reconcile_thread: threading.Thread | None = None
+        self._remote_audit_thread: threading.Thread | None = None
+        self._remote_audit_cancel = threading.Event()
+        self._remote_audit_forwarder: RemoteAuditForwarder | None = None
         self._reconcile_lock = threading.Lock()
         self._max_pending_events = 256
         # Watchdog timer'lari faqat debounce qiladi; xeshlash cheklangan worker hovuzida.
@@ -124,6 +128,7 @@ class FileMonitor:
             lifecycle_threads = (
                 self._reconcile_thread,
                 self._periodic_reconcile_thread,
+                self._remote_audit_thread,
                 self._recovery_thread,
             )
             if any(thread and thread.is_alive() for thread in lifecycle_threads):
@@ -135,6 +140,7 @@ class FileMonitor:
             self._observer = None
             self._reconcile_thread = None
             self._periodic_reconcile_thread = None
+            self._remote_audit_thread = None
             self._recovery_thread = None
             self._closed = False
             self._process_cancel = threading.Event()
@@ -165,22 +171,58 @@ class FileMonitor:
             daemon=True,
         )
         self._periodic_reconcile_thread.start()
+        self._remote_audit_cancel.clear()
+        try:
+            self._remote_audit_forwarder = RemoteAuditForwarder.from_environment(self.database) if self.database else None
+        except (ValueError, OSError) as exc:
+            self._remote_audit_forwarder = None
+            self._record("ERROR", str(self.directory), None, details=f"Masofaviy audit sozlamasi noto'g'ri: {exc}")
+        if self._remote_audit_forwarder is not None:
+            self._remote_audit_thread = threading.Thread(
+                target=self._remote_audit_loop,
+                name="fim-remote-audit",
+                daemon=True,
+            )
+            self._remote_audit_thread.start()
+
+    def _remote_audit_loop(self) -> None:
+        """Remote auditni fon oqimida yuboradi; tarmoq xatosi fayl kuzatuvini to'xtatmaydi."""
+        last_reported = 0.0
+        while not self._remote_audit_cancel.is_set():
+            forwarder = self._remote_audit_forwarder
+            if forwarder is None:
+                return
+            try:
+                result = forwarder.sync_once()
+                if result["sent"]:
+                    last_reported = 0.0
+            except Exception as exc:
+                now = time.monotonic()
+                if now - last_reported >= 300.0:
+                    last_reported = now
+                    self._record(
+                        "ERROR", str(self.directory), None,
+                        details=f"Masofaviy audit vaqtincha yuborilmadi; keyingi urinishda qayta yuboriladi: {exc}",
+                    )
+            self._remote_audit_cancel.wait(15.0)
 
     def stop(self, *, wait_timeout: float = 10.0) -> bool:
         deadline = time.monotonic() + max(0.0, float(wait_timeout))
         with self._lock:
             self._closed = True
             self._reconcile_cancel.set()
+            self._remote_audit_cancel.set()
             self._process_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
             observer = self._observer
             reconcile_thread = self._reconcile_thread
             periodic_thread = self._periodic_reconcile_thread
+            remote_audit_thread = self._remote_audit_thread
             recovery_thread = self._recovery_thread
         for timer in timers:
             timer.cancel()
 
-        threads = (observer, reconcile_thread, periodic_thread, recovery_thread)
+        threads = (observer, reconcile_thread, periodic_thread, remote_audit_thread, recovery_thread)
         if observer:
             observer.stop()
         for thread in threads:
@@ -218,6 +260,10 @@ class FileMonitor:
                 periodic_thread is None or not periodic_thread.is_alive()
             ):
                 self._periodic_reconcile_thread = None
+            if remote_audit_thread is self._remote_audit_thread and (
+                remote_audit_thread is None or not remote_audit_thread.is_alive()
+            ):
+                self._remote_audit_thread = None
             if recovery_thread is self._recovery_thread and (
                 recovery_thread is None or not recovery_thread.is_alive()
             ):
