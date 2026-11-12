@@ -1,7 +1,9 @@
 """Zamonaviy, özbekça FIM boşqaruv paneli — Tkinter/ttk."""
 from __future__ import annotations
 
+import getpass
 import os
+import socket
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -316,6 +318,33 @@ class FIMDashboard:
     def _risk_label(risk: str) -> str:
         return {"KRITIK": "JIDDIY", "O'RTA": "ÖRTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk)
 
+    @staticmethod
+    def _operator_context() -> str:
+        try:
+            user = getpass.getuser()
+        except Exception:
+            user = os.environ.get("USERNAME") or "noma'lum"
+        try:
+            host = socket.gethostname()
+        except OSError:
+            host = "noma'lum"
+        user = str(user).replace("\\n", " ").replace("\\r", " ")[:128]
+        host = str(host).replace("\\n", " ").replace("\\r", " ")[:128]
+        return f"Foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
+
+    def _record_ui_action(self, event_type: str, path: str, details: str) -> None:
+        try:
+            self.database.add_event(event_type, path, details=f"{details}; {self._operator_context()}")
+            self._refresh_events()
+            self._update_metrics()
+        except Exception as exc:
+            self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
+            messagebox.showwarning(
+                "Nazorat jurnaliga yozilmadi",
+                f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekşiring.\\n\\n{exc}",
+                parent=self.root,
+            )
+
     def _show_help(self) -> None:
         """Dastur içidagi batafsil, bölimlarga ajratilgan özbekça qöllanma."""
         window = tk.Toplevel(self.root)
@@ -593,6 +622,15 @@ class FIMDashboard:
                 for record in records:
                     self.backup_store.store_file(record["path"], record["sha256"])
                 self.database.replace_baseline(records, root=folder)
+                try:
+                    self.database.add_event(
+                        "BASELINE_CREATED", folder,
+                        details=f"Etalon yaratildi; fayllar soni={len(records)}; {self._operator_context()}",
+                    )
+                except Exception as audit_error:
+                    self.root.after(0, lambda error=str(audit_error): self.status.set(
+                        f"Etalon yaratildi, ammo nazorat jurnaliga yozilmadi: {error}"
+                    ))
                 self.root.after(0, lambda: self._scan_done(len(records), len(errors)))
             except Exception as exc:
                 self.root.after(0, lambda error=str(exc): self._show_error(error))
@@ -624,6 +662,7 @@ class FIMDashboard:
             self.monitor = FileMonitor(folder, self.database,
                                        callback=lambda event: self.root.after(0, self._on_event, event))
             self.monitor.start()
+            self._record_ui_action("MONITOR_STARTED", folder, "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan boshlandi")
             self._local_monitor_failure_reported = False
             self.metric_state.config(text="Faol", fg=self.ACCENT)
             self.status.set("Haqiqiy vaqtdagi kuzatuv faol. Bu rejim dastur oynasi oçiq turganida işlaydi.")
@@ -641,6 +680,7 @@ class FIMDashboard:
         if self.monitor:
             self.monitor.stop()
             self.monitor = None
+            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "FIM", "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan to'xtatildi")
         self.metric_state.config(text="Öçiq", fg=self.TEXT)
         self.status.set("Kuzatuv töxtatildi")
 
@@ -881,7 +921,7 @@ class FIMDashboard:
                     "RESTORED", path,
                     old_sha256=str(event.get("new_sha256") or "") or None,
                     new_sha256=old_digest,
-                    details=f"Foydalanuvçi roziligi bilan etalon nusxasi tiklandi; dastlabki hodisa raqami={event_id}",
+                    details=f"Foydalanuvçi roziligi bilan etalon nusxasi tiklandi; dastlabki hodisa raqami={event_id}; {self._operator_context()}",
                 )
             except Exception as audit_error:
                 messagebox.showwarning(
@@ -995,6 +1035,7 @@ class FIMDashboard:
         ok, message = start_background_worker(folder)
         if ok:
             self._background_stop_requested = False
+            self._record_ui_action("BACKGROUND_STARTED", folder, "Alohida fon kuzatuvi ishga tushirildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
@@ -1002,6 +1043,7 @@ class FIMDashboard:
         ok, message = stop_background_worker()
         if ok:
             self._background_stop_requested = True
+            self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga to'xtash buyrug'i yuborildi")
         self.status.set(message)
         messagebox.showinfo("Fon kuzatuvi", message)
 
@@ -1014,11 +1056,15 @@ class FIMDashboard:
             messagebox.showwarning("Etalon mos emas", "Avval aynan şu jild uçun töliq etalon yarating.")
             return
         ok, message = install_logon_task(folder)
+        if ok:
+            self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boşlaş", message)
 
     def _remove_autostart(self) -> None:
         ok, message = remove_logon_task()
+        if ok:
+            self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boşlaş", message)
 
