@@ -153,6 +153,7 @@ def test_remote_cursor_acl_failure_removes_published_file(tmp_path, monkeypatch)
 
     db = _database(tmp_path)
     forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    forwarder._device_id()
     calls = []
     def fail_after_publish(path):
         calls.append(path)
