@@ -1,4 +1,4 @@
-"""Windows administrator huquqi va himoyalangan kataloglarni tekshirish."""
+"""Windows administrator huquqi va himoyalangan kataloglarni tekşiriş."""
 from __future__ import annotations
 
 import ctypes
@@ -42,11 +42,11 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
     if not path.exists():
         return False, f"Jild topilmadi: {path}"
     if not path.is_dir():
-        return False, f"Ko'rsatilgan manzil jild emas: {path}"
+        return False, f"Körsatilgan manzil jild emas: {path}"
     if has_reparse_component(path):
         return False, (
-            "Jild yoki unga olib boruvchi yo'llardan birida ramziy havola yoki maxsus yo'naltirish mavjud. "
-            "Xavfsiz kuzatuv uchun oddiy jild tanlang."
+            "Jild yoki unga olib boruvçi yöllardan birida ramziy havola yoki maxsus yönaltiriş mavjud. "
+            "Xavfsiz kuzatuv uçun oddiy jild tanlang."
         )
 
     # Link/junction ichiga kirmaymiz; kirish xatosi bo'lsa qisman ruxsat bermaymiz.
@@ -66,19 +66,19 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
                             stack.append(Path(entry.path))
                     except OSError as exc:
                         return False, (
-                            f"Ichki fayl yoki jild ruxsatini tekshirishda xatolik "
+                            f"Içki fayl yoki jild ruxsatini tekşirişda xatolik "
                             f"({entry.path}): {exc}"
                         )
         except PermissionError:
-            return False, f"Ichki jildga kirish ruxsati yetarli emas: {current}"
+            return False, f"Içki jildga kiriş ruxsati yetarli emas: {current}"
         except OSError as exc:
-            return False, f"Jildni o'qishda xatolik ({current}): {exc}"
+            return False, f"Jildni öqişda xatolik ({current}): {exc}"
     return True, None
 
 
 def protected_path_warning(directory: str | Path) -> str | None:
     if is_protected_path(directory) and not is_windows_admin():
         return ("Tanlangan manzil Windows himoyalangan jildiga kiradi. "
-                "To'liq tekshirish va kuzatuv uchun FIM dasturini "
-                "administrator sifatida ishga tushiring. Amal bajarilmadi.")
+                "Töliq tekşiriş va kuzatuv uçun FIM dasturini "
+                "administrator sifatida işga tuşiring. Amal bajarilmadi.")
     return None
