@@ -119,7 +119,7 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 ## Istisnolar va tahdid alomatlarini aniqlash
 
 - `core/exclusions.py` nisbiy yo'l naqshlarini tekshiradi. Mutlaq yo'l, disk harfi, `..` va 256 tadan ortiq qoida rad etiladi. Sozlamalar atomik almashtirish orqali foydalanuvchi profilidagi himoyalangan JSON faylga yoziladi va mavjud DPAPI/HMAC kaliti bilan imzolanadi; imzo mos kelmasa, monitoring fail-closed tartibida boshlanmaydi.
-- Skaner, oyna kuzatuvi va mustaqil fon jarayoni bir xil istisno qoidalaridan foydalanadi. Istisnolar etalon tarkibiga ham ta'sir qiladi; qoidalar o'zgarganda yangi etalon tavsiya etiladi.
+- Skaner, oyna kuzatuvi va mustaqil fon jarayoni bir xil istisno qoidalaridan foydalanadi. Etalon HMAC kontekstiga istisno qoidalarining aniq ro'yxati ham kiritiladi; siyosat o'zgarsa, eski etalon bilan kuzatuv boshlanmaydi va ishlayotgan worker nomuvofiqlikni sezganda to'xtaydi.
 - `core/threat_detection.py` cheklangan xotirali vaqt oynasida fayl o'zgarishlari oqimini tahlil qiladi. 20 soniyada kamida 25 hodisa va 15 alohida manzil kuzatilsa, `RANSOMWARE_SUSPECTED` JIDDIY hodisasi yaratiladi. Takroriy signal 120 soniya bilan cheklanadi.
 - Bu xulq-atvoriy alomat detektori bo'lib, zararli dastur tashxisi emas. U jarayonni to'xtatmaydi, fayllarni bloklamaydi va avtomatik karantinga olmaydi; ommaviy qonuniy fayl amallari noto'g'ri ogohlantirish berishi mumkin.
 
