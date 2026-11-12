@@ -110,6 +110,8 @@ class FileMonitor:
             raise PermissionError("Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv işga tuşirilmadi.")
         if self.database and not self.database.verify_baseline_root(self.directory):
             raise PermissionError("Etalon boşqa jildga tegişli yoki jild bilan boğlanmagan. Şu jild uçun qayta etalon yarating.")
+        if self.database and not self.database.verify_baseline_exclusions(self.exclude_patterns):
+            raise PermissionError("Etalon istisno qoidalariga mos emas. Yangi istisnolar bilan qayta etalon yarating.")
         if self.database and not self.database.verify_event_integrity():
             raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi. Xavfsizlik sababli kuzatuv işga tuşirilmadi.")
         with self._lock:
