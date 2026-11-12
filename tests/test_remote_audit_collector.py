@@ -375,3 +375,16 @@ def test_collector_signed_head_detects_event_table_truncation(tmp_path):
 
     with pytest.raises(PermissionError, match="events are missing"):
         collector.verify_integrity()
+
+
+def test_collector_refuses_to_regenerate_missing_key_for_existing_history(tmp_path):
+    events = _sender_events(tmp_path)
+    database_path = tmp_path / "collector.db"
+    collector = RemoteAuditCollector(database_path, TOKEN)
+    body = _body(events)
+    collector.accept_batch(body, TOKEN, _signature(body))
+    collector.key_path.unlink()
+
+    with pytest.raises(PermissionError, match="refusing to create a replacement"):
+        RemoteAuditCollector(database_path, TOKEN)
+    assert not collector.key_path.exists()
