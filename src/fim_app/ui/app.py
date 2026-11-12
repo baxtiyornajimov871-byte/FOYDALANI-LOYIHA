@@ -742,7 +742,7 @@ class FIMDashboard:
                     )
                 else:
                     self.status.set(
-                        f"Istisnolar saqlandi: {len(patterns)} ta qoida. Yangi etalon yaratmaguncha kuzatuv boshlanmaydi."
+                        f"Istisnolar saqlandi: {len(patterns)} ta qoida. Fon kuzatuvini to'xtating va yangi etalon yarating."
                     )
 
         ttk.Button(buttons, text="Bekor qilish", command=window.destroy).pack(side="right")
@@ -755,6 +755,17 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            return
+        try:
+            background_active, _background_pid = background_worker_status()
+        except Exception:
+            background_active = True
+        if background_active:
+            messagebox.showwarning(
+                "Fon kuzatuvini avval to'xtating",
+                "Etalonni yangilashdan oldin alohida fon kuzatuvini to'xtating. Bu eski istisno siyosati bilan yangi etalon o'rtasida nomuvofiqlik paydo bo'lishining oldini oladi.",
+                parent=self.root,
+            )
             return
         warning = protected_path_warning(folder)
         if warning:
