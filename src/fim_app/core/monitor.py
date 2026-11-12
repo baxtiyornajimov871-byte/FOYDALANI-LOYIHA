@@ -62,6 +62,7 @@ class FileMonitor:
         # Qisqa deduplikatsiya oynasi aynan bir xil audit hodisasini takror yozishni to'xtatadi.
         self._recent_events: OrderedDict[tuple[str, str, str | None], float] = OrderedDict()
         self._event_dedupe_window = max(1.0, self.debounce_seconds * 2)
+        self._observer_context = self._build_observer_context()
         self._reconcile_cancel = threading.Event()
         self._process_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
@@ -74,6 +75,20 @@ class FileMonitor:
         self._overflow_reported = False
         self._recovery_thread: threading.Thread | None = None
         self._recovery_lock = threading.Lock()
+
+    @staticmethod
+    def _build_observer_context() -> str:
+        try:
+            user = getpass.getuser()
+        except Exception:
+            user = os.environ.get("USERNAME") or "noma'lum"
+        try:
+            host = socket.gethostname()
+        except OSError:
+            host = "noma'lum"
+        user = str(user).replace("\n", " ").replace("\r", " ")[:128]
+        host = str(host).replace("\n", " ").replace("\r", " ")[:128]
+        return f"Kuzatuv muhiti: foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -615,19 +630,7 @@ class FileMonitor:
                     self._recent_events.popitem(last=False)
         # Bu maydon hodisani kuzatgan dastur jarayonini qayd etadi; faylni o'zgartirgan
         # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
-        try:
-            observer_user = getpass.getuser()
-        except Exception:
-            observer_user = os.environ.get("USERNAME") or "noma'lum"
-        try:
-            observer_host = socket.gethostname()
-        except OSError:
-            observer_host = "noma'lum"
-        observer_user = str(observer_user).replace("\n", " ").replace("\r", " ")[:128]
-        observer_host = str(observer_host).replace("\n", " ").replace("\r", " ")[:128]
-        audit_details = (
-            f"{details}\n" if details else ""
-        ) + f"Kuzatuv muhiti: foydalanuvçi={observer_user}; kompyuter={observer_host}; PID={os.getpid()}"
+        audit_details = (f"{details}\n" if details else "") + self._observer_context
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": audit_details}
         if self.database:
