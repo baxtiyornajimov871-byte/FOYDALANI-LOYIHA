@@ -268,3 +268,54 @@ def test_restore_refuses_stale_sqlite_rollback_journal(tmp_path):
 
     assert not target.database_path.exists()
     assert stale_journal.is_file()
+
+def test_incomplete_rollback_preserves_all_snapshots_for_manual_recovery(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    database = _database(tmp_path)
+    database.add_event("CREATED", r"C:\\FIM-test\\before.txt")
+    archive = database.export_secure_backup(tmp_path / "rollback-failure.fimbackup")
+    database.add_event("MODIFIED", r"C:\\FIM-test\\after.txt")
+    before_count = database.count_events()
+
+    original_replace = database_module.os.replace
+    failures = {"install": False, "rollback": False}
+
+    def inject_install_and_rollback_failures(source, destination):
+        source_text = str(source)
+        destination_name = Path(destination).name
+        if (
+            destination_name == "fim.db"
+            and ".fim-restore-db-" in source_text
+            and not failures["install"]
+        ):
+            failures["install"] = True
+            raise OSError("test: injected database install failure")
+        if (
+            destination_name == "exclusions.json"
+            and source_text.endswith(".rollback.tmp")
+            and not failures["rollback"]
+        ):
+            failures["rollback"] = True
+            raise OSError("test: injected exclusions rollback failure")
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(database_module.os, "replace", inject_install_and_rollback_failures)
+    with pytest.raises(RuntimeError, match="qutqaruv nusxalari saqlandi"):
+        database.restore_secure_backup_bundle(archive)
+
+    monkeypatch.setattr(database_module.os, "replace", original_replace)
+    assert failures == {"install": True, "rollback": True}
+
+    recovery_dirs = list((tmp_path / "recovery").glob("fim-rollback-failure-*"))
+    assert len(recovery_dirs) == 1
+    recovery_dir = recovery_dirs[0]
+    manifest = json.loads((recovery_dir / "recovery.json").read_text(encoding="utf-8"))
+    assert manifest["format"] == "FIM-ROLLBACK-RECOVERY"
+    assert len(manifest["files"]) == 4
+    assert len(list(recovery_dir.glob("old-*.bin"))) == 4
+
+    # Bitta rollback qadami ataylab yiqitilgan bo'lsa ham, qolgan fayllar qaytarilishi kerak.
+    assert database.count_events() == before_count
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
