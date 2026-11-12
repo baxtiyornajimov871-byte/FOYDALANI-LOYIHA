@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+
+import pytest
+
+from fim_app.security.baseline import BaselineIntegrity
+from fim_app.security.remote_audit import RemoteAuditForwarder
+from fim_app.storage.database import Database
+
+
+class _Response:
+    def __init__(self, body: bytes):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def read(self, size=-1):
+        return self.body[:size]
+
+
+class _Opener:
+    def __init__(self, response):
+        self.response = response
+        self.request = None
+        self.timeout = None
+
+    def open(self, request, timeout):
+        self.request = request
+        self.timeout = timeout
+        return self.response
+
+
+def _database(tmp_path):
+    db = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "security.key"))
+    db.initialize()
+    db.add_event("CREATED", str(tmp_path / "sample.txt"), new_sha256="a" * 64)
+    return db
+
+
+def test_remote_audit_posts_signed_batch_and_persists_cursor(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    token = "t" * 48
+    opener = _Opener(_Response(b'{"accepted_through":1}'))
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/api/audit", token)
+    monkeypatch.setattr(forwarder, "_opener", opener)
+
+    result = forwarder.sync_once()
+
+    assert result == {"sent": 1, "last_event_id": 1, "status": "delivered"}
+    assert opener.timeout <= 10
+    body = opener.request.data
+    headers = {key.lower(): value for key, value in opener.request.header_items()}
+    assert headers["authorization"] == "Bearer " + token
+    assert headers["idempotency-key"] == "fim-1-1"
+    expected = hmac.new(token.encode(), body, hashlib.sha256).hexdigest()
+    assert headers["x-fim-signature"] == "sha256=" + expected
+    payload = json.loads(body)
+    assert payload["schema"] == "fim.remote-audit.v1"
+    assert payload["events"][0]["event_hmac"]
+    assert forwarder._read_cursor()[0] == 1
+    assert forwarder.sync_once()["status"] == "up-to-date"
+
+
+def test_remote_audit_does_not_advance_cursor_without_exact_ack(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    monkeypatch.setattr(forwarder, "_opener", _Opener(_Response(b'{"accepted_through":0}')))
+    with pytest.raises(OSError, match="oxirgi ID"):
+        forwarder.sync_once()
+    assert not db.remote_audit_cursor_path.exists()
+
+
+def test_remote_audit_rejects_http_and_short_token(tmp_path):
+    db = _database(tmp_path)
+    with pytest.raises(ValueError, match="HTTPS"):
+        RemoteAuditForwarder(db, "http://collector.example/audit", "x" * 40)
+    with pytest.raises(ValueError, match="32"):
+        RemoteAuditForwarder(db, "https://collector.example/audit", "short")
+
+
+def test_remote_audit_rejects_tampered_cursor(tmp_path):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    forwarder._write_cursor(1, "a" * 64)
+    document = json.loads(db.remote_audit_cursor_path.read_text(encoding="utf-8"))
+    document["last_event_id"] = 2
+    db.remote_audit_cursor_path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(PermissionError, match="HMAC"):
+        forwarder._read_cursor()
+
+
+def test_remote_audit_configuration_requires_both_environment_values(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    monkeypatch.setenv("FIM_REMOTE_AUDIT_URL", "https://collector.example/audit")
+    monkeypatch.delenv("FIM_REMOTE_AUDIT_TOKEN", raising=False)
+    with pytest.raises(ValueError, match="ikkalasi"):
+        RemoteAuditForwarder.from_environment(db)
