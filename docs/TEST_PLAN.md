@@ -161,3 +161,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 **Eslatma:** uşbu reja tekşiruvlar röyxatidir. Sinov amalda bajarilib, natijasi qayd etilmagunça holatni «muvaffaqiyatli» deb belgilaş mumkin emas.
 
 
+| 97 | Fon worker mutexi faol, ammo PID fayli eskirgan yoki noto'g'ri | Mutex faol bo'lsa, fon workeri faol deb olinadi; tiklashga ruxsat berilmaydi |
