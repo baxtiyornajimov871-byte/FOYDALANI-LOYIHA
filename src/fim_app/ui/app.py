@@ -480,7 +480,12 @@ class FIMDashboard:
             )
             return
         path = str(event.get("path") or "")
-        old_digest = str(event.get("old_sha256") or "")
+        try:
+            baseline = self.database.get_baseline(path)
+        except Exception as exc:
+            self._show_error(f"Baseline ma'lumotini o'qib bo'lmadi: {exc}")
+            return
+        old_digest = str((baseline or {}).get("sha256") or "")
         folder = self.folder.get().strip()
         if not path or not old_digest or not folder:
             messagebox.showwarning("Baseline ma'lumoti yetarli emas", "Oldingi xesh yoki kuzatiladigan katalog aniqlanmadi.")
