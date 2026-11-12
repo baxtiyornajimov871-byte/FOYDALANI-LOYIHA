@@ -539,7 +539,7 @@ class FIMDashboard:
         self.status.set(f"Tekshirish tugadi: {count} ta fayl; xatolar yo'q")
         self._update_metrics()
         self._refresh_events()
-        messagebox.showinfo("Skanerlash yakunlandi",
+        messagebox.showinfo("Tekshiruv yakunlandi",
                             f"{count} ta fayl etalon va tekshirilgan zaxira nusxalariga saqlandi. Xatolar: 0.")
 
     def _start_monitor(self) -> None:
@@ -800,7 +800,7 @@ class FIMDashboard:
         if destination:
             try:
                 ReportExporter(self.database).export_csv(destination)
-                messagebox.showinfo("Tayyor", f"Hisobot saqlandi:\n{destination}")
+                messagebox.showinfo("Hisobot tayyor", f"Hisobot saqlandi:\n{destination}")
             except Exception as exc:
                 self._show_error(str(exc))
 
