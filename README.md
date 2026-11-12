@@ -101,7 +101,7 @@ Desktop dashboard qoramtir professional ranglar, aniq vizual ierarxiya va moslas
 
 ## Monitoring yuklamasi va xavfsizlik chegaralari
 
-- Fayl hodisalari uchun kutilayotgan timer/navbat soni 10 000 ta bilan chegaralangan. Chegara oshsa, dastur jim turib davom etmaydi: audit jurnaliga ERROR yozadi va navbat to'lib ketganini bildiradi. Bu holatda foydalanuvchi monitoring holatini tekshirishi va katalogni qayta skanerlashi kerak.
+- Fayl hodisalari uchun kutilayotgan timer/navbat soni 256 ta bilan chegaralangan. Chegara oshsa, audit jurnaliga ERROR yoziladi; navbat bosimi kamaygach baseline bilan avtomatik qayta solishtirish boshlanadi.
 - Startup reconciliation alohida daemon oqimida bajariladi; stop() bekor qilish signalini yuboradi, timerlarni bekor qiladi va solishtirish oqimini kutadi. Katta katalogni skanerlashning o'zi darhol to'xtamasligi mumkin.
 - Hozirgi jurnal tekshiruvi HMAC zanjirining to'liq ketma-ketligini tekshiradi. Bu xavfsizlikni saqlaydi, lekin jurnal kattalashgan sari tekshiruv xarajati ham oshadi. Tekshiruvni xavfsiz tezlashtirish uchun ishonchli tashqi checkpoint (masalan, boshqa qurilmadagi imzolangan checkpoint xizmati) kerak; faqat lokal keshga tayanish rollback/tamper aniqlashni susaytiradi.
 - DPAPI kaliti Windows current-user doirasida himoyalanadi va ACL qo'llanadi. .event.guard hamda SQLite bazasi bir qurilmada qoladi; lokal administrator ikkalasini birgalikda almashtirishi yoki eski nusxaga qaytarishi mumkin. Buni to'liq bartaraf etish uchun mustaqil masofaviy jurnal/checkpoint kerak.
