@@ -725,7 +725,7 @@ class FileMonitor:
                         f"{signal.unique_paths} ta alohida manzil aniqlandi. "
                         f"Vaqt oralig'i: {signal.window_seconds:g} soniya. "
                         f"Kengaytmalar: {extension_text}. "
-                        "Bu to'lov dasturi alomati bo'lishi mumkin; avtomatik bloklash bajarilmadi. "
-                        "Tarmoqdan uzish va muhim ma'lumotlarni tekshirishni ko'rib chiqing."
+                        "Bu tölov dasturi alomati bo'lishi mumkin; avtomatik bloklash bajarilmadi. "
+                        "Tarmoqdan uzish va muhim ma'lumotlarni tekshirishni körib çiqing."
                     ),
                 )
