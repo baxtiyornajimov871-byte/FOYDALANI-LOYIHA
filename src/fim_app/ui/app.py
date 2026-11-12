@@ -810,7 +810,7 @@ class FIMDashboard:
                 # Zaxiralash xatosi bo'lsa, eski baseline o'zgarmaydi.
                 for record in records:
                     self.backup_store.store_file(record["path"], record["sha256"])
-                self.database.replace_baseline(records, root=folder)
+                self.database.replace_baseline(records, root=folder, exclusions=excluded_patterns)
                 audit_warning = None
                 try:
                     self.database.add_event(
@@ -1397,7 +1397,11 @@ class FIMDashboard:
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
-        if not self.database.verify_baseline_integrity() or not self.database.verify_baseline_root(folder):
+        if (
+            not self.database.verify_baseline_integrity()
+            or not self.database.verify_baseline_root(folder)
+            or not self.database.verify_baseline_exclusions(self.exclusion_patterns)
+        ):
             messagebox.showwarning("Etalon mos emas", "Avval aynan şu jild uçun töliq etalon yarating.")
             return
         ok, message = install_logon_task(folder)
