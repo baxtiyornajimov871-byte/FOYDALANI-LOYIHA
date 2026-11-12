@@ -1,8 +1,19 @@
-"""FIM dasturining standart sozlamalari."""
+"""FIM dasturining Windows foydalanuvchi profiliga mos sozlamalari."""
+from __future__ import annotations
+import os
+from pathlib import Path
 
 APP_NAME = "FIM — Fayl yaxlitligi monitoringi"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 DEFAULT_HASH_ALGORITHM = "sha256"
 DEFAULT_SCAN_CHUNK_SIZE = 1024 * 1024
-DATABASE_PATH = "data/fim.db"
-LOG_PATH = "logs/fim.log"
+
+def _data_home() -> Path:
+    root = os.environ.get("LOCALAPPDATA")
+    if root:
+        return Path(root) / "FIM"
+    return Path.home() / ".fim"
+
+APP_DATA_DIR = _data_home()
+DATABASE_PATH = APP_DATA_DIR / "fim.db"
+LOG_PATH = APP_DATA_DIR / "logs" / "fim.log"
