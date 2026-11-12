@@ -297,3 +297,6 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 | 200 | CI Windows release pipeline | Testlardan keyin x64 INTEGRIX.exe va Inno Setup Setup.exe artifact sifatida yuklanadi |
 
 | 201 | Kuzatilayotgan root boshqa katalog bilan aynan shu yo'lga almashtirilishi | st_dev/st_ino mavjud bo'lsa root identity o'zgarishi SECURITY_ERROR va fail-closed stop bilan aniqlanadi |
+
+| 202 | Collector DB katalogi ichida begona fayl bo'lishi | ACL/mode o'zgartirilishidan oldin collector fail-closed rad etadi; umumiy katalog ruxsatlari buzilmaydi |
+| 203 | Collector TLS private key fayli ruxsatlari keng yoki symlink bo'lishi | Private key Windows ACL/POSIX 0600 bilan cheklanadi; reparse/symlink rad etiladi |
