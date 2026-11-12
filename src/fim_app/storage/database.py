@@ -34,7 +34,7 @@ def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
-_BACKUP_ENCRYPTED_MAGIC = b"FIMENC1\\x00"
+_BACKUP_ENCRYPTED_MAGIC = b"FIMENC1\x00"
 _BACKUP_SALT_SIZE = 16
 _BACKUP_NONCE_SIZE = 12
 _BACKUP_TAG_SIZE = 16
