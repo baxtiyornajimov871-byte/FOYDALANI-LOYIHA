@@ -471,8 +471,8 @@ class FIMDashboard:
                  "Etalon, ma'lumotlar bazasi, xavfsizlik kaliti yoki nazorat jurnali yaxlitligiga tahdid aniqlanganini bildiradi. Bunday holatda tiklaş va yangi kuzatuvni boşlaşdan oldin sababini aniqlang."),
                 ("YUQORI",
                  "Kuzatilayotgan fayl özgartirilgan, öçirilgan yoki joyi almaştirilgan. Hodisani oçib, manzil va xeşlarni tekşiring. Özgariş sizga tegişli bölmasa, faylni işonçli zaxiradan tiklaşni körib çiqing."),
-                ("To'lov dasturi hujumi alomati",
-                 "Qisqa vaqt ichida ko'p sonli fayl o'zgartirilishi, o'chirilishi yoki ko'chirilishi aniqlansa, jiddiy ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni ko'rib chiqing."),
+                ("Tölov dasturi hujumi alomati",
+                 "Qisqa vaqt ichida köp sonli fayl özgartirilishi, öçirilishi yoki köçirilishi aniqlansa, jiddiy ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni körib çiqing."),
                 ("ÖRTA",
                  "Qayta uriniş yoki vaqtinçalik muammo kabi e'tibor talab qiladigan, ammo darhol jiddiy xavf bölmagan hodisa."),
                 ("PAST",
@@ -1312,7 +1312,7 @@ class FIMDashboard:
             )
             messagebox.showinfo(
                 "Himoyalangan zaxira tayyor",
-                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxivni faqat shu Windows foydalanuvchisi ochishi mumkin.",
+                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxivni faqat shu Windows foydalanuvçisi ochishi mumkin.",
                 parent=self.root,
             )
         except Exception as exc:
