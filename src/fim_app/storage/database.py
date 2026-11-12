@@ -283,7 +283,9 @@ class Database:
         if exclusions_path is not None:
             self.exclusions_path = Path(os.path.abspath(os.path.expanduser(os.fspath(exclusions_path))))
         elif self.database_path == Path(DATABASE_PATH).resolve():
-            self.exclusions_path = Path(EXCLUSIONS_PATH).resolve()
+            self.exclusions_path = Path(
+                os.path.abspath(os.path.expanduser(os.fspath(EXCLUSIONS_PATH)))
+            )
         else:
             self.exclusions_path = self.database_path.parent / "exclusions.json"
         protected_paths = (
