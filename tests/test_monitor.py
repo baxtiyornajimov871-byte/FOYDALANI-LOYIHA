@@ -243,3 +243,17 @@ def test_monitor_identifies_reparse_point_before_hashing(tmp_path: Path) -> None
     monitor = FileMonitor(watched)
     assert monitor._is_reparse_or_symlink(target)
     monitor.stop()
+
+
+def test_delete_outside_root_is_ignored(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    outside = tmp_path / "outside.txt"
+    outside.write_text("outside", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._deleted(str(outside))
+    assert database.get_events(10) == []
+    monitor.stop()
