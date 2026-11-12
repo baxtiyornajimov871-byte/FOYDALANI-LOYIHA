@@ -12,7 +12,6 @@ DefaultDirName={localappdata}\Programs\INTEGRIX
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\dist\installer
@@ -45,5 +44,3 @@ Name: "{autodesktop}\INTEGRIX"; Filename: "{app}\{#MyAppExeName}"; Tasks: deskto
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch INTEGRIX"; Flags: postinstall nowait skipifsilent
 
-[UninstallDelete]
-; User audit data and DPAPI keys are intentionally preserved on uninstall.
