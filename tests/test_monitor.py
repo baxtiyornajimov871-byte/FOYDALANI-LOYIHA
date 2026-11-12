@@ -523,3 +523,15 @@ def test_reconciliation_detects_a_change_missed_by_filesystem_notifications(tmp_
     monitor._reconcile_startup_state()
     assert queued == [("MODIFIED", str(target.resolve()))]
     monitor.stop()
+
+
+def test_monitor_refuses_exclusion_policy_different_from_signed_baseline(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched, exclusions=("Cache/",))
+    monitor = FileMonitor(watched, database, exclude_patterns=())
+    with pytest.raises(PermissionError, match="istisno"):
+        monitor.start()
+    monitor.stop()
