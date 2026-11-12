@@ -54,6 +54,8 @@ class FileMonitor:
             raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {self.directory}")
         if self.database and not self.database.verify_baseline_integrity():
             raise PermissionError("Baseline HMAC tekshiruvidan o'tmadi. Monitoring ishga tushirilmadi.")
+        if self.database and not self.database.verify_baseline_root(self.directory):
+            raise PermissionError("Baseline boshqa katalogga tegishli yoki katalog bilan bog'lanmagan. Shu katalog uchun qayta skan qiling.")
         with self._lock:
             if self._observer and self._observer.is_alive():
                 return
