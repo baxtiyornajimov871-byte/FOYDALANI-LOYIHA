@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from fim_app.core.hash_engine import has_reparse_component
 from fim_app.security.baseline import _restrict_acl, _restrict_directory_acl
 
 
@@ -39,7 +40,11 @@ class RemoteAuditCollector:
         self.database_path = Path(database_path)
         self.token = token.encode("ascii")
         self.max_body_bytes = min(1024 * 1024, max(1024, int(max_body_bytes)))
+        if has_reparse_component(self.database_path.parent):
+            raise PermissionError("Collector database directory cannot contain symlinks or reparse points")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(self.database_path.parent) or has_reparse_component(self.database_path):
+            raise PermissionError("Collector database path cannot contain symlinks or reparse points")
         if os.name == "nt":
             _restrict_directory_acl(self.database_path.parent)
         else:
@@ -50,6 +55,14 @@ class RemoteAuditCollector:
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
+        protected = (
+            self.database_path,
+            Path(str(self.database_path) + "-wal"),
+            Path(str(self.database_path) + "-shm"),
+            Path(str(self.database_path) + "-journal"),
+        )
+        if any(has_reparse_component(path) for path in protected):
+            raise PermissionError("Collector SQLite file or sidecar cannot be a symlink/reparse point")
         connection = sqlite3.connect(self.database_path, timeout=15)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA busy_timeout=15000")
