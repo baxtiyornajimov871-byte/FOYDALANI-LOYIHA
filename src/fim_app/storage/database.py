@@ -91,6 +91,8 @@ class Database:
                     # Mavjud eski DB uchun ham bo'sh baseline'ni avtomatik qayta imzolamaymiz.
                     self._secure_storage_acl()
                     return
+                if not database_was_present:
+                    self.integrity.ensure_key()
                 signature = self.integrity.sign_value(records)
                 connection.execute(
                     "INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)",
