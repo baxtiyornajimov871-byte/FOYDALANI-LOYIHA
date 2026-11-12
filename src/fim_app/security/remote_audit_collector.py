@@ -100,6 +100,20 @@ class RemoteAuditCollector:
         ).encode("utf-8")
         return hmac.new(self._integrity_key, b"FIM-COLLECTOR-LOG-v1\\0" + payload, hashlib.sha256).hexdigest()
 
+    def _head_hmac(self, device: str, event_id: int, event_hmac: str, collector_hmac: str) -> str:
+        payload = json.dumps(
+            {
+                "device": device,
+                "event_id": event_id,
+                "event_hmac": event_hmac,
+                "collector_hmac": collector_hmac,
+            },
+            sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")
+        return hmac.new(
+            self._integrity_key, b"FIM-COLLECTOR-HEAD-v1\\0" + payload, hashlib.sha256
+        ).hexdigest()
+
     def _verify_device_chain(self, connection: sqlite3.Connection, device: str) -> tuple[int, str | None, str | None]:
         rows = connection.execute(
             "SELECT event_id,event_hmac,event_json,collector_previous_hmac,collector_hmac "
@@ -127,13 +141,35 @@ class RemoteAuditCollector:
             previous_event_id = event_id
             previous_sender_hmac = str(row["event_hmac"])
             previous_collector_hmac = str(row["collector_hmac"])
-        return previous_event_id, previous_sender_hmac, previous_collector_hmac if rows else None
+        head = connection.execute(
+            "SELECT event_id,event_hmac,collector_hmac,head_hmac FROM remote_heads WHERE device=?",
+            (device,),
+        ).fetchone()
+        if not rows:
+            if head is not None:
+                raise PermissionError("Collector signed head exists but its audit events are missing")
+            return 0, None, None
+        if head is None:
+            raise PermissionError("Collector signed head checkpoint is missing")
+        expected_head = self._head_hmac(
+            device, previous_event_id, str(previous_sender_hmac), str(previous_collector_hmac)
+        )
+        if (
+            int(head["event_id"]) != previous_event_id
+            or str(head["event_hmac"]) != str(previous_sender_hmac)
+            or str(head["collector_hmac"]) != str(previous_collector_hmac)
+            or not hmac.compare_digest(str(head["head_hmac"]), expected_head)
+        ):
+            raise PermissionError("Collector signed head does not match stored audit events")
+        return previous_event_id, previous_sender_hmac, previous_collector_hmac
 
     def verify_integrity(self) -> bool:
         with self._connection() as connection:
             devices = [
                 str(row["device"])
-                for row in connection.execute("SELECT DISTINCT device FROM remote_events").fetchall()
+                for row in connection.execute(
+                    "SELECT device FROM remote_heads UNION SELECT DISTINCT device FROM remote_events"
+                ).fetchall()
             ]
             for device in devices:
                 self._verify_device_chain(connection, device)
@@ -189,6 +225,15 @@ class RemoteAuditCollector:
                     collector_hmac TEXT NOT NULL,
                     received_at TEXT NOT NULL,
                     PRIMARY KEY(device, event_id)
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS remote_heads (
+                    device TEXT PRIMARY KEY,
+                    event_id INTEGER NOT NULL,
+                    event_hmac TEXT NOT NULL,
+                    collector_hmac TEXT NOT NULL,
+                    head_hmac TEXT NOT NULL
                 )
             """)
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(remote_events)")}
@@ -329,6 +374,16 @@ class RemoteAuditCollector:
                 )
                 head_id, head_hmac, head_collector_hmac = (
                     event_id, event["event_hmac"], collector_signature
+                )
+                signed_head = self._head_hmac(
+                    device, head_id, str(head_hmac), str(head_collector_hmac)
+                )
+                connection.execute(
+                    "INSERT INTO remote_heads(device,event_id,event_hmac,collector_hmac,head_hmac) "
+                    "VALUES(?,?,?,?,?) ON CONFLICT(device) DO UPDATE SET "
+                    "event_id=excluded.event_id,event_hmac=excluded.event_hmac,"
+                    "collector_hmac=excluded.collector_hmac,head_hmac=excluded.head_hmac",
+                    (device, head_id, head_hmac, head_collector_hmac, signed_head),
                 )
 
         return {"accepted_through": ids[-1]}
