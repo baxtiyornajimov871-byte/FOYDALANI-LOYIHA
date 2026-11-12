@@ -43,6 +43,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Firewall faqat ishonchli agent manzillarini qabul qiladi; standart bind `127.0.0.1`.
 - [ ] To'g'ri batch, takroriy batch, o'zgartirilgan replay, xato HMAC, TLS xato, tarmoq uzilishi va server restart tekshiriladi.
 - [ ] Duplicate JSON key, noto'g'ri/timezone'siz timestamp, noto'g'ri device ID, ikki Content-Length, Transfer-Encoding, compressed body va to'liq kelmagan body rad etilishi tekshiriladi.
+- [ ] TLS ClientHello/handshake vaqt chegarasi, noto'g'ri sertifikat/private key, parallel worker limiti va server shutdown/restart holatlari tekshiriladi.
 - [ ] `max_body_bytes` (1 KiB–1 MiB), worker limiti (1–64), sender batch hajmi (1–100) va timeout noto'g'ri turlar/chegaralarda fail-closed bo'lishi tekshiriladi.
 - [ ] Collector DB + integrity key shifrlangan off-host backup qilinadi; mustaqil checkpoint/immutability butun snapshot rollback xavfiga qarshi belgilanadi.
 - [ ] Service manager, log rotation/monitoring, rate limit va retention siyosati hosting qatlamida sozlanadi.
