@@ -92,26 +92,33 @@ class ExclusionPolicy:
         return validated
 
     def is_excluded(self, relative_path: str | Path, *, is_directory: bool = False) -> bool:
-        if not self._patterns:
-            return False
-        relative = str(relative_path).replace("\\", "/").strip("/")
-        if not relative or relative == ".":
-            return False
-        parts = [part for part in relative.split("/") if part]
-        prefixes = ["/".join(parts[:index]) for index in range(1, len(parts) + 1)]
-        for raw_pattern in self._patterns:
-            directory_only = raw_pattern.endswith("/")
-            pattern = raw_pattern.rstrip("/")
-            if not pattern:
-                continue
-            if "/" in pattern:
-                candidates = prefixes if directory_only or len(parts) > 1 else [relative]
-                if any(fnmatch.fnmatchcase(candidate, pattern) for candidate in candidates):
-                    return True
-                if pattern.endswith("/**") and relative.startswith(pattern[:-3].rstrip("/") + "/"):
-                    return True
-            else:
-                candidates = parts if directory_only or len(parts) > 1 else [relative]
-                if any(fnmatch.fnmatchcase(part, pattern) for part in candidates):
-                    return True
+        return is_path_excluded(relative_path, self._patterns, is_directory=is_directory)
+
+
+def is_path_excluded(
+    relative_path: str | Path,
+    patterns: Iterable[str],
+    *,
+    is_directory: bool = False,
+) -> bool:
+    relative = str(relative_path).replace("\\\\", "/").strip("/")
+    if not relative or relative == ".":
         return False
+    parts = [part for part in relative.split("/") if part]
+    prefixes = ["/".join(parts[:index]) for index in range(1, len(parts) + 1)]
+    for raw_pattern in patterns:
+        directory_only = str(raw_pattern).endswith("/")
+        pattern = str(raw_pattern).rstrip("/")
+        if not pattern:
+            continue
+        if "/" in pattern:
+            candidates = prefixes if directory_only or len(parts) > 1 else [relative]
+            if any(fnmatch.fnmatchcase(candidate, pattern) for candidate in candidates):
+                return True
+            if pattern.endswith("/**") and relative.startswith(pattern[:-3].rstrip("/") + "/"):
+                return True
+        else:
+            candidates = parts if directory_only or len(parts) > 1 else [relative]
+            if any(fnmatch.fnmatchcase(part, pattern) for part in candidates):
+                return True
+    return False
