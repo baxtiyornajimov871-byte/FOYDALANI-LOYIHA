@@ -149,7 +149,12 @@ class WindowsAuditProcessResolver:
 
     @staticmethod
     def _normalize_path(path: str) -> str:
-        return ntpath.normcase(ntpath.normpath(os.fspath(path).replace("/", "\\")))
+        value = os.fspath(path).replace("/", "\\")
+        for prefix in ("\\\\?\\", "\\??\\"):
+            if value.startswith(prefix):
+                value = value[len(prefix):]
+                break
+        return ntpath.normcase(ntpath.normpath(value))
 
     @property
     def last_error(self) -> str | None:
