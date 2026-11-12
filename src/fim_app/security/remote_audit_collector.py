@@ -506,11 +506,23 @@ def create_tls_collector_server(
             if self.path != endpoint_path:
                 self._reply(404, {"error": "not_found"})
                 return
+            # Reject ambiguous HTTP framing and compressed bodies. This endpoint
+            # accepts one bounded JSON body with exactly one Content-Length.
             if self.headers.get_content_type() != "application/json":
                 self._reply(415, {"error": "application_json_required"})
                 return
+            if self.headers.get("Content-Encoding") not in (None, "identity"):
+                self._reply(415, {"error": "content_encoding_not_supported"})
+                return
+            if self.headers.get("Transfer-Encoding") is not None:
+                self._reply(400, {"error": "transfer_encoding_not_supported"})
+                return
+            content_lengths = self.headers.get_all("Content-Length", [])
+            if len(content_lengths) != 1 or not content_lengths[0].isascii() or not content_lengths[0].isdigit():
+                self._reply(411, {"error": "single_content_length_required"})
+                return
             try:
-                length = int(self.headers.get("Content-Length", ""))
+                length = int(content_lengths[0])
             except ValueError:
                 self._reply(411, {"error": "content_length_required"})
                 return
