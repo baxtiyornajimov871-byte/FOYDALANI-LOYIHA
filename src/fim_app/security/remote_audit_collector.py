@@ -67,6 +67,8 @@ class RemoteAuditCollector:
                 raise PermissionError("Collector integrity key must be a regular 32-byte file")
             key = self.key_path.read_bytes()
         except FileNotFoundError:
+            if self.database_path.exists() and self.database_path.stat().st_size > 0:
+                raise PermissionError("Collector integrity key is missing; refusing to create a replacement for existing audit history")
             key = secrets.token_bytes(32)
             try:
                 fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
