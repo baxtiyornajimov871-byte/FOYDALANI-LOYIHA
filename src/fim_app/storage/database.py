@@ -179,7 +179,8 @@ class Database:
 
     def add_event(self, event_type: str, path: str, old_sha256: str | None = None,
                   new_sha256: str | None = None, details: str | None = None) -> int:
-        with self._connect() as connection:
+        with self._lock, self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             previous = connection.execute(
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
@@ -200,16 +201,20 @@ class Database:
             with self._connect() as connection:
                 rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
                 previous = "GENESIS"
+                saw_signed_event = False
                 for raw in rows:
                     row = dict(raw)
                     signature = row.get("event_hmac")
                     if not signature:
-                        continue  # Eski versiyadagi tarixiy yozuvlar imzosiz deb belgilanadi.
+                        if saw_signed_event:
+                            return False
+                        continue  # Faqat yangi zanjirdan oldingi eski yozuvlar imzosiz bo'lishi mumkin.
                     if row.get("previous_hmac") != previous:
                         return False
                     if not self.integrity.verify_payload(self._event_payload(row), str(signature)):
                         return False
                     previous = str(signature)
+                    saw_signed_event = True
                 return True
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
