@@ -80,8 +80,9 @@ def test_restore_rolls_back_if_post_install_validation_fails(tmp_path, monkeypat
     def fail_once_after_install():
         calls["count"] += 1
         # Arxivni tekshirish alohida Database obyektida; bu chaqiriq tiklangan
-        # fayllar o'rnatilgandan keyingi yakuniy tekshiruvdir.
-        if calls["count"] == 1:
+        # restore oldidagi tekshiruv va favqulodda arxiv ichidagi tekshiruvlardan keyin,
+        # fayllar o'rnatilgandan keyingi yakuniy tekshiruvni yiqitamiz.
+        if calls["count"] == 4:
             return False
         return original_verify()
 
