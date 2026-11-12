@@ -464,15 +464,18 @@ class FileMonitor:
             self._record("INFO", str(self.directory), None,
                          details="Navbatdagi yuk kamaydi; ötkazib yuborilgan bölişi mumkin bölgan hodisalarni aniqlaş uçun qayta taqqoslaş boşlandi")
             reconciled = self._reconcile_startup_state()
+            retry_busy_reconcile = False
             with self._lock:
                 if self._closed:
                     return
                 if reconciled is False:
                     self._overflow_reported = True
-                    self._reconcile_cancel.wait(0.5)
-                    continue
-                if not self._overflow_reported:
+                    retry_busy_reconcile = True
+                elif not self._overflow_reported:
                     return
+            if retry_busy_reconcile:
+                self._reconcile_cancel.wait(0.5)
+                continue
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
 
     def _halt_for_exclusion_policy_mismatch(self, path: str) -> None:
