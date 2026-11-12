@@ -14,6 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from fim_app.security.baseline import _restrict_acl, _restrict_directory_acl
+
 
 _HEX_256 = re.compile(r"^[0-9a-f]{64}$")
 _EVENT_KEYS = {
@@ -38,6 +40,13 @@ class RemoteAuditCollector:
         self.token = token.encode("ascii")
         self.max_body_bytes = min(1024 * 1024, max(1024, int(max_body_bytes)))
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
+        if os.name == "nt":
+            _restrict_directory_acl(self.database_path.parent)
+        else:
+            try:
+                os.chmod(self.database_path.parent, 0o700)
+            except OSError:
+                pass
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
@@ -75,9 +84,10 @@ class RemoteAuditCollector:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_remote_events_received ON remote_events(received_at)"
             )
-        if os.name != "nt":
+        if os.name == "nt":
+            _restrict_acl(self.database_path)
+        else:
             try:
-                os.chmod(self.database_path.parent, 0o700)
                 os.chmod(self.database_path, 0o600)
             except OSError:
                 pass
@@ -218,6 +228,10 @@ def create_tls_collector_server(
     class Handler(BaseHTTPRequestHandler):
         server_version = "FIMRemoteAudit/1"
         sys_version = ""
+
+        def setup(self) -> None:
+            super().setup()
+            self.connection.settimeout(10.0)
 
         def log_message(self, _format: str, *_args: Any) -> None:
             # Do not log Authorization or other request metadata by default.
