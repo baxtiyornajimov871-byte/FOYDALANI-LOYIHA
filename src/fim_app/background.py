@@ -255,7 +255,7 @@ def run_background_worker(directory: str | Path) -> int:
                 break
             observer = monitor._observer
             if monitor._closed or observer is None or not observer.is_alive():
-                raise RuntimeError("Fon kuzatuvi ichki himoya yoki kuzatuv nosozligi sababli to'xtadi.")
+                raise RuntimeError("Fon kuzatuvi ichki himoya yoki kuzatuv nosozligi sababli töxtadi.")
             time.sleep(0.5)
         logger.info("Fon kuzatuvi foydalanuvçi buyruği bilan töxtatildi.")
         database.add_event(
