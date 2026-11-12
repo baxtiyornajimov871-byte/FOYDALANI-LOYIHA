@@ -554,3 +554,26 @@ def test_running_monitor_halts_when_baseline_exclusion_policy_changes(tmp_path: 
         for event in database.get_events(10)
     )
     monitor.stop()
+
+
+def test_record_includes_only_resolved_source_process_details(tmp_path, monkeypatch):
+    recorded = []
+    monitor = FileMonitor(tmp_path, callback=recorded.append)
+    process_info = {
+        "process_name": r"C:\Windows\System32\notepad.exe",
+        "process_id": 420,
+        "access_mask": "0x00000002",
+        "source": "Windows Security 4663",
+        "event_time": "2026-11-12T08:00:00.000+00:00",
+    }
+    monkeypatch.setattr(
+        monitor._process_attribution, "resolve", lambda _path: process_info
+    )
+
+    monitor._record("MODIFIED", str(tmp_path / "report.txt"), "b" * 64, "a" * 64)
+
+    details = recorded[-1]["details"]
+    assert "notepad.exe" in details
+    assert "PID=420" in details
+    assert "Windows Security 4663" in details
+    monitor.stop()
