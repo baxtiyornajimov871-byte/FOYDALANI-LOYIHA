@@ -17,7 +17,7 @@ if (-not $Python) {
     throw "Python 3.13 was not found. Install 64-bit Python 3.13 and retry."
 }
 $PythonInfo = & python -c "import struct,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}|{struct.calcsize(chr(80))*8}')"
-$PythonParts = $PythonInfo -split "\\|"
+$PythonParts = $PythonInfo -split '\|'
 $PythonVersion = $PythonParts[0]
 $PythonBits = $PythonParts[1]
 if ($PythonVersion -ne "3.13" -or $PythonBits -ne "64") {
@@ -118,6 +118,7 @@ if (-not $SkipInstaller) {
     if ($ISCCPath) {
         & $ISCCPath "installer\INTEGRIX.iss"
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer build failed." }
+        if (-not (Test-Path $InstallerPath)) { throw "Inno Setup reported success but did not create the expected installer." }
     } else {
         Write-Warning "Inno Setup 6 was not found. The portable EXE is ready; install Inno Setup 6 to create Setup.exe."
     }
@@ -126,6 +127,9 @@ if (-not $SkipInstaller) {
 Write-Host ""
 Write-Host "INTEGRIX build completed." -ForegroundColor Green
 Write-Host "Portable EXE: $ExePath"
-if (Test-Path (Join-Path $ProjectRoot "dist\installer\INTEGRIX-Setup-0.6.0.exe")) {
-    Write-Host "Installer: $(Join-Path $ProjectRoot 'dist\installer\INTEGRIX-Setup-0.6.0.exe')"
-}
+$ExeHash = (Get-FileHash -LiteralPath $ExePath -Algorithm SHA256).Hash.ToLowerInvariant()
+$ChecksumPath = "$ExePath.sha256"
+Set-Content -LiteralPath $ChecksumPath -Value "$ExeHash  INTEGRIX.exe" -Encoding ascii
+Write-Host "SHA-256: $ExeHash"
+Write-Host "Checksum: $ChecksumPath"
+if (Test-Path $InstallerPath) { Write-Host "Installer: $InstallerPath" }
