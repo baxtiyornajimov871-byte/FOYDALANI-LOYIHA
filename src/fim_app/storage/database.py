@@ -714,8 +714,12 @@ class Database:
                 if len(names) != len(set(names)) or set(names) != expected_entries:
                     raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilişga mos emas.")
                 manifest_info = archive.getinfo("manifest.json")
+                key_info = archive.getinfo("security/security.key.dpapi")
+                guard_info = archive.getinfo("integrity/fim.db.event.guard")
                 if manifest_info.file_size > 1024 * 1024:
                     raise ValueError("Zaxira arxivi tavsifi ruxsat etilgan hajmdan katta.")
+                if key_info.file_size > 64 * 1024 or guard_info.file_size > 1024 * 1024:
+                    raise ValueError("Zaxira arxivining kalit yoki jurnal himoya fayli hajmi me'yordan katta.")
                 with archive.open("security/security.key.dpapi", "r") as source_stream, snapshot_key.open("wb") as target_stream:
                     shutil.copyfileobj(source_stream, target_stream, length=64 * 1024)
                     target_stream.flush()
