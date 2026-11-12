@@ -1,0 +1,80 @@
+"""Windows FIM self-protection regression tests."""
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from fim_app.security import baseline
+from fim_app.storage.database import Database
+
+
+def test_hmac_key_read_rejects_symlink(tmp_path: Path):
+    target = tmp_path / "real-key"
+    target.write_bytes(b"x" * 32)
+    link = tmp_path / "security.key"
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    with pytest.raises(PermissionError, match="reparse-point"):
+        baseline.BaselineIntegrity(link)._load_existing_key()
+
+
+def test_hmac_key_creation_rejects_symlink_parent(tmp_path: Path):
+    real_dir = tmp_path / "real"
+    real_dir.mkdir()
+    link_dir = tmp_path / "linked"
+    try:
+        link_dir.symlink_to(real_dir, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    with pytest.raises(PermissionError, match="reparse-point"):
+        baseline.BaselineIntegrity(link_dir / "security.key")._create_key()
+    assert not (real_dir / "security.key").exists()
+
+
+def test_key_acl_removes_broad_groups_and_grants_only_user_and_system(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(
+        baseline, "os",
+        SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
+    )
+    monkeypatch.setattr(
+        baseline.subprocess, "run",
+        lambda command, **kwargs: calls.append(command),
+    )
+    baseline._restrict_acl(tmp_path / "security.key")
+    command = calls[0]
+    assert "/inheritance:r" in command
+    assert "/remove:g" in command
+    assert "*S-1-1-0" in command
+    assert "*S-1-5-11" in command
+    assert "*S-1-5-32-545" in command
+    assert "HOST\\tester:(F)" in command
+    assert "*S-1-5-18:(F)" in command
+
+
+def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(
+        "fim_app.storage.database.os",
+        SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
+    )
+    monkeypatch.setattr(
+        "fim_app.storage.database.subprocess.run",
+        lambda command, **kwargs: calls.append(command),
+    )
+    database = object.__new__(Database)
+    database.database_path = tmp_path / "fim.db"
+    database._secure_storage_acl()
+    assert len(calls) == 1
+    command = calls[0]
+    assert "/inheritance:r" in command
+    assert "/remove:g" in command
+    assert "*S-1-1-0" in command
+    assert "*S-1-5-11" in command
+    assert "*S-1-5-32-545" in command
+    assert "HOST\\tester:(OI)(CI)(F)" in command
+    assert "*S-1-5-18:(OI)(CI)(F)" in command
