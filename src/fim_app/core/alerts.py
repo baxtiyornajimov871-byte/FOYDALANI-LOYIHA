@@ -79,7 +79,7 @@ class AlertManager:
         }
         title = titles.get(event_type, "Muhim xavfsizlik hodisasi")
         details = str(event.get("details") or "").strip()
-        message = f"Fayl yoki jild: {path or 'Manzil ko'rsatilmagan'}"
+        message = f"Fayl yoki jild: {path or 'Manzil körsatilmagan'}"
         if details:
             message += f"\n\nIzoh: {details[:700]}"
         return SecurityAlert(
