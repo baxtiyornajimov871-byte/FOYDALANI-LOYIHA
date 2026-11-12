@@ -104,8 +104,30 @@ class FileMonitor:
         if recovery_thread and recovery_thread.is_alive() and recovery_thread is not threading.current_thread():
             recovery_thread.join(timeout=5)
 
+    def _path_is_within_root(self, path: str | Path) -> bool:
+        """Symlinklarni yechmasdan, hodisa yo'li kuzatiladigan root ichida ekanini tekshiradi."""
+        candidate = os.path.abspath(os.fspath(path))
+        root = os.path.abspath(str(self.directory))
+        try:
+            return os.path.normcase(os.path.commonpath((root, candidate))) == os.path.normcase(root) and os.path.normcase(candidate) != os.path.normcase(root)
+        except ValueError:
+            return False
+
+    @staticmethod
+    def _is_reparse_or_symlink(path: Path) -> bool:
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            raise
+        if path.is_symlink():
+            return True
+        attributes = getattr(info, "st_file_attributes", 0)
+        return bool(attributes & getattr(os, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
-        key = str(Path(path).resolve())
+        key = os.path.abspath(os.fspath(path))
+        if not self._path_is_within_root(key):
+            return
         with self._lock:
             if self._closed:
                 return
@@ -224,6 +246,10 @@ class FileMonitor:
             return
         target = Path(path)
         try:
+            if self._is_reparse_or_symlink(target):
+                self._record("SECURITY_ERROR", path, None,
+                             details="Symlink yoki Windows reparse point aniqlandi; fayl mazmuni o'qilmadi")
+                return
             previous = None
             stable_checks = 0
             is_stable = False
@@ -349,8 +375,10 @@ class FileMonitor:
                      details=f"Yangi katalog manzili: {dst_root}")
 
     def _moved(self, source: str, destination: str) -> None:
-        src = str(Path(source).resolve())
-        dst = str(Path(destination).resolve())
+        src = os.path.abspath(os.fspath(source))
+        dst = os.path.abspath(os.fspath(destination))
+        if not self._path_is_within_root(src):
+            return
         with self._lock:
             self._retry_counts.pop(src, None)
             old = self._last_seen_hashes.pop(src, None)
@@ -366,7 +394,11 @@ class FileMonitor:
         new_hash = None
         try:
             destination = Path(dst)
-            if destination.is_file():
+            if self._path_is_within_root(dst) and destination.is_file():
+                if self._is_reparse_or_symlink(destination):
+                    self._record("SECURITY_ERROR", dst, None,
+                                 details="Ko'chirilgan fayl symlink yoki reparse point; mazmuni o'qilmadi")
+                    return
                 previous_state = None
                 stable = False
                 for _ in range(120):
