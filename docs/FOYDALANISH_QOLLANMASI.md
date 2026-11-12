@@ -125,7 +125,7 @@ Tiklaş faylning hozirgi mazmunini almaştiradi. Hozirgi mazmun ham kerak bölsa
 
 ### Zaxira nusxalari qayerda?
 
-Zaxiralar Windows foydalanuvçi profilidagi **%LOCALAPPDATA%\\FIM\\backups** jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Uşbu ombor şu kompyuter va foydalanuvçi profilida joylaşadi, alohida disk yoki masofaviy zaxira örnini bosmaydi.
+Zaxiralar Windows foydalanuvçi profilidagi **%LOCALAPPDATA%\FIM\\backups** jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Uşbu ombor şu kompyuter va foydalanuvçi profilida joylaşadi, alohida disk yoki masofaviy zaxira örnini bosmaydi.
 
 ### Ma'lumotlar bazasining himoyalangan nusxasi
 
@@ -149,7 +149,7 @@ Tekşiruv muvaffaqiyatli tugasa, buyruq 0 chiqiş kodini qaytaradi. Xato topilsa
 **Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. Hozirça arxivni dastur içidan avtomatik tiklaş tugmasi yöq. Qölda tiklaş tartibi:
 
 1. FIM dasturini va fon kuzatuvini töliq töxtating.
-2. `%LOCALAPPDATA%\\FIM` jildining joriy nusxasini boşqa joyga saqlang.
+2. `%LOCALAPPDATA%\FIM` jildining joriy nusxasini boşqa joyga saqlang.
 3. Arxivdagi `database/fim.db` faylini manifestdagi `original_database_path` manziliga köçiring.
 4. `security/security.key.dpapi` faylini manifestdagi `original_key_path` manziliga köçiring.
 5. `integrity/fim.db.event.guard` faylini ma'lumotlar bazasi manziliga `.event.guard` qöşilgan yo'lga köçiring (odatda `fim.db.event.guard`).
@@ -168,7 +168,7 @@ Fon kuzatuvi dastur oynasi yopilgandan keyin ham işlaşda davom etişi mumkin.
 
 Fon kuzatuvini töxtatiş uçun dasturni qayta oçing va **«Fon kuzatuvini töxtatiş»** tugmasini bosing.
 
-Boşqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yeşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining soğligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi.
+Boşqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yaşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining soğligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi.
 
 Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekşiring va **«Windows bilan avtomatik boşlaş»** tugmasini bosing. Bu vazifa foydalanuvçi Windows tizimiga kirganida işga tuşadi. Vazifani bekor qiliş uçun **«Avtomatik boşlaşni öçiriş»** tugmasidan foydalaning.
 
