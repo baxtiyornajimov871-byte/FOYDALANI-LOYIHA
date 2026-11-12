@@ -53,6 +53,7 @@ class FIMDashboard:
     MUTED = "#8fa3bd"
     ACCENT = "#36c7a0"
     RED = "#ff657a"
+    YELLOW = "#e8bd62"
 
     def __init__(self, database: Database) -> None:
         self.database = database
