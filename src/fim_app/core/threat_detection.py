@@ -34,9 +34,9 @@ class RansomwareDetector:
         max_samples: int = 4096,
     ) -> None:
         if window_seconds <= 0 or minimum_events < 2 or minimum_unique_paths < 2:
-            raise ValueError("Tahdid aniqlash chegaralari noto'g'ri.")
+            raise ValueError("Tahdid aniqlash chegaralari nötöğri.")
         if cooldown_seconds < 0 or max_samples < minimum_events:
-            raise ValueError("Tahdid aniqlash xotira yoki vaqt chegarasi noto'g'ri.")
+            raise ValueError("Tahdid aniqlash xotira yoki vaqt chegarasi nötöğri.")
         self.window_seconds = float(window_seconds)
         self.minimum_events = int(minimum_events)
         self.minimum_unique_paths = int(minimum_unique_paths)
