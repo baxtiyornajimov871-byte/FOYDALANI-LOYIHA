@@ -134,3 +134,8 @@ INTEGRIX standart holatda joriy foydalanuvchi huquqida ishga tushadi va o'zining
 ## Joriy tekşiruv holati
 
 Kod GitHub'ga joylangan. Oxirgi avtomatlaştirilgan sinov urinişlarida bajariladigan bosqiçlar işga tuşmagan; şu sababli sönggi özgarişlar uçun sinov natijasi hali tasdiqlanmagan. DPAPI, Windows ruxsatlari, fon jarayoni, avtomatik boşlaş va grafik oyna Windows 11 muhitida yakuniy tekşiruvdan ötkazilişi kerak. Dastur hali yakuniy EXE faylga yiğilmagan.
+
+
+## Yakuniy validatsiya
+
+Oltita majburiy bosqich (pytest, DPAPI/ACL/4663, restore/rollback, yuqori yuklamali monitoring, TLS collector va EXE/Setup install/uninstall) bo'yicha batafsil amaliy tartib: [FINAL_VALIDATION_RUNBOOK.md](docs/FINAL_VALIDATION_RUNBOOK.md). Har bir bosqich dalil bilan tasdiqlanmaguncha release-ready hisoblanmaydi.
