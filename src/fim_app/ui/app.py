@@ -1,6 +1,7 @@
 """Zamonaviy, özbekça FIM boşqaruv paneli — Tkinter/ttk."""
 from __future__ import annotations
 
+import ctypes
 import getpass
 import os
 import socket
@@ -28,6 +29,19 @@ from fim_app.security.scheduler import install_logon_task, remove_logon_task
 from fim_app.config.settings import APP_NAME, APP_VERSION, EXCLUSIONS_PATH
 
 
+def _enable_windows_dpi_awareness() -> None:
+    """Avoid blurry Tk rendering on scaled/high-DPI Windows displays."""
+    if os.name != "nt":
+        return
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except (AttributeError, OSError):
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except (AttributeError, OSError):
+            pass
+
+
 class FIMDashboard:
     BG = "#0b1220"
     PANEL = "#111c2e"
@@ -47,6 +61,7 @@ class FIMDashboard:
         except Exception as exc:
             self.exclusion_patterns = ()
             self.exclusion_load_error = str(exc)
+        _enable_windows_dpi_awareness()
         self.root = tk.Tk()
         self.root.title(f"INTEGRIX | {APP_NAME}  ·  v{APP_VERSION}")
         self.root.geometry("1380x900")
