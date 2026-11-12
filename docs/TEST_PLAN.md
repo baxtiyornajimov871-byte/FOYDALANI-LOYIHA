@@ -99,16 +99,16 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 66 | Tahdid detektoriga ketma-ket ko'p hodisa yuborish | Xotira 4096 namunadan oshmaydi va takroriy ogohlantirish 120 soniya bilan cheklanadi |
 | 67 | Istisnolar faylini buzish yoki noto'g'ri JSON yozish | Yangi etalon va kuzatuv xavfsiz boshlanmaydi; foydalanuvchi sozlamani tuzatishi mumkin |
 | 68 | F10 tugmasini bosish | Kuzatuv istisnolarini boshqarish oynasi ochiladi |
-| 69 | Istisnolar JSON faylidagi naqshni qo'lda o'zgartirish | HMAC mos kelmagani uchun sozlama ishonchsiz deb rad etiladi va kuzatuv boshlanmaydi |
+| 75 | Istisnolar JSON faylidagi naqshni qo'lda o'zgartirish | HMAC mos kelmagani uchun sozlama ishonchsiz deb rad etiladi va kuzatuv boshlanmaydi |
 | 70 | Istisnolar sozlamasini to'g'ri HMAC bilan saqlash | Sozlama qayta yuklanganda aynan saqlangan qoidalar tiklanadi |
 | 71 | Etalonni `Cache/` istisnosi bilan yaratib, kuzatuvni bo'sh istisnolar bilan boshlash | Kuzatuv mos kelmaslik sababli rad etiladi |
 | 72 | Ishlayotgan worker paytida etalonning imzolangan istisnolar ro'yxatini yangilash | Eski worker keyingi tekshiruvda to'xtaydi va JIDDIY xavfsizlik hodisasi yozadi |
 | 73 | Fon kuzatuvi faol paytda yangi etalon yaratishga urinish | GUI etalon yangilashni xavfsiz ravishda bloklaydi |
-| 69 | Davriy solishtirish vaqtida kuzatuvni to'xtatish | Davriy oqim bekor qilinadi va yangi solishtirish boshlanmaydi |
-| 70 | Boshlang'ich, davriy va navbat tiklash solishtirishlarini bir vaqtda chaqirish | Bir vaqtda faqat bitta to'liq solishtirish bajariladi |
-| 71 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
-| 72 | Istisno manzili kuzatuv jildi ichidan tashqariga ko'chirilishi | Tashqariga ko'chirish hodisasi yo'qolmaydi; kuzatuv ichiga kirgan istisno bo'lmagan fayl CREATED sifatida qayd etiladi |
-| 73 | RANSOMWARE_SUSPECTED hodisasini CSV hisobotiga chiqarish | Hodisa turi o'zbekcha, xavf darajasi JIDDIY sifatida eksport qilinadi |
+| 76 | Davriy solishtirish vaqtida kuzatuvni to'xtatish | Davriy oqim bekor qilinadi va yangi solishtirish boshlanmaydi |
+| 77 | Boshlang'ich, davriy va navbat tiklash solishtirishlarini bir vaqtda chaqirish | Bir vaqtda faqat bitta to'liq solishtirish bajariladi |
+| 78 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
+| 79 | Istisno manzili kuzatuv jildi ichidan tashqariga ko'chirilishi | Tashqariga ko'chirish hodisasi yo'qolmaydi; kuzatuv ichiga kirgan istisno bo'lmagan fayl CREATED sifatida qayd etiladi |
+| 80 | RANSOMWARE_SUSPECTED hodisasini CSV hisobotiga chiqarish | Hodisa turi o'zbekcha, xavf darajasi JIDDIY sifatida eksport qilinadi |
 | 74 | Istisnolar yangilanishini CSV hisobotiga chiqarish | EXCLUSIONS_UPDATED hodisasi o'zbekcha nom bilan, PAST darajasida ko'rsatiladi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
