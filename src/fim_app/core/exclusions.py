@@ -64,10 +64,6 @@ class ExclusionPolicy:
             signed_payload = {"version": 1, "patterns": values}
             if not isinstance(signature, str) or not self.integrity.verify_payload(signed_payload, signature):
                 raise PermissionError("Istisnolar HMAC imzosi tasdiqlanmadi; sozlamalar özgartirilgan bölişi mumkin.")
-            signature = data.get("hmac_sha256")
-            signed_payload = {"version": 1, "patterns": values}
-            if not isinstance(signature, str) or not self.integrity.verify_payload(signed_payload, signature):
-                raise PermissionError("Istisnolar sozlamasining HMAC imzosi nötöğri yoki mavjud emas.")
             self._patterns = self.validate(values)
             return self._patterns
         except PermissionError:
