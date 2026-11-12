@@ -67,6 +67,7 @@ class FileMonitor:
         self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
         self._executor_shutdown = False
         self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
+        self._active_jobs = 0
         self._overflow_reported = False
         self._recovery_thread: threading.Thread | None = None
         self._recovery_lock = threading.Lock()
@@ -91,6 +92,7 @@ class FileMonitor:
                 self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
                 self._executor_shutdown = False
                 self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
+                self._active_jobs = 0
             self._observer = Observer()
             self._observer.schedule(_Handler(self), str(self.directory), recursive=True)
             self._observer.start()
@@ -213,14 +215,22 @@ class FileMonitor:
                     slots.release()
                     self._timers.pop(path, None)
                     return
+                self._active_jobs += 1
                 future = self._executor.submit(self._process, event_type, path)
-            future.add_done_callback(lambda _future, semaphore=slots: semaphore.release())
+            future.add_done_callback(lambda _future, semaphore=slots: self._processing_finished(semaphore))
         except RuntimeError:
+            with self._lock:
+                self._active_jobs = max(0, self._active_jobs - 1)
             slots.release()
             with self._lock:
                 self._timers.pop(path, None)
                 self._overflow_reported = True
             self._schedule_overflow_recovery()
+
+    def _processing_finished(self, semaphore: threading.BoundedSemaphore) -> None:
+        with self._lock:
+            self._active_jobs = max(0, self._active_jobs - 1)
+        semaphore.release()
 
     def _reconcile_startup_state(self) -> None:
         if not self.database or not self._trusted(str(self.directory)):
@@ -273,7 +283,7 @@ class FileMonitor:
                 with self._lock:
                     if self._closed:
                         return
-                    pending = len(self._timers)
+                    pending = len(self._timers) + self._active_jobs
                     startup = self._reconcile_thread
                 startup_running = bool(startup and startup.is_alive() and startup is not threading.current_thread())
                 if pending <= max(1, self._max_pending_events // 4) and not startup_running:
