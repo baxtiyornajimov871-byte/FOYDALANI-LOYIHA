@@ -680,7 +680,7 @@ class FIMDashboard:
         tk.Label(
             window,
             text=("Har bir qoidani alohida qatorda yozing. Qoidalar faqat tanlangan kuzatuv jildi ichida ishlaydi. "
-                  "O'zgarishlar yangi etalon va kuzatuv qayta ishga tushirilganda to'liq qo'llanadi."),
+                  "Özgarishlar yangi etalon va kuzatuv qayta işga tuşirilganda töliq qöllanadi."),
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
             font=("Segoe UI", 9),
         ).pack(fill="x", padx=20, pady=(0, 10))
