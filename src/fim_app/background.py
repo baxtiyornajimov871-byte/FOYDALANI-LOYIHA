@@ -172,6 +172,7 @@ def _worker_control_lock():
     lock_path = APP_DATA_DIR / "worker.control.lock"
     _validate_control_path(lock_path)
     with lock_path.open("a+b") as lock_file:
+        _restrict_acl(lock_path)
         lock_file.seek(0, os.SEEK_END)
         if lock_file.tell() == 0:
             lock_file.write(b"x")
