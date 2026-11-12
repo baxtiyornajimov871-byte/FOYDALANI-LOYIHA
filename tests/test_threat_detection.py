@@ -1,0 +1,43 @@
+from fim_app.core.threat_detection import RansomwareDetector
+from fim_app.core.risk import classify_event_risk
+
+
+def test_detector_requires_both_burst_and_unique_file_thresholds(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20, minimum_events=5, minimum_unique_paths=4,
+        cooldown_seconds=10, max_samples=20,
+    )
+    for index in range(4):
+        assert detector.observe("MODIFIED", tmp_path / f"{index}.txt", now=100 + index * 0.1) is None
+    signal = detector.observe("DELETED", tmp_path / "fourth.txt", now=100.5)
+    assert signal is not None
+    assert signal.event_count == 5
+    assert signal.unique_paths == 5
+
+
+def test_detector_ignores_creates_and_deduplicates_alerts(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20, minimum_events=3, minimum_unique_paths=3,
+        cooldown_seconds=10, max_samples=10,
+    )
+    for index in range(3):
+        assert detector.observe("CREATED", tmp_path / f"{index}.txt", now=10 + index) is None
+    for index in range(3):
+        signal = detector.observe("MODIFIED", tmp_path / f"file-{index}.txt", now=20 + index)
+    assert signal is not None
+    assert detector.observe("DELETED", tmp_path / "another.txt", now=25) is None
+
+
+def test_detector_discards_old_samples_and_has_bounded_memory(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=2, minimum_events=3, minimum_unique_paths=3,
+        cooldown_seconds=0, max_samples=5,
+    )
+    for index in range(10):
+        detector.observe("MODIFIED", tmp_path / f"{index}.txt", now=float(index))
+    assert len(detector._samples) <= 5
+    assert len(detector._samples) == 3
+
+
+def test_ransomware_signal_is_classified_as_critical():
+    assert classify_event_risk("RANSOMWARE_SUSPECTED") == "KRITIK"
