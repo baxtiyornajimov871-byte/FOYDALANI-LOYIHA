@@ -308,8 +308,6 @@ class Database:
         if has_reparse_component(self.database_path.parent):
             raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        if self.integrity.key_path.parent != self.database_path.parent:
-            _restrict_directory_acl(self.integrity.key_path.parent)
         protected_files = (
             self.database_path,
             Path(str(self.database_path) + "-wal"),
@@ -353,6 +351,8 @@ class Database:
         if not user:
             raise PermissionError("Windows foydalanuvçisi aniqlanmadi; ma'lumotlar bazasiga kiriş ruxsatlari örnatilmadi.")
         account = f"{domain}\\{user}" if domain else user
+        if self.integrity.key_path.parent != self.database_path.parent:
+            _restrict_directory_acl(self.integrity.key_path.parent)
         subprocess.run(
             [
                 "icacls", str(self.database_path.parent), "/inheritance:r",
