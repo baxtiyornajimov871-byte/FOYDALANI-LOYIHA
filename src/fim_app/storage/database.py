@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
+from fim_app.core.hash_engine import has_reparse_component
 
 
 class Database:
@@ -109,7 +110,10 @@ class Database:
 
     @staticmethod
     def _normalize_root(directory: str | Path) -> str:
-        root = Path(directory).expanduser().resolve(strict=False)
+        raw_root = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
+        if has_reparse_component(raw_root):
+            raise ValueError("Baseline root symlink yoki Windows reparse-point bo'lishi mumkin emas")
+        root = raw_root.resolve(strict=False)
         if not root.is_dir():
             raise ValueError("Baseline root mavjud katalog bo'lishi kerak")
         return os.path.normcase(str(root))
@@ -119,15 +123,17 @@ class Database:
         # Root bilan bog'lanmagan eski/test bazalarida mavjud yo'l formatini saqlaymiz.
         if root is None:
             return str(path)
-        candidate = Path(path).expanduser().resolve(strict=False)
-        normalized_root = Path(root).expanduser().resolve(strict=False)
+        candidate = Path(os.path.abspath(os.path.expanduser(os.fspath(path))))
+        normalized_root = Path(os.path.abspath(os.fspath(root)))
+        if has_reparse_component(candidate):
+            raise ValueError(f"Baseline fayli symlink/reparse-point yo'lida joylashgan: {candidate}")
         try:
             common = Path(os.path.commonpath((str(normalized_root), str(candidate))))
         except ValueError as exc:
             raise ValueError("Baseline fayli root katalogidan tashqarida") from exc
         if os.path.normcase(str(common)) != os.path.normcase(str(normalized_root)) or candidate == normalized_root:
             raise ValueError(f"Baseline fayli root katalogi ichida bo'lishi kerak: {candidate}")
-        return str(candidate)
+        return os.path.normcase(str(candidate))
 
     def verify_baseline_root(self, directory: str | Path) -> bool:
         try:
