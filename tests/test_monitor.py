@@ -880,3 +880,16 @@ def test_root_health_detects_directory_replaced_at_same_path(tmp_path, monkeypat
         and "almashtirildi" in (event.get("details") or "")
         for event in recorded
     )
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"reconcile_interval_seconds": float("nan")},
+        {"reconcile_interval_seconds": float("inf")},
+        {"debounce_seconds": float("-inf")},
+    ],
+)
+def test_monitor_rejects_non_finite_timing_configuration(tmp_path, kwargs):
+    with pytest.raises(ValueError, match="chekli son"):
+        FileMonitor(tmp_path, **kwargs)
