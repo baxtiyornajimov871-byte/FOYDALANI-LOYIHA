@@ -1,4 +1,4 @@
-"""FIM ilovasini grafik oynada yoki fon kuzatuvi tartibida işga tuşiriş."""
+"""INTEGRIX ilovasini grafik oynada yoki fon kuzatuvi tartibida ishga tushirish."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligini nazorat qiliş")
+    parser = argparse.ArgumentParser(description="INTEGRIX — Xavfsiz fayl yaxlitligi nazorati")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--fon-kuzatuvi", metavar="JILD_MANZILI", help="Grafik oynasiz fon kuzatuvini boşlaş")
     modes.add_argument("--zaxirani-tekşir", dest="zaxirani_tekshir", metavar="ARXIV_MANZILI", help="DPAPI bilan himoyalangan zaxira arxivini tekşirish")
