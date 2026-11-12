@@ -89,3 +89,12 @@ def test_windows_pid_probe_rejects_nonexistent_process(monkeypatch):
 def test_windows_pid_probe_treats_unknown_open_error_as_running(monkeypatch):
     _mock_windows_process_api(monkeypatch, open_result=None, last_error=6)
     assert background._pid_is_running(12345) is True
+
+
+def test_active_worker_mutex_wins_over_stale_pid_file(monkeypatch):
+    monkeypatch.setattr(background, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(background, "_worker_mutex_is_active", lambda: True)
+    monkeypatch.setattr(background, "_read_worker_pid", lambda: 987654)
+    monkeypatch.setattr(background, "_pid_is_running", lambda _pid: False)
+
+    assert background.background_worker_status() == (True, None)
