@@ -104,11 +104,11 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 
 ## Yangi nazorat va audit imkoniyatlari
 
-- Ogohlantirishlar faqat JIDDIY va YUQORI xavfli hodisalar uchun ko'rsatiladi. Bir xil hodisalar vaqt oralig'i bilan cheklanadi, turli xeshga ega yangi o'zgarishlar esa alohida ogohlantiriladi. Ogohlantirishlar keshi qat'iy hajm bilan chegaralangan.
-- Har bir kuzatuv hodisasiga uni qayd etgan Windows foydalanuvchisi, kompyuter nomi va jarayon raqami qo'shiladi. Bu kuzatuvchi jarayonining kimligini bildiradi; faylni o'zgartirgan tashqi dastur yoki shaxsni bevosita isbotlamaydi.
-- Etalon yaratish, oyna kuzatuvini boshlash/to'xtatish, fon kuzatuvi va avtomatik boshlashni sozlash amallari ham nazorat jurnaliga yoziladi.
-- Nazorat jurnali ishonchsiz bo'lsa, yangi kuzatuv boshlanmaydi. Faol kuzatuv paytida jurnal yaxlitligi buzilsa, kuzatuv to'xtatiladi va grafik ogohlantirish chiqariladi.
-- Boshqaruv oynasi fon jarayonining nomlangan qulfini muntazam tekshiradi; fon jarayoni kutilmaganda yo'qolsa, holat jurnalga yoziladi va foydalanuvchi ogohlantiriladi.
-- Hodisalar ustidagi sichqonchaning o'ng tugmasi manzil va xeshni nusxalash, tafsilotlarni ochish va tiklash buyruqlarini beradi. F1, F2, F5, F6, F7 hamda Ctrl kombinatsiyalari qo'llanmada ko'rsatilgan.
+- Ogohlantirişlar faqat JIDDIY va YUQORI xavfli hodisalar uçun körsatiladi. Bir xil hodisalar vaqt oraliği bilan çeklanadi, turli xeşga ega yangi özgarişlar esa alohida ogohlantiriladi. Ogohlantirişlar keşi qat'iy hajm bilan çegaralangan.
+- Har bir kuzatuv hodisasiga uni qayd etgan Windows foydalanuvçisi, kompyuter nomi va jarayon raqami qöşiladi. Bu kuzatuvçi jarayonining kimligini bildiradi; faylni özgartirgan taşqi dastur yoki şaxsni bevosita isbotlamaydi.
+- Etalon yaratiş, oyna kuzatuvini boşlaş/töxtatiş, fon kuzatuvi va avtomatik boşlaşni sozlaş amallari ham nazorat jurnaliga yoziladi.
+- Nazorat jurnali işonçsiz bölsa, yangi kuzatuv boşlanmaydi. Faol kuzatuv paytida jurnal yaxlitligi buzilsa, kuzatuv töxtatiladi va grafik ogohlantiriş çiqariladi.
+- Boşqaruv oynasi fon jarayonining nomlangan qulfini muntazam tekşiradi; fon jarayoni kutilmaganda yöqolsa, holat jurnalga yoziladi va foydalanuvçi ogohlantiriladi.
+- Hodisalar ustidagi siçqonçaning öng tugmasi manzil va xeşni nusxalaş, tafsilotlarni oçiş va tiklaş buyruqlarini beradi. F1, F2, F5, F6, F7 hamda Ctrl kombinatsiyalari qöllanmada körsatilgan.
 
-- Himoyalangan zaxira yaratish SQLite onlayn nusxalash usulidan foydalanadi; WAL ichidagi tasdiqlangan tranzaksiyalar ham olinadi. Arxivga ma'lumotlar bazasi, DPAPI bilan himoyalangan kalit, jurnal himoya belgisi va HMAC imzoli tavsif qo'shiladi. Saqlashdan oldin zaxira bazasi, fayl xeshlari va arxiv imzosi qayta tekshiriladi.
+- Himoyalangan zaxira yaratiş SQLite onlayn nusxalaş usulidan foydalanadi; WAL içidagi tasdiqlangan tranzaksiyalar ham olinadi. Arxivga ma'lumotlar bazasi, DPAPI bilan himoyalangan kalit, jurnal himoya belgisi va HMAC imzoli tavsif qöşiladi. Saqlaşdan oldin zaxira bazasi, fayl xeşlari va arxiv imzosi qayta tekşiriladi.
