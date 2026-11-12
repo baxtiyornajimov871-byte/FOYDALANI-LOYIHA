@@ -31,8 +31,10 @@ def test_install_logon_task_uses_valid_command_entry_and_cli_switch(tmp_path, mo
 
     assert success
     assert calls[0][0][0] == "schtasks.exe"
-    assert calls[0][0][1] == "/Delete"
-    create_args = calls[1][0]
+    assert calls[0][0][1] == "/Create"
+    create_args = calls[0][0]
+    assert create_args[create_args.index("/TN") + 1] == "INTEGRIX Fon Kuzatuvi"
+    assert calls[1][0][1] == "/Delete"
     assert create_args[0] == "schtasks.exe"
     assert create_args[1] == "/Create"
     assert create_args[create_args.index("/RL") + 1] == "LIMITED"
@@ -51,7 +53,7 @@ def test_frozen_logon_task_uses_same_background_cli_switch(tmp_path, monkeypatch
     success, _message = scheduler.install_logon_task(tmp_path)
 
     assert success
-    action = calls[1][0][calls[1][0].index("/TR") + 1]
+    action = calls[0][0][calls[0][0].index("/TR") + 1]
     assert "--fon-kuzatuvi" in action
     assert "--worker" not in action
 
@@ -63,8 +65,11 @@ def test_remove_logon_task_uses_real_schtasks_executable(monkeypatch):
     success, _message = scheduler.remove_logon_task()
 
     assert success
-    assert len(calls) == 2
+    assert len(calls) == 3
     assert all(call[0][0] == "schtasks.exe" for call in calls)
+    assert [call[0][call[0].index("/TN") + 1] for call in calls] == [
+        "INTEGRIX Fon Kuzatuvi", "FIM Fon Kuzatuvi", "FIM Background Monitor",
+    ]
 
 
 def test_admin_logon_task_uses_highest_run_level(tmp_path, monkeypatch):
@@ -76,5 +81,5 @@ def test_admin_logon_task_uses_highest_run_level(tmp_path, monkeypatch):
     success, _message = scheduler.install_logon_task(tmp_path)
 
     assert success
-    create_args = calls[1][0]
+    create_args = calls[0][0]
     assert create_args[create_args.index("/RL") + 1] == "HIGHEST"
