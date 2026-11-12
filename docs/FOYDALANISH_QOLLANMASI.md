@@ -139,6 +139,8 @@ Fon kuzatuvi dastur oynasi yopilgandan keyin ham işlaşda davom etişi mumkin.
 
 Fon kuzatuvini töxtatiş uçun dasturni qayta oçing va **«Fon kuzatuvini töxtatiş»** tugmasini bosing.
 
+Boshqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yeşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining sog'ligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi.
+
 Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekşiring va **«Windows bilan avtomatik boşlaş»** tugmasini bosing. Bu vazifa foydalanuvçi Windows tizimiga kirganida işga tuşadi. Vazifani bekor qiliş uçun **«Avtomatik boşlaşni öçiriş»** tugmasidan foydalaning.
 
 ## 8. Tezkor tugmalar
@@ -149,8 +151,13 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | F5 | Hodisalar jadvalini yangilaş |
 | Ctrl + F | Izlaş maydoniga ötiş |
 | Ctrl + E | Jadval hisobotini saqlaş |
+| Ctrl + R | Tanlangan hodisadagi faylni tiklaşni boşlaş |
+| Ctrl + C | Tanlangan hodisaning fayl manzilidan nusxa oliş |
+| Ctrl + Shift + C | Tanlangan hodisaning SHA-256 xeşidan nusxa oliş |
+| Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
 | Esc | Izlaş va xavf filtrini tozalaş |
 | Qator ustiga ikki marta bosiş | Hodisa tafsilotlarini oçiş |
+| Qator ustida siçqonçaning öng tugmasi | Manzil yoki xeş nusxalaş, tafsilotlarni oçiş yoki tiklaş amallarini körsatiş |
 
 Yuqori öng burçakdagi doira içidagi **«?»** tugmasi ham qöllanmani oçadi.
 
@@ -196,7 +203,11 @@ Etalon yoki nazorat jurnali yaxlitligi buzilgan bölişi mumkin. Faylni tiklaşg
 | CSV | Elektron jadval dasturlarida oçiladigan matnli jadval fayli |
 | Administrator | Windows'da kengaytirilgan boşqaruv ruxsatiga ega foydalanuvçi |
 
-## 11. Xavfsizlik böyiça muhim eslatmalar
+## 11. Hodisa muallifini aniqlash çegarasi
+
+Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa qayd etilgan jarayon raqamini saqlaşi mumkin, ammo oddiy fayl tizimi hodisasi faylni aynan qaysi dastur yoki foydalanuvçi özgartirganini işonçli körsatmaydi. Buning uçun Windows xavfsizlik auditi, tegishli audit siyosati va jildga kirish nazorat yozuvlarini alohida sozlaş talab qilinadi.
+
+## 12. Xavfsizlik böyiça muhim eslatmalar
 
 1. Etalonni faqat jildning işonçli holatida yarating.
 2. Noma'lum özgarişdan keyin darhol yangi etalon yaratmang — bu özgarişni yangi boşlanğiç holat sifatida qabul qilişi mumkin.
