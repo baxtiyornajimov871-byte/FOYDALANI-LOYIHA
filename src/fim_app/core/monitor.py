@@ -301,6 +301,7 @@ class FileMonitor:
             if self._closed:
                 return
             self._closed = True
+            self._process_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
             observer = self._observer
         for timer in timers:
