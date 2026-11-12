@@ -60,6 +60,8 @@ class RemoteAuditCollector:
             Path(str(self.database_path) + "-shm"),
             Path(str(self.database_path) + "-journal"),
         ):
+            if has_reparse_component(sidecar):
+                raise PermissionError(f"Collector SQLite sidecar cannot be a symlink or reparse point: {sidecar}")
             if sidecar.exists() and not sidecar.is_file():
                 raise PermissionError(f"Collector SQLite sidecar must be a regular file: {sidecar}")
         if parent == Path(parent.anchor) or parent.is_mount():
