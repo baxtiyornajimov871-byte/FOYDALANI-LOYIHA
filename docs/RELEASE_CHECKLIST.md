@@ -7,7 +7,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] `feature/advanced-threat-detection` branch'ining oxirgi commit'ini oling.
 - [ ] 64-bit Python 3.13 o'rnatilganini tekshiring.
 - [ ] PowerShell'da `Set-ExecutionPolicy -Scope Process Bypass` bajaring.
-- [ ] `.scripts\build_windows.ps1` ishga tushiring.
+- [ ] `.\\scripts\\build_windows.ps1` ishga tushiring.
 - [ ] Pytest to'liq muvaffaqiyatli o'tganini tekshiring; xato bo'lsa EXE/Setup yaratilmasligi kerak.
 - [ ] `dist\INTEGRIX.exe` yaratilganini tekshiring.
 - [ ] Inno Setup 6 o'rnatilgan bo'lsa `dist\installer\INTEGRIX-Setup-0.6.0.exe` yaratilganini tekshiring.
@@ -26,7 +26,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 ## 3. Windows xavfsizlik sinovlari
 
 - [ ] DPAPI kaliti ayni Windows foydalanuvchisida ochiladi; boshqa profil/kalit bilan tiklash rad etiladi.
-- [ ] AES-256-GCM backup to'g'ri parchalansa, buzilgan header/tag, xato kalit va tampering rad etiladi.
+- [ ] AES-256-GCM backup shifrlash/tiklash sinovi, buzilgan header/tag, xato kalit va tampering rad etiladi.
 - [ ] To'liq restore, har bir protected file install failure, rollback va rollback-failure recovery alohida tekshiriladi.
 - [ ] ACL faqat joriy foydalanuvchi va SYSTEM huquqlarini qoldirishini tekshiring.
 - [ ] Security 4663 audit policy va tanlangan katalog SACL sozlang; Event Viewer'da hodisani ko'ring.
