@@ -185,8 +185,6 @@ def test_overflow_recovery_waits_for_pending_queue_to_drain(tmp_path: Path, monk
     monitor = FileMonitor(tmp_path, database)
     monitor._max_pending_events = 1
     called = threading.Event()
-    import threading
-
     def fake_reconcile():
         called.set()
 
