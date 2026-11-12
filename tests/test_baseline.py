@@ -1,4 +1,5 @@
 from pathlib import Path
+import sqlite3
 
 from fim_app.security.baseline import BaselineIntegrity
 from fim_app.storage.database import Database
@@ -14,10 +15,51 @@ def test_hmac_detects_baseline_tampering(tmp_path: Path) -> None:
     assert not integrity.verify(changed, signature)
 
 
-def test_database_rejects_invalid_baseline_signature(tmp_path: Path) -> None:
-    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+def test_verify_does_not_create_missing_key(tmp_path: Path) -> None:
+    integrity = BaselineIntegrity(tmp_path / "missing.key")
+    signature = tmp_path / "baseline.sig"
+    signature.write_text("0" * 64, encoding="ascii")
+    assert not integrity.verify([], signature)
+    assert not integrity.key_path.exists()
+
+
+def test_database_rejects_tampered_baseline_rows(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
     database.initialize()
     database.set_baseline("sample.txt", "a" * 64)
     assert database.verify_baseline_integrity()
-    database.signature_path.write_text("tampered", encoding="ascii")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE baseline SET sha256=?", ("b" * 64,))
     assert not database.verify_baseline_integrity()
+    try:
+        database.get_baseline("sample.txt")
+        assert False, "Untrusted baseline read must be blocked"
+    except PermissionError:
+        pass
+
+
+def test_event_hmac_chain_detects_tampering(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    event_id = database.add_event("CREATED", "sample.txt", new_sha256="a" * 64)
+    assert database.verify_event_integrity()
+    assert database.get_events(1)[0]["integrity_status"] == "HMAC bilan tasdiqlangan"
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path=? WHERE id=?", ("changed.txt", event_id))
+    assert not database.verify_event_integrity()
+    try:
+        database.get_events(10)
+        assert False, "Tampered event history must be blocked"
+    except PermissionError:
+        pass
+
+
+def test_event_chain_links_records_in_order(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    database.add_event("MODIFIED", "one.txt")
+    assert database.verify_event_integrity()
+    assert len(database.get_events(10)) == 2
