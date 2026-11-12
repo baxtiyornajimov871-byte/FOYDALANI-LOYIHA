@@ -46,7 +46,6 @@ def test_scan_retries_when_file_changes_during_hash(tmp_path: Path, monkeypatch)
 
 
 def test_scanner_skips_symlink_directory_by_default(tmp_path: Path) -> None:
-    import os
     root = tmp_path / "root"
     outside = tmp_path / "outside"
     root.mkdir()
@@ -58,6 +57,6 @@ def test_scanner_skips_symlink_directory_by_default(tmp_path: Path) -> None:
         link.symlink_to(outside, target_is_directory=True)
     except (OSError, NotImplementedError):
         pytest.skip("Directory symlinks are not available on this platform")
-    results, errors = scan_directory_detailed(root)
+    results, errors = scanner.scan_directory_detailed(root)
     assert str(target.resolve()) not in results
     assert not errors
