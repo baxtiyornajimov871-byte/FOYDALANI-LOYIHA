@@ -76,4 +76,4 @@ def test_csv_export_does_not_expose_untranslated_event_codes(tmp_path: Path) -> 
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["Hodisa turi"] == "BOSHQA HODISA"
+    assert rows[0]["Hodisa turi"] == "BOŞQA HODISA"
