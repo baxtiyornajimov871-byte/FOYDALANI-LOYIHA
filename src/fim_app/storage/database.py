@@ -1,11 +1,9 @@
 """SQLite saqlash qatlami va HMAC bilan baseline yaxlitligini nazorat qilish."""
 from __future__ import annotations
-import os
 import sqlite3
-import tempfile
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Mapping
 from fim_app.security.baseline import BaselineIntegrity
 
 
@@ -63,9 +61,36 @@ class Database:
                 "Ma'lumotlarni avtomatik qayta imzolash xavfsizlik sababli bloklandi."
             )
 
-    def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
+    @staticmethod
+    def _validate_digest(sha256: str) -> str:
         if len(sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha256):
             raise ValueError("SHA-256 qiymati 64 ta hexadecimal belgidan iborat bo'lishi kerak")
+        return sha256.lower()
+
+    def replace_baseline(self, records: Iterable[Mapping[str, Any]]) -> int:
+        """To'liq skan natijasini bitta tranzaksiyada yozadi va bir marta imzolaydi."""
+        normalized = []
+        for item in records:
+            path = str(item["path"])
+            digest = self._validate_digest(str(item["sha256"]))
+            size = int(item.get("size", 0))
+            mtime_ns = int(item.get("mtime_ns", 0))
+            if size < 0 or mtime_ns < 0:
+                raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
+            normalized.append((path, digest, size, mtime_ns))
+        with self._lock:
+            self._require_trusted_baseline()
+            with self._connect() as connection:
+                connection.execute("DELETE FROM baseline")
+                connection.executemany("""
+                    INSERT INTO baseline(path, sha256, size, mtime_ns)
+                    VALUES (?, ?, ?, ?)
+                """, normalized)
+            self._sign_baseline()
+        return len(normalized)
+
+    def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
+        digest = self._validate_digest(sha256)
         if size < 0 or mtime_ns < 0:
             raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
         with self._lock:
@@ -76,7 +101,7 @@ class Database:
                     VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
                     ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,
                     size=excluded.size, mtime_ns=excluded.mtime_ns, updated_at=CURRENT_TIMESTAMP
-                """, (path, sha256.lower(), size, mtime_ns))
+                """, (path, digest, size, mtime_ns))
             self._sign_baseline()
 
     def get_baseline(self, path: str) -> dict[str, Any] | None:
