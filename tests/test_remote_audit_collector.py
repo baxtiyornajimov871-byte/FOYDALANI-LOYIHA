@@ -203,3 +203,10 @@ def test_tls_http_collector_accepts_authenticated_post(tmp_path):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_collector_rejects_duplicate_json_object_keys(tmp_path):
+    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    body = b'{"schema":"fim.remote-audit.v1","schema":"fim.remote-audit.v1"}'
+    with pytest.raises(ValueError, match="Duplicate JSON"):
+        collector.accept_batch(body, TOKEN, _signature(body))
