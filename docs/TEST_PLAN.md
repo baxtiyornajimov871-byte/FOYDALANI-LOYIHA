@@ -225,3 +225,14 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 142 | Tizim ishga tushgandan keyingi dastlabki 30 soniyada NT device path mapping so'rovi | Bo'sh xarita keshlanib qolmaydi; drive xaritasi birinchi so'rovdayoq olinadi |
 
 | 143 | Standart exclusions.json manzili yoki foydalanuvchi bergan exclusions yo'li symlink/junction bo'lishi | Yo'l resolve bilan yashirilmaydi; SQLite ulanishidan oldin reparse-point sifatida rad etiladi |
+
+| 144 | Remote audit endpoint uchun HTTP URL berish | Konfiguratsiya rad etiladi; faqat HTTPS qabul qilinadi |
+| 145 | Remote audit tokeni 32 belgidan qisqa yoki URL/token juftligidan biri yo'q | Forwarder ishga tushmaydi; mahalliy monitoring davom etadi va ERROR qayd etiladi |
+| 146 | Collector to'g'ri batch HMAC va Bearer tokenni olishi | JSON tanasi token asosidagi HMAC-SHA256 bilan tekshiriladi; idempotency diapazoni yuboriladi |
+| 147 | Collector noto'g'ri accepted_through ID qaytarishi | Cursor o'zgarmaydi; keyingi urinishda ayni partiya qayta yuboriladi |
+| 148 | Remote audit cursor fayli qo'lda o'zgartirilishi | HMAC tekshiruvi rad etadi; cursor avtomatik qayta yaratilmaydi |
+| 149 | Collector vaqtincha ishlamasligi yoki timeout | Mahalliy monitoring davom etadi; hodisalar o'chirilmaydi va keyingi siklda qayta yuboriladi |
+| 150 | Yangi ichki katalog ichida allaqachon mavjud fayllar bilan yaratilishi | DIRECTORY_CREATED yoziladi va ichki fayllar alohida CREATED tekshiruv navbatiga qo'shiladi |
+| 151 | Yangi katalog ichida istisno qilingan yo'l yoki symlink/reparse-point bo'lishi | Istisnolar kuzatuvdan chiqariladi; link ortidagi mazmun o'qilmaydi |
+| 152 | Overflow recovery boshqa reconciliation lock band paytida boshlanishi | Recovery ishni o'tkazib yubormaydi; qulf bo'shashguncha kutib qayta urinadi |
+| 153 | Custom HMAC key boshqa katalogda saqlanishi | Kalit katalogi ham foydalanuvchi va SYSTEM ACL bilan cheklanadi |
