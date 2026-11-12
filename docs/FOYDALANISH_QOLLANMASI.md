@@ -133,7 +133,7 @@ Fon kuzatuvi dastur oynasi yopilgandan keyin ham ishlashda davom etishi mumkin.
 
 1. Kerakli jildni tanlang.
 2. Shu jild uchun etalon yarating.
-3. **«Fonda kuzatishni boshlash»** tugmasini bosing.
+3. **«Fon kuzatuvini boshlash»** tugmasini bosing.
 4. Muvaffaqiyatli ishga tushgani haqidagi xabarni tekshiring.
 5. Dastur oynasini yopishingiz mumkin.
 
