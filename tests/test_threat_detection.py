@@ -50,3 +50,14 @@ def test_detector_default_thresholds_are_conservative_and_bounded():
     assert detector.minimum_unique_paths == 15
     assert detector.cooldown_seconds == 120.0
     assert detector.max_samples == 4096
+
+
+def test_first_alert_is_not_suppressed_during_first_two_minutes_after_boot(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20, minimum_events=3, minimum_unique_paths=3,
+        cooldown_seconds=120, max_samples=10,
+    )
+    signal = None
+    for index in range(3):
+        signal = detector.observe("MODIFIED", tmp_path / f"boot-{index}.txt", now=5 + index)
+    assert signal is not None
