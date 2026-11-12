@@ -8,15 +8,16 @@ import tempfile
 from pathlib import Path
 from typing import Iterable
 
-from fim_app.security.baseline import _restrict_acl
+from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
 from fim_app.core.hash_engine import has_reparse_component
 
 
 class ExclusionPolicy:
     """Nisbiy yo'llar uchun cheklangan, tushunarli istisno qoidalari."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, integrity: BaselineIntegrity | None = None) -> None:
         self.path = Path(os.path.abspath(os.path.expanduser(os.fspath(path))))
+        self.integrity = integrity or BaselineIntegrity()
         self._patterns: tuple[str, ...] = ()
 
     @property
@@ -57,8 +58,12 @@ class ExclusionPolicy:
             if not isinstance(data, dict) or data.get("version") != 1:
                 raise ValueError("Istisnolar faylining versiyasi noma'lum.")
             values = data.get("patterns", [])
+            signature = data.get("signature")
             if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
-                raise ValueError("Istisno qoidalari ro'yxati noto'g'ri.")
+                raise ValueError("Istisno qoidalari ro'yxati nötöğri.")
+            signed_payload = {"version": 1, "patterns": values}
+            if not isinstance(signature, str) or not self.integrity.verify_payload(signed_payload, signature):
+                raise PermissionError("Istisnolar HMAC imzosi tasdiqlanmadi; sozlamalar o'zgartirilgan bo'lishi mumkin.")
             self._patterns = self.validate(values)
             return self._patterns
         except (OSError, json.JSONDecodeError) as exc:
