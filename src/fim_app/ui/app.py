@@ -488,7 +488,7 @@ class FIMDashboard:
                 ("YUQORI",
                  "Kuzatilayotgan fayl özgartirilgan, öçirilgan yoki joyi almaştirilgan. Hodisani oçib, manzil va xeşlarni tekşiring. Özgariş sizga tegişli bölmasa, faylni işonçli zaxiradan tiklaşni körib çiqing."),
                 ("Tölov dasturi hujumi alomati",
-                 "Qisqa vaqt ichida köp sonli fayl özgartirilishi, öçirilishi yoki köçirilishi aniqlansa, jiddiy ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni körib çiqing."),
+                 "20 soniya ichida kamida 25 ta hodisa va 15 ta alohida fayl manzili özgartirilishi, öçirilishi yoki köçirilishi aniqlansa, JIDDIY ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas; katta hajmdagi qonuniy fayl amallari ham signal berishi mumkin. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni körib çiqing. Bir xil signal 120 soniya davomida takroran chiqarilmaydi."),
                 ("ÖRTA",
                  "Qayta uriniş yoki vaqtinçalik muammo kabi e'tibor talab qiladigan, ammo darhol jiddiy xavf bölmagan hodisa."),
                 ("PAST",
