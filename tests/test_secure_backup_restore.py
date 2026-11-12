@@ -80,6 +80,8 @@ def test_restore_rolls_back_if_post_install_validation_fails(tmp_path, monkeypat
     database.add_event("CREATED", r"C:\FIM-test\old.txt")
     archive = database.export_secure_backup(tmp_path / "restore.fimbackup")
     database.add_event("MODIFIED", r"C:\FIM-test\old.txt")
+    database.remote_audit_device_path.write_text("old-device-generation", encoding="utf-8")
+    database.remote_audit_cursor_path.write_text("old-cursor", encoding="utf-8")
     before_count = database.count_events()
 
     original_verify = database.verify_baseline_integrity
@@ -102,6 +104,8 @@ def test_restore_rolls_back_if_post_install_validation_fails(tmp_path, monkeypat
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
     assert database.count_events() == before_count
+    assert database.remote_audit_device_path.read_text(encoding="utf-8") == "old-device-generation"
+    assert database.remote_audit_cursor_path.read_text(encoding="utf-8") == "old-cursor"
 
 
 def test_restore_holds_worker_control_lock_for_entire_restore(tmp_path, monkeypatch):
