@@ -63,6 +63,7 @@ class ReportExporter:
                     "DIRECTORY_MOVED": "Jild joyi özgartirildi",
                     "RESTORED": "Fayl qayta tiklandi",
                     "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
+                    "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
                     "BASELINE_CREATED": "Etalon yaratildi",
                     "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
                     "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
