@@ -102,3 +102,19 @@ def test_remote_audit_configuration_requires_both_environment_values(tmp_path, m
     monkeypatch.delenv("FIM_REMOTE_AUDIT_TOKEN", raising=False)
     with pytest.raises(ValueError, match="ikkalasi"):
         RemoteAuditForwarder.from_environment(db)
+
+
+def test_remote_cursor_ahead_of_restored_database_fails_closed(tmp_path):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    forwarder._write_cursor(2, "b" * 64)
+    with pytest.raises(PermissionError, match="zanjiriga mos emas"):
+        forwarder._read_cursor()
+
+
+def test_remote_batch_reader_rejects_tampered_local_event_chain(tmp_path):
+    db = _database(tmp_path)
+    with db._connect() as connection:
+        connection.execute("UPDATE events SET details='forged' WHERE id=1")
+    with pytest.raises(PermissionError, match="yaxlitligi"):
+        db.iter_events_after(0, limit=10)
