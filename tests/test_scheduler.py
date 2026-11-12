@@ -83,3 +83,23 @@ def test_admin_logon_task_uses_highest_run_level(tmp_path, monkeypatch):
     assert success
     create_args = calls[0][0]
     assert create_args[create_args.index("/RL") + 1] == "HIGHEST"
+
+
+def test_failed_integrx_task_creation_keeps_legacy_tasks(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(
+        scheduler, "os",
+        SimpleNamespace(name="nt", path=os.path, fspath=os.fspath),
+    )
+    monkeypatch.setattr(scheduler.sys, "frozen", True, raising=False)
+    def fake_run(args, **kwargs):
+        calls.append(args)
+        if args[1] == "/Create":
+            return SimpleNamespace(returncode=1, stderr="create failed", stdout="")
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
+    monkeypatch.setattr(scheduler.subprocess, "run", fake_run)
+    success, message = scheduler.install_logon_task(tmp_path)
+    assert not success
+    assert "create failed" in message
+    assert len(calls) == 1
+    assert calls[0][1] == "/Create"
