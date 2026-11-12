@@ -1415,6 +1415,10 @@ class FIMDashboard:
                     raise TimeoutError("Fon kuzatuvi 15 soniyada to'xtamadi. Ma'lumotlar bazasiga tegilmadi.")
 
             payload = self.database.restore_secure_backup_bundle(source)
+            # Restore kalit va imzolangan istisno faylini almashtirdi; GUI keshini
+            # eski siyosat bilan qoldirmasdan yangi, tekshirilgan holatni qayta yuklaymiz.
+            self.exclusion_patterns = self.exclusion_policy.load()
+            self.exclusion_load_error = None
             self._refresh_events()
             self._update_metrics()
             self._record_ui_action(
