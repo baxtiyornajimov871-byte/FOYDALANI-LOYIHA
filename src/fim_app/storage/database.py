@@ -625,8 +625,8 @@ class Database:
                 "format": "FIM-SECURE-BACKUP",
                 "version": 1,
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "original_database_path": str(self.database_path),
-                "original_key_path": str(self.integrity.key_path),
+                "original_database_path": str(self.database_path.resolve()),
+                "original_key_path": str(self.integrity.key_path.resolve()),
                 "key_protection": "Windows DPAPI — joriy foydalanuvçi",
                 "files": file_hashes,
             }
