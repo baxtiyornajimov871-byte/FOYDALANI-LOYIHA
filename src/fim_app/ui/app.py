@@ -713,7 +713,9 @@ class FIMDashboard:
                         parent=self.root,
                     )
                 else:
-                    self.status.set(f"Istisnolar saqlandi: {len(patterns)} ta qoida. Yangi etalon yaratish tavsiya etiladi.")
+                    self.status.set(
+                        f"Istisnolar saqlandi: {len(patterns)} ta qoida. Yangi etalon yarating; fon kuzatuvi faol bo'lsa, uni qayta boshlang."
+                    )
 
         ttk.Button(buttons, text="Bekor qilish", command=window.destroy).pack(side="right")
         ttk.Button(buttons, text="Saqlash", style="Accent.TButton", command=save).pack(side="right", padx=(0, 8))
@@ -749,11 +751,12 @@ class FIMDashboard:
             parent=self.root,
         ):
             return
+        excluded_patterns = self.exclusion_patterns
         self.status.set("Jild tekşirilmoqda…")
         def worker() -> None:
             try:
                 hashes, errors = scan_directory_detailed(
-                    folder, excluded_patterns=self.exclusion_patterns
+                    folder, excluded_patterns=excluded_patterns
                 )
                 if errors:
                     details = "\n".join(f"{item.path}: {item.error}" for item in errors[:20])
