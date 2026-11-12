@@ -364,3 +364,17 @@ def test_moved_file_rechecks_reparse_path_after_hashing(tmp_path: Path, monkeypa
     assert not any(item["event_type"] == "MOVED" for item in recorded)
     monitor.stop()
 
+
+
+
+def test_monitor_audit_records_observer_context(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    monitor = FileMonitor(tmp_path, database)
+    monitor._record("CREATED", str(tmp_path / "new.txt"), "a" * 64)
+    event = database.get_events(1)[0]
+    details = event["details"] or ""
+    assert "Kuzatuv muhiti:" in details
+    assert "foydalanuvchi=" in details
+    assert "kompyuter=" in details
+    assert "PID=" in details
