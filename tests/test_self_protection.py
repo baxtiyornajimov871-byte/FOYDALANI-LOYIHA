@@ -78,3 +78,22 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
     assert "*S-1-5-32-545" in command
     assert "HOST\\tester:(OI)(CI)(F)" in command
     assert "*S-1-5-18:(OI)(CI)(F)" in command
+
+
+def test_database_refuses_reparse_sqlite_sidecar_before_open(tmp_path: Path):
+    database_path = tmp_path / "fim.db"
+    outside = tmp_path / "outside-wal"
+    outside.write_bytes(b"not a sqlite sidecar")
+    sidecar = Path(str(database_path) + "-wal")
+    try:
+        sidecar.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    database = Database(
+        database_path,
+        integrity=baseline.BaselineIntegrity(tmp_path / "security.key"),
+        exclusions_path=tmp_path / "exclusions.json",
+    )
+    with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
+        database._connect()
+    assert outside.read_bytes() == b"not a sqlite sidecar"
