@@ -111,7 +111,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 78 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
 | 79 | Istisno manzili kuzatuv jildi ichidan tashqariga ko'chirilishi | Tashqariga ko'chirish hodisasi yo'qolmaydi; kuzatuv ichiga kirgan istisno bo'lmagan fayl CREATED sifatida qayd etiladi |
 | 80 | RANSOMWARE_SUSPECTED hodisasini CSV hisobotiga chiqarish | Hodisa turi o'zbekcha, xavf darajasi JIDDIY sifatida eksport qilinadi |
-| 81 | To'liq zaxirani tiklash | Baza, DPAPI kaliti va jurnal himoya fayli bitta amaliyotda qaytariladi; HMAC tekshiruvlari o'tadi |
+| 81 | To'liq zaxirani tiklash | Baza, DPAPI kaliti, jurnal himoya fayli va istisno sozlamalari bitta amaliyotda qaytariladi; HMAC tekshiruvlari o'tadi |
 | 82 | Zaxira arxivining DB baytlarini o'zgartirish | Manifest SHA-256 tekshiruvi tiklashdan oldin arxivni rad etadi; joriy baza o'zgarmaydi |
 | 83 | Tiklashdan keyingi tekshiruvni majburan xatoga uchratish | Uch faylning avvalgi holati rollback orqali qaytariladi |
 | 84 | Fon workeri faol paytda to'liq tiklashni boshlash | GUI workerga to'xtash signalini beradi; 15 soniyada to'xtamasa tiklash boshlanmaydi |
