@@ -114,3 +114,11 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 - Himoyalangan zaxira yaratiş SQLite onlayn nusxalaş usulidan foydalanadi; WAL içidagi tasdiqlangan tranzaksiyalar ham olinadi. Arxivga ma'lumotlar bazasi, DPAPI bilan himoyalangan kalit, jurnal himoya belgisi va HMAC imzoli tavsif qöşiladi. Saqlaşdan oldin zaxira bazasi, fayl xeşlari va arxiv imzosi qayta tekşiriladi.
 
 - Zaxira arxivini tekshirishda arxivdagi DPAPI kaliti vaqtinchalik xavfsiz jildga olinadi; HMAC tavsifi, har bir fayl xeshi, jurnal himoya belgisi va SQLite nusxasi shu kalit bilan tekshiriladi. `--zaxirani-tekşir` buyruği joriy ma'lumotlar bazasi yoki uning kalit faylini ochmasdan ham ishlaydi; DPAPI sababli ayni Windows foydalanuvchisi talab qilinadi.
+
+
+## Istisnolar va tahdid alomatlarini aniqlash
+
+- `core/exclusions.py` nisbiy yo'l naqshlarini tekshiradi. Mutlaq yo'l, disk harfi, `..` va 256 tadan ortiq qoida rad etiladi. Sozlamalar atomik almashtirish orqali foydalanuvchi profilidagi himoyalangan JSON faylga yoziladi.
+- Skaner, oyna kuzatuvi va mustaqil fon jarayoni bir xil istisno qoidalaridan foydalanadi. Istisnolar etalon tarkibiga ham ta'sir qiladi; qoidalar o'zgarganda yangi etalon tavsiya etiladi.
+- `core/threat_detection.py` cheklangan xotirali vaqt oynasida fayl o'zgarishlari oqimini tahlil qiladi. 20 soniyada kamida 25 hodisa va 15 alohida manzil kuzatilsa, `RANSOMWARE_SUSPECTED` JIDDIY hodisasi yaratiladi. Takroriy signal 120 soniya bilan cheklanadi.
+- Bu xulq-atvoriy alomat detektori bo'lib, zararli dastur tashxisi emas. U jarayonni to'xtatmaydi, fayllarni bloklamaydi va avtomatik karantinga olmaydi; ommaviy qonuniy fayl amallari noto'g'ri ogohlantirish berishi mumkin.
