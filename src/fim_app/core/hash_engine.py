@@ -25,10 +25,7 @@ def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> st
             while chunk := stream.read(chunk_size):
                 digest.update(chunk)
         after = os.fstat(fd)
-        try:
-            current_path = path.stat()
-        except FileNotFoundError as exc:
-            raise OSError(f"Fayl xeshlash vaqtida manzildan yo'qoldi: {path}") from exc
+        current_path = path.stat()
         identity_before = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
         identity_after = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
         identity_path = (current_path.st_dev, current_path.st_ino, current_path.st_size, current_path.st_mtime_ns)
