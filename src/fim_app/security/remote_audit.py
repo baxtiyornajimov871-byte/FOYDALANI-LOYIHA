@@ -156,6 +156,9 @@ class RemoteAuditForwarder:
         try:
             response = self._opener.open(request, timeout=self.timeout_seconds)
             with response:
+                status = getattr(response, "status", getattr(response, "code", 200))
+                if not 200 <= int(status) < 300:
+                    raise OSError(f"Masofaviy audit serveri HTTP {status} qaytardi")
                 raw_reply = response.read(65537)
         except urllib.error.HTTPError as exc:
             raise OSError(f"Masofaviy audit serveri HTTP {exc.code} qaytardi") from exc
