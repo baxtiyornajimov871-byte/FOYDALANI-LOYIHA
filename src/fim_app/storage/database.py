@@ -645,6 +645,10 @@ class Database:
                 "payload": payload,
                 "signature": self.integrity.sign_payload(payload),
             }
+            if self.integrity._load_existing_key() != key_material:
+                raise PermissionError("Zaxira imzolanayotgan vaqtda DPAPI kaliti almaştirildi.")
+            if not self.integrity.verify_payload(payload, manifest["signature"]):
+                raise PermissionError("Zaxira tavsifining HMAC imzosi tasdiqlanmadi.")
 
             fd, temporary_name = tempfile.mkstemp(
                 prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
@@ -671,8 +675,14 @@ class Database:
                     if not self.integrity.verify_payload(loaded_payload, str(loaded["signature"])):
                         raise PermissionError("Zaxira arxivining manifest imzosi notöğri.")
                     for archive_name, expected_hash in loaded_payload["files"].items():
-                        actual_hash = hashlib.sha256(archive.read(archive_name)).hexdigest()
-                        if actual_hash != expected_hash:
+                        digest = hashlib.sha256()
+                        with archive.open(archive_name, "r") as stream:
+                            while True:
+                                chunk = stream.read(1024 * 1024)
+                                if not chunk:
+                                    break
+                                digest.update(chunk)
+                        if digest.hexdigest() != expected_hash:
                             raise OSError(f"Zaxira arxivida fayl xeşi mos emas: {archive_name}")
 
                 with temporary_archive.open("rb+") as archive_stream:
