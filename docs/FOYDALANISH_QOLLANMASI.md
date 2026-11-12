@@ -138,13 +138,13 @@ Boşqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **
 
 Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Uni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. F9 tekşiruvi arxiv içidagi DPAPI kalit nusxasidan foydalanadi; şu sababli joriy dasturdagi kalit fayli yöqolgan bölsa ham, ayni Windows foydalanuvçisi arxivni tekşira oladi.
 
-**Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. Hozirça arxivni dastur içidan avtomatik tiklaş tugmasi yöq. Qo'lda tiklaş tartibi:
+**Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. Hozirça arxivni dastur içidan avtomatik tiklaş tugmasi yöq. Qölda tiklaş tartibi:
 
-1. FIM dasturini va fon kuzatuvini to'liq töxtating.
-2. `%LOCALAPPDATA%\\FIM` jildining joriy nusxasini başqa joyga saqlang.
-3. Arxivdagi `database/fim.db` faylini manifestdagi `original_database_path` manziliga ko'chiring.
-4. `security/security.key.dpapi` faylini manifestdagi `original_key_path` manziliga ko'chiring.
-5. `integrity/fim.db.event.guard` faylini ma'lumotlar bazasi manziliga `.event.guard` qo'shilgan yo'lga ko'chiring (odatda `fim.db.event.guard`).
+1. FIM dasturini va fon kuzatuvini töliq töxtating.
+2. `%LOCALAPPDATA%\\FIM` jildining joriy nusxasini boşqa joyga saqlang.
+3. Arxivdagi `database/fim.db` faylini manifestdagi `original_database_path` manziliga köçiring.
+4. `security/security.key.dpapi` faylini manifestdagi `original_key_path` manziliga köçiring.
+5. `integrity/fim.db.event.guard` faylini ma'lumotlar bazasi manziliga `.event.guard` qöşilgan yo'lga köçiring (odatda `fim.db.event.guard`).
 6. Dastur yopiq ekanini tekşiring. Eski `fim.db-wal` va `fim.db-shm` vaqtinçalik fayllari qolgan bölsa, joriy papka nusxasini saqlagandan keyingina ularni olib taşlang.
 7. FIM dasturini qayta oçing va F8 orqali etalon hamda nazorat jurnali yaxlitligini tekşiring.
 
