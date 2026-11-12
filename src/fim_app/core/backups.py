@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import os
-import stat
 import tempfile
 from pathlib import Path
 
@@ -40,6 +39,8 @@ class BackupStore:
         )))
 
     def _prepare_directory(self, directory: Path) -> None:
+        if has_reparse_component(self.directory):
+            raise PermissionError(f"Zaxira katalogi yoki ota yo'li reparse-point: {self.directory}")
         self.directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.directory):
             raise PermissionError(f"Zaxira katalogi reparse-point bo'lishi mumkin emas: {self.directory}")
