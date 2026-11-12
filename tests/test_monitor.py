@@ -148,3 +148,32 @@ def test_duplicate_directory_child_move_is_recorded_once(tmp_path: Path) -> None
     monitor._moved(str(source), str(destination))
     events = database.get_events(10)
     assert len([event for event in events if event["event_type"] == "MOVED"]) == 1
+
+
+def test_pending_event_queue_is_bounded_and_reports_overflow(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    monitor = FileMonitor(tmp_path, database)
+    monitor._max_pending_events = 1
+    monitor._queue("CREATED", str(tmp_path / "first.txt"), delay=60)
+    monitor._queue("CREATED", str(tmp_path / "second.txt"), delay=60)
+    assert len(monitor._timers) == 1
+    events = database.get_events(10)
+    assert any(
+        event["event_type"] == "ERROR" and "navbati" in (event["details"] or "")
+        for event in events
+    )
+    monitor.stop()
+
+
+def test_stop_cancels_startup_reconciliation(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor.start()
+    monitor.stop()
+    assert monitor._reconcile_cancel.is_set()
+    assert monitor._closed
