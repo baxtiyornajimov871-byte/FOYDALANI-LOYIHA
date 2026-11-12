@@ -156,3 +156,28 @@ def test_new_event_is_blocked_when_existing_journal_is_tampered(tmp_path: Path) 
         assert False, "New events must not be appended to an untrusted journal"
     except PermissionError:
         pass
+
+
+def test_deleting_event_anchor_is_detected_after_reinitialization(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("DELETE FROM security_metadata WHERE key='event_anchor'")
+    database.initialize()
+    assert not database.verify_event_integrity()
+
+
+def test_baseline_size_and_mtime_are_hmac_protected(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline(
+        [{"path": str(tmp_path / "file.txt"), "sha256": "a" * 64, "size": 10, "mtime_ns": 123}],
+        root=tmp_path,
+    )
+    assert database.verify_baseline_integrity()
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE baseline SET size=999")
+    assert not database.verify_baseline_integrity()
