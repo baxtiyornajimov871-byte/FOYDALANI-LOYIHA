@@ -110,3 +110,5 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 - Nazorat jurnali ishonchsiz bo'lsa, yangi kuzatuv boshlanmaydi. Faol kuzatuv paytida jurnal yaxlitligi buzilsa, kuzatuv to'xtatiladi va grafik ogohlantirish chiqariladi.
 - Boshqaruv oynasi fon jarayonining nomlangan qulfini muntazam tekshiradi; fon jarayoni kutilmaganda yo'qolsa, holat jurnalga yoziladi va foydalanuvchi ogohlantiriladi.
 - Hodisalar ustidagi sichqonchaning o'ng tugmasi manzil va xeshni nusxalash, tafsilotlarni ochish va tiklash buyruqlarini beradi. F1, F2, F5, F6, F7 hamda Ctrl kombinatsiyalari qo'llanmada ko'rsatilgan.
+
+- Himoyalangan zaxira yaratish SQLite onlayn nusxalash usulidan foydalanadi; WAL ichidagi tasdiqlangan tranzaksiyalar ham olinadi. Arxivga ma'lumotlar bazasi, DPAPI bilan himoyalangan kalit, jurnal himoya belgisi va HMAC imzoli tavsif qo'shiladi. Saqlashdan oldin zaxira bazasi, fayl xeshlari va arxiv imzosi qayta tekshiriladi.
