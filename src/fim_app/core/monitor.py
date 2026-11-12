@@ -715,13 +715,13 @@ class FileMonitor:
         self._record("DELETED", resolved, None, old)
 
     def _paths_under(self, directory: str) -> list[str]:
-        if not self.database:
-            return []
         root = os.path.normcase(os.path.abspath(os.fspath(directory)))
-        candidates = {
-            os.path.abspath(os.fspath(row["path"]))
-            for row in self.database.get_all_baseline()
-        }
+        candidates: set[str] = set()
+        if self.database:
+            candidates.update(
+                os.path.abspath(os.fspath(row["path"]))
+                for row in self.database.get_all_baseline()
+            )
         # Baseline'dan keyin yaratilgan/ko'chirilgan fayllar ham joriy sessiyada
         # kuzatilgan bo'lishi mumkin; katalog o'chirilganda ularni yo'qotmaymiz.
         with self._lock:
