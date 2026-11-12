@@ -94,6 +94,8 @@ class RemoteAuditForwarder:
             return f"{hostname}:{parsed_uuid.hex}"
 
         path.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(path.parent) or has_reparse_component(path):
+            raise PermissionError("Remote audit device identity path changed during creation")
         payload = {
             "version": 1,
             "database": str(self.database.database_path),
@@ -120,7 +122,11 @@ class RemoteAuditForwarder:
         finally:
             temporary.unlink(missing_ok=True)
         hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:95]
-        return f"{hostname}:{payload['device_uuid']}"
+        device_id = f"{hostname}:{payload['device_uuid']}"
+        if self._device_id() != device_id:
+            path.unlink(missing_ok=True)
+            raise PermissionError("Remote audit device identity changed during creation")
+        return device_id
 
     def _cursor_payload(
         self, event_id: int, event_hmac: str, *, device_id: str | None = None
