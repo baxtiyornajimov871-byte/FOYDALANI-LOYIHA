@@ -315,6 +315,7 @@ class Database:
             self.integrity.key_path,
             self.exclusions_path,
             self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor"),
             self.signature_path,
         )
         for protected_file in protected_files:
@@ -867,6 +868,24 @@ class Database:
                     row = dict(raw)
                     row["integrity_status"] = "HMAC bilan tasdiqlangan" if row.get("event_hmac") else "Eski yozuv — imzosiz"
                     yield row
+
+    @property
+    def remote_audit_cursor_path(self) -> Path:
+        return self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor")
+
+    def iter_events_after(self, event_id: int, *, limit: int = 50) -> list[dict[str, Any]]:
+        """Remote uzatish uchun jurnal yaxlitligini tekshirib, keyingi kichik partiyani qaytaradi."""
+        if event_id < 0 or not 1 <= limit <= 100:
+            raise ValueError("Remote audit cursor yoki partiya hajmi yaroqsiz")
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Remote auditdan oldin mahalliy jurnal yaxlitligi tasdiqlanmadi")
+            rows = connection.execute(
+                "SELECT * FROM events WHERE id>? ORDER BY id ASC LIMIT ?",
+                (int(event_id), int(limit)),
+            ).fetchall()
+            return [dict(row) for row in rows]
 
     def count_events(self) -> int:
         """Jurnal yaxlitligini tekshirib, hodisalar sonini xotiraga yuklamasdan qaytaradi."""
