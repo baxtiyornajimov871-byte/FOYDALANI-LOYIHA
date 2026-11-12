@@ -25,7 +25,7 @@ from fim_app.background import (
     background_worker_status, WORKER_LOG,
 )
 from fim_app.security.scheduler import install_logon_task, remove_logon_task
-from fim_app.config.settings import EXCLUSIONS_PATH
+from fim_app.config.settings import APP_NAME, APP_VERSION, EXCLUSIONS_PATH
 
 
 class FIMDashboard:
@@ -48,7 +48,7 @@ class FIMDashboard:
             self.exclusion_patterns = ()
             self.exclusion_load_error = str(exc)
         self.root = tk.Tk()
-        self.root.title("FIM | Fayl yaxlitligi nazorati")
+        self.root.title(f"INTEGRIX | {APP_NAME}  ·  v{APP_VERSION}")
         self.root.geometry("1380x900")
         self.root.minsize(1080, 720)
         self.root.configure(bg=self.BG)
@@ -135,13 +135,13 @@ class FIMDashboard:
         mark = tk.Frame(brand, bg="#123b38", width=48, height=48)
         mark.pack(side="left", padx=(0, 13))
         mark.pack_propagate(False)
-        tk.Label(mark, text="F", bg="#123b38", fg=self.ACCENT,
+        tk.Label(mark, text="I", bg="#123b38", fg=self.ACCENT,
                  font=("Segoe UI Semibold", 25)).pack(expand=True)
         name_block = tk.Frame(brand, bg=self.BG)
         name_block.pack(side="left", anchor="w")
-        tk.Label(name_block, text="FAYL YAXLITLIGI NAZORATI", bg=self.BG, fg=self.TEXT,
+        tk.Label(name_block, text="INTEGRIX", bg=self.BG, fg=self.TEXT,
                  font=("Segoe UI Semibold", 17)).pack(anchor="w")
-        tk.Label(name_block, text="Fayllar yaxlitligini kuzatiş  /  SHA-256",
+        tk.Label(name_block, text="Fayl yaxlitligi  ·  SHA-256  ·  Tahdidlar monitoringi",
                  bg=self.BG, fg=self.MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(3, 0))
         top_right = tk.Frame(header, bg=self.BG)
         top_right.pack(side="right", anchor="center")
@@ -347,7 +347,7 @@ class FIMDashboard:
             fg=self.MUTED, font=("Segoe UI", 8),
         )
         self.background_status_label.pack(side="left", padx=(18, 0))
-        tk.Label(footer, text="FOYDALANIŞ LOYIHA  •  FIM",
+        tk.Label(footer, text="INTEGRIX  •  SECURE FILE INTEGRITY",
                  bg=self.BG, fg="#5d718d", font=("Segoe UI Semibold", 8)).pack(side="right")
         self._update_metrics()
 
@@ -422,7 +422,7 @@ class FIMDashboard:
     def _show_help(self) -> None:
         """Dastur içidagi batafsil, bölimlarga ajratilgan özbekça qöllanma."""
         window = tk.Toplevel(self.root)
-        window.title("Foydalaniş qöllanmasi — FIM")
+        window.title("Foydalaniş qöllanmasi — INTEGRIX")
         window.geometry("1000x680")
         window.minsize(820, 560)
         window.configure(bg=self.BG)
@@ -436,7 +436,7 @@ class FIMDashboard:
 
         hero = tk.Frame(window, bg="#123b38", padx=24, pady=19)
         hero.pack(fill="x", padx=18, pady=(18, 12))
-        tk.Label(hero, text="FIM  /  FOYDALANIŞ QÖLLANMASI",
+        tk.Label(hero, text="INTEGRIX  /  FOYDALANIŞ QÖLLANMASI",
                  bg="#123b38", fg=self.ACCENT,
                  font=("Segoe UI Semibold", 10)).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
@@ -1353,7 +1353,7 @@ class FIMDashboard:
     def _verify_secure_backup(self) -> None:
         source = filedialog.askopenfilename(
             title="Tekşiriladigan himoyalangan zaxira arxivini tanlang",
-            filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
+            filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
         )
         if not source:
             return
@@ -1380,7 +1380,7 @@ class FIMDashboard:
     def _restore_secure_backup(self) -> None:
         """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
         source = filedialog.askopenfilename(
-            title="Tiklanadigan FIM zaxira arxivini tanlang",
+            title="Tiklanadigan INTEGRIX zaxira arxivini tanlang",
             filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
         )
         if not source:
@@ -1463,7 +1463,7 @@ class FIMDashboard:
             title="Himoyalangan zaxira nusxasini saqlaş",
             defaultextension=".fimbackup",
             filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
-            initialfile="FIM-himoyalangan-zaxira.fimbackup",
+            initialfile="INTEGRIX-himoyalangan-zaxira.fimbackup",
         )
         if not destination:
             return
