@@ -57,11 +57,14 @@ class RemoteAuditForwarder:
             raise ValueError("Masofaviy audit endpoint faqat query/userinfo/fragment bo'lmagan haqiqiy HTTPS manzili bo'lishi kerak")
         if len(token) < 32 or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
             raise ValueError("Masofaviy audit tokeni kamida 32 ta bosma ASCII belgidan iborat bo'lishi kerak")
+        if isinstance(timeout_seconds, bool) or isinstance(batch_size, bool):
+            raise ValueError("Masofaviy audit timeout yoki batch hajmi noto'g'ri")
         try:
             timeout_seconds = float(timeout_seconds)
-            batch_size = int(batch_size)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("Masofaviy audit timeout yoki batch hajmi noto'g'ri") from exc
+        if type(batch_size) is not int:
+            raise ValueError("Masofaviy audit batch hajmi butun son bo'lishi kerak")
         if not math.isfinite(timeout_seconds):
             raise ValueError("Masofaviy audit timeout chekli son bo'lishi kerak")
         if not 0.0 < timeout_seconds <= 60.0:
