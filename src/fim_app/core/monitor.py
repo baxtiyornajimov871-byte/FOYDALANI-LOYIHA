@@ -605,7 +605,7 @@ class FileMonitor:
         observer_host = str(observer_host).replace("\n", " ").replace("\r", " ")[:128]
         audit_details = (
             f"{details}\n" if details else ""
-        ) + f"Kuzatuv muhiti: foydalanuvchi={observer_user}; kompyuter={observer_host}; PID={os.getpid()}"
+        ) + f"Kuzatuv muhiti: foydalanuvçi={observer_user}; kompyuter={observer_host}; PID={os.getpid()}"
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": audit_details}
         if self.database:
