@@ -148,7 +148,12 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Tugma | Vazifasi |
 |---|---|
 | F1 | Foydalaniş qöllanmasini oçiş |
+| F2 | Tanlangan jild uçun etalon yaratiş |
 | F5 | Hodisalar jadvalini yangilaş |
+| F6 | Oyna içidagi kuzatuvni boşlaş |
+| Shift + F6 | Oyna içidagi kuzatuvni töxtatiş |
+| F7 | Fon kuzatuvini boşlaş |
+| Shift + F7 | Fon kuzatuvini töxtatiş |
 | Ctrl + F | Izlaş maydoniga ötiş |
 | Ctrl + E | Jadval hisobotini saqlaş |
 | Ctrl + R | Tanlangan hodisadagi faylni tiklaşni boşlaş |
