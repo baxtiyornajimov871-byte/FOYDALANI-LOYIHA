@@ -563,7 +563,11 @@ class FileMonitor:
             return
         src = os.path.abspath(os.fspath(source))
         dst = os.path.abspath(os.fspath(destination))
-        if not self._path_is_within_root(src) or self._is_excluded_path(src) or self._is_excluded_path(dst):
+        if (
+            not self._path_is_within_root(src)
+            or self._is_excluded_path(src)
+            or (self._path_is_within_root(dst) and self._is_excluded_path(dst))
+        ):
             return
         with self._lock:
             self._retry_counts.pop(src, None)
