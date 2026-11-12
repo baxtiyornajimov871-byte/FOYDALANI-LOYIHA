@@ -294,7 +294,7 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 | 197 | Audit qidiruv maydoniga tez yozish | Qidiruv jadvali 180 ms debounce bilan faqat oxirgi matn bo'yicha yangilanadi |
 | 198 | Foydalanuvchi faol monitor hodisalari yakunlanmasdan oynani yopishi | UI workerlar tugashini kutadi, keyin timer callback'larni bekor qilib xavfsiz yopiladi |
 | 199 | Windows release build'ida PyInstaller bundle | INTEGRIX.ico EXE ichidagi assets/INTEGRIX.ico manziliga kiritiladi |
-| 200 | CI Windows release pipeline | Testlardan keyin x64 INTEGRIX.exe va Inno Setup Setup.exe artifact sifatida yuklanadi |
+| 200 | Mahalliy Windows release workflow | PowerShell build skripti to'liq testlar muvaffaqiyatli o'tgandan keyingina x64 INTEGRIX.exe va Inno Setup Setup.exe yaratadi |
 
 | 201 | Kuzatilayotgan root boshqa katalog bilan aynan shu yo'lga almashtirilishi | st_dev/st_ino mavjud bo'lsa root identity o'zgarishi SECURITY_ERROR va fail-closed stop bilan aniqlanadi |
 
