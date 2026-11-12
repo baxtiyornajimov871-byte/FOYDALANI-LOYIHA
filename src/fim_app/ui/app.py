@@ -505,6 +505,9 @@ class FIMDashboard:
         if not self.database.verify_baseline_root(folder):
             messagebox.showwarning("Katalog mos emas", "Tanlangan katalog ushbu baseline bilan mos emas.")
             return
+        if not self.database.verify_event_integrity():
+            messagebox.showerror("Audit jurnali ishonchsiz", "Tiklash bloklandi: avval audit jurnalining HMAC yaxlitligini tiklash/tekshirish kerak.")
+            return
         if not self.backup_store.has_snapshot(old_digest):
             messagebox.showerror("Zaxira nusxasi topilmadi", "Baseline uchun tekshirilgan zaxira nusxasi mavjud emas.")
             return
