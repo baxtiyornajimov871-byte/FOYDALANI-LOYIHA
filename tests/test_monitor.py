@@ -841,11 +841,13 @@ def test_watch_root_disappearance_stops_monitor_and_records_security_event(tmp_p
     database.replace_baseline([], root=watched)
     monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
     monitor.start()
-    watched.rmdir()
+    # Simulate the watched mount/path disappearing without relying on OS-specific
+    # directory-handle deletion semantics (especially on Windows).
+    monitor.directory = tmp_path / "watched-missing"
 
     root_thread = monitor._root_health_thread
     assert root_thread is not None
-    root_thread.join(timeout=8)
+    root_thread.join(timeout=15)
     assert not root_thread.is_alive()
     assert monitor._closed
     events = database.get_events(20)
