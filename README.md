@@ -23,7 +23,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Qisqa vaqt ichida köp sonli turli fayllar özgartirilishi yoki öçirilishi kabi tölov dasturi alomatlarini aniqlash va JIDDIY ogohlantirish yaratish.
 - Fayl tizimi bildirishnomalari o'tkazib yuborilgan holatlarni topish uchun har 15 daqiqada etalon bilan davriy to'liq solishtirish.
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
-- SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli alohida `.fimbackup` arxiviga saqlaş.
+- SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli, AES-256-GCM bilan shifrlangan alohida `.fimbackup` arxiviga saqlaş; shifrlash kaliti DPAPI bilan joriy Windows foydalanuvçisiga boğlanadi.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
 - Boşqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan tekşirilgan arxivdan SQLite bazasi, DPAPI kaliti va jurnal himoya faylini birgalikda qaytariş; xatoda avvalgi fayllarni rollback qilişga urinish.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
@@ -69,7 +69,7 @@ Dastur bazasi, maxfiy kalitlar, fon jarayoni qaydlari va zaxira nusxalari Window
 
 **%LOCALAPPDATA%\\FIM**
 
-Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil mazmundagi fayllar takroran saqlanmaydi. Hozirça eski zaxiralarni avtomatik tozalaş mavjud emas; diskdagi böş joyni nazorat qiling. Himoyalangan `.fimbackup` arxivlari hozircha HMAC bilan imzolanadi, ammo AES-GCM bilan shifrlanmaydi; ularni maxfiy saqlang.
+Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil mazmundagi fayllar takroran saqlanmaydi. Hozirça eski zaxiralarni avtomatik tozalaş mavjud emas; diskdagi böş joyni nazorat qiling. Yangi `.fimbackup` arxivlari AES-256-GCM bilan shifrlanadi va HMAC orqali tekshiriladi. Eski shifrlanmagan arxivlar moslik uçun öqilishi mumkin; ularni alohida maxfiy saqlang.
 
 ## Xavfsizlik çegaralari
 
