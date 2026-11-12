@@ -330,3 +330,20 @@ Bu imkoniyat masofaviy collector xizmatini yaratmaydi. Tokenni kodga yozmang va 
 
 
 HMAC kaliti uchun maxsus katalog ishlatilsa, FIM Windows'da ushbu katalog ACL'ini ham joriy foydalanuvchi va SYSTEM bilan cheklaydi. ACL'ni o'rnatish uchun dastur ishga tushgan foydalanuvchida katalogga ruxsat bo'lishi kerak. Administrator huquqidagi hujumchiga qarshi mutlaq himoya deb qabul qilmang.
+
+
+## Masofaviy audit collector serverini ishga tushirish
+Loyihada sender bilan birga ixtiyoriy qabul qiluvchi modul ham mavjud: `fim_app.security.remote_audit_collector`. U HTTPS/TLS 1.2+ orqali JSON partiyalarni qabul qiladi, token va HMAC imzosini tekshiradi, event ID takrorlarini idempotent saqlaydi va keyingi partiyalar HMAC zanjirini davom ettirishini tekshiradi.
+
+Collector serveri uchun alohida mashina yoki alohida xizmat muhitida quyidagi muhit o'zgaruvchilarini sozlang:
+- `FIM_REMOTE_COLLECTOR_TOKEN` — senderdagi `FIM_REMOTE_AUDIT_TOKEN` bilan bir xil, kamida 32 bosma ASCII belgi.
+- `FIM_REMOTE_COLLECTOR_CERT` — TLS sertifikat PEM fayli.
+- `FIM_REMOTE_COLLECTOR_KEY` — TLS private key PEM fayli.
+- `FIM_REMOTE_COLLECTOR_DB` — collector SQLite bazasi (ixtiyoriy; standart joy `~/.fim-collector/remote-audit.sqlite3`).
+- `FIM_REMOTE_COLLECTOR_BIND` — standart `127.0.0.1`; masofaviy ulanish uchun faqat himoyalangan private tarmoq interfeysiga bind qiling.
+- `FIM_REMOTE_COLLECTOR_PORT` — standart `8765`.
+- `FIM_REMOTE_COLLECTOR_PATH` — standart `/api/audit`.
+
+Python muhitida loyihaning `src` papkasi import yo'lida bo'lgach, `python -m fim_app.security.remote_audit_collector` buyrug'i bilan ishga tushiriladi. Senderdagi `FIM_REMOTE_AUDIT_URL` aynan `https://collector-host:8765/api/audit` ko'rinishida bo'lishi kerak. Sertifikat nomi hostga mos bo'lsin. Portni internetga ochmang; firewall, sertifikat yangilash, token rotatsiyasi, DB zaxirasi va retention siyosatini alohida boshqaring.
+
+Collector birinchi qabul qilingan batchni mavjud tarixning checkpointi sifatida qabul qiladi. Shu sababli dastlabki ulanishda senderning oldingi hodisalari yuborilishi mumkin. Bitta device nomi bilan bir nechta kompyuterni yubormang: `device` hozir hostname asosida belgilanadi. Collector senderning lokal DPAPI kalitini bilmaydi; u transport HMAC va qabul qilinganidan keyingi event HMAC zanjirini tekshiradi.
