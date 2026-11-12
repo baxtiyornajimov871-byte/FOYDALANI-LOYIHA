@@ -111,9 +111,11 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 - Boşqaruv oynasi fon jarayonining nomlangan qulfini muntazam tekşiradi; fon jarayoni kutilmaganda yöqolsa, holat jurnalga yoziladi va foydalanuvçi ogohlantiriladi.
 - Hodisalar ustidagi siçqonçaning öng tugmasi manzil va xeşni nusxalaş, tafsilotlarni oçiş va tiklaş buyruqlarini beradi. F1, F2, F5, F6, F7 hamda Ctrl kombinatsiyalari qöllanmada körsatilgan.
 
-- Himoyalangan zaxira yaratiş SQLite onlayn nusxalaş usulidan foydalanadi; WAL içidagi tasdiqlangan tranzaksiyalar ham olinadi. Arxivga ma'lumotlar bazasi, DPAPI bilan himoyalangan kalit, jurnal himoya belgisi va HMAC imzoli tavsif qöşiladi. Saqlaşdan oldin zaxira bazasi, fayl xeşlari va arxiv imzosi qayta tekşiriladi.
+- Himoyalangan zaxira yaratiş SQLite onlayn nusxalaş usulidan foydalanadi; WAL içidagi tasdiqlangan tranzaksiyalar ham olinadi. ZIP mazmuni AES-256-GCM bilan oqimli şifrlanadi. Kalit DPAPI bilan himoyalangan HMAC kalitidan HKDF-SHA256 orqali hosil qilinadi; DPAPI kalit bloki, salt, nonce va GCM tag arxiv sarlavhasida saqlanadi, sarlavhaning özi autentifikatsiya qilinadi. Ichki manifest HMAC bilan imzolanadi, har bir fayl SHA-256 bilan nazorat qilinadi. Eski shifrlanmagan ZIP-format arxivlar bilan öqiş mosligi saqlanadi.
 
-- Zaxira arxivini tekshirishda arxivdagi DPAPI kaliti vaqtinchalik xavfsiz jildga olinadi; HMAC tavsifi, har bir fayl xeshi, jurnal himoya belgisi va SQLite nusxasi shu kalit bilan tekshiriladi. `--zaxirani-tekşir` buyruği joriy ma'lumotlar bazasi yoki uning kalit faylini ochmasdan ham ishlaydi; DPAPI sababli ayni Windows foydalanuvchisi talab qilinadi.
+- Zaxira arxivini tekshirishda avval AES-GCM autentifikatsiyasi tasdiqlanadi, so'ng vaqtinchalik himoyalangan jildda ZIP ochiladi. HMAC tavsifi, har bir fayl xeshi, jurnal himoya belgisi va SQLite nusxasi shu kalit bilan tekshiriladi. `--zaxirani-tekşir` buyruği joriy ma'lumotlar bazasi yoki uning kalit faylini ochmasdan ham ishlaydi; DPAPI sababli ayni Windows foydalanuvchisi talab qilinadi.
+
+- To'liq tiklash GUI orqali bajariladi: mahalliy watcher to'xtatiladi, fon workeriga stop signali yuboriladi va 15 soniyalik kutish chegarasi qo'llanadi. Arxiv staging katalogiga ochiladi, DB integrity/foreign-key tekshiruvlari va HMAC zanjiri tekshiriladi. WAL checkpointdan so'ng kalit, DB va path-bound event guard ketma-ket atomik fayl almashtirish bilan o'rnatiladi; keyingi tekshiruv muvaffaqiyatsiz bo'lsa oldingi fayllarni rollback qilishga urinish bajariladi. Uch faylning almashtirilishi OS darajasida bitta tranzaksiya emas, shuning uchun rollback kafolati emas; Windows sinovlari bilan tasdiqlanishi shart.
 
 
 ## Istisnolar va tahdid alomatlarini aniqlash
