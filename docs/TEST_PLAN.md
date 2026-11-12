@@ -288,3 +288,10 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 | 192 | Windows release build testlari xato qaytarishi | Build skripti EXE/Setup paketlashni to'xtatadi |
 | 193 | Per-user installer ishga tushirilishi | UAC/admin talab qilmaydi; foydalanuvchi ma'lumotlari uninstall vaqtida saqlanadi |
 | 194 | Yuqori DPI Windows ekranida INTEGRIX oynasi ochilishi | DPI awareness root Tk oynasi yaratilishidan oldin o'rnatiladi |
+
+| 195 | Collector'ga bir vaqtda 16 dan ortiq TLS so'rov kelishi | Faol workerlar 16 bilan cheklanadi; ortiqcha ulanishlar 503 oladi va thread cheksiz ko'paymaydi |
+| 196 | 100 ta fayl hodisasi qisqa vaqt ichida UI'ga kelishi | Jadval va metrikalar bir marta yangilanadi; har bir navbatdagi hodisa alert baholashdan o'tadi |
+| 197 | Audit qidiruv maydoniga tez yozish | Qidiruv jadvali 180 ms debounce bilan faqat oxirgi matn bo'yicha yangilanadi |
+| 198 | Foydalanuvchi faol monitor hodisalari yakunlanmasdan oynani yopishi | UI workerlar tugashini kutadi, keyin timer callback'larni bekor qilib xavfsiz yopiladi |
+| 199 | Windows release build'ida PyInstaller bundle | INTEGRIX.ico EXE ichidagi assets/INTEGRIX.ico manziliga kiritiladi |
+| 200 | CI Windows release pipeline | Testlardan keyin x64 INTEGRIX.exe va Inno Setup Setup.exe artifact sifatida yuklanadi |
