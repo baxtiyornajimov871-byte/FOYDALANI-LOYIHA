@@ -95,7 +95,7 @@ class FileMonitor:
             raise NotADirectoryError(f"Kuzatiladigan jild topilmadi: {self.directory}")
         if has_reparse_component(self.directory):
             raise PermissionError(
-                f"Kuzatiladigan asosiy jild yoki uning ota jildi ramziy havola yoki maxsus yo'naltirilgan manzil orqali o'tadi: {self.directory}"
+                f"Kuzatiladigan asosiy jild yoki uning ota jildi ramziy havola yoki maxsus yönaltirilgan manzil orqali ötadi: {self.directory}"
             )
         if self.database and not self.database.verify_baseline_integrity():
             raise PermissionError("Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv işga tuşirilmadi.")
