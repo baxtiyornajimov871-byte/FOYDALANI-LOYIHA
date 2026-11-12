@@ -314,3 +314,27 @@ def test_pending_timer_capacity_is_bounded_to_prevent_thread_exhaustion(tmp_path
     assert 1 <= monitor._max_pending_events <= 256
     monitor.stop()
 
+def test_monitor_rechecks_reparse_path_after_hashing(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    target = watched / "changing.txt"
+    target.write_text("safe", encoding="utf-8")
+    external = tmp_path / "external.txt"
+    external.write_text("outside", encoding="utf-8")
+    recorded = []
+    monitor = FileMonitor(watched, callback=recorded.append)
+
+    def swap_to_symlink(_path):
+        target.unlink()
+        try:
+            target.symlink_to(external)
+        except (OSError, NotImplementedError):
+            pytest.skip("File symlinks are not available on this platform")
+        return "a" * 64
+
+    monkeypatch.setattr("fim_app.core.monitor.calculate_sha256", swap_to_symlink)
+    monitor._process("CREATED", str(target))
+    assert any(item["event_type"] == "SECURITY_ERROR" for item in recorded)
+    assert not any(item["event_type"] == "CREATED" for item in recorded)
+    monitor.stop()
+
