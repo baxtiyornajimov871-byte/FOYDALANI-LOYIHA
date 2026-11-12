@@ -14,6 +14,8 @@ from ctypes import wintypes
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from fim_app.core.hash_engine import has_reparse_component
+
 
 def default_key_path() -> Path:
     base = os.environ.get("LOCALAPPDATA")
@@ -68,10 +70,15 @@ def _restrict_acl(path: Path) -> None:
     if not user:
         raise OSError("Windows foydalanuvçisi aniqlanmadi; kiriş ruxsatlari örnatilmadi")
     username = f"{domain}\\{user}" if domain else user
+    if has_reparse_component(path):
+        raise PermissionError(f"Himoyalanadigan fayl reparse-point bo'lishi mumkin emas: {path}")
     subprocess.run(
-        ["icacls", str(path), "/inheritance:r", "/grant:r",
-         f"{username}:(F)", "*S-1-5-18:(F)"],
-        check=True, capture_output=True, text=True
+        [
+            "icacls", str(path), "/inheritance:r",
+            "/remove:g", "*S-1-1-0", "*S-1-5-11", "*S-1-5-32-545",
+            "/grant:r", f"{username}:(F)", "*S-1-5-18:(F)",
+        ],
+        check=True, capture_output=True, text=True,
     )
 
 
@@ -82,6 +89,8 @@ class BaselineIntegrity:
 
     def _load_existing_key(self) -> bytes:
         """Faqat mavjud kalitni o'qiydi; tekshiruv paytida yangi kalit yaratmaydi."""
+        if has_reparse_component(self.key_path):
+            raise PermissionError(f"HMAC kalit fayli reparse-point bo'lishi mumkin emas: {self.key_path}")
         stored = self.key_path.read_bytes()
         key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
@@ -91,6 +100,8 @@ class BaselineIntegrity:
     def _create_key(self) -> bytes:
         """Kalitni faqat bir marta yaratadi; ACL xatosida himoyasiz faylni qoldirmaydi."""
         self.key_path.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(self.key_path):
+            raise PermissionError(f"HMAC kalit yo'li reparse-point bo'lishi mumkin emas: {self.key_path}")
         key = secrets.token_bytes(32)
         stored = _dpapi(key, protect=True) if os.name == "nt" else key
         fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
