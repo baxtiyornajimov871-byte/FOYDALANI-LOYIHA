@@ -236,6 +236,7 @@ class FIMDashboard:
         self.event_search = tk.StringVar(value="")
         self.risk_filter = tk.StringVar(value="Barça darajalar")
         search = ttk.Entry(tools, textvariable=self.event_search, width=25)
+        self.search_entry = search
         search.pack(side="left", padx=(0, 8))
         search.insert(0, "Hodisani izlaş...")
         search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
@@ -290,6 +291,8 @@ class FIMDashboard:
         self.root.bind("<F8>", lambda _event: self._verify_integrity())
         self.root.bind("<F9>", lambda _event: self._verify_secure_backup())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
+        self.root.bind("<Control-l>", lambda _event: search.focus_set())
+        self.root.bind("<Control-a>", self._select_all_search)
         self.root.bind("<Control-e>", lambda _event: self._export())
         self.root.bind("<Control-r>", lambda event: self._shortcut_if_not_typing(event, self._restore_selected_event))
         self.root.bind("<Control-c>", self._copy_path_shortcut)
@@ -525,6 +528,10 @@ class FIMDashboard:
                  "Tanlangan .fimbackup arxivining HMAC imzosini, fayl xeshlarini, DPAPI kalitini va ichidagi ma'lumotlar bazasini tekshiradi. Arxiv ichidagi fayllarni tiklamaydi yoki o'zgartirmaydi."),
                 ("Ctrl + F — izlaş",
                  "Hodisalarni izlaş maydoniga ötadi."),
+                ("Ctrl + L — izlaş maydoni",
+                 "Izlaş maydoniga fokusni ötkazadi."),
+                ("Ctrl + A — barçasini tanlaş",
+                 "Izlaş maydoni fokusda bölsa, undagi barça matnni tanlaydi."),
                 ("Ctrl + E — hisobot",
                  "Jadval hisobotini saqlaş oynasini oçadi."),
                 ("Ctrl + R — tiklaş",
@@ -856,6 +863,13 @@ class FIMDashboard:
                 0, "—", "HODISA TOPILMADI", "—",
                 "Izlaş yoki xavf darajasi böyiça natija topilmadi", "—"
             ), tags=("unknown",))
+
+    def _select_all_search(self, event):
+        if event.widget is self.search_entry:
+            event.widget.select_range(0, "end")
+            event.widget.icursor("end")
+            return "break"
+        return None
 
     def _shortcut_if_not_typing(self, event, action):
         if isinstance(event.widget, (tk.Entry, ttk.Entry, tk.Text, ttk.Combobox)):
