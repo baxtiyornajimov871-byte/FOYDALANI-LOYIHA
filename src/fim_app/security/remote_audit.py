@@ -121,7 +121,7 @@ class RemoteAuditForwarder:
                 raise
         finally:
             temporary.unlink(missing_ok=True)
-        hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:100]
+        hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:95]
         return f"{hostname}:{payload['device_uuid']}"
 
     def _cursor_payload(
@@ -195,6 +195,8 @@ class RemoteAuditForwarder:
             os.replace(temporary, path)
             try:
                 _restrict_acl(path)
+                if self._device_id() != expected_device_id:
+                    raise PermissionError("Remote audit device identity changed before cursor commit")
             except Exception:
                 path.unlink(missing_ok=True)
                 raise
