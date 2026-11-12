@@ -1,5 +1,6 @@
 """Etalon baseline HMAC-SHA256 va Windows DPAPI bilan himoyalangan kalit."""
 from __future__ import annotations
+
 import ctypes
 import hashlib
 import hmac
@@ -18,35 +19,54 @@ def default_key_path() -> Path:
 
 
 def _dpapi(data: bytes, *, protect: bool) -> bytes:
+    """Current Windows foydalanuvchisi DPAPI orqali ma'lumotni himoyalaydi."""
     if os.name != "nt":
         raise OSError("DPAPI faqat Windows tizimida ishlaydi")
+
     class DATA_BLOB(ctypes.Structure):
         _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
+
     raw = ctypes.create_string_buffer(data, len(data))
     source = DATA_BLOB(len(data), ctypes.cast(raw, ctypes.POINTER(ctypes.c_byte)))
     output = DATA_BLOB()
-    crypt = ctypes.windll.crypt32
-    kernel = ctypes.windll.kernel32
+    crypt = ctypes.WinDLL("crypt32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    crypt.CryptProtectData.argtypes = [
+        ctypes.POINTER(DATA_BLOB), wintypes.LPCWSTR, ctypes.POINTER(DATA_BLOB),
+        wintypes.LPVOID, wintypes.LPVOID, wintypes.DWORD, ctypes.POINTER(DATA_BLOB)
+    ]
+    crypt.CryptProtectData.restype = wintypes.BOOL
+    crypt.CryptUnprotectData.argtypes = [
+        ctypes.POINTER(DATA_BLOB), ctypes.POINTER(wintypes.LPWSTR),
+        ctypes.POINTER(DATA_BLOB), wintypes.LPVOID, wintypes.LPVOID,
+        wintypes.DWORD, ctypes.POINTER(DATA_BLOB)
+    ]
+    crypt.CryptUnprotectData.restype = wintypes.BOOL
+    kernel.LocalFree.argtypes = [wintypes.HLOCAL]
+    kernel.LocalFree.restype = wintypes.HLOCAL
+
     if protect:
-        ok = crypt.CryptProtectData(ctypes.byref(source), "FIM HMAC key", None, None, None, 0x1, ctypes.byref(output))
+        ok = crypt.CryptProtectData(ctypes.byref(source), "FIM HMAC key", None, None, None, 0, ctypes.byref(output))
     else:
-        ok = crypt.CryptUnprotectData(ctypes.byref(source), None, None, None, None, 0x1, ctypes.byref(output))
+        ok = crypt.CryptUnprotectData(ctypes.byref(source), None, None, None, None, 0, ctypes.byref(output))
     if not ok:
-        raise ctypes.WinError()
+        raise ctypes.WinError(ctypes.get_last_error())
     try:
         return ctypes.string_at(output.pbData, output.cbData)
     finally:
-        kernel.LocalFree(output.pbData)
+        kernel.LocalFree(ctypes.cast(output.pbData, wintypes.HLOCAL))
 
 
 def _restrict_acl(path: Path) -> None:
+    """Kalit/imzo faylini joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
     if os.name != "nt":
         return
-    username = os.environ.get("USERNAME")
-    if not username:
-        return
+    username = os.environ.get("USERDOMAIN", "") + "\\" + os.environ.get("USERNAME", "")
+    if username == "\\" or not os.environ.get("USERNAME"):
+        raise OSError("Windows foydalanuvchisi aniqlanmadi; ACL o'rnatilmadi")
     subprocess.run(
-        ["icacls", str(path), "/inheritance:r", "/grant:r", f"{username}:(F)", "*S-1-5-18:(F)"],
+        ["icacls", str(path), "/inheritance:r", "/grant:r",
+         f"{username}:(F)", "*S-1-5-18:(F)"],
         check=True, capture_output=True, text=True
     )
 
@@ -72,8 +92,8 @@ class BaselineIntegrity:
             except FileExistsError:
                 stored = self.key_path.read_bytes()
                 key = _dpapi(stored, protect=False) if os.name == "nt" else stored
-        if len(key) < 32:
-            raise ValueError("HMAC kaliti yaroqsiz: kamida 32 bayt bo'lishi kerak")
+        if len(key) != 32:
+            raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bo'lishi kerak")
         return key
 
     @staticmethod
@@ -88,9 +108,13 @@ class BaselineIntegrity:
         target = Path(signature_path)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp = target.with_suffix(target.suffix + ".tmp")
-        temp.write_text(signature + "\n", encoding="ascii")
-        os.replace(temp, target)
-        _restrict_acl(target)
+        try:
+            temp.write_text(signature + "\n", encoding="ascii")
+            os.replace(temp, target)
+            _restrict_acl(target)
+        finally:
+            if temp.exists():
+                temp.unlink()
         return signature
 
     def verify(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> bool:
