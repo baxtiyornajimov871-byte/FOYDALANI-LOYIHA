@@ -67,3 +67,17 @@ def test_database_refuses_to_resign_tampered_baseline(tmp_path: Path):
     assert not db.verify_baseline_integrity()
     with pytest.raises(PermissionError):
         db.set_baseline("C:/another.txt", "c" * 64)
+
+
+
+def test_count_baseline_verifies_signature_before_returning_count(tmp_path: Path):
+    db_path = tmp_path / "fim.db"
+    db = Database(db_path, BaselineIntegrity(tmp_path / "security.key"))
+    db.initialize()
+    db.set_baseline("C:/one.txt", "a" * 64)
+    db.set_baseline("C:/two.txt", "b" * 64)
+    assert db.count_baseline() == 2
+    with sqlite3.connect(db_path) as connection:
+        connection.execute("UPDATE baseline SET sha256=? WHERE path=?", ("c" * 64, "C:/two.txt"))
+    with pytest.raises(PermissionError):
+        db.count_baseline()
