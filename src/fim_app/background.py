@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import ctypes
+import getpass
 import logging
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -235,12 +237,28 @@ def run_background_worker(directory: str | Path) -> int:
             raise PermissionError("Fon jarayoni uçun tanlangan jild etalon bilan mos emas.")
         logger.info("Fon kuzatuvi işga tuşmoqda: %s", directory)
         monitor.start()
+        try:
+            user = getpass.getuser()
+        except Exception:
+            user = os.environ.get("USERNAME") or "noma'lum"
+        try:
+            host = socket.gethostname()
+        except OSError:
+            host = "noma'lum"
+        database.add_event(
+            "BACKGROUND_STARTED", str(directory),
+            details=f"Fon kuzatuvi ishga tushdi; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}",
+        )
         while True:
             _validate_control_path(STOP_FILE)
             if STOP_FILE.exists():
                 break
             time.sleep(0.5)
         logger.info("Fon kuzatuvi foydalanuvçi buyruği bilan töxtatildi.")
+        database.add_event(
+            "BACKGROUND_STOPPED", str(directory),
+            details=f"Fon kuzatuvi xavfsiz to'xtatildi; PID={os.getpid()}",
+        )
         return 0
     except Exception as exc:
         logger.exception("Fon jarayonida xatolik yuz berdi: %s", exc)
