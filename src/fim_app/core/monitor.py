@@ -680,6 +680,9 @@ class FileMonitor:
             return
         with self._lock:
             self._retry_counts.pop(resolved, None)
+            pending_timer = self._timers.pop(resolved, None)
+            if pending_timer:
+                pending_timer.cancel()
             old = self._last_seen_hashes.pop(resolved, None)
         if not self._trusted(resolved):
             return
@@ -697,17 +700,25 @@ class FileMonitor:
         if not self.database:
             return []
         root = os.path.normcase(os.path.abspath(os.fspath(directory)))
+        candidates = {
+            os.path.abspath(os.fspath(row["path"]))
+            for row in self.database.get_all_baseline()
+        }
+        # Baseline'dan keyin yaratilgan/ko'chirilgan fayllar ham joriy sessiyada
+        # kuzatilgan bo'lishi mumkin; katalog o'chirilganda ularni yo'qotmaymiz.
+        with self._lock:
+            candidates.update(self._last_seen_hashes)
+            candidates.update(self._timers)
         matches = []
-        for row in self.database.get_all_baseline():
-            stored_path = os.path.abspath(os.fspath(row["path"]))
-            candidate = os.path.normcase(stored_path)
+        for stored_path in candidates:
+            candidate = os.path.normcase(os.path.abspath(stored_path))
             try:
                 common = os.path.normcase(os.path.commonpath((root, candidate)))
                 if common == root and candidate != root and not self._is_excluded_path(stored_path):
-                    matches.append(stored_path)
+                    matches.append(os.path.abspath(stored_path))
             except ValueError:
                 continue
-        return sorted(matches)
+        return sorted(set(matches))
 
     def _deleted_directory(self, directory: str) -> None:
         normalized = os.path.abspath(os.fspath(directory))
