@@ -973,8 +973,11 @@ class Database:
                 payload = manifest["payload"]
                 signature = str(manifest["signature"])
                 version = payload.get("version")
-                expected_entries = legacy_entries if version == 1 else current_entries if version == 2 else None
-                if payload.get("format") != "FIM-SECURE-BACKUP" or expected_entries is None:
+                expected_entries = (
+                    legacy_entries if version == 1 else current_entries
+                    if version == 2 and type(version) is int else None
+                )
+                if type(version) is not int or payload.get("format") != "FIM-SECURE-BACKUP" or expected_entries is None:
                     raise ValueError("Zaxira arxivi formati yoki talqini qöllab-quvvatlanmaydi.")
                 if set(names) != expected_entries:
                     raise ValueError("Zaxira arxivi versiyasiga mos tarkibga ega emas.")
@@ -1290,7 +1293,7 @@ class Database:
                     (staged_exclusions, exclusions_target),
                 )
                 try:
-                    # Kalit avval, DB keyin, guard oxirida o'rnatiladi.
+                    # Kalit, DB, guard va istisno sozlamalari shu tartibda o'rnatiladi.
                     for staged, target in staged_targets:
                         os.replace(staged, target)
                     self._storage_acl_ready = False
