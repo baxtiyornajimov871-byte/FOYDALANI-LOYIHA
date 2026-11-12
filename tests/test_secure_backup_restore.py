@@ -30,7 +30,7 @@ def test_secure_backup_restore_returns_database_key_and_journal(tmp_path):
     database.add_event("DELETED", r"C:\FIM-test\ikki.txt", details="keyingi holat")
     assert database.count_events() == 2
 
-    assert archive.read_bytes().startswith(b"FIMENC1\\x00")
+    assert archive.read_bytes().startswith(b"FIMENC1" + bytes([0]))
     payload = database.restore_secure_backup_bundle(archive)
 
     assert payload["format"] == "FIM-SECURE-BACKUP"
