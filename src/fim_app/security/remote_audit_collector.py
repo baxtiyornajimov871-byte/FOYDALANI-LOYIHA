@@ -10,6 +10,7 @@ import secrets
 import sqlite3
 import stat
 import ssl
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -401,6 +402,39 @@ class RemoteAuditCollector:
             return int(row["total"])
 
 
+class _BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """Bound concurrent TLS request workers to prevent thread exhaustion."""
+    daemon_threads = True
+    request_queue_size = 32
+
+    def __init__(self, server_address, request_handler, *, max_workers: int = 16):
+        self._request_slots = threading.BoundedSemaphore(max(1, min(64, int(max_workers))))
+        super().__init__(server_address, request_handler)
+
+    def process_request(self, request, client_address):
+        if not self._request_slots.acquire(blocking=False):
+            try:
+                request.sendall(
+                    b"HTTP/1.1 503 Service Unavailable\\r\\n"
+                    b"Connection: close\\r\\nContent-Length: 0\\r\\n\\r\\n"
+                )
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._request_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._request_slots.release()
+
 def create_tls_collector_server(
     collector: RemoteAuditCollector,
     *,
@@ -468,8 +502,7 @@ def create_tls_collector_server(
             else:
                 self._reply(200, result)
 
-    server = ThreadingHTTPServer((host, int(port)), Handler)
-    server.daemon_threads = True
+    server = _BoundedThreadingHTTPServer((host, int(port)), Handler)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(certfile=str(certificate), keyfile=str(private_key))
