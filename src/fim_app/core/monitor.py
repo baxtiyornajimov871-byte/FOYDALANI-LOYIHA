@@ -86,11 +86,34 @@ class FileMonitor:
             self._timers[key] = timer
             timer.start()
 
+    def _halt_for_integrity_error(self, path: str) -> None:
+        """Baseline buzilsa kuzatuvni to'xtatadi; buzilgan etalondan foydalanmaydi."""
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            timers, self._timers = list(self._timers.values()), {}
+            observer = self._observer
+        for timer in timers:
+            timer.cancel()
+        if observer:
+            observer.stop()
+        self._record("SECURITY_ERROR", path, None,
+                     details="Baseline HMAC tekshiruvi muvaffaqiyatsiz. Monitoring to'xtatildi.")
+
+    def _trusted(self, path: str) -> bool:
+        if self.database and not self.database.verify_baseline_integrity():
+            self._halt_for_integrity_error(path)
+            return False
+        return True
+
     def _process(self, event_type: str, path: str) -> None:
         with self._lock:
             self._timers.pop(path, None)
             if self._closed:
                 return
+        if not self._trusted(path):
+            return
         target = Path(path)
         try:
             previous = None
@@ -122,6 +145,8 @@ class FileMonitor:
 
     def _deleted(self, path: str) -> None:
         resolved = str(Path(path).resolve())
+        if not self._trusted(resolved):
+            return
         old = self._last_seen_hashes.pop(resolved, None)
         baseline = self.database.get_baseline(resolved) if self.database else None
         old = old or (baseline["sha256"] if baseline else None)
@@ -132,6 +157,8 @@ class FileMonitor:
     def _moved(self, source: str, destination: str) -> None:
         src = str(Path(source).resolve())
         dst = str(Path(destination).resolve())
+        if not self._trusted(src):
+            return
         old = self._last_seen_hashes.pop(src, None)
         baseline = self.database.get_baseline(src) if self.database else None
         old = old or (baseline["sha256"] if baseline else None)
