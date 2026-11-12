@@ -50,3 +50,19 @@ def test_monitor_refuses_untrusted_baseline(tmp_path: Path) -> None:
     monitor = FileMonitor(tmp_path, database)
     with pytest.raises(PermissionError):
         monitor.start()
+
+
+def test_monitor_requires_same_root_as_signed_baseline(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    other = tmp_path / "other"
+    watched.mkdir()
+    other.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    wrong_monitor = FileMonitor(other, database)
+    with pytest.raises(PermissionError, match="boshqa katalog"):
+        wrong_monitor.start()
+    right_monitor = FileMonitor(watched, database)
+    right_monitor.start()
+    right_monitor.stop()
