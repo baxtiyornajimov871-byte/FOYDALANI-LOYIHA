@@ -65,7 +65,7 @@ class ReportExporter:
                     "BASELINE_CREATED": "Etalon yaratildi",
                     "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
                     "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
-                    "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boşlaş so'raldi",
+                    "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boşlaş söraldi",
                     "BACKGROUND_STARTED": "Fon kuzatuvi boşlandi",
                     "BACKGROUND_STOPPED": "Fon kuzatuvi töxtatildi",
                     "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini töxtatiş söraldi",
