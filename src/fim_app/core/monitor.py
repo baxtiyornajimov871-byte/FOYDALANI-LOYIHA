@@ -92,6 +92,7 @@ class FileMonitor:
             timers, self._timers = list(self._timers.values()), {}
             observer, self._observer = self._observer, None
             reconcile_thread = self._reconcile_thread
+            recovery_thread = self._recovery_thread
             self._reconcile_thread = None
         for timer in timers:
             timer.cancel()
@@ -100,6 +101,8 @@ class FileMonitor:
             observer.join(timeout=5)
         if reconcile_thread and reconcile_thread.is_alive() and reconcile_thread is not threading.current_thread():
             reconcile_thread.join(timeout=5)
+        if recovery_thread and recovery_thread.is_alive() and recovery_thread is not threading.current_thread():
+            recovery_thread.join(timeout=5)
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = str(Path(path).resolve())
@@ -172,7 +175,9 @@ class FileMonitor:
                     if self._closed:
                         return
                     pending = len(self._timers)
-                if pending <= max(1, self._max_pending_events // 4):
+                    startup = self._reconcile_thread
+                startup_running = bool(startup and startup.is_alive() and startup is not threading.current_thread())
+                if pending <= max(1, self._max_pending_events // 4) and not startup_running:
                     break
                 self._reconcile_cancel.wait(0.25)
             if self._reconcile_cancel.is_set():
