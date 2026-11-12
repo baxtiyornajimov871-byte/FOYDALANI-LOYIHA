@@ -490,5 +490,14 @@ class Database:
                     row["integrity_status"] = "HMAC bilan tasdiqlangan" if row.get("event_hmac") else "Eski yozuv — imzosiz"
                     yield row
 
+    def count_events(self) -> int:
+        """Jurnal yaxlitligini tekshirib, hodisalar sonini xotiraga yuklamasdan qaytaradi."""
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Hodisalar jurnali yaxlitligi tasdiqlanmadi.")
+            row = connection.execute("SELECT COUNT(*) AS total FROM events").fetchone()
+            return int(row["total"])
+
     def get_events(self, limit: int = 500) -> list[dict[str, Any]]:
         return list(self.iter_events(limit=limit))
