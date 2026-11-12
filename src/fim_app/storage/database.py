@@ -549,7 +549,8 @@ class Database:
         if has_reparse_component(self.integrity.key_path) or not self.integrity.key_path.is_file():
             raise PermissionError("DPAPI kalit fayli topilmadi yoki xavfsiz manzilda emas.")
         # Kalitni ochib ko'rish uning joriy Windows foydalanuvchisida ishlashini tekshiradi.
-        self.integrity._load_existing_key()
+        key_material = self.integrity._load_existing_key()
+        key_blob = self.integrity.key_path.read_bytes()
         if has_reparse_component(self._event_guard_path) or not self._event_guard_path.is_file():
             raise PermissionError("Nazorat jurnalining alohida himoya belgisi topilmadi.")
 
@@ -583,6 +584,12 @@ class Database:
             shutil.copyfile(self._event_guard_path, snapshot_guard)
             _restrict_acl(snapshot_key)
             _restrict_acl(snapshot_guard)
+            if snapshot_key.read_bytes() != key_blob:
+                raise PermissionError("Zaxira vaqtida DPAPI kalit fayli o'zgardi; arxiv yaratish bekor qilindi.")
+            if BaselineIntegrity(snapshot_key)._load_existing_key() != key_material:
+                raise PermissionError("Zaxiradagi DPAPI kaliti asl kalit bilan mos kelmadi.")
+            if not self.verify_baseline_integrity() or not self.verify_event_integrity():
+                raise PermissionError("Zaxira tayyorlanayotgan vaqtda manba yaxlitligi o'zgardi.")
 
             entries = {
                 "database/fim.db": snapshot_db,
@@ -636,6 +643,9 @@ class Database:
                         if actual_hash != expected_hash:
                             raise OSError(f"Zaxira arxivida fayl xeşi mos emas: {archive_name}")
 
+                with temporary_archive.open("rb+") as archive_stream:
+                    archive_stream.flush()
+                    os.fsync(archive_stream.fileno())
                 _restrict_acl(temporary_archive)
                 os.replace(temporary_archive, target)
                 _restrict_acl(target)
