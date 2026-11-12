@@ -166,3 +166,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 99 | Fon workerini ishga tushirish va to'liq tiklashni bir vaqtda boshlash | Jarayonlararo qulf amallarni ketma-ket bajaradi; tiklash faol worker borligini ko'rsa rad etadi |
 | 100 | Fon workerini tartibli to'xtatish | PID/stop fayllari tozalanadi va Windows named mutex aniq bo'shatiladi |
 | 101 | Eski V1 arxividan to'liq tiklash | Arxivda alohida exclusions fayli bo'lmasa, baseline HMAC metama'lumotidan mos siyosat qayta yaratiladi |
+| 102 | Zaxira tiklangandan so'ng GUI istisno siyosati | Oyna eski keshni ishlatmaydi; tiklangan HMAC imzoli istisnolar qayta yuklanadi |
