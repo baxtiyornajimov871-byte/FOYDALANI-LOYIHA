@@ -100,3 +100,13 @@ Taşqaridan kuzatiladigan asosiy jild içiga köçirilgan jild uçun jildning i�
 `core/backups.py` fayllarni SHA-256 xeşi böyiça nomlangan zaxira nusxalari sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Zaxira nusxasi avval vaqtinçalik faylga yoziladi, `fsync`, xeş tekşiruvi va atomik nomini almaştiriş orqali bajariladi; Windows'da zaxira jildlariga ACL qöllanadi. Tiklaş vaqtida xeş etalon yozuvidan olinadi (hodisaning vaqtinçalik oldingi xeşidan emas), zaxira nusxasi qayta xeşlanadi va faqat kuzatiladigan asosiy jild içidagi manzilga atomik yoziladi. Öçirilgan içki jild bölsa, zarur ota jildlar qayta yaratiladi va maxsus yönaltirilgan manzil holati yana tekşiriladi. Har bir tiklaş alohida RESTORED nazorat hodisasi bilan qayd etiladi.
 
 Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxira ombori mahalliy foydalanuvçi profili içida joylaşadi va alohida taşqi yoki tarmoqdan uzilgan nusxa örnini bosmaydi.
+
+
+## Yangi nazorat va audit imkoniyatlari
+
+- Ogohlantirishlar faqat JIDDIY va YUQORI xavfli hodisalar uchun ko'rsatiladi. Bir xil hodisalar vaqt oralig'i bilan cheklanadi, turli xeshga ega yangi o'zgarishlar esa alohida ogohlantiriladi. Ogohlantirishlar keshi qat'iy hajm bilan chegaralangan.
+- Har bir kuzatuv hodisasiga uni qayd etgan Windows foydalanuvchisi, kompyuter nomi va jarayon raqami qo'shiladi. Bu kuzatuvchi jarayonining kimligini bildiradi; faylni o'zgartirgan tashqi dastur yoki shaxsni bevosita isbotlamaydi.
+- Etalon yaratish, oyna kuzatuvini boshlash/to'xtatish, fon kuzatuvi va avtomatik boshlashni sozlash amallari ham nazorat jurnaliga yoziladi.
+- Nazorat jurnali ishonchsiz bo'lsa, yangi kuzatuv boshlanmaydi. Faol kuzatuv paytida jurnal yaxlitligi buzilsa, kuzatuv to'xtatiladi va grafik ogohlantirish chiqariladi.
+- Boshqaruv oynasi fon jarayonining nomlangan qulfini muntazam tekshiradi; fon jarayoni kutilmaganda yo'qolsa, holat jurnalga yoziladi va foydalanuvchi ogohlantiriladi.
+- Hodisalar ustidagi sichqonchaning o'ng tugmasi manzil va xeshni nusxalash, tafsilotlarni ochish va tiklash buyruqlarini beradi. F1, F2, F5, F6, F7 hamda Ctrl kombinatsiyalari qo'llanmada ko'rsatilgan.
