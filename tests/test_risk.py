@@ -13,7 +13,7 @@ def test_event_risk_classification() -> None:
 def test_management_actions_are_low_risk() -> None:
     for event_type in (
         "BASELINE_CREATED", "MONITOR_STARTED", "MONITOR_STOPPED",
-        "BACKGROUND_START_REQUESTED", "BACKGROUND_STARTED", "BACKGROUND_STOP_REQUESTED", "BACKGROUND_STOPPED", "BACKUP_EXPORTED",
+        "BACKGROUND_START_REQUESTED", "BACKGROUND_STARTED", "BACKGROUND_STOP_REQUESTED", "BACKGROUND_STOPPED", "BACKUP_EXPORTED", "BACKUP_VERIFIED",
         "AUTOSTART_ENABLED", "AUTOSTART_DISABLED",
     ):
         assert classify_event_risk(event_type) == "PAST"
