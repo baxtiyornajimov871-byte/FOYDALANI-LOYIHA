@@ -266,3 +266,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 
 | 177 | Windows himoyalangan faylida oldindan begona explicit ACE bo'lishi | ACL reset va inheritance removal'dan keyin faqat foydalanuvchi/SYSTEM huquqlari qolishi tekshiriladi |
 | 178 | Windows collector DB katalogida meros yoki eski explicit ACE bo'lishi | Collector katalogi va DB fayli least-privilege ACL bilan qayta himoyalanadi |
+
+| 179 | Collector SQLite ichidagi event JSON qo'lda o'zgartirilishi | Collector-side HMAC zanjiri verify_integrity orqali buzilishni aniqlaydi |
+| 180 | Collector integrity key ish paytida almashtirilishi yoki o'chirilishi | Har DB ulanishida key fayli tekshiriladi; collector fail-closed to'xtaydi |
+| 181 | Collector integrity key yo'qolib, eski eventlar mavjud bo'lishi | Eski jurnal yangi kalit bilan avtomatik qayta imzolanmaydi; xavfsiz migratsiya talab qilinadi |
