@@ -1,6 +1,7 @@
 """Kataloglarni xatolarga chidamli rekursiv skanerlash."""
 from __future__ import annotations
 import os
+import time
 from pathlib import Path
 from typing import NamedTuple
 from fim_app.core.hash_engine import calculate_sha256
@@ -13,6 +14,26 @@ def scan_directory(directory: str | Path, *, follow_symlinks: bool = False) -> d
     """O'qiladigan fayllar uchun {absolyut_yo'l: SHA-256} qaytaradi."""
     results, _ = scan_directory_detailed(directory, follow_symlinks=follow_symlinks)
     return results
+
+def _stable_sha256(path: Path, attempts: int = 3) -> str:
+    """Xeshlash davomida fayl o'zgarmaganini stat orqali tasdiqlaydi."""
+    last_error: OSError | None = None
+    for attempt in range(attempts):
+        try:
+            before = path.stat()
+            digest = calculate_sha256(path)
+            after = path.stat()
+            identity_before = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+            identity_after = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+            if identity_before == identity_after:
+                return digest
+            last_error = OSError(f"Fayl xeshlash vaqtida o'zgardi: {path}")
+        except OSError as exc:
+            last_error = exc
+        if attempt + 1 < attempts:
+            time.sleep(0.1 * (attempt + 1))
+    raise last_error or OSError(f"Faylni barqaror xeshlab bo'lmadi: {path}")
+
 
 def scan_directory_detailed(directory: str | Path, *, follow_symlinks: bool = False) -> tuple[dict[str, str], list[ScanError]]:
     """Xeshlar va o'qib bo'lmagan fayllar xatolarini qaytaradi."""
@@ -33,7 +54,7 @@ def scan_directory_detailed(directory: str | Path, *, follow_symlinks: bool = Fa
                 if path.is_symlink() and not follow_symlinks:
                     continue
                 if path.is_file():
-                    results[str(path.resolve())] = calculate_sha256(path)
+                    results[str(path.resolve())] = _stable_sha256(path)
             except OSError as exc:
                 errors.append(ScanError(str(path), str(exc)))
     return results, errors
