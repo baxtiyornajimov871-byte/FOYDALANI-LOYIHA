@@ -13,7 +13,7 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 - Baseline HMAC buzilgan yoki kalit yo'q bo'lsa, baseline o'qish va monitoring fail-closed tamoyili bilan bloklanadi; tekshiruv yangi kalit yaratmaydi.
 - Yangi hodisalar HMAC zanjiri bilan himoyalanadi; imzolangan jurnal head-anchor'i SQLite'da, uning bir martalik imzolangan guard belgisi esa alohida .event.guard faylida saqlanadi. DB anchor yoki markerlari yo'qolsa, dastur ularni jim qayta yaratmaydi; jurnalga yangi yozuv kiritish bloklanadi. Guard fayli ham DB bilan bir xil kompyuter va foydalanuvchi profilida bo'lgani uchun bu masofaviy yoki administratorga qarshi mustaqil isbot emas. Avvalgi versiyadan qolgan imzosiz yozuvlar dashboardda alohida belgilanadi.
 - Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit, ma'lumotlar bazasi va FIM saqlash katalogiga ACL cheklovi qo'llanadi. Fon worker mutex API chaqiruvida Windows ctypes argument va qaytish turlari aniq ko'rsatilgan.
-- Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, barqarorlashmagan fayllar uchun chegaralangan qayta urinishlar, fayl va katalog create/modify/delete/move hodisalari mavjud. Monitoring ishga tushgach, kuzatuvchi avval faollashadi va keyin boshlang'ich holat baseline bilan solishtiriladi.
+- Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, barqarorlashmagan fayllar uchun chegaralangan qayta urinishlar, fayl va katalog create/modify/delete/move hodisalari mavjud. Monitoring ishga tushgach, kuzatuvchi avval faollashadi va keyin boshlang'ich holat baseline bilan solishtiriladi. Debounce navbati 256 ta timer bilan cheklanadi; overflow bo'lsa navbat bo'shagach baseline bilan qayta solishtiriladi.
 - Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi; hodisa etalonni o'chirib yubormaydi.
 - O'zbekcha dark desktop dashboard hodisalarni KRITIK/YUQORI/O'RTA/PAST xavf darajalariga ajratib ko'rsatadi; CSV hisobotida ham xavf darajasi alohida ustun sifatida beriladi.
 - Himoyalangan Windows kataloglari uchun administrator huquqi tekshiriladi va ogohlantirish ko'rsatiladi.
@@ -21,6 +21,7 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 - Dashboard'da Task Scheduler vazifasini o'rnatish/o'chirish va worker logini ochish boshqaruvlari mavjud.
 - Qisman skanerlash xatosi aniqlansa, mavjud baseline almashtirilmaydi; to'liq skan talab qilinadi.
 - Baseline aynan skan qilingan katalog yo'li bilan HMAC orqali bog'lanadi; DB qatlamining o'zi ham har bir baseline yo'lini shu root ichida ekanini tekshiradi va tashqaridagi yo'lni rad etadi. Boshqa katalogni kuzatish yoki fon worker'ini boshqa katalog bilan ishga tushirish rad etiladi.
+- Monitoring hodisa yo'lini root ichida ekanini tekshiradi; fayl va barcha ota kataloglarda symlink/reparse-point borligini xeshlashdan oldin hamda keyin tekshiradi. Xavfli yo'l mazmuni qabul qilinmaydi.
 - Ichki kataloglarga kirish huquqlari ham rekursiv tekshiriladi.
 - CSV eksportida formula sifatida talqin qilinishi mumkin bo'lgan matn kataklari neytrallanadi.
 - Ma'lumotlar bazasi va xavfsizlik fayllari Windows foydalanuvchi profilidagi LOCALAPPDATA ichida saqlanadi.
