@@ -332,26 +332,39 @@ class Database:
         self._write_event_guard()
 
     def _verify_event_integrity_connection(self, connection: sqlite3.Connection) -> bool:
+        """Jurnalni xotiraga to'liq yuklamasdan, oqim bo'yicha tekshiradi."""
         import json
-        rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
+        cursor = connection.execute("SELECT * FROM events ORDER BY id ASC")
         previous = "GENESIS"
         saw_signed_event = False
-        signatures: list[tuple[dict[str, Any], str]] = []
         last_signed = "GENESIS"
-        for raw in rows:
-            row = dict(raw)
-            signature = row.get("event_hmac")
-            if not signature:
-                if saw_signed_event:
-                    return False
-                continue
-            if row.get("previous_hmac") != previous:
+        current_last_id = 0
+
+        def signed_rows():
+            nonlocal previous, saw_signed_event, last_signed, current_last_id
+            while True:
+                batch = cursor.fetchmany(512)
+                if not batch:
+                    break
+                for raw in batch:
+                    row = dict(raw)
+                    current_last_id = int(row["id"])
+                    signature = row.get("event_hmac")
+                    if not signature:
+                        if saw_signed_event:
+                            raise ValueError("Signed journal contains an unsigned gap")
+                        continue
+                    if row.get("previous_hmac") != previous:
+                        raise ValueError("Journal HMAC chain link is invalid")
+                    previous = str(signature)
+                    last_signed = previous
+                    saw_signed_event = True
+                    yield self._event_payload(row), previous
+
+        try:
+            if not self.integrity.verify_payloads(signed_rows()):
                 return False
-            signatures.append((self._event_payload(row), str(signature)))
-            previous = str(signature)
-            last_signed = str(signature)
-            saw_signed_event = True
-        if not self.integrity.verify_payloads(signatures):
+        except (ValueError, KeyError, TypeError):
             return False
         initialized = connection.execute(
             "SELECT value FROM security_metadata WHERE key='event_anchor_initialized'"
@@ -370,7 +383,6 @@ class Database:
                 return False
         except (ValueError, KeyError, TypeError):
             return False
-        current_last_id = int(rows[-1]["id"]) if rows else 0
         return payload["last_id"] == current_last_id and payload["last_hmac"] == last_signed
 
     def _ensure_event_anchor(self) -> None:
@@ -425,15 +437,31 @@ class Database:
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
-    def get_events(self, limit: int = 500) -> list[dict[str, Any]]:
-        if limit < 1:
+    def iter_events(self, limit: int | None = None, batch_size: int = 512):
+        """Jurnalni yaxlitligini tekshirgach, kichik partiyalarda o'qiydi."""
+        if limit is not None and limit < 1:
             raise ValueError("limit kamida 1 bo'lishi kerak")
-        if not self.verify_event_integrity():
-            raise PermissionError("Hodisalar jurnali HMAC zanjiri buzilgan. Jurnal ko'rsatilishi bloklandi.")
+        if batch_size < 1:
+            raise ValueError("batch_size kamida 1 bo'lishi kerak")
         with self._connect() as connection:
-            rows = [dict(row) for row in connection.execute(
-                "SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)
-            ).fetchall()]
-            for row in rows:
-                row["integrity_status"] = "HMAC bilan tasdiqlangan" if row.get("event_hmac") else "Eski yozuv — imzosiz"
-            return rows
+            # Bir xil SQLite read snapshot ichida tekshiruv va o'qish bajariladi.
+            connection.execute("BEGIN")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Hodisalar jurnali HMAC zanjiri buzilgan. Jurnal ko'rsatilishi bloklandi.")
+            sql = "SELECT * FROM events ORDER BY id DESC"
+            params: tuple[Any, ...] = ()
+            if limit is not None:
+                sql += " LIMIT ?"
+                params = (limit,)
+            cursor = connection.execute(sql, params)
+            while True:
+                batch = cursor.fetchmany(batch_size)
+                if not batch:
+                    break
+                for raw in batch:
+                    row = dict(raw)
+                    row["integrity_status"] = "HMAC bilan tasdiqlangan" if row.get("event_hmac") else "Eski yozuv — imzosiz"
+                    yield row
+
+    def get_events(self, limit: int = 500) -> list[dict[str, Any]]:
+        return list(self.iter_events(limit=limit))
