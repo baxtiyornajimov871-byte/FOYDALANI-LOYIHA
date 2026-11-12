@@ -153,7 +153,11 @@ class FileMonitor:
         if not self._trusted(resolved):
             return
         old = self._last_seen_hashes.pop(resolved, None)
-        baseline = self.database.get_baseline(resolved) if self.database else None
+        try:
+            baseline = self.database.get_baseline(resolved) if self.database else None
+        except PermissionError:
+            self._halt_for_integrity_error(resolved)
+            return
         old = old or (baseline["sha256"] if baseline else None)
         # Muhim: o'chirilgan faylning baseline yozuvi saqlanadi.
         # Aks holda o'chirish hodisasi keyingi tekshiruvlardan yashirinib qoladi.
@@ -165,7 +169,11 @@ class FileMonitor:
         if not self._trusted(src):
             return
         old = self._last_seen_hashes.pop(src, None)
-        baseline = self.database.get_baseline(src) if self.database else None
+        try:
+            baseline = self.database.get_baseline(src) if self.database else None
+        except PermissionError:
+            self._halt_for_integrity_error(src)
+            return
         old = old or (baseline["sha256"] if baseline else None)
         # Eski manzil baseline'da qoladi: ko'chirish ham yaxlitlik buzilishi hisoblanadi.
         new_hash = None
