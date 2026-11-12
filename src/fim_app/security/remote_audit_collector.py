@@ -535,10 +535,26 @@ def create_tls_collector_server(
             else:
                 self._reply(200, result)
 
+    certificate_path = Path(certificate).expanduser()
+    private_key_path = Path(private_key).expanduser()
+    for tls_path in (certificate_path, private_key_path):
+        if has_reparse_component(tls_path) or not tls_path.is_file():
+            raise PermissionError(f"TLS certificate/key must be a regular non-reparse file: {tls_path}")
+    if os.name == "nt":
+        _restrict_acl(private_key_path)
+    else:
+        try:
+            key_stat = private_key_path.stat()
+            if hasattr(os, "getuid") and key_stat.st_uid != os.getuid():
+                raise PermissionError("TLS private key must be owned by the collector service user")
+            os.chmod(private_key_path, 0o600)
+        except OSError as exc:
+            raise PermissionError("TLS private key permissions could not be restricted to 0600") from exc
+
     server = _BoundedThreadingHTTPServer((host, int(port)), Handler)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_cert_chain(certfile=str(certificate), keyfile=str(private_key))
+    context.load_cert_chain(certfile=str(certificate_path), keyfile=str(private_key_path))
     server.socket = context.wrap_socket(server.socket, server_side=True)
     return server
 
