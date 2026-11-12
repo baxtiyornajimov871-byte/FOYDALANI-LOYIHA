@@ -42,6 +42,8 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Token secret manager yoki xavfsiz environment orqali beriladi; repozitoriyga yozilmaydi.
 - [ ] Firewall faqat ishonchli agent manzillarini qabul qiladi; standart bind `127.0.0.1`.
 - [ ] To'g'ri batch, takroriy batch, o'zgartirilgan replay, xato HMAC, TLS xato, tarmoq uzilishi va server restart tekshiriladi.
+- [ ] Duplicate JSON key, noto'g'ri/timezone'siz timestamp, noto'g'ri device ID, ikki Content-Length, Transfer-Encoding, compressed body va to'liq kelmagan body rad etilishi tekshiriladi.
+- [ ] `max_body_bytes` (1 KiB–1 MiB), worker limiti (1–64), sender batch hajmi (1–100) va timeout noto'g'ri turlar/chegaralarda fail-closed bo'lishi tekshiriladi.
 - [ ] Collector DB + integrity key shifrlangan off-host backup qilinadi; mustaqil checkpoint/immutability butun snapshot rollback xavfiga qarshi belgilanadi.
 - [ ] Service manager, log rotation/monitoring, rate limit va retention siyosati hosting qatlamida sozlanadi.
 
@@ -59,4 +61,5 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - GitHub Actions hosted runner'lari oldingi urinishlarda job step'larini boshlamadi; workflow manual-only optional portable testga o'tkazilgan.
 - Windows DPAPI, haqiqiy ACL, Security 4663/SACL va installer amaliy sinovi hali mahalliy Windows 11'da bajarilishi kerak.
 - Collector alohida deploy qilinadi; repo o'zi server hosting, service manager, to'liq rate limiter/DDoS protection, backup retention yoki code-signing sertifikatini bermaydi.
+- HTTP worker soni va request body hajmi cheklangan, ammo internetga ochiq deploy uchun reverse proxy/firewall darajasida IP rate limit, connection limits, monitoring va DDoS himoyasi baribir talab qilinadi.
 - Process attribution faqat Windows audit/SACL sozlanganida ishlaydi. Faqat ACL o'zgarishlarini monitoring qilish alohida kelgusi imkoniyatdir.
