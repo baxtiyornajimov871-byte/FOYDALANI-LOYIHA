@@ -85,6 +85,8 @@ class FileMonitor:
             raise PermissionError("Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv işga tuşirilmadi.")
         if self.database and not self.database.verify_baseline_root(self.directory):
             raise PermissionError("Etalon boşqa jildga tegişli yoki jild bilan boğlanmagan. Şu jild uçun qayta etalon yarating.")
+        if self.database and not self.database.verify_event_integrity():
+            raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi. Xavfsizlik sababli kuzatuv işga tuşirilmadi.")
         with self._lock:
             if self._observer and self._observer.is_alive():
                 return
@@ -307,6 +309,20 @@ class FileMonitor:
             observer.stop()
         self._record("SECURITY_ERROR", path, None,
                      details="Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv töxtatildi.")
+
+    def _halt_for_journal_integrity_error(self) -> None:
+        """Nazorat jurnali buzilsa, yangi fayl hodisalarini qayd etishni to'xtatadi."""
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            self._process_cancel.set()
+            timers, self._timers = list(self._timers.values()), {}
+            observer = self._observer
+        for timer in timers:
+            timer.cancel()
+        if observer:
+            observer.stop()
 
     def _trusted(self, path: str) -> bool:
         if self.database and not self.database.verify_baseline_integrity():
@@ -613,6 +629,17 @@ class FileMonitor:
                 self.database.add_event(event_type, path, old_hash, new_hash, audit_details)
             except Exception as exc:
                 payload["details"] = f"{details or ''} | Jurnalga yoziş xatosi: {exc}".strip()
+                try:
+                    journal_trusted = self.database.verify_event_integrity()
+                except Exception:
+                    journal_trusted = False
+                if not journal_trusted:
+                    payload["event_type"] = "JOURNAL_INTEGRITY_ERROR"
+                    payload["details"] = (
+                        "Nazorat jurnali yaxlitligi buzilgan yoki tekşiruvdan ötmadi. "
+                        "Kuzatuv xavfsizlik sababli töxtatildi. " + payload["details"]
+                    )
+                    self._halt_for_journal_integrity_error()
         if self.callback:
             try:
                 self.callback(payload)
