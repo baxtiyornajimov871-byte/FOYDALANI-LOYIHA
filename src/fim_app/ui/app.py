@@ -406,7 +406,7 @@ class FIMDashboard:
             count, valid = "—", False
         self.metric_files.config(text=str(count))
         try:
-            self.metric_events.config(text=str(len(self.database.get_events(100000))))
+            self.metric_events.config(text=str(self.database.count_events()))
         except Exception:
             self.metric_events.config(text="XATO", fg=self.RED)
         self.metric_integrity.config(text="Ishonchli" if valid else "XATO",
