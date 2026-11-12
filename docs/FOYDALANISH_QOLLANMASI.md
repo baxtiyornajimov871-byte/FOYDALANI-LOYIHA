@@ -1,4 +1,4 @@
-# FIM — FOYDALANIŞ QÖLLANMASI
+# INTEGRIX — FOYDALANIŞ QÖLLANMASI
 
 **Dastur:** INTEGRIX — Xavfsiz fayl yaxlitligi nazorati tizimi  
 **Muhit:** Windows 11  
@@ -8,11 +8,11 @@
 
 ## 1. Dastur nima qiladi?
 
-FIM tanlangan jildni kuzatadi. Fayl yaratilsa, özgartirilsa, öçirilsa yoki boşqa joyga köçirilsa, dastur hodisani aniqlab, nazorat jurnaliga yozadi.
+INTEGRIX tanlangan jildni kuzatadi. Fayl yaratilsa, özgartirilsa, öçirilsa yoki boşqa joyga köçirilsa, dastur hodisani aniqlab, nazorat jurnaliga yozadi.
 
 Dastur SHA-256 xeşini hisoblaydi. Xeş — fayl mazmunining raqamli izi. Fayl mazmuni özgarsa, xeş ham özgaradi. Dastur dastlabki işonçli holatni **etalon** sifatida saqlaydi va keyingi holatlarni şu etalon bilan soliştiradi.
 
-FIM özgarişni aniqlaydi, lekin zararli dasturni avtomatik töxtatmaydi yoki fayl özgarişining oldini olmaydi. Tiklaş faqat avval zaxiralangan faylga va foydalanuvçi roziligidan keyin bajariladi.
+INTEGRIX özgarişni aniqlaydi, lekin zararli dasturni avtomatik töxtatmaydi yoki fayl özgarişining oldini olmaydi. Tiklaş faqat avval zaxiralangan faylga va foydalanuvçi roziligidan keyin bajariladi.
 
 ## 2. Birinçi marta işga tuşiriş
 
@@ -244,7 +244,7 @@ Etalon yoki nazorat jurnali yaxlitligi buzilgan bölişi mumkin. Faylni tiklaşg
 
 ## 11. Faylni o'zgartirgan jarayonni aniqlash
 
-Jurnal doimo FIM kuzatuv jarayonining o'z PID raqami, Windows foydalanuvchisi va kompyuter nomini qayd etadi. Bu PID faylni o'zgartirgan tashqi dastur PID'i degani emas.
+Jurnal doimo INTEGRIX kuzatuv jarayonining o'z PID raqami, Windows foydalanuvchisi va kompyuter nomini qayd etadi. Bu PID faylni o'zgartirgan tashqi dastur PID'i degani emas.
 
 Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan mos fayl yo'liga yozish yoki o'chirish huquqi bilan murojaat qilgan jarayon nomi va PID'ini hodisa tafsilotlariga qo'shishi mumkin. Bu imkoniyat ixtiyoriy: audit siyosati va kuzatiladigan jildning SACL auditi oldindan sozlangan bo'lishi kerak. Dastur Windows audit siyosati yoki ruxsatlarini o'zi o'zgartirmaydi.
 
@@ -254,7 +254,7 @@ Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan m
 2. **Advanced Audit Policy Configuration → System Audit Policies → Object Access → Audit File System** bo'limida Success auditini yoqing. Zarur bo'lsa Failure auditini ham yoqing.
 3. Kuzatiladigan papka ustida **Properties → Security → Advanced → Auditing → Add** bo'limiga o'ting.
 4. Kerakli foydalanuvchi yoki guruhni tanlang; Success auditini va kerakli Write data, Append data, Delete ruxsatlarini belgilang. Qoida ichki fayl va papkalarga ham tatbiq etilishini tekshiring.
-5. Sozlamalarni saqlang va FIM kuzatuvini qayta boshlang. Security jurnaliga 4663 hodisalari yozilayotganini tekshiring. Security jurnalini o'qish huquqi cheklangan bo'lsa, FIMni administrator sifatida ishga tushirish talab qilinishi mumkin.
+5. Sozlamalarni saqlang va INTEGRIX kuzatuvini qayta boshlang. Security jurnaliga 4663 hodisalari yozilayotganini tekshiring. Security jurnalini o'qish huquqi cheklangan bo'lsa, INTEGRIX'ni administrator sifatida ishga tushirish talab qilinishi mumkin.
 
 **Chegaralar:** jarayon faqat Security jurnalida yaqinda yozilgan 4663 hodisasi topilsa, fayl yo'li aniq mos kelsa va AccessMask yozish/o'chirish huquqini ko'rsatsa qayd etiladi. Audit/SACL yoqilmagan, jurnalga kirish taqiqlangan, hodisa kechikkan yoki Windows boshqa yo'l ko'rinishini qaytargan bo'lsa, dastur «aniqlanmadi» deb yozadi. Bu usul barcha fayl amallarini kafolatli aniqlamaydi va jarayonni bloklamaydi.
 
@@ -291,7 +291,7 @@ Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan m
 
 ## 14. Tölov dasturi hujumi alomatlari
 
-FIM qisqa vaqt ichida köp sonli turli fayllar özgartirilishi, öçirilishi yoki köçirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — tölov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
+INTEGRIX qisqa vaqt ichida köp sonli turli fayllar özgartirilishi, öçirilishi yoki köçirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — tölov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
 
 Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham şunga öxşash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
 
@@ -320,36 +320,36 @@ Auditni butun diskka yoqish jurnal hajmini keskin oshirishi mumkin. Faqat kerakl
 
 
 ## Masofaviy himoyalangan audit jurnali (ixtiyoriy)
-Masofaviy collector oldindan tayyorlangan HTTPS endpoint bo'lishi kerak. Windows'da FIM ishga tushadigan foydalanuvchi muhitiga quyidagi ikkita qiymatni kiriting:
-- FIM_REMOTE_AUDIT_URL — collector'ning HTTPS POST endpoint manzili.
-- FIM_REMOTE_AUDIT_TOKEN — kamida 32 belgili maxfiy token (collector bilan bir xil sir).
+Masofaviy collector oldindan tayyorlangan HTTPS endpoint bo'lishi kerak. Windows'da INTEGRIX ishga tushadigan foydalanuvchi muhitiga quyidagi ikkita qiymatni kiriting:
+- INTEGRIX_REMOTE_AUDIT_URL — collector'ning HTTPS POST endpoint manzili.
+- INTEGRIX_REMOTE_AUDIT_TOKEN — kamida 32 belgili maxfiy token (collector bilan bir xil sir).
 
 Ikkala qiymat mavjud bo'lsa, kuzatuv ishga tushganda fon uzatish oqimi yoqiladi. Har 15 soniyada 100 tadan ko'p bo'lmagan hodisa partiyasi yuboriladi. Collector JSON formatdagi fim.remote-audit.v1 hujjatini, Authorization: Bearer va X-FIM-Signature: sha256=... sarlavhalarini tekshirishi, Idempotency-Key bo'yicha takroriy partiyani qayta yozmasligi va muvaffaqiyatda {"accepted_through": oxirgi_hodisa_ID} javobini qaytarishi kerak. Javob ID mos kelmasa, mahalliy cursor oldinga siljimaydi. Cursor HMAC bilan imzolanadi; uni qo'lda o'zgartirish uzatishni bloklaydi. To'liq zaxirani tiklash cursorni xavfsizlik uchun qayta boshlaydi: avvalgi hodisalar yana yuborilishi mumkin, shu sababli collector event ID va Idempotency-Key bo'yicha takrorlarni qabul qilmasligi kerak. Endpoint faqat HTTPS bo'lishi kerak; HTTP manzillar qabul qilinmaydi.
 
 Bu imkoniyat masofaviy collector xizmatini yaratmaydi. Tokenni kodga yozmang va uni boshqa shaxslarga bermang. Collector serverining zaxira nusxasi, kirish nazorati va saqlash muddati alohida sozlanadi. Tarmoq bo'lmasa, hodisalar mahalliy himoyalangan jurnalda qoladi va keyingi siklda qayta yuboriladi.
 
 
-HMAC kaliti uchun maxsus katalog ishlatilsa, FIM Windows'da ushbu katalog ACL'ini ham joriy foydalanuvchi va SYSTEM bilan cheklaydi. ACL'ni o'rnatish uchun dastur ishga tushgan foydalanuvchida katalogga ruxsat bo'lishi kerak. Administrator huquqidagi hujumchiga qarshi mutlaq himoya deb qabul qilmang.
+HMAC kaliti uchun maxsus katalog ishlatilsa, INTEGRIX Windows'da ushbu katalog ACL'ini ham joriy foydalanuvchi va SYSTEM bilan cheklaydi. ACL'ni o'rnatish uchun dastur ishga tushgan foydalanuvchida katalogga ruxsat bo'lishi kerak. Administrator huquqidagi hujumchiga qarshi mutlaq himoya deb qabul qilmang.
 
 
 ## Masofaviy audit collector serverini ishga tushirish
 Loyihada sender bilan birga ixtiyoriy qabul qiluvchi modul ham mavjud: `fim_app.security.remote_audit_collector`. U HTTPS/TLS 1.2+ orqali JSON partiyalarni qabul qiladi, token va HMAC imzosini tekshiradi, event ID takrorlarini idempotent saqlaydi va keyingi partiyalar HMAC zanjirini davom ettirishini tekshiradi.
 
 Collector serveri uchun alohida mashina yoki alohida xizmat muhitida quyidagi muhit o'zgaruvchilarini sozlang:
-- `FIM_REMOTE_COLLECTOR_TOKEN` — senderdagi `FIM_REMOTE_AUDIT_TOKEN` bilan bir xil, kamida 32 bosma ASCII belgi.
-- `FIM_REMOTE_COLLECTOR_CERT` — TLS sertifikat PEM fayli.
-- `FIM_REMOTE_COLLECTOR_KEY` — TLS private key PEM fayli.
-- `FIM_REMOTE_COLLECTOR_DB` — collector SQLite bazasi (ixtiyoriy; standart joy `~/.fim-collector/remote-audit.sqlite3`).
-- `FIM_REMOTE_COLLECTOR_BIND` — standart `127.0.0.1`; masofaviy ulanish uchun faqat himoyalangan private tarmoq interfeysiga bind qiling.
-- `FIM_REMOTE_COLLECTOR_PORT` — standart `8765`.
-- `FIM_REMOTE_COLLECTOR_PATH` — standart `/api/audit`.
+- `INTEGRIX_COLLECTOR_TOKEN` — senderdagi `FIM_REMOTE_AUDIT_TOKEN` bilan bir xil, kamida 32 bosma ASCII belgi.
+- `INTEGRIX_COLLECTOR_CERT` — TLS sertifikat PEM fayli.
+- `INTEGRIX_COLLECTOR_KEY` — TLS private key PEM fayli.
+- `INTEGRIX_COLLECTOR_DB` — collector SQLite bazasi (ixtiyoriy; standart joy `~/.integrix-collector/remote-audit.sqlite3`).
+- `INTEGRIX_COLLECTOR_BIND` — standart `127.0.0.1`; masofaviy ulanish uchun faqat himoyalangan private tarmoq interfeysiga bind qiling.
+- `INTEGRIX_COLLECTOR_PORT` — standart `8765`.
+- `INTEGRIX_COLLECTOR_PATH` — standart `/api/audit`.
 
-Python muhitida loyihaning `src` papkasi import yo'lida bo'lgach, `python -m fim_app.security.remote_audit_collector` buyrug'i bilan ishga tushiriladi. Senderdagi `FIM_REMOTE_AUDIT_URL` aynan `https://collector-host:8765/api/audit` ko'rinishida bo'lishi kerak. Sertifikat nomi hostga mos bo'lsin. Portni internetga ochmang; firewall, sertifikat yangilash, token rotatsiyasi, DB zaxirasi va retention siyosatini alohida boshqaring.
+Python muhitida `integrix-collector` entry point'i yoki `PYTHONPATH=src` bilan `python -m fim_app.security.remote_audit_collector` buyrug'i orqali ishga tushiriladi. Batafsil joylashtirish bosqichlari `docs/REMOTE_AUDIT_DEPLOYMENT.md` hujjatida. Senderdagi `FIM_REMOTE_AUDIT_URL` aynan `https://collector-host:8765/api/audit` ko'rinishida bo'lishi kerak. Sertifikat nomi hostga mos bo'lsin. Portni internetga ochmang; firewall, sertifikat yangilash, token rotatsiyasi, DB zaxirasi va retention siyosatini alohida boshqaring.
 
 Collector birinchi qabul qilingan batchni mavjud tarixning checkpointi sifatida qabul qiladi. Shu sababli dastlabki ulanishda senderning oldingi hodisalari yuborilishi mumkin. Bitta device nomi bilan bir nechta kompyuterni yubormang: `device` hostname va lokal HMAC bilan imzolangan incarnation UUID'dan tuziladi; to'liq restore'dan keyin yangi UUID yaratiladi. Collector senderning lokal DPAPI kalitini bilmaydi; u transport HMAC va qabul qilinganidan keyingi event HMAC zanjirini tekshiradi.
 
 
-Windows ACL o'rnatilganda FIM PowerShell/.NET yordamida DACL'ni bitta operatsiyada yangilaydi: meros va avvalgi explicit ruxsatlarni olib tashlaydi, faqat FIM foydalanuvchisi hamda SYSTEM'ga Full Control beradi. Shu sababli DB, kalit yoki collector bazasi uchun alohida katalog tanlang; umumiy hujjatlar katalogini collector DB joyi sifatida ishlatmang. Administrator huquqiga ega shaxs bu himoyani o'zgartirishi mumkin.
+Windows ACL o'rnatilganda INTEGRIX PowerShell/.NET yordamida DACL'ni bitta operatsiyada yangilaydi: meros va avvalgi explicit ruxsatlarni olib tashlaydi, faqat INTEGRIX foydalanuvchisi hamda SYSTEM'ga Full Control beradi. Shu sababli DB, kalit yoki collector bazasi uchun alohida katalog tanlang; umumiy hujjatlar katalogini collector DB joyi sifatida ishlatmang. Administrator huquqiga ega shaxs bu himoyani o'zgartirishi mumkin.
 
 Collector SQLite bazasida qabul qilingan har bir yozuv alohida collector HMAC zanjiriga ham imzolanadi. Bu kalit sender tokenidan mustaqil, DB yonidagi remote-audit.sqlite3.hmac.key faylida saqlanadi. Ushbu faylni DB bilan birga zaxiralang. Kalit yo'qolsa yoki o'zgarsa, collector fail-closed to'xtaydi; kalitni qayta yaratib eski yozuvlarni jim davom ettirmang. Collector DB va kalitni bir xil himoyalangan dedicated katalogda saqlang.
 
@@ -369,3 +369,6 @@ Masofaviy audit serverini sozlash uchun `docs/REMOTE_AUDIT_DEPLOYMENT.md` yo'riq
 
 ### Asosiy jildning yo'qolishi
 INTEGRIX tanlangan asosiy jild holatini har 5 soniyada tekshiradi. Jild o'chirilsa, ko'chirilsa yoki yo'li reparse-point bilan almashtirilsa, SECURITY_ERROR qayd etilib, kuzatuv xavfsizlik sababli to'xtaydi. Manzilni tekshirib, kerak bo'lsa qayta ulab, monitoringni qayta ishga tushiring. Bu barcha disk/volume nosozliklarini aniqlash kafolati emas.
+
+
+Eski `FIM_REMOTE_AUDIT_*` va `FIM_REMOTE_COLLECTOR_*` environment nomlari mavjud o'rnatishlar bilan moslik uchun qabul qilinadi. Yangi sozlashlarda yuqoridagi `INTEGRIX_*` nomlaridan foydalaning.
