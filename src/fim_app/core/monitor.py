@@ -127,7 +127,6 @@ class FileMonitor:
             raise PermissionError("Etalon istisno qoidalariga mos emas. Yangi istisnolar bilan qayta etalon yarating.")
         if self.database and not self.database.verify_event_integrity():
             raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi. Xavfsizlik sababli kuzatuv işga tuşirilmadi.")
-        self._root_identity = self._directory_identity()
         with self._lock:
             if self._observer and self._observer.is_alive() and not self._closed:
                 return
@@ -144,6 +143,7 @@ class FileMonitor:
                 raise RuntimeError("Oldingi fayl kuzatuvchisi hali to'xtamagan; yangi kuzatuv xavfsiz emas.")
             if self._executor_shutdown and not self._jobs_drained.is_set():
                 raise RuntimeError("Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas.")
+            self._root_identity = self._directory_identity()
             self._observer = None
             self._reconcile_thread = None
             self._periodic_reconcile_thread = None
