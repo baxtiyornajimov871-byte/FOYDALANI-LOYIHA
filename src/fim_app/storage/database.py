@@ -1358,26 +1358,37 @@ class Database:
                         result = restored_connection.execute("PRAGMA integrity_check").fetchone()
                         if not result or str(result[0]).lower() != "ok":
                             raise sqlite3.DatabaseError("Tiklangan baza yakuniy SQLite tekshiruvidan o'tmadi.")
-                except Exception:
-                    # To'rtta faylni birgalikda almashtirish OS darajasida atomik emas;
-                    # xatoda mavjud fayllarni oldingi nusxasiga qaytaramiz.
+                except Exception as restore_error:
+                    # To'rtta faylni birgalikda almashtirish OS darajasida atomik emas.
+                    # Har bir rollback amali alohida himoyalanadi: bitta faylni qaytarish
+                    # xatosi qolgan eski nusxalarni tiklashga urinishni to'xtatmasin.
+                    rollback_errors: list[str] = []
                     for old_path in reversed(old_paths):
                         snapshot = old_snapshots[old_path]
-                        if snapshot is None:
-                            old_path.unlink(missing_ok=True)
-                        elif snapshot.exists():
-                            rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
-                            shutil.copy2(snapshot, rollback_temp)
-                            os.replace(rollback_temp, old_path)
-                    self._storage_acl_ready = False
-                    self._secure_storage_acl()
-                    self._storage_acl_ready = True
-                    if key_target.exists():
-                        _restrict_acl(key_target)
-                    if guard_target.exists():
-                        _restrict_acl(guard_target)
-                    if exclusions_target.exists():
-                        _restrict_acl(exclusions_target)
+                        try:
+                            if snapshot is None:
+                                old_path.unlink(missing_ok=True)
+                            elif snapshot.exists():
+                                rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
+                                shutil.copy2(snapshot, rollback_temp)
+                                os.replace(rollback_temp, old_path)
+                        except Exception as rollback_error:
+                            rollback_errors.append(f"{old_path}: {rollback_error}")
+                    try:
+                        self._storage_acl_ready = False
+                        self._secure_storage_acl()
+                        self._storage_acl_ready = True
+                        for protected_path in (key_target, guard_target, exclusions_target):
+                            if protected_path.exists():
+                                _restrict_acl(protected_path)
+                    except Exception as acl_error:
+                        rollback_errors.append(f"Windows ACL: {acl_error}")
+                    if rollback_errors:
+                        details = "; ".join(rollback_errors)
+                        raise RuntimeError(
+                            "Tiklash jarayonida xato yuz berdi va oldingi holatni to'liq qaytarish "
+                            f"ham muvaffaqiyatsiz bo'ldi. Qo'lda tekshirish zarur: {details}"
+                        ) from restore_error
                     raise
 
         result_payload = dict(payload)
