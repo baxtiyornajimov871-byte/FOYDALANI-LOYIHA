@@ -298,3 +298,33 @@ def test_existing_decryption_key_sidecar_is_not_deleted(tmp_path):
         _materialize_backup_zip(encrypted, destination)
     assert sidecar.read_bytes() == b"pre-existing user data"
     assert not destination.exists()
+
+
+def test_decryption_restricts_dpapi_key_file_before_writing(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", b"secret")
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+
+    destination = tmp_path / "opened.zip"
+    key_file = tmp_path / "opened.zip.key.dpapi"
+    original_restrict = database_module._restrict_acl
+    observations = []
+
+    def observe_acl(path):
+        path = Path(path)
+        if path == key_file:
+            observations.append((path.exists(), path.stat().st_size if path.exists() else None))
+        return original_restrict(path)
+
+    monkeypatch.setattr(database_module, "_restrict_acl", observe_acl)
+    opened = _materialize_backup_zip(encrypted, destination)
+
+    assert opened == destination
+    assert observations == [(True, 0)]
+    assert not key_file.exists()
