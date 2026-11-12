@@ -290,7 +290,13 @@ class FileMonitor:
                 startup = self._reconcile_thread
             if startup and startup.is_alive() and startup is not threading.current_thread():
                 continue
-            self._reconcile_startup_state()
+            try:
+                self._reconcile_startup_state()
+            except Exception as exc:
+                self._record(
+                    "ERROR", str(self.directory), None,
+                    details=f"Davriy yaxlitlik solishtiruvida kutilmagan xato: {exc}",
+                )
 
     def _reconcile_once(self) -> None:
         if not self.database or not self._trusted(str(self.directory)):
