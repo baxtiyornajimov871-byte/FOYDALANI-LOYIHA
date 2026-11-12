@@ -1,4 +1,4 @@
-"""Ko'p sonli fayl o'zgarishlari asosida to'lov dasturi alomatlarini aniqlash."""
+"""Köp sonli fayl o'zgarishlari asosida tölov dasturi alomatlarini aniqlash."""
 from __future__ import annotations
 
 from collections import deque
