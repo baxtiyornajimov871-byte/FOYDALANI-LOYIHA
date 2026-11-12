@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import time
+from ctypes import wintypes
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -109,6 +110,33 @@ def _worker_logger() -> logging.Logger:
 
 
 def _pid_is_running(pid: int) -> bool:
+    """Windows'da PID holatini SYNCHRONIZE tutqichi bilan tekshiradi.
+
+    Access denied bo'lsa ham jarayon faol deb hisoblanadi: noto'g'ri ravishda
+    worker to'xtagan deb xulosa qilib, DB tiklashga ruxsat bermaslik kerak.
+    """
+    if os.name == "nt":
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.WaitForSingleObject.restype = wintypes.DWORD
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        handle = kernel32.OpenProcess(0x00100000, False, int(pid))  # SYNCHRONIZE
+        if not handle:
+            # ERROR_ACCESS_DENIED: PID mavjud bo'lishi mumkin, shuning uchun fail closed.
+            return ctypes.get_last_error() == 5
+        try:
+            wait_result = kernel32.WaitForSingleObject(handle, 0)
+            if wait_result == 0x00000000:  # WAIT_OBJECT_0: jarayon tugagan
+                return False
+            if wait_result == 0x00000102:  # WAIT_TIMEOUT: jarayon hali ishlayapti
+                return True
+            return True  # WAIT_FAILED yoki noma'lum holat — xavfsiz tomonga og'ish
+        finally:
+            kernel32.CloseHandle(handle)
+
     try:
         os.kill(pid, 0)
         return True
