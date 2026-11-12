@@ -79,6 +79,8 @@ class FileMonitor:
         self._process_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
         self._periodic_reconcile_thread: threading.Thread | None = None
+        self._root_health_thread: threading.Thread | None = None
+        self._root_failure_reported = False
         self._remote_audit_thread: threading.Thread | None = None
         self._remote_audit_cancel = threading.Event()
         self._remote_audit_forwarder: RemoteAuditForwarder | None = None
@@ -130,6 +132,7 @@ class FileMonitor:
             lifecycle_threads = (
                 self._reconcile_thread,
                 self._periodic_reconcile_thread,
+                self._root_health_thread,
                 self._remote_audit_thread,
                 self._recovery_thread,
             )
@@ -142,6 +145,8 @@ class FileMonitor:
             self._observer = None
             self._reconcile_thread = None
             self._periodic_reconcile_thread = None
+            self._root_health_thread = None
+            self._root_failure_reported = False
             self._remote_audit_thread = None
             self._recovery_thread = None
             self._closed = False
@@ -173,6 +178,12 @@ class FileMonitor:
             daemon=True,
         )
         self._periodic_reconcile_thread.start()
+        self._root_health_thread = threading.Thread(
+            target=self._watch_root_health,
+            name="fim-root-health",
+            daemon=True,
+        )
+        self._root_health_thread.start()
         self._remote_audit_cancel.clear()
         try:
             self._remote_audit_forwarder = RemoteAuditForwarder.from_environment(self.database) if self.database else None
@@ -186,6 +197,35 @@ class FileMonitor:
                 daemon=True,
             )
             self._remote_audit_thread.start()
+
+    def _watch_root_health(self) -> None:
+        """Detect a removed/replaced watch root and stop instead of silently following it."""
+        while not self._reconcile_cancel.wait(5.0):
+            with self._lock:
+                if self._closed:
+                    return
+            try:
+                available = self.directory.is_dir() and not has_reparse_component(self.directory)
+            except OSError:
+                available = False
+            if available:
+                continue
+            with self._lock:
+                if self._closed or self._root_failure_reported:
+                    return
+                self._root_failure_reported = True
+            self._record(
+                "SECURITY_ERROR",
+                str(self.directory),
+                None,
+                details=(
+                    "Kuzatilayotgan asosiy jild yo'qoldi yoki reparse/mount yo'li bilan almashtirildi. "
+                    "Noto'g'ri yangi manzilni kuzatmaslik uchun monitor xavfsiz to'xtatildi; "
+                    "jildni tekshirib, kuzatuvni qayta ishga tushiring."
+                ),
+            )
+            self.stop(wait_timeout=10.0)
+            return
 
     def _remote_audit_loop(self) -> None:
         """Remote auditni fon oqimida yuboradi; tarmoq xatosi fayl kuzatuvini to'xtatmaydi."""
@@ -219,12 +259,16 @@ class FileMonitor:
             observer = self._observer
             reconcile_thread = self._reconcile_thread
             periodic_thread = self._periodic_reconcile_thread
+            root_health_thread = self._root_health_thread
             remote_audit_thread = self._remote_audit_thread
             recovery_thread = self._recovery_thread
         for timer in timers:
             timer.cancel()
 
-        threads = (observer, reconcile_thread, periodic_thread, remote_audit_thread, recovery_thread)
+        threads = (
+            observer, reconcile_thread, periodic_thread, root_health_thread,
+            remote_audit_thread, recovery_thread,
+        )
         if observer:
             observer.stop()
         for thread in threads:
@@ -262,6 +306,10 @@ class FileMonitor:
                 periodic_thread is None or not periodic_thread.is_alive()
             ):
                 self._periodic_reconcile_thread = None
+            if root_health_thread is self._root_health_thread and (
+                root_health_thread is None or not root_health_thread.is_alive()
+            ):
+                self._root_health_thread = None
             if remote_audit_thread is self._remote_audit_thread and (
                 remote_audit_thread is None or not remote_audit_thread.is_alive()
             ):
