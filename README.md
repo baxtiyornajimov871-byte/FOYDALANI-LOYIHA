@@ -119,3 +119,5 @@ Desktop dashboard qoramtir professional ranglar, aniq vizual ierarxiya va moslas
 - Worker PID, stop-signal, log va boshqaruv lock fayllari symlink/reparse-point sifatida ishlatilmaydi; boshqaruv fayllariga Windows ACL qo'llanadi.
 - CSV hisobot avval noyob vaqtinchalik faylga to'liq yozilib, `fsync` qilinadi va faqat shundan keyin atomik almashtiriladi.
 - Task Scheduler buyruqlari katalog yo'lini qayta tekshiradi va tashqi jarayon uchun 30 soniyalik timeout bilan bajariladi.
+
+- Root ichiga tashqaridan ko'chirilgan kataloglar ham e'tibordan chetda qolmaydi: subtree skan qilinadi va yangi fayllar baseline bilan solishtirish uchun monitoring navbatiga yuboriladi.
