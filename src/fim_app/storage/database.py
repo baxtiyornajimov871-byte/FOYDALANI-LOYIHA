@@ -869,6 +869,9 @@ class Database:
 
         wal_path = Path(str(database_target) + "-wal")
         shm_path = Path(str(database_target) + "-shm")
+        for sidecar in (wal_path, shm_path):
+            if has_reparse_component(sidecar):
+                raise PermissionError(f"SQLite yordamchi fayli ramziy havola yoki maxsus yo'naltirilgan manzil: {sidecar}")
         with self._lock:
             # WAL dagi tasdiqlangan yozuvlarni DB fayliga birlashtirishga harakat qilamiz.
             connection = self._connect()
