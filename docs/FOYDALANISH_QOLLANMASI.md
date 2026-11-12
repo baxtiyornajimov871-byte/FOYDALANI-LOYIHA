@@ -129,16 +129,16 @@ Zaxiralar Windows foydalanuvçi profilidagi **%LOCALAPPDATA%\\FIM\\backups** jil
 
 ### Ma'lumotlar bazasining himoyalangan nusxasi
 
-Boshqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **Ctrl + Shift + B** orqali alohida `.fimbackup` arxivini yaratishingiz mumkin. Arxiv tarkibiga quyidagilar kiradi:
+Boşqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **Ctrl + Shift + B** orqali alohida `.fimbackup` arxivini yaratişingiz mumkin. Arxiv tarkibiga quyidagilar kiradi:
 
-- SQLite ma'lumotlar bazasining izchil nusxasi;
+- SQLite ma'lumotlar bazasining izçil nusxasi;
 - Windows DPAPI bilan himoyalangan HMAC kaliti;
 - nazorat jurnalining alohida himoya belgisi;
-- har bir fayl xeshi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
+- har bir fayl xeşi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
 
-Dastur arxivni saqlashdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeshi va arxiv imzosini tekshiradi. Uni kompyuterdan alohida, ishonchli tashqi diskda saqlash tavsiya etiladi.
+Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Uni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi.
 
-**Muhim:** DPAPI kaliti aynan shu Windows foydalanuvchisiga bog'langan. Arxivni boshqa Windows foydalanuvchisida yoki boshqa kompyuterda ochish kafolatlanmaydi. Hozircha arxivni dastur ichidan avtomatik tiklash tugmasi yo'q. Tiklashdan oldin FIM dasturini yoping, arxivdagi fayllarni manifestda ko'rsatilgan asl manzillarga qaytaring va joriy ma'lumotlar papkasining alohida nusxasini saqlab qo'ying.
+**Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. Hozirça arxivni dastur içidan avtomatik tiklaş tugmasi yöq. Tiklaşdan oldin FIM dasturini yoping, arxivdagi fayllarni manifestda körsatilgan asl manzillarga qaytaring va joriy ma'lumotlar papkasining alohida nusxasini saqlab qöying.
 
 ## 7. Fon kuzatuvi va avtomatik boşlaş
 
@@ -173,7 +173,7 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Ctrl + C | Tanlangan hodisaning fayl manzilidan nusxa oliş |
 | Ctrl + Shift + C | Tanlangan hodisaning SHA-256 xeşidan nusxa oliş |
 | Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
-| Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlash |
+| Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlaş |
 | Esc | Izlaş va xavf filtrini tozalaş |
 | Qator ustiga ikki marta bosiş | Hodisa tafsilotlarini oçiş |
 | Qator ustida siçqonçaning öng tugmasi | Manzil yoki xeş nusxalaş, tafsilotlarni oçiş yoki tiklaş amallarini körsatiş |
@@ -224,7 +224,7 @@ Etalon yoki nazorat jurnali yaxlitligi buzilgan bölişi mumkin. Faylni tiklaşg
 
 ## 11. Hodisa muallifini aniqlaş çegarasi
 
-Nazorat jurnalida kuzatuvni bajargan Windows foydalanuvçisi, kompyuter nomi va jarayon raqami (PID) ham qayd etiladi. Bu ma'lumot hodisani qaysi dastur jarayoni kuzatganini ko'rsatadi.
+Nazorat jurnalida kuzatuvni bajargan Windows foydalanuvçisi, kompyuter nomi va jarayon raqami (PID) ham qayd etiladi. Bu ma'lumot hodisani qaysi dastur jarayoni kuzatganini körsatadi.
 
 Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa qayd etilgan jarayon raqamini saqlaşi mumkin, ammo oddiy fayl tizimi hodisasi faylni aynan qaysi dastur yoki foydalanuvçi özgartirganini işonçli körsatmaydi. Buning uçun Windows xavfsizlik auditi, tegişli audit siyosati va jildga kiriş nazorat yozuvlarini alohida sozlaş talab qilinadi.
 
