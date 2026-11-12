@@ -217,26 +217,37 @@ class RemoteAuditForwarder:
             if head_hmac != last_hmac:
                 raise PermissionError("Remote audit cursor oxirgi hodisa HMAC qiymatiga mos emas")
             return {"sent": 0, "last_event_id": last_id, "status": "up-to-date"}
-        events = self.database.iter_events_after(last_id, limit=self.batch_size)
-        if not events:
-            raise PermissionError("Remote audit cursor bilan oxirgi hodisa orasida uzilish aniqlandi")
-        exported = [{
-            key: event.get(key) for key in (
-                "id", "event_type", "path", "old_sha256", "new_sha256",
-                "details", "created_at", "previous_hmac", "event_hmac",
-            )
-        } for event in events]
         device_id = self._device_id()
-        document = {
-            "schema": "fim.remote-audit.v1",
-            "device": device_id,
-            "first_event_id": int(exported[0]["id"]),
-            "last_event_id": int(exported[-1]["id"]),
-            "events": exported,
-        }
-        body = json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        if len(body) > 1024 * 1024:
-            raise ValueError("Masofaviy audit partiyasi 1 MiB chegarasidan oshdi")
+        # Large paths/details can make a normal 50-event batch exceed the
+        # collector's hard 1 MiB limit. Shrink the batch rather than retrying
+        # the same permanently oversized payload forever.
+        limit = self.batch_size
+        while True:
+            events = self.database.iter_events_after(last_id, limit=limit)
+            if not events:
+                raise PermissionError("Remote audit cursor bilan oxirgi hodisa orasida uzilish aniqlandi")
+            exported = [{
+                key: event.get(key) for key in (
+                    "id", "event_type", "path", "old_sha256", "new_sha256",
+                    "details", "created_at", "previous_hmac", "event_hmac",
+                )
+            } for event in events]
+            document = {
+                "schema": "fim.remote-audit.v1",
+                "device": device_id,
+                "first_event_id": int(exported[0]["id"]),
+                "last_event_id": int(exported[-1]["id"]),
+                "events": exported,
+            }
+            body = json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            if len(body) <= 1024 * 1024:
+                break
+            if limit == 1:
+                raise ValueError(
+                    f"Masofaviy audit hodisasi {exported[0]['id']} collector 1 MiB limitidan katta; "
+                    "hodisa tafsilotlarini yo'qotmasdan uzatib bo'lmaydi."
+                )
+            limit = max(1, limit // 2)
         signature = hmac.new(self.token, body, hashlib.sha256).hexdigest()
         request = urllib.request.Request(
             self.endpoint,
@@ -263,7 +274,20 @@ class RemoteAuditForwarder:
         if len(raw_reply) > 65536:
             raise OSError("Masofaviy audit serveri javobi ruxsat etilgan hajmdan katta")
         try:
-            reply = json.loads(raw_reply.decode("utf-8"))
+            def reject_duplicate_keys(pairs):
+                result = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError("duplicate JSON response key")
+                    result[key] = value
+                return result
+
+            reply = json.loads(
+                raw_reply.decode("utf-8"),
+                object_pairs_hook=reject_duplicate_keys,
+            )
+            if not isinstance(reply, dict) or set(reply) != {"accepted_through"}:
+                raise ValueError("response schema mismatch")
             raw_accepted = reply["accepted_through"]
             if type(raw_accepted) is not int:
                 raise TypeError("accepted_through integer bo'lishi kerak")
