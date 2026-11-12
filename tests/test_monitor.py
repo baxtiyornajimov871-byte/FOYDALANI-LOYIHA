@@ -294,6 +294,7 @@ def test_monitor_rejects_file_inside_symlinked_parent_without_hashing(tmp_path: 
     except (OSError, NotImplementedError):
         pytest.skip("Directory symlinks are not available on this platform")
     target = linked_directory / "secret.txt"
+    missing_target = linked_directory / "not-created-yet.txt"
     recorded = []
     monitor = FileMonitor(watched, callback=recorded.append)
 
@@ -302,6 +303,7 @@ def test_monitor_rejects_file_inside_symlinked_parent_without_hashing(tmp_path: 
 
     monkeypatch.setattr("fim_app.core.monitor.calculate_sha256", forbidden_hash)
     assert monitor._path_has_reparse_component(target)
+    assert monitor._path_has_reparse_component(missing_target)
     monitor._process("CREATED", str(target))
     assert any(item["event_type"] == "SECURITY_ERROR" for item in recorded)
     monitor.stop()
