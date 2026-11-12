@@ -205,3 +205,20 @@ def test_transitional_baseline_signature_remains_verifiable(tmp_path: Path) -> N
         key, integrity._canonical_payload(old_payload), hashlib.sha256
     ).hexdigest()
     assert integrity.verify_value(records, signature)
+
+
+
+def test_deleting_both_database_anchor_rows_is_detected_by_guard_file(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    assert database._event_guard_path.is_file()
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("DELETE FROM security_metadata WHERE key IN ('event_anchor','event_anchor_initialized')")
+    database.initialize()
+    assert not database.verify_event_integrity()
+    with sqlite3.connect(database_path) as connection:
+        assert connection.execute(
+            "SELECT COUNT(*) FROM security_metadata WHERE key='event_anchor'"
+        ).fetchone()[0] == 0
