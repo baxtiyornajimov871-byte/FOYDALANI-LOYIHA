@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import sqlite3
+import stat
 import ssl
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -61,6 +62,9 @@ class RemoteAuditCollector:
         if has_reparse_component(self.key_path):
             raise PermissionError("Collector integrity key cannot be a symlink or reparse point")
         try:
+            key_stat = self.key_path.stat()
+            if not stat.S_ISREG(key_stat.st_mode) or key_stat.st_size != 32:
+                raise PermissionError("Collector integrity key must be a regular 32-byte file")
             key = self.key_path.read_bytes()
         except FileNotFoundError:
             key = secrets.token_bytes(32)
@@ -146,6 +150,9 @@ class RemoteAuditCollector:
         if any(has_reparse_component(path) for path in protected):
             raise PermissionError("Collector SQLite file or sidecar cannot be a symlink/reparse point")
         try:
+            key_stat = self.key_path.stat()
+            if not stat.S_ISREG(key_stat.st_mode) or key_stat.st_size != 32:
+                raise PermissionError("Collector integrity key file is invalid")
             stored_key = self.key_path.read_bytes()
         except OSError as exc:
             raise PermissionError("Collector integrity key is unavailable") from exc
