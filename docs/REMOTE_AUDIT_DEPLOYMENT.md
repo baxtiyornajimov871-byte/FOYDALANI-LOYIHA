@@ -16,7 +16,7 @@ Tokenni xavfsiz tasodifiy yarating; uni Git repozitoriyga, skriptga yoki buyruq 
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Bir xil token collector va agentda maxfiy environment variable sifatida sozlanadi. TLS sertifikat va private key fayllarini serverdagi xizmat hisobidan boshqa foydalanuvchilar o'qiy olmaydigan ACL bilan saqlang. Collector DB uchun alohida, faqat shu collector fayllari joylashadigan katalog tanlang: INTEGRIX bu katalogni Windows'da joriy xizmat foydalanuvchisi/SYSTEM bilan cheklaydi, POSIX'da 0700 qiladi. Katalogda begona fayl bo'lsa, ruxsatlarni o'zgartirishdan oldin fail-closed rad etadi; root yoki mount root ishlatmang.
+Bir xil token collector va agentda maxfiy environment variable sifatida sozlanadi. TLS sertifikat va private key fayllarini serverdagi xizmat hisobidan boshqa foydalanuvchilar o'qiy olmaydigan ACL bilan saqlang. Collector TLS private key faylini ham ishga tushishda Windows ACL yoki POSIX 0600 bilan avtomatik cheklaydi; sertifikat va kalit symlink/reparse-point bo'lsa qabul qilmaydi. Collector DB uchun alohida, faqat shu collector fayllari joylashadigan katalog tanlang: INTEGRIX bu katalogni Windows'da joriy xizmat foydalanuvchisi/SYSTEM bilan cheklaydi, POSIX'da 0700 qiladi. Katalogda begona fayl bo'lsa, ruxsatlarni o'zgartirishdan oldin fail-closed rad etadi; root yoki mount root ishlatmang.
 
 ## 2. Collector muhit o'zgaruvchilari
 
