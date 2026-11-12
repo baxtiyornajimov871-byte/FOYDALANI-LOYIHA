@@ -1,4 +1,4 @@
-"""Watchdog asosida fayl tizimi hodisalarini xavfsiz qayd etish."""
+"""Watchdog asosida fayl tizimi hodisalarini xavfsiz qayd etiş."""
 from __future__ import annotations
 
 import threading
@@ -43,7 +43,7 @@ class _Handler(FileSystemEventHandler):
 
 
 class FileMonitor:
-    """Fayl hodisalarini qayd etadi; etalon xeshlarni avtomatik o'zgartirmaydi."""
+    """Fayl hodisalarini qayd etadi; etalon xeşlarni avtomatik özgartirmaydi."""
     def __init__(self, directory: str | Path, database: Database | None = None,
                  callback: EventCallback | None = None, debounce_seconds: float = 0.5) -> None:
         self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
@@ -77,12 +77,12 @@ class FileMonitor:
             raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {self.directory}")
         if has_reparse_component(self.directory):
             raise PermissionError(
-                f"Kuzatiladigan root yoki uning ota yo'li symlink/reparse-point: {self.directory}"
+                f"Kuzatiladigan root yoki uning ota yöli symlink/reparse-point: {self.directory}"
             )
         if self.database and not self.database.verify_baseline_integrity():
-            raise PermissionError("Etalonning HMAC imzosi tekshiruvdan o'tmadi. Kuzatuv ishga tushirilmadi.")
+            raise PermissionError("Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv işga tuşirilmadi.")
         if self.database and not self.database.verify_baseline_root(self.directory):
-            raise PermissionError("Etalon boshqa jildga tegishli yoki jild bilan bog'lanmagan. Shu jild uchun qayta etalon yarating.")
+            raise PermissionError("Etalon boşqa jildga tegişli yoki jild bilan boğlanmagan. Şu jild uçun qayta etalon yarating.")
         with self._lock:
             if self._observer and self._observer.is_alive():
                 return
@@ -138,7 +138,7 @@ class FileMonitor:
             executor.shutdown(wait=False, cancel_futures=True)
 
     def _path_is_within_root(self, path: str | Path) -> bool:
-        """Symlinklarni yechmasdan, hodisa yo'li kuzatiladigan root ichida ekanini tekshiradi."""
+        """Symlinklarni yeçmasdan, hodisa yöli kuzatiladigan root içida ekanini tekşiradi."""
         candidate = os.path.abspath(os.fspath(path))
         root = os.path.abspath(str(self.directory))
         try:
@@ -148,7 +148,7 @@ class FileMonitor:
 
 
     def _path_has_reparse_component(self, path: str | Path) -> bool:
-        """Butun yo'l, jumladan root va uning ota kataloglari reparse emasligini tekshiradi."""
+        """Butun yöl, jumladan root va uning ota kataloglari reparse emasligini tekşiradi."""
         candidate = Path(os.path.abspath(os.fspath(path)))
         if not self._path_is_within_root(candidate):
             return True
@@ -167,7 +167,7 @@ class FileMonitor:
             if len(self._timers) >= self._max_pending_events:
                 if not self._overflow_reported:
                     self._overflow_reported = True
-                    self._record("ERROR", str(self.directory), None, details=f"Kuzatuv navbati {self._max_pending_events} ta hodisa chegarasiga yetdi; navbat bo'shagach avtomatik qayta solishtirish boshlanadi")
+                    self._record("ERROR", str(self.directory), None, details=f"Kuzatuv navbati {self._max_pending_events} ta hodisa çegarasiga yetdi; navbat böşagaç avtomatik qayta soliştiriş boşlanadi")
                     self._schedule_overflow_recovery()
                 return
             timer = threading.Timer(
@@ -180,7 +180,7 @@ class FileMonitor:
             timer.start()
 
     def _dispatch_process(self, event_type: str, path: str) -> None:
-        """Hodisalarni cheklangan worker hovuziga uzatadi; thread bo'roniga yo'l qo'ymaydi."""
+        """Hodisalarni çeklangan worker hovuziga uzatadi; thread böroniga yöl qöymaydi."""
         with self._lock:
             self._timers.pop(path, None)
             if self._closed:
@@ -192,7 +192,7 @@ class FileMonitor:
                 self._overflow_reported = True
             self._record(
                 "ERROR", path, None,
-                details="Xeshlash ishchi jarayon navbati to'ldi; navbat bo'shagach to'liq qayta solishtirish bajariladi",
+                details="Xeşlaş işçi jarayon navbati töldi; navbat böşagaç töliq qayta soliştiriş bajariladi",
             )
             self._schedule_overflow_recovery()
             return
@@ -229,7 +229,7 @@ class FileMonitor:
             current, errors = scan_directory_detailed(self.directory)
             if errors:
                 self._record("ERROR", str(self.directory), None,
-                             details=f"Boshlang'ich taqqoslash to'liq bajarilmadi: {len(errors)} ta skan xatosi")
+                             details=f"Boşlanğiç taqqoslaş töliq bajarilmadi: {len(errors)} ta skan xatosi")
                 return
             expected = {row["path"]: row["sha256"] for row in baseline_rows}
             for old_path in sorted(expected.keys() - current.keys()):
@@ -246,13 +246,13 @@ class FileMonitor:
                     self._queue("MODIFIED", path)
         except (OSError, PermissionError, ValueError) as exc:
             self._record("ERROR", str(self.directory), None,
-                         details=f"Boshlang'ich holatni taqqoslashda xato: {exc}")
+                         details=f"Boşlanğiç holatni taqqoslaşda xato: {exc}")
         finally:
             # Overflow holatini recovery worker boshqaradi; bu yerda erta tozalamaymiz.
             pass
 
     def _schedule_overflow_recovery(self) -> None:
-        """Navbat bo'shagach baseline bilan qayta solishtirib, tushib qolgan hodisalarni topadi."""
+        """Navbat böşagaç baseline bilan qayta soliştirib, tuşib qolgan hodisalarni topadi."""
         with self._recovery_lock:
             if self._recovery_thread and self._recovery_thread.is_alive():
                 return
@@ -282,7 +282,7 @@ class FileMonitor:
             with self._lock:
                 self._overflow_reported = False
             self._record("INFO", str(self.directory), None,
-                         details="Navbatdagi yuk kamaydi; o'tkazib yuborilgan bo'lishi mumkin bo'lgan hodisalarni aniqlash uchun qayta taqqoslash boshlandi")
+                         details="Navbatdagi yuk kamaydi; ötkazib yuborilgan bölişi mumkin bölgan hodisalarni aniqlaş uçun qayta taqqoslaş boşlandi")
             self._reconcile_startup_state()
             with self._lock:
                 if self._closed:
@@ -292,7 +292,7 @@ class FileMonitor:
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
 
     def _halt_for_integrity_error(self, path: str) -> None:
-        """Baseline buzilsa kuzatuvni to'xtatadi; buzilgan etalondan foydalanmaydi."""
+        """Baseline buzilsa kuzatuvni töxtatadi; buzilgan etalondan foydalanmaydi."""
         with self._lock:
             if self._closed:
                 return
@@ -304,7 +304,7 @@ class FileMonitor:
         if observer:
             observer.stop()
         self._record("SECURITY_ERROR", path, None,
-                     details="Etalonning HMAC imzosi tekshiruvdan o'tmadi. Kuzatuv to'xtatildi.")
+                     details="Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv töxtatildi.")
 
     def _trusted(self, path: str) -> bool:
         if self.database and not self.database.verify_baseline_integrity():
@@ -329,7 +329,7 @@ class FileMonitor:
         try:
             if self._path_has_reparse_component(target):
                 self._record("SECURITY_ERROR", path, None,
-                             details="Ramziy havola yoki Windows maxsus yo'naltirilgan manzili aniqlandi; fayl mazmuni o'qilmadi")
+                             details="Ramziy havola yoki Windows maxsus yönaltirilgan manzili aniqlandi; fayl mazmuni öqilmadi")
                 return
             previous = None
             stable_checks = 0
@@ -349,25 +349,25 @@ class FileMonitor:
                     attempt = self._retry_counts.get(path, 0) + 1
                     self._retry_counts[path] = attempt
                 if attempt <= 3:
-                    self._record("RETRY", path, None, details=f"Fayl o'zgarmas holatga kelmadi; {attempt}-marta qayta urinish rejalashtirildi")
+                    self._record("RETRY", path, None, details=f"Fayl özgarmas holatga kelmadi; {attempt}-marta qayta uriniş rejalaştirildi")
                     self._queue(event_type, path, delay=min(2 ** attempt, 8))
                 else:
                     with self._lock:
                         self._retry_counts.pop(path, None)
-                    self._record("ERROR", path, None, details="Fayl 4 marta urinishdan keyin ham 30 soniya ichida o'zgarmas holatga kelmadi")
+                    self._record("ERROR", path, None, details="Fayl 4 marta urinişdan keyin ham 30 soniya içida özgarmas holatga kelmadi")
                 return
             # Hashlashdan oldin va keyin ota kataloglarni qayta tekshirish
             # symlink/reparse almashtirish poygasi oynasini qisqartiradi.
             if self._path_has_reparse_component(target):
                 self._record("SECURITY_ERROR", path, None,
-                             details="Xeshlashdan oldin ramziy havola yoki maxsus yo'naltirilgan manzil paydo bo'ldi; mazmun o'qilmadi")
+                             details="Xeşlaşdan oldin ramziy havola yoki maxsus yönaltirilgan manzil paydo böldi; mazmun öqilmadi")
                 return
             before_hash = target.stat()
             digest = calculate_sha256(target)
             after_hash = target.stat()
             if self._path_has_reparse_component(target):
                 self._record("SECURITY_ERROR", path, None,
-                             details="Xeshlash davomida ramziy havola yoki maxsus yo'naltirilgan manzil aniqlandi; natija qabul qilinmadi")
+                             details="Xeşlaş davomida ramziy havola yoki maxsus yönaltirilgan manzil aniqlandi; natija qabul qilinmadi")
                 return
             if (before_hash.st_dev, before_hash.st_ino, before_hash.st_size, before_hash.st_mtime_ns) != (after_hash.st_dev, after_hash.st_ino, after_hash.st_size, after_hash.st_mtime_ns):
                 with self._lock:
@@ -378,7 +378,7 @@ class FileMonitor:
                 else:
                     with self._lock:
                         self._retry_counts.pop(path, None)
-                    self._record("ERROR", path, None, details="Fayl xeshlash vaqtida o'zgardi; qayta urinishlar yakunlandi")
+                    self._record("ERROR", path, None, details="Fayl xeşlaş vaqtida özgardi; qayta urinişlar yakunlandi")
                 return
             with self._lock:
                 self._retry_counts.pop(path, None)
@@ -393,7 +393,7 @@ class FileMonitor:
             if self.database and not self.database.verify_baseline_integrity():
                 self._halt_for_integrity_error(path)
             else:
-                self._record("ERROR", path, None, details=f"Faylga kirish ruxsati mavjud emas: {exc}")
+                self._record("ERROR", path, None, details=f"Faylga kiriş ruxsati mavjud emas: {exc}")
         except FileNotFoundError:
             self._deleted(path)
         except OSError as exc:
@@ -405,7 +405,7 @@ class FileMonitor:
                 self._retry_counts[path] = attempt
             if attempt <= 3 and Path(path).exists():
                 self._record("RETRY", path, None,
-                             details=f"Fayl xeshini hisoblashdagi vaqtinchalik xato; {attempt}-qayta urinish: {exc}")
+                             details=f"Fayl xeşini hisoblaşdagi vaqtinçalik xato; {attempt}-qayta uriniş: {exc}")
                 self._queue(event_type, path, delay=min(2 ** attempt, 8))
             else:
                 with self._lock:
@@ -454,7 +454,7 @@ class FileMonitor:
         for path in self._paths_under(normalized):
             self._deleted(path)
         self._record("DIRECTORY_DELETED", normalized, None,
-                     details="Ichki jild va undagi etalon fayllari o'chirilgan deb qayd etildi")
+                     details="Içki jild va undagi etalon fayllari öçirilgan deb qayd etildi")
 
     def _moved_directory(self, source: str, destination: str) -> None:
         src_path = os.path.abspath(os.fspath(source))
@@ -470,21 +470,21 @@ class FileMonitor:
             try:
                 if self._path_has_reparse_component(dst_root):
                     self._record("SECURITY_ERROR", str(dst_root), None,
-                                 details="Asosiy jild ichiga ko'chirilgan jild ramziy havola yoki maxsus yo'naltirilgan manzil; tekshirish rad etildi")
+                                 details="Asosiy jild içiga köçirilgan jild ramziy havola yoki maxsus yönaltirilgan manzil; tekşiriş rad etildi")
                     return
                 from fim_app.core.scanner import scan_directory_detailed
                 current, errors = scan_directory_detailed(dst_root)
                 if errors:
                     self._record("ERROR", str(dst_root), None,
-                                 details=f"Ko'chirilgan jildni to'liq tekshirib bo'lmadi: {len(errors)} ta xato")
+                                 details=f"Köçirilgan jildni töliq tekşirib bölmadi: {len(errors)} ta xato")
                     return
                 for path in current:
                     self._queue("CREATED", path)
                 self._record("DIRECTORY_MOVED", str(dst_root), None,
-                             details=f"Tashqi jild kuzatiladigan asosiy jild ichiga ko'chirildi: {src_path}")
+                             details=f"Taşqi jild kuzatiladigan asosiy jild içiga köçirildi: {src_path}")
             except (OSError, ValueError) as exc:
                 self._record("ERROR", str(dst_root), None,
-                             details=f"Ko'chirilgan jildni tekshirishda xato: {exc}")
+                             details=f"Köçirilgan jildni tekşirişda xato: {exc}")
             return
 
         if not source_inside or not self._trusted(src_path):
@@ -526,7 +526,7 @@ class FileMonitor:
             if self._path_is_within_root(dst) and destination.is_file():
                 if self._path_has_reparse_component(destination):
                     self._record("SECURITY_ERROR", dst, None,
-                                 details="Ko'chirilgan fayl ramziy havola yoki maxsus yo'naltirilgan manzil; mazmuni o'qilmadi")
+                                 details="Köçirilgan fayl ramziy havola yoki maxsus yönaltirilgan manzil; mazmuni öqilmadi")
                     return
                 previous_state = None
                 stable = False
@@ -542,30 +542,30 @@ class FileMonitor:
                 if not stable:
                     self._queue("CREATED", dst, delay=2)
                     self._record("MOVED_PENDING", src, None, old,
-                                 details=f"Ko'chirilgan fayl hali o'zgarmas holatga kelmagan: {dst}")
+                                 details=f"Köçirilgan fayl hali özgarmas holatga kelmagan: {dst}")
                     return
                 # Destination yo'li xeshlashdan oldin ham, keyin ham tekshiriladi:
                 # ko'chirish hodisasidan keyin symlink/junction bilan almashtirishni rad etamiz.
                 if self._path_has_reparse_component(destination):
                     self._record("SECURITY_ERROR", dst, None,
-                                 details="Xeshlashdan oldin ramziy havola yoki maxsus yo'naltirilgan manzil aniqlandi; ko'chirilgan fayl o'qilmadi")
+                                 details="Xeşlaşdan oldin ramziy havola yoki maxsus yönaltirilgan manzil aniqlandi; köçirilgan fayl öqilmadi")
                     return
                 before = destination.stat()
                 new_hash = calculate_sha256(destination)
                 after = destination.stat()
                 if self._path_has_reparse_component(destination):
                     self._record("SECURITY_ERROR", dst, None,
-                                 details="Xeshlash davomida ramziy havola yoki maxsus yo'naltirilgan manzil aniqlandi; natija qabul qilinmadi")
+                                 details="Xeşlaş davomida ramziy havola yoki maxsus yönaltirilgan manzil aniqlandi; natija qabul qilinmadi")
                     return
                 if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
                     self._queue("CREATED", dst, delay=2)
                     self._record("MOVED_PENDING", src, None, old,
-                                 details=f"Xeshlash vaqtida o'zgardi; qayta tekshiriladi: {dst}")
+                                 details=f"Xeşlaş vaqtida özgardi; qayta tekşiriladi: {dst}")
                     return
                 with self._lock:
                     self._last_seen_hashes[dst] = new_hash
         except OSError as exc:
-            self._record("ERROR", dst, None, old, details=f"Ko'chirilgan fayl xeshini hisoblashda xato: {exc}")
+            self._record("ERROR", dst, None, old, details=f"Köçirilgan fayl xeşini hisoblaşda xato: {exc}")
         self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}")
 
     def _record(self, event_type: str, path: str, new_hash: str | None,
@@ -595,7 +595,7 @@ class FileMonitor:
             try:
                 self.database.add_event(event_type, path, old_hash, new_hash, details)
             except Exception as exc:
-                payload["details"] = f"{details or ''} | Jurnalga yozish xatosi: {exc}".strip()
+                payload["details"] = f"{details or ''} | Jurnalga yoziş xatosi: {exc}".strip()
         if self.callback:
             try:
                 self.callback(payload)
