@@ -74,8 +74,10 @@ class ExclusionPolicy:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.path.parent) or has_reparse_component(self.path):
             raise PermissionError("Istisnolar saqlanadigan manzil ramziy havola bölişi mumkin emas.")
+        signed_payload = {"version": 1, "patterns": list(validated)}
+        signature = self.integrity.sign_payload(signed_payload)
         payload = json.dumps(
-            {"version": 1, "patterns": list(validated)},
+            {**signed_payload, "signature": signature},
             ensure_ascii=False, indent=2,
         ) + "\n"
         fd, temporary_name = tempfile.mkstemp(
