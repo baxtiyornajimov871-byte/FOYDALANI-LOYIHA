@@ -1,4 +1,4 @@
-"""Monitoring hodisalarini xavfsiz, atomik UTF-8 CSV hisobotga eksport qilish."""
+"""Monitoring hodisalarini xavfsiz, atomik UTF-8 CSV hisobotga eksport qiliş."""
 from __future__ import annotations
 
 import csv
@@ -10,7 +10,7 @@ from fim_app.core.risk import classify_event_risk
 
 
 def _safe_spreadsheet_cell(value):
-    """Excel/LibreOffice formula injection'ni oldini olish uchun xavfli matnni neytrallaydi."""
+    """Excel/LibreOffice formula injection'ni oldini oliş uçun xavfli matnni neytrallaydi."""
     if not isinstance(value, str):
         return value
     stripped = value.lstrip()
@@ -24,12 +24,12 @@ class ReportExporter:
         self.database = database
 
     def export_csv(self, destination: str | Path) -> None:
-        """Hisobotni vaqtinchalik faylga yozib, muvaffaqiyatli bo'lgach atomik almashtiradi."""
+        """Hisobotni vaqtinçalik faylga yozib, muvaffaqiyatli bölgaç atomik almaştiradi."""
         target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
         if target.exists() and target.is_dir():
             raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
         if target.is_symlink():
-            raise OSError(f"Hisobot manzili symlink bo'lishi mumkin emas: {target}")
+            raise OSError(f"Hisobot manzili symlink bölişi mumkin emas: {target}")
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
@@ -43,8 +43,8 @@ class ReportExporter:
                     ("Hodisa turi", "event_type"),
                     ("Xavf darajasi", "risk_level"),
                     ("Fayl manzili", "path"),
-                    ("Oldingi SHA-256 xeshi", "old_sha256"),
-                    ("Yangi SHA-256 xeshi", "new_sha256"),
+                    ("Oldingi SHA-256 xeşi", "old_sha256"),
+                    ("Yangi SHA-256 xeşi", "new_sha256"),
                     ("Izoh", "details"),
                 ]
                 writer = csv.DictWriter(
@@ -56,19 +56,19 @@ class ReportExporter:
                 writer.writeheader()
                 event_labels = {
                     "CREATED": "Yangi fayl yaratildi",
-                    "MODIFIED": "Fayl o'zgartirildi",
-                    "DELETED": "Fayl o'chirildi",
-                    "MOVED": "Fayl joyi o'zgartirildi",
-                    "DIRECTORY_DELETED": "Ichki jild o'chirildi",
-                    "DIRECTORY_MOVED": "Jild joyi o'zgartirildi",
+                    "MODIFIED": "Fayl özgartirildi",
+                    "DELETED": "Fayl öçirildi",
+                    "MOVED": "Fayl joyi özgartirildi",
+                    "DIRECTORY_DELETED": "Içki jild öçirildi",
+                    "DIRECTORY_MOVED": "Jild joyi özgartirildi",
                     "RESTORED": "Fayl qayta tiklandi",
                     "ERROR": "Dastur xatoligi",
-                    "RETRY": "Qayta urinish",
-                    "MOVED_PENDING": "Ko'chirish tekshirilmoqda",
+                    "RETRY": "Qayta uriniş",
+                    "MOVED_PENDING": "Köçiriş tekşirilmoqda",
                     "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
                     "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
                     "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
-                    "DATABASE_TAMPERED": "Ma'lumotlar bazasi o'zgartirilgan",
+                    "DATABASE_TAMPERED": "Ma'lumotlar bazasi özgartirilgan",
                     "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
                 }
                 for row in self.database.iter_events(batch_size=512):
