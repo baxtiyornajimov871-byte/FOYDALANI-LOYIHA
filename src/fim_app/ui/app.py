@@ -20,9 +20,7 @@ class FIMDashboard:
     TEXT = "#e5edf7"
     MUTED = "#8fa3bd"
     ACCENT = "#36c7a0"
-    BLUE = "#5b9cff"
     RED = "#ff657a"
-    AMBER = "#f4bd50"
 
     def __init__(self, database: Database) -> None:
         self.database = database
@@ -56,13 +54,6 @@ class FIMDashboard:
         style.map("Accent.TButton", background=[("active", "#55d9b5")])
         style.configure("TEntry", fieldbackground=self.PANEL_ALT, foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=9)
-        style.configure("TLabel", background=self.BG, foreground=self.TEXT)
-        style.configure("Muted.TLabel", foreground=self.MUTED)
-        style.configure("Card.TFrame", background=self.PANEL)
-        style.configure("CardTitle.TLabel", background=self.PANEL, foreground=self.MUTED,
-                        font=("Segoe UI", 9))
-        style.configure("CardValue.TLabel", background=self.PANEL, foreground=self.TEXT,
-                        font=("Segoe UI Semibold", 22))
 
     def _build_layout(self) -> None:
         header = tk.Frame(self.root, bg=self.BG)
@@ -102,8 +93,7 @@ class FIMDashboard:
         tk.Label(top, text="OXIRGI HODISALAR", bg=self.BG, fg=self.TEXT,
                  font=("Segoe UI Semibold", 11)).pack(side="left")
         ttk.Button(top, text="CSV hisobot", command=self._export).pack(side="right")
-        columns = ("time", "type", "path", "hash")
-        self.table = ttk.Treeview(section, columns=columns, show="headings")
+        self.table = ttk.Treeview(section, columns=("time", "type", "path", "hash"), show="headings")
         for col, title, width in [
             ("time", "VAQT", 165), ("type", "HODISA", 115),
             ("path", "FAYL MANZILI", 550), ("hash", "YANGI SHA-256", 260)
@@ -147,10 +137,13 @@ class FIMDashboard:
         def worker() -> None:
             try:
                 hashes, errors = scan_directory_detailed(folder)
+                records = []
                 for path, digest in hashes.items():
                     stat = Path(path).stat()
-                    self.database.set_baseline(path, digest, stat.st_size, stat.st_mtime_ns)
-                self.root.after(0, lambda: self._scan_done(len(hashes), len(errors)))
+                    records.append({"path": path, "sha256": digest,
+                                    "size": stat.st_size, "mtime_ns": stat.st_mtime_ns})
+                self.database.replace_baseline(records)
+                self.root.after(0, lambda: self._scan_done(len(records), len(errors)))
             except Exception as exc:
                 self.root.after(0, lambda error=str(exc): self._show_error(error))
         threading.Thread(target=worker, daemon=True).start()
