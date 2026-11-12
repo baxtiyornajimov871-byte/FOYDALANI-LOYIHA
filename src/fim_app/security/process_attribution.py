@@ -99,8 +99,8 @@ def parse_security_4663_events(
         if age < -2.0 or age > max_age_seconds:
             continue
 
-        object_name = data.get("ObjectName", "")
-        process_name = data.get("ProcessName", "")
+        object_name = data.get("ObjectName", "").replace("\r", " ").replace("\n", " ")[:2048]
+        process_name = data.get("ProcessName", "").replace("\r", " ").replace("\n", " ")[:1024]
         process_id = _parse_process_id(data.get("ProcessId", ""))
         access_mask = _parse_access_mask(data.get("AccessMask", ""))
         if not object_name or not process_name or process_id is None or access_mask is None:
@@ -181,11 +181,11 @@ class WindowsAuditProcessResolver:
             )
         except (OSError, subprocess.SubprocessError) as exc:
             with self._lock:
-                self._last_error = str(exc)
+                self._last_error = str(exc).replace("\r", " ").replace("\n", " ")[:500]
             return []
         if completed.returncode != 0:
             with self._lock:
-                self._last_error = (completed.stderr or "Security audit jurnali o'qilmadi").strip()[:500]
+                self._last_error = (completed.stderr or "Security audit jurnali o'qilmadi").replace("\r", " ").replace("\n", " ").strip()[:500]
             return []
         with self._lock:
             self._last_error = None
@@ -200,7 +200,7 @@ class WindowsAuditProcessResolver:
             return None
         normalized = self._normalize_path(path)
         now = time.monotonic()
-        cache_ttl = min(0.5, self.refresh_interval)
+        cache_ttl = min(0.25, self.refresh_interval)
         with self._lock:
             cached = self._cache.get(normalized)
             if cached and now - cached[0] <= cache_ttl:
