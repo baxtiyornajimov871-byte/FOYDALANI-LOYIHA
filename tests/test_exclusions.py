@@ -4,7 +4,6 @@ import pytest
 
 from fim_app.core.exclusions import ExclusionPolicy, is_path_excluded
 from fim_app.security.baseline import BaselineIntegrity
-from fim_app.security.baseline import BaselineIntegrity
 from fim_app.core.scanner import scan_directory_detailed
 
 
@@ -70,14 +69,3 @@ def test_exclusion_policy_rejects_tampered_settings(tmp_path: Path):
         policy.load()
 
 
-def test_exclusion_policy_detects_tampered_settings(tmp_path: Path):
-    policy_path = tmp_path / "exclusions.json"
-    integrity = BaselineIntegrity(tmp_path / "security.key")
-    policy = ExclusionPolicy(policy_path, integrity)
-    policy.save(["*.tmp"])
-    import json
-    data = json.loads(policy_path.read_text(encoding="utf-8"))
-    data["patterns"] = ["*"]
-    policy_path.write_text(json.dumps(data), encoding="utf-8")
-    with pytest.raises(PermissionError, match="HMAC"):
-        ExclusionPolicy(policy_path, integrity).load()
