@@ -72,6 +72,9 @@ class RemoteAuditForwarder:
         if has_reparse_component(path):
             raise PermissionError("Remote audit cursor symlink yoki reparse-point bo'lishi mumkin emas")
         raw = json.loads(path.read_text(encoding="utf-8"))
+        expected_keys = {"version", "database", "endpoint_sha256", "last_event_id", "last_event_hmac", "signature"}
+        if not isinstance(raw, dict) or set(raw) != expected_keys:
+            raise PermissionError("Remote audit cursor tarkibi kutilgan formatga mos emas")
         payload = {key: raw[key] for key in (
             "version", "database", "endpoint_sha256", "last_event_id", "last_event_hmac"
         )}
@@ -99,6 +102,8 @@ class RemoteAuditForwarder:
         payload = self._cursor_payload(event_id, event_hmac)
         document = {**payload, "signature": self.database.integrity.sign_payload(payload)}
         path.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(path.parent) or has_reparse_component(path):
+            raise PermissionError("Remote audit cursor katalogi tekshiruv vaqtida o'zgardi")
         fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
         temporary = Path(name)
         try:
