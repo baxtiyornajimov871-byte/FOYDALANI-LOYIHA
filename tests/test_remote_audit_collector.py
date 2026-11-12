@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 from pathlib import Path
 import ssl
 import threading
@@ -219,7 +220,10 @@ def test_windows_collector_storage_gets_directory_and_file_acl(monkeypatch, tmp_
     import fim_app.security.remote_audit_collector as collector_module
 
     calls = []
-    monkeypatch.setattr(collector_module, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(collector_module, "os", SimpleNamespace(
+        name="nt", open=os.open, O_WRONLY=os.O_WRONLY, O_CREAT=os.O_CREAT,
+        O_EXCL=os.O_EXCL, fdopen=os.fdopen, fsync=os.fsync,
+    ))
     monkeypatch.setattr(
         collector_module, "_restrict_directory_acl",
         lambda path: calls.append(("directory", path)),
