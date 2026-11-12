@@ -4,26 +4,32 @@
 
 FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, hodisalarni qayd etish va baseline ma'lumotlarining yaxlitligini HMAC-SHA256 bilan tekshirish uchun ishlab chiqilayotgan Windows dasturi.
 
-## Hozirgi holat
+## Amalga oshirilgan modullar
 
 - SHA-256 fayllarni 1 MiB bo'laklarda o'qiydi; katta fayllar RAM'ga to'liq yuklanmaydi.
 - Rekursiv skaner symlink kataloglarni standart holatda kuzatmaydi va o'qish xatolarini alohida qaytara oladi.
 - SQLite baseline va hodisalar jadvallarini saqlaydi.
-- Baseline o'zgarishlari HMAC-SHA256 bilan imzolanadi; mavjud imzo tekshiruvdan o'tmasa, dastur baseline'ni jim qayta imzolamaydi.
-- Watchdog monitoringida debounce va fayl yozilishi tugashini kutish mexanizmi bor.
-- O'zbekcha dark desktop dashboard, boshlang'ich skanerlash, monitoring boshqaruvi va CSV eksporti ulandi.
-- Ma'lumotlar bazasi Windows'da foydalanuvchining LOCALAPPDATA katalogida saqlanadi.
-- Asosiy modullar uchun pytest testlari mavjud.
+- Baseline HMAC-SHA256 bilan imzolanadi; imzo buzilgan yoki yo'q bo'lsa, dastur uni avtomatik qayta yaratmaydi.
+- Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit va imzo fayllariga ACL cheklovi qo'llanadi.
+- Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, create/modify/delete/move hodisalari mavjud.
+- Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi; hodisa etalonni o'chirib yubormaydi.
+- O'zbekcha dark desktop dashboard, boshlang'ich skanerlash, monitoring boshqaruvi va CSV eksporti mavjud.
+- Himoyalangan Windows kataloglari uchun administrator huquqi tekshiriladi va ogohlantirish ko'rsatiladi.
+- Alohida fon worker jarayoni va Windows Task Scheduler orqali tizimga kirishda avtomatik ishga tushirish boshqaruvlari qo'shilgan.
+- Ma'lumotlar bazasi va xavfsizlik fayllari Windows foydalanuvchi profilidagi LOCALAPPDATA ichida saqlanadi.
 
-**Muhim:** GitHub'ga kod joylandi, ammo testlar hali Windows kompyuterida ishga tushirilib tasdiqlanmagan. Ilova oynasi yopilganda mustaqil fon monitoringi va EXE yig'ish hali yakunlanmagan.
+## Hozirgi tekshiruv holati
+
+Kod va regression testlar GitHub'ga joylangan. GitHub Actions ishga tushirilgan, ammo oxirgi tekshiruvlar muvaffaqiyatsiz tugagan va sababini loglardan aniqlashtirish kerak. Shu sababli DPAPI, Task Scheduler, fon jarayoni va GUI Windows 11 / Python 3.13 da muvaffaqiyatli sinovdan o'tdi deb hisoblanmaydi. EXE hali yakuniy yig'ilmagan.
 
 ## Xavfsizlik chegaralari
 
 1. SHA-256 fayl o'zgarganini aniqlaydi, lekin o'zgarishni bloklamaydi yoki o'z-o'zidan tiklamaydi.
-2. HMAC baseline ma'lumotlarining o'zgarganini aniqlaydi. Kalit hozircha foydalanuvchi profilidagi alohida faylda saqlanadi; Windows DPAPI va ACL bilan mustahkamlash hali bajarilishi kerak.
-3. Administrator bo'lmagan jarayon himoyalangan tizim kataloglarini to'liq o'qiy olmasligi mumkin. Bunday xatolar yashirilmasligi kerak.
-4. Monitoring hozircha ilova ishlayotgan paytda faol. Oyna yopilganda kuzatuvni davom ettirish uchun alohida fon agenti va Windows Task Scheduler integratsiyasi zarur.
-5. Katta fayllar bo'laklab xeshlanadi, lekin dastlabki skanerlash vaqti disk tezligi va fayl hajmiga bog'liq.
+2. DPAPI kalitni joriy Windows foydalanuvchisiga bog'laydi. Shu foydalanuvchi huquqiga ega bo'lgan zararli jarayonlardan to'liq himoya kafolatlanmaydi.
+3. HMAC baseline ma'lumotlari o'zgarganini aniqlaydi. Baseline'ni qayta yaratish faqat ongli ravishda yangi etalon skanerlash orqali bajarilishi kerak.
+4. Administrator bo'lmagan jarayon himoyalangan tizim kataloglarini to'liq o'qiy olmasligi mumkin. Dastur bunday kataloglarni oldindan ogohlantirib bloklaydi.
+5. Fon worker GUI oynasidan alohida ishlaydi. Task Scheduler vazifasi foydalanuvchi tizimga kirganda ishga tushadi; bu Windows service emas.
+6. Hozirgi loyiha o'zgarishni aniqlashga mo'ljallangan, faylni avtomatik bloklash yoki tiklash funksiyasini bajarmaydi.
 
 ## Texnologiyalar
 
@@ -34,8 +40,10 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 | Watchdog | Fayl tizimi hodisalari |
 | SQLite | Baseline va hodisalar |
 | HMAC-SHA256 | Baseline yaxlitligini tekshirish |
+| Windows DPAPI / ACL | HMAC kalitini himoyalash |
 | Tkinter / ttk | Desktop interfeys |
-| Pytest | Avtomatlashtirilgan testlar |
+| Task Scheduler | Login vaqtida fon worker'ini ishga tushirish |
+| Pytest / GitHub Actions | Avtomatlashtirilgan sinov |
 | PyInstaller | Windows EXE yig'ish |
 
 ## O'rnatish
@@ -44,29 +52,31 @@ PowerShell'da loyiha papkasida:
 
 ```powershell
 py -3.13 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q
+$env:PYTHONPATH = "src"
+python -m pytest -q
 python run.py
 ```
 
 Agar PowerShell virtual muhit skriptini ishga tushirishni bloklasa, joriy oynada `Set-ExecutionPolicy -Scope Process Bypass` buyrug'idan foydalanish mumkin.
 
+## Fon monitoringi
+
+Dashboard'da kuzatiladigan papkani tanlagandan keyin:
+1. **Fon monitoringini yoqish** — GUI'dan alohida worker jarayonini ishga tushiradi.
+2. **Fon monitoringini to'xtatish** — worker'ga xavfsiz to'xtash signali yuboradi.
+3. **Windows bilan avtomatik ishga tushirish** — Task Scheduler'da foydalanuvchi tizimga kirganda worker'ni boshlaydigan vazifa yaratadi.
+
+Fon worker GUI yopilgandan keyin ham ishlashda davom etadi. Uni to'xtatish uchun dashboard'dagi fon monitoringini to'xtatish tugmasidan foydalaning. Task Scheduler vazifasini Windows Task Scheduler oynasidan ham boshqarish mumkin.
+
 ## Loyiha tuzilmasi
 
 - `src/fim_app/core` — xeshlash, skanerlash va monitoring
 - `src/fim_app/storage` — SQLite ma'lumotlar bazasi
-- `src/fim_app/security` — baseline va Windows xavfsizlik yordamchilari
+- `src/fim_app/security` — baseline, Windows huquqlari va Task Scheduler
+- `src/fim_app/background.py` — mustaqil fon worker'i
 - `src/fim_app/reports` — hisobot eksporti
 - `src/fim_app/ui` — grafik interfeys
-- `tests` — avtomatlashtirilgan testlar
+- `tests` — regression testlar
 - `docs` — arxitektura va sinov hujjatlari
-
-## Keyingi tuzatishlar
-
-1. Windows'da testlarni ishga tushirish va topilgan xatolarni tuzatish.
-2. Baseline HMAC kalitini DPAPI/ACL bilan himoyalash.
-3. Fon agenti va Windows Task Scheduler orqali ilova oynasi yopilganda monitoringni davom ettirish.
-4. Administrator huquqlari va ruxsat berilmagan kataloglar uchun UI ogohlantirishlari.
-5. Monitoringning move/delete edge-case holatlarini mustahkamlash.
-6. Yakuniy xavfsizlik sinovlari va Windows EXE yig'ish.
