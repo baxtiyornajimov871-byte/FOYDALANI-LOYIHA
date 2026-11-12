@@ -111,3 +111,48 @@ def test_baseline_and_signature_rollback_together_on_signing_error(tmp_path: Pat
     monkeypatch.undo()
     assert database.get_all_baseline() == old_records
     assert database.verify_baseline_integrity()
+
+
+def test_baseline_is_bound_to_selected_root_and_root_tampering_is_detected(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    root_a = tmp_path / "folder-a"
+    root_a.mkdir()
+    root_b = tmp_path / "folder-b"
+    root_b.mkdir()
+    database.replace_baseline([], root=root_a)
+    assert database.verify_baseline_integrity()
+    assert database.verify_baseline_root(root_a)
+    assert not database.verify_baseline_root(root_b)
+    with sqlite3.connect(tmp_path / "fim.db") as connection:
+        connection.execute(
+            "UPDATE security_metadata SET value=? WHERE key='baseline_root'",
+            (str(root_b.resolve()),),
+        )
+    assert not database.verify_baseline_integrity()
+
+
+def test_event_tail_truncation_is_detected_by_signed_anchor(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    database.add_event("MODIFIED", "one.txt")
+    assert database.verify_event_integrity()
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("DELETE FROM events WHERE id=(SELECT MAX(id) FROM events)")
+    assert not database.verify_event_integrity()
+
+
+def test_new_event_is_blocked_when_existing_journal_is_tampered(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    event_id = database.add_event("CREATED", "original.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=?", (event_id,))
+    try:
+        database.add_event("CREATED", "next.txt")
+        assert False, "New events must not be appended to an untrusted journal"
+    except PermissionError:
+        pass
