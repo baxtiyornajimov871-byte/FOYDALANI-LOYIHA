@@ -1,4 +1,5 @@
 from pathlib import Path
+import sqlite3
 import pytest
 
 from fim_app.core.hash_engine import calculate_sha256
@@ -36,20 +37,33 @@ def test_scan_missing_directory_raises(tmp_path: Path):
 
 
 def test_database_baseline_and_events(tmp_path: Path):
-    db = Database(tmp_path / "fim.db")
+    db = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "security.key"))
     db.initialize()
-    db.set_baseline("C:/test.txt", "abc", 3, 123)
-    assert db.get_baseline("C:/test.txt")["sha256"] == "abc"
+    digest = "a" * 64
+    db.set_baseline("C:/test.txt", digest, 3, 123)
+    assert db.get_baseline("C:/test.txt")["sha256"] == digest
     assert db.verify_baseline_integrity()
-    event_id = db.add_event("MODIFIED", "C:/test.txt", "abc", "def")
+    event_id = db.add_event("MODIFIED", "C:/test.txt", digest, "b" * 64)
     assert event_id > 0
-    assert db.get_events()[0]["new_sha256"] == "def"
+    assert db.get_events()[0]["new_sha256"] == "b" * 64
 
 
 def test_hmac_detects_baseline_tampering(tmp_path: Path):
     signer = BaselineIntegrity(tmp_path / "security.key")
     signature = tmp_path / "baseline.sig"
-    original = [{"path": "a.txt", "sha256": "abc"}]
+    original = [{"path": "a.txt", "sha256": "a" * 64}]
     signer.sign(original, signature)
     assert signer.verify(original, signature)
-    assert not signer.verify([{"path": "a.txt", "sha256": "changed"}], signature)
+    assert not signer.verify([{"path": "a.txt", "sha256": "b" * 64}], signature)
+
+
+def test_database_refuses_to_resign_tampered_baseline(tmp_path: Path):
+    db_path = tmp_path / "fim.db"
+    db = Database(db_path, BaselineIntegrity(tmp_path / "security.key"))
+    db.initialize()
+    db.set_baseline("C:/test.txt", "a" * 64)
+    with sqlite3.connect(db_path) as connection:
+        connection.execute("UPDATE baseline SET sha256=?", ("b" * 64,))
+    assert not db.verify_baseline_integrity()
+    with pytest.raises(PermissionError):
+        db.set_baseline("C:/another.txt", "c" * 64)
