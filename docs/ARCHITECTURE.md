@@ -83,3 +83,6 @@ Skaner symlink/junction bo'ylab yurishni ataylab qo'llab-quvvatlamaydi. follow_s
 
 ## Saqlash va boshqaruv fayllarining himoyasi
 SQLite ulanishi yaratilishidan avval DB fayli va ota kataloglari reparse-point bo'yicha tekshiriladi. Windows'da ma'lumotlar katalogining ACL'i birinchi DB ochilishidan oldin joriy foydalanuvchi va SYSTEM bilan cheklanadi. Worker PID/stop/log/lock yo'llari ham reparse-pointdan himoyalanadi. CSV eksport to'liq yozilib `fsync` qilingandan keyingina atomik almashtiriladi; Task Scheduler chaqiruvlari timeout bilan chegaralangan.
+
+
+Tashqaridan kuzatiladigan root ichiga ko'chirilgan katalog uchun subtree xavfsiz skan qilinadi; xatolar bo'lsa to'liq skan muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar baseline bilan solishtirish uchun monitoring navbatiga yuboriladi.
