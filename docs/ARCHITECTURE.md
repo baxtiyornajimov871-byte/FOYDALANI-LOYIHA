@@ -79,3 +79,7 @@ Monitoring hodisalari debounce timerlaridan so'ng 4 ishchili ThreadPoolExecutor 
 Windows'da xesh dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT ishlatadi va ochilgan handle'dagi FileAttributeTagInfo atributini tekshiradi. Bu leaf symlink/reparse-pointni targetiga ergashmasdan aniqlaydi. Yo'lning ota komponentlari ham xeshlashdan oldin/keyin tekshiriladi; fayl identifikatori handle va yo'l metadata orqali solishtiriladi. Bu user-mode tekshiruvlar poyga oynasini kamaytiradi, lekin barcha parent directory handle'larini atomik zanjir qilib ochishning to'liq kafolati emas.
 
 Skaner symlink/junction bo'ylab yurishni ataylab qo'llab-quvvatlamaydi. follow_symlinks=True chaqiruvi aniq xato bilan rad etiladi, chunki kuzatiladigan root tashqarisiga chiqish monitoring chegarasini buzishi mumkin.
+
+
+## Saqlash va boshqaruv fayllarining himoyasi
+SQLite ulanishi yaratilishidan avval DB fayli va ota kataloglari reparse-point bo'yicha tekshiriladi. Windows'da ma'lumotlar katalogining ACL'i birinchi DB ochilishidan oldin joriy foydalanuvchi va SYSTEM bilan cheklanadi. Worker PID/stop/log/lock yo'llari ham reparse-pointdan himoyalanadi. CSV eksport to'liq yozilib `fsync` qilingandan keyingina atomik almashtiriladi; Task Scheduler chaqiruvlari timeout bilan chegaralangan.
