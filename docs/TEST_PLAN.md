@@ -151,3 +151,8 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 86 | AES-GCM autentifikatsiya belgisini o'zgartirish | Arxiv shifrdan ochilmaydi; tiklash boshlanmaydi va joriy baza o'zgarmaydi |
 | 87 | Eski shifrlanmagan ZIP-format \`.fimbackup\` arxivini tekshirish | Avvalgi versiyalar bilan moslik saqlanadi; eski arxiv shifrlangan deb ko'rsatilmaydi |
 | 88 | Joriy baza va jurnal ishonchli holatda to'liq tiklashni boshlash | Tiklashdan oldin AES-256-GCM bilan shifrlangan favqulodda nusxa `%LOCALAPPDATA%\\FIM\\recovery` ichida saqlanadi |
+
+| 89 | Windows Security 4663 hodisasida mos fayl yo'li va yozish AccessMask'i mavjud | Jarayon nomi, PID, vaqt va audit manbasi hodisa tafsilotlariga qo'shiladi |
+| 90 | 4663 hodisasida faqat o'qish AccessMask'i mavjud | Jarayon faylni o'zgartirgan deb noto'g'ri ko'rsatilmaydi |
+| 91 | Audit File System yoki papka SACL'i sozlanmagan | Jarayon "aniqlanmadi" deb qayd etiladi; PID taxmin qilinmaydi |
+| 92 | 4663 hodisasi yo'li mos emas yoki 5 soniyadan eski | Boshqa jarayon fayl hodisasiga bog'lanmaydi |
