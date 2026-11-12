@@ -195,7 +195,7 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
             process = subprocess.Popen(
                 command, cwd=str(project_root), creationflags=flags, close_fds=True
             )
-            return True, f"Fon kuzatuvi işga tuşirildi (jarayon raqami {process.pid})."
+            return True, f"Fon kuzatuvini işga tuşiriş buyruği yuborildi (PID {process.pid}); pastdagi holat satrini tekşiring."
     except Exception as exc:
         return False, f"Fon kuzatuvini işga tuşirib bölmadi: {exc}"
 
