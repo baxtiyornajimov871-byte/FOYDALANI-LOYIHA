@@ -8,6 +8,7 @@ import pytest
 
 from fim_app.storage.database import Database
 from fim_app.security.baseline import BaselineIntegrity
+from fim_app.core.exclusions import ExclusionPolicy
 
 
 pytestmark = pytest.mark.skipif(
@@ -126,3 +127,30 @@ def test_restore_holds_worker_control_lock_for_entire_restore(tmp_path, monkeypa
     assert result["source"].endswith("archive.fimbackup")
     assert state["restore_called"] is True
     assert state["locked"] is False
+
+
+def test_restore_recovers_signed_exclusions_even_if_current_policy_is_wrong(tmp_path):
+    database = _database(tmp_path)
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    original_patterns = ("Cache/", "*.tmp")
+    policy = ExclusionPolicy(database.exclusions_path, integrity=database.integrity)
+    policy.save(original_patterns)
+    database.replace_baseline([], root=watched, exclusions=original_patterns)
+    database.add_event("CREATED", str(watched / "old.txt"))
+
+    archive = database.export_secure_backup(tmp_path / "with-settings.fimbackup")
+
+    # Joriy sozlama fayli boshqa, lekin o'z kaliti bilan imzolangan siyosatga almashtiriladi.
+    policy.save(("Different/",))
+    database.add_event("MODIFIED", str(watched / "old.txt"))
+
+    payload = database.restore_secure_backup_bundle(archive)
+
+    restored_policy = ExclusionPolicy(
+        database.exclusions_path, integrity=database.integrity
+    )
+    assert restored_policy.load() == original_patterns
+    assert database.verify_baseline_exclusions(original_patterns)
+    assert database.count_events() == 1
+    assert payload["pre_restore_recovery"] is None
