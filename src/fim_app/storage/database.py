@@ -86,6 +86,10 @@ def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
 
 def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
     """DPAPI bilan saqlangan 256-bit kalitdan arxiv uchun alohida AES-256 kalit hosil qiladi."""
+    if len(key_material) != 32:
+        raise ValueError("AES-256 uchun asosiy kalit aynan 32 bayt bo'lishi kerak.")
+    if len(salt) != _BACKUP_SALT_SIZE:
+        raise ValueError("AES-GCM salt uzunligi noto'g'ri.")
     return HKDF(
         algorithm=hashes.SHA256(),
         length=32,
@@ -98,6 +102,16 @@ def _encrypt_backup_file(
     source: Path, destination: Path, key_material: bytes, key_blob: bytes
 ) -> None:
     """ZIP arxivini xotiraga to'liq yuklamasdan AES-256-GCM bilan shifrlaydi."""
+    source = Path(source)
+    destination = Path(destination)
+    if source.resolve(strict=False) == destination.resolve(strict=False):
+        raise ValueError("Shifrlash manbasi va natija fayli bir xil bo'lishi mumkin emas.")
+    if source.exists() and destination.exists():
+        try:
+            if os.path.samefile(source, destination):
+                raise ValueError("Shifrlash manbasi va natijasi bir xil faylga ishora qilmoqda.")
+        except OSError:
+            pass
     if not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
         raise ValueError("DPAPI kalit bloki ruxsat etilgan hajmda emas.")
     salt = os.urandom(_BACKUP_SALT_SIZE)
