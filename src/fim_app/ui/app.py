@@ -93,6 +93,7 @@ class FIMDashboard:
         self._event_rows: dict[int, dict[str, object]] = {}
         self._pending_ui_events: deque[dict[str, str | None]] = deque(maxlen=500)
         self._ui_refresh_scheduled = False
+        self._event_refresh_after: str | None = None
         self._search_refresh_after: str | None = None
         self._active_alert: tk.Toplevel | None = None
         self.background_status = tk.StringVar(value="Fon kuzatuvi: tekşirilmoqda")
@@ -993,10 +994,11 @@ class FIMDashboard:
         self._pending_ui_events.append(event)
         if not self._ui_refresh_scheduled:
             self._ui_refresh_scheduled = True
-            self.root.after(140, self._flush_event_ui_updates)
+            self._event_refresh_after = self.root.after(140, self._flush_event_ui_updates)
 
     def _flush_event_ui_updates(self) -> None:
         self._ui_refresh_scheduled = False
+        self._event_refresh_after = None
         if not self.root.winfo_exists():
             self._pending_ui_events.clear()
             return
@@ -1647,7 +1649,17 @@ class FIMDashboard:
             self._show_error(f"Fon qaydlarini oçib bölmadi: {exc}")
 
     def _on_close(self) -> None:
-        self._stop_monitor()
+        if not self._stop_monitor():
+            self.status.set("Faol hodisalar xavfsiz yakunlanmoqda; oyna avtomatik yopilish uchun kutmoqda…")
+            self.root.after(1000, self._on_close)
+            return
+        for callback_id in (self._event_refresh_after, self._search_refresh_after):
+            if callback_id is not None:
+                try:
+                    self.root.after_cancel(callback_id)
+                except tk.TclError:
+                    pass
+        self._pending_ui_events.clear()
         self.root.destroy()
 
     def run(self) -> None:
