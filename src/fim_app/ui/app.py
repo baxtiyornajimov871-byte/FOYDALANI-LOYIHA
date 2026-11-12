@@ -418,7 +418,8 @@ class FIMDashboard:
             path = event.get("path", "")
             created_at = event.get("created_at", "")
             searchable = " ".join((str(created_at), str(event_type), str(risk),
-                                   str(path), str(digest))).lower()
+                                   str(path), str(digest), str(event.get("old_sha256") or ""),
+                                   str(event.get("details") or ""))).lower()
             if query and query not in searchable:
                 continue
             risk_tag = {
