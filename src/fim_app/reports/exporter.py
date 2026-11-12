@@ -23,7 +23,6 @@ class ReportExporter:
     def export_csv(self, destination: str | Path) -> None:
         target = Path(destination)
         target.parent.mkdir(parents=True, exist_ok=True)
-        rows = self.database.get_events(1000000)
         with target.open("w", newline="", encoding="utf-8-sig") as stream:
             writer = csv.DictWriter(
                 stream,
@@ -32,7 +31,7 @@ class ReportExporter:
                 extrasaction="ignore",
             )
             writer.writeheader()
-            for row in rows:
+            for row in self.database.iter_events(batch_size=512):
                 safe_row = {key: _safe_spreadsheet_cell(row.get(key)) for key in writer.fieldnames}
                 safe_row["risk_level"] = classify_event_risk(row.get("event_type", ""))
                 writer.writerow(safe_row)
