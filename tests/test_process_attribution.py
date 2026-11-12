@@ -232,3 +232,18 @@ def test_nt_device_path_prefix_is_case_insensitive(monkeypatch):
     assert attribution.WindowsAuditProcessResolver._normalize_path(native) == (
         attribution.WindowsAuditProcessResolver._normalize_path(dos)
     )
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"refresh_interval": float("nan")},
+        {"max_age_seconds": float("inf")},
+        {"timeout_seconds": float("-inf")},
+    ],
+)
+def test_resolver_rejects_non_finite_timing_settings(settings):
+    import pytest
+
+    with pytest.raises(ValueError, match="chekli son"):
+        attribution.WindowsAuditProcessResolver(**settings)
