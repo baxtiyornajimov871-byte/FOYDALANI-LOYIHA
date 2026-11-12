@@ -165,3 +165,10 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 ## INTEGRIX watch-root health guard
 
 Monitoring now runs a lightweight five-second root health check in addition to Watchdog and periodic reconciliation. If the selected root disappears or its path becomes a reparse-point route, INTEGRIX records a SECURITY_ERROR and stops the observer and worker lifecycle instead of silently following a replacement directory. The user must verify the mount/path and restart monitoring. This detects a missing/replaced path, not every possible storage-controller or volume identity change.
+
+
+### Collector concurrency boundary
+The HTTPS collector uses a bounded threaded server: at most 16 request workers are active at once, with a 32-connection accept backlog. Excess concurrent requests receive HTTP 503 instead of creating unbounded Python threads. Each accepted connection has a 10-second socket timeout and each request body is limited to 1 MiB. This is a basic resource bound, not a substitute for an upstream firewall, reverse proxy rate limits, or denial-of-service protection.
+
+### Desktop UI burst handling
+Watchdog event callbacks are coalesced on the Tk event loop: the audit table and metrics refresh once per 140 ms burst, while each retained event still passes through alert evaluation. Search redraws are debounced by 180 ms. Window close waits for active file jobs to drain before destroying Tk and cancels pending UI callbacks.
