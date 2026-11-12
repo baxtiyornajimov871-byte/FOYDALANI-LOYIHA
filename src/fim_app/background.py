@@ -182,12 +182,12 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
             project_root = Path(__file__).resolve().parents[2]
             entry = project_root / "run.py"
             if getattr(sys, "frozen", False):
-                command = [sys.executable, "--worker", str(Path(directory).resolve())]
+                command = [sys.executable, "--fon-kuzatuvi", str(Path(directory).resolve())]
             else:
                 python = Path(sys.executable)
                 pythonw = python.with_name("pythonw.exe")
                 executable = str(pythonw if pythonw.exists() else python)
-                command = [executable, str(entry), "--worker", str(Path(directory).resolve())]
+                command = [executable, str(entry), "--fon-kuzatuvi", str(Path(directory).resolve())]
             flags = (
                 getattr(subprocess, "CREATE_NO_WINDOW", 0)
                 | getattr(subprocess, "DETACHED_PROCESS", 0)
