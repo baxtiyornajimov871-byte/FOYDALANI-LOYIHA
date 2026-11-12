@@ -25,6 +25,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
 - SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli alohida `.fimbackup` arxiviga saqlaş.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
+- Boşqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan tekşirilgan arxivdan SQLite bazasi, DPAPI kaliti va jurnal himoya faylini birgalikda qaytariş; xatoda avvalgi fayllarni rollback qilişga urinish.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
 - Kuzatuvçi foydalanuvçi, kompyuter va jarayon raqamini qayd etiş; faylni özgartirgan taşqi dastur yoki şaxsni Windows auditisiz tasdiqlamaslik.
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
@@ -68,7 +69,7 @@ Dastur bazasi, maxfiy kalitlar, fon jarayoni qaydlari va zaxira nusxalari Window
 
 **%LOCALAPPDATA%\\FIM**
 
-Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil mazmundagi fayllar takroran saqlanmaydi. Hozirça eski zaxiralarni avtomatik tozalaş mavjud emas; diskdagi böş joyni nazorat qiling.
+Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil mazmundagi fayllar takroran saqlanmaydi. Hozirça eski zaxiralarni avtomatik tozalaş mavjud emas; diskdagi böş joyni nazorat qiling. Himoyalangan `.fimbackup` arxivlari hozircha HMAC bilan imzolanadi, ammo AES-GCM bilan shifrlanmaydi; ularni maxfiy saqlang.
 
 ## Xavfsizlik çegaralari
 
