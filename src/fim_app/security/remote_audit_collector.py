@@ -552,11 +552,15 @@ def create_tls_collector_server(
             raise PermissionError("TLS private key permissions could not be restricted to 0600") from exc
 
     server = _BoundedThreadingHTTPServer((host, int(port)), Handler)
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_cert_chain(certfile=str(certificate_path), keyfile=str(private_key_path))
-    server.socket = context.wrap_socket(server.socket, server_side=True)
-    return server
+    try:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.load_cert_chain(certfile=str(certificate_path), keyfile=str(private_key_path))
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+        return server
+    except Exception:
+        server.server_close()
+        raise
 
 
 def create_collector_from_environment() -> ThreadingHTTPServer:
