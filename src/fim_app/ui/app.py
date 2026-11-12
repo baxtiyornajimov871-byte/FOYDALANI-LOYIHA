@@ -402,6 +402,7 @@ class FIMDashboard:
         except Exception as exc:
             self.table.insert("", "end", values=("", "JURNAL XATOSI", "KRITIK", str(exc), "—"), tags=("critical",))
             return
+        self._event_rows = {}
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
         if query == "hodisani qidirish...":
             query = ""
@@ -425,8 +426,10 @@ class FIMDashboard:
                 "KRITIK": "critical", "YUQORI": "high",
                 "O'RTA": "medium", "PAST": "low",
             }.get(risk, "unknown")
+            event_id = int(event.get("id") or 0)
+            self._event_rows[event_id] = event
             self.table.insert("", "end", values=(
-                created_at, event_type, risk, path, digest
+                event_id, created_at, event_type, risk, path, digest
             ), tags=(risk_tag,))
             visible_count += 1
         if visible_count == 0:
