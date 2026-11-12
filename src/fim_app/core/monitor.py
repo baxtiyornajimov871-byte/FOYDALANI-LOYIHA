@@ -148,24 +148,11 @@ class FileMonitor:
         return bool(attributes & getattr(os, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
 
     def _path_has_reparse_component(self, path: str | Path) -> bool:
-        """Faylning o'zi va root ichidagi barcha ota kataloglar reparse emasligini tekshiradi."""
+        """Butun yo'l, jumladan root va uning ota kataloglari reparse emasligini tekshiradi."""
         candidate = Path(os.path.abspath(os.fspath(path)))
-        root = Path(os.path.abspath(str(self.directory)))
         if not self._path_is_within_root(candidate):
             return True
-        current = candidate
-        while current != root:
-            try:
-                if self._is_reparse_or_symlink(current):
-                    return True
-            except FileNotFoundError:
-                # Yo'qolgan leaf ota kataloglarni tekshirishni to'xtatmasligi kerak.
-                pass
-            parent = current.parent
-            if parent == current:
-                return True
-            current = parent
-        return False
+        return has_reparse_component(candidate)
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))
