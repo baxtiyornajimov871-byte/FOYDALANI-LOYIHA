@@ -119,10 +119,23 @@ class FileMonitor:
         if self.database and not self.database.verify_event_integrity():
             raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi. Xavfsizlik sababli kuzatuv işga tuşirilmadi.")
         with self._lock:
-            if self._observer and self._observer.is_alive():
+            if self._observer and self._observer.is_alive() and not self._closed:
                 return
+            lifecycle_threads = (
+                self._reconcile_thread,
+                self._periodic_reconcile_thread,
+                self._recovery_thread,
+            )
+            if any(thread and thread.is_alive() for thread in lifecycle_threads):
+                raise RuntimeError("Oldingi kuzatuv yoki qayta tiklash oqimi hali tugamagan; yangi kuzatuv xavfsiz emas.")
+            if self._observer and self._observer.is_alive():
+                raise RuntimeError("Oldingi fayl kuzatuvchisi hali to'xtamagan; yangi kuzatuv xavfsiz emas.")
             if self._executor_shutdown and not self._jobs_drained.is_set():
                 raise RuntimeError("Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas.")
+            self._observer = None
+            self._reconcile_thread = None
+            self._periodic_reconcile_thread = None
+            self._recovery_thread = None
             self._closed = False
             self._process_cancel = threading.Event()
             if self._executor_shutdown:
@@ -154,28 +167,30 @@ class FileMonitor:
         self._periodic_reconcile_thread.start()
 
     def stop(self, *, wait_timeout: float = 10.0) -> bool:
+        deadline = time.monotonic() + max(0.0, float(wait_timeout))
         with self._lock:
             self._closed = True
             self._reconcile_cancel.set()
             self._process_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
-            observer, self._observer = self._observer, None
+            observer = self._observer
             reconcile_thread = self._reconcile_thread
             periodic_thread = self._periodic_reconcile_thread
             recovery_thread = self._recovery_thread
-            self._reconcile_thread = None
-            self._periodic_reconcile_thread = None
         for timer in timers:
             timer.cancel()
+
+        threads = (observer, reconcile_thread, periodic_thread, recovery_thread)
         if observer:
             observer.stop()
-            observer.join(timeout=5)
-        if reconcile_thread and reconcile_thread.is_alive() and reconcile_thread is not threading.current_thread():
-            reconcile_thread.join(timeout=5)
-        if periodic_thread and periodic_thread.is_alive() and periodic_thread is not threading.current_thread():
-            periodic_thread.join(timeout=5)
-        if recovery_thread and recovery_thread.is_alive() and recovery_thread is not threading.current_thread():
-            recovery_thread.join(timeout=5)
+        for thread in threads:
+            if (
+                thread is not None
+                and thread is not threading.current_thread()
+                and thread.is_alive()
+            ):
+                thread.join(timeout=max(0.0, deadline - time.monotonic()))
+
         with self._lock:
             if not self._executor_shutdown:
                 self._executor_shutdown = True
@@ -184,13 +199,29 @@ class FileMonitor:
                 executor = None
         if executor is not None:
             executor.shutdown(wait=False, cancel_futures=True)
-        # Restore kabi operatsiyalar observer, reconciliation va event workerlarining
-        # barchasi DBga yozishni tugatganini tasdiqlashi kerak.
-        jobs_drained = self._jobs_drained.wait(timeout=max(0.0, float(wait_timeout)))
+
+        jobs_drained = self._jobs_drained.wait(
+            timeout=max(0.0, deadline - time.monotonic())
+        )
         threads_stopped = all(
             thread is None or not thread.is_alive()
-            for thread in (observer, reconcile_thread, periodic_thread, recovery_thread)
+            for thread in threads
         )
+        with self._lock:
+            if observer is self._observer and (observer is None or not observer.is_alive()):
+                self._observer = None
+            if reconcile_thread is self._reconcile_thread and (
+                reconcile_thread is None or not reconcile_thread.is_alive()
+            ):
+                self._reconcile_thread = None
+            if periodic_thread is self._periodic_reconcile_thread and (
+                periodic_thread is None or not periodic_thread.is_alive()
+            ):
+                self._periodic_reconcile_thread = None
+            if recovery_thread is self._recovery_thread and (
+                recovery_thread is None or not recovery_thread.is_alive()
+            ):
+                self._recovery_thread = None
         return jobs_drained and threads_stopped
 
     def _is_excluded_path(self, path: str | Path, *, is_directory: bool = False) -> bool:
