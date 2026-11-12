@@ -7,19 +7,22 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 ## Amalga oshirilgan modullar
 
 - SHA-256 fayllarni 1 MiB bo'laklarda o'qiydi; katta fayllar RAM'ga to'liq yuklanmaydi.
-- Rekursiv skaner symlink kataloglarni standart holatda kuzatmaydi va o'qish xatolarini alohida qaytara oladi.
+- Rekursiv skaner symlink kataloglarni standart holatda kuzatmaydi, xeshlash davomida o'zgargan faylni qayta tekshiradi va o'qish xatolarini alohida qaytara oladi.
 - SQLite baseline va hodisalar jadvallarini saqlaydi.
-- Baseline HMAC-SHA256 bilan imzolanadi; imzo SQLite security_metadata jadvalida baseline bilan bir tranzaksiyada saqlanadi.
+- Baseline HMAC-SHA256 bilan imzolanadi; fayl yo'llari, SHA-256, hajm, o'zgartirish vaqti va kuzatiladigan root katalog bitta imzo doirasiga kiritiladi; imzo SQLite security_metadata jadvalida baseline bilan bir tranzaksiyada saqlanadi.
 - Baseline HMAC buzilgan yoki kalit yo'q bo'lsa, baseline o'qish va monitoring fail-closed tamoyili bilan bloklanadi; tekshiruv yangi kalit yaratmaydi.
-- Yangi hodisalar HMAC zanjiri bilan himoyalanadi; jurnal yozuvining mazmuni yoki zanjir tartibi o'zgartirilsa, tekshiruv buni aniqlaydi. Avvalgi versiyadan qolgan imzosiz yozuvlar dashboardda alohida belgilanadi.
+- Yangi hodisalar HMAC zanjiri bilan himoyalanadi; imzolangan jurnal boshining alohida HMAC anchor qiymati saqlanadi. Jurnal yozuvlari o'zgartirilsa, ichki yozuv o'chirilsa yoki oxirgi yozuv qisqartirilsa, tekshiruv buni aniqlaydi. Jurnal buzilganida yangi hodisa yozish bloklanadi. Avvalgi versiyadan qolgan imzosiz yozuvlar dashboardda alohida belgilanadi.
 - Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit, ma'lumotlar bazasi va FIM saqlash katalogiga ACL cheklovi qo'llanadi.
-- Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, create/modify/delete/move hodisalari mavjud.
+- Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, barqarorlashmagan fayllar uchun chegaralangan qayta urinishlar, create/modify/delete/move hodisalari mavjud.
 - Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi; hodisa etalonni o'chirib yubormaydi.
 - O'zbekcha dark desktop dashboard, boshlang'ich skanerlash, monitoring boshqaruvi va CSV eksporti mavjud.
 - Himoyalangan Windows kataloglari uchun administrator huquqi tekshiriladi va ogohlantirish ko'rsatiladi.
 - Alohida fon worker jarayoni baseline HMAC tekshiruvisiz ishga tushmaydi; worker xatolari LOCALAPPDATA\\FIM\\worker.log fayliga yoziladi.
 - Dashboard'da Task Scheduler vazifasini o'rnatish/o'chirish va worker logini ochish boshqaruvlari mavjud.
 - Qisman skanerlash xatosi aniqlansa, mavjud baseline almashtirilmaydi; to'liq skan talab qilinadi.
+- Baseline aynan skan qilingan katalog yo'li bilan HMAC orqali bog'lanadi; boshqa katalogni kuzatish yoki fon worker'ini boshqa katalog bilan ishga tushirish rad etiladi.
+- Ichki kataloglarga kirish huquqlari ham rekursiv tekshiriladi.
+- CSV eksportida formula sifatida talqin qilinishi mumkin bo'lgan matn kataklari neytrallanadi.
 - Ma'lumotlar bazasi va xavfsizlik fayllari Windows foydalanuvchi profilidagi LOCALAPPDATA ichida saqlanadi.
 
 ## Hozirgi tekshiruv holati
@@ -30,7 +33,7 @@ Kod va regression testlar GitHub'ga joylangan. GitHub Actions workflow'lari yara
 
 1. SHA-256 fayl o'zgarganini aniqlaydi, lekin o'zgarishni bloklamaydi yoki o'z-o'zidan tiklamaydi.
 2. DPAPI kalitni joriy Windows foydalanuvchisiga bog'laydi. Shu foydalanuvchi huquqiga ega bo'lgan zararli jarayonlardan to'liq himoya kafolatlanmaydi.
-3. HMAC zanjiri hodisa yozuvlari o'zgartirilishini va zanjir ichidagi uzilishlarni aniqlaydi; tashqi mustaqil anchor bo'lmagani sababli jurnalning eng oxirgi yozuvlarini butunlay o'chirish yoki eski DB nusxasiga qaytarishdan to'liq himoya bermaydi.
+3. HMAC jurnal zanjiri va DB ichidagi imzolangan head-anchor yozuvlar o'zgartirish va oddiy tail-truncation holatlarini aniqlaydi. Ammo DB fayli va uning anchor metama'lumotlari birgalikda eski nusxaga almashtirilsa yoki birgalikda o'chirilsa, mustaqil masofaviy anchor bo'lmasa rollbackni to'liq aniqlash kafolatlanmaydi.
 4. HMAC baseline ma'lumotlari o'zgarganini aniqlaydi. Baseline'ni qayta yaratish faqat ongli ravishda yangi etalon skanerlash orqali bajarilishi kerak.
 5. Administrator bo'lmagan jarayon himoyalangan tizim kataloglarini to'liq o'qiy olmasligi mumkin. Dastur bunday kataloglarni oldindan ogohlantirib bloklaydi.
 6. Fon worker GUI oynasidan alohida ishlaydi. Task Scheduler vazifasi foydalanuvchi tizimga kirganda ishga tushadi; bu Windows service emas.
