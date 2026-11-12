@@ -41,7 +41,7 @@ Tekşiruv xato bilan tugasa, dastur çala natijani etalon sifatida qabul qilmayd
 
 1. Etalon yaratilgaç, **«Kuzatuvni boşlaş»** tugmasini bosing.
 2. Pastdagi holat satrida kuzatuv faol ekanini tekşiring.
-3. Dastur tanlangan jilddagi özgarişlarni haqiqiy vaqtda kuzatadi. Bundan tashqari, Watchdog xabari o'tkazib yuborilgan bo'lishi mumkin bo'lgan holatlarni topish uchun etalon bilan to'liq solishtirish har 15 daqiqada avtomatik takrorlanadi.
+3. Dastur tanlangan jilddagi özgarişlarni haqiqiy vaqtda kuzatadi. Bundan tashqari, Watchdog xabari ötkazib yuborilgan bölişi mumkin bölgan holatlarni anıqlaş uçun etalon bilan töliq soliştiriş har 15 daqiqada avtomatik takrorlanadi.
 
 Bu tugma dastur oynasi oçiq turganida işlaydi. Oynani yopsangiz, şu oynaga boğlangan kuzatuv töxtaydi. Oyna yopilgandan keyin ham kuzatuv davom etişi kerak bölsa, fon kuzatuvidan foydalaning.
 
@@ -279,7 +279,7 @@ Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa
 | `build/**` | Asosiy jild ichidagi build jildi va uning tarkibi |
 | `hisobotlar/qoralama.docx` | Faqat ko'rsatilgan nisbiy manzil |
 
-`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi. Istisnolar fayli Windows DPAPI bilan himoyalangan HMAC kaliti orqali imzolanadi. Fayl qo'lda o'zgartirilsa yoki imzo mos kelmasa, dastur sozlamani ishonchsiz deb hisoblaydi va yangi etalon/kuzatuvni boshlamaydi. Istisnolar fayli mavjud HMAC kaliti bilan imzolanadi. Uni qo'lda o'zgartirish imzoni buzadi va kuzatuvni xavfsizlik sababli boshlashga yo'l qo'yilmaydi; qoidalarni faqat dastur oynasidan saqlang.
+`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi. Istisnolar fayli Windows DPAPI bilan himoyalangan HMAC kaliti orqali imzolanadi. Fayl qo'lda özgartirilsa yoki imzo mos kelmasa, dastur sozlamani işonçsiz deb hisoblaydi va yangi etalon yoki kuzatuvni boşlamaydi. Qoidalarni faqat dastur oynasidan saqlang.
 
 **Muhim:** istisnolar etalon yaratish va skanerlashda ham qo'llanadi. Qoidalarni o'zgartirgandan keyin yangi etalon yaratish tavsiya etiladi. Oyna kuzatuvini qayta ishga tushiring; fon kuzatuvi esa eski qoidalar bilan ishlayotgan bo'lsa, uni to'xtatib qayta boshlang. Istisnoga kiritilgan fayllar nazorat qamroviga kirmaydi.
 
@@ -287,7 +287,7 @@ Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa
 
 FIM qisqa vaqt ichida köp sonli turli fayllar özgartirilishi, öçirilishi yoki köçirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — tölov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
 
-Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham shunga o'xshash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
+Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham şunga öxşash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
 
 Ogohlantirish chiqqanda:
 1. Shubhali faoliyat davom etayotgan bo'lsa, kompyuterni tarmoqdan uzishni körib çiqing.
@@ -296,4 +296,4 @@ Ogohlantirish chiqqanda:
 4. Ishonchli zaxira mavjudligini boshqa qurilmada tekshiring.
 5. Hodisa tasodifiy ommaviy amaliyot ekanini tasdiqlamaguncha tiklashni boshlamang.
 
-Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilanadi. Bu mexanizm to'liq antivirus yoki EDR o'rnini bosmaydi.
+Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilanadi. Bu mexanizm töliq antivirus yoki EDR o'rnini bosmaydi.
