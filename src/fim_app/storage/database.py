@@ -262,6 +262,33 @@ class Database:
     def _anchor_payload(last_id: int, last_hmac: str) -> dict[str, Any]:
         return {"last_id": int(last_id), "last_hmac": str(last_hmac)}
 
+    @property
+    def _event_guard_path(self) -> Path:
+        return self.database_path.with_suffix(self.database_path.suffix + ".event.guard")
+
+    def _write_event_guard(self) -> None:
+        """DB ichidagi anchor o'chirilishini aniqlash uchun alohida guard fayl yaratadi."""
+        import json
+        path = self._event_guard_path
+        if path.exists():
+            return
+        payload = {"version": 1, "database": str(self.database_path.resolve())}
+        guard = {**payload, "signature": self.integrity.sign_payload(payload)}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary.write_text(json.dumps(guard, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+        os.replace(temporary, path)
+
+    def _verify_event_guard(self) -> bool:
+        import json
+        try:
+            guard = json.loads(self._event_guard_path.read_text(encoding="utf-8"))
+            payload = {"version": int(guard["version"]), "database": str(guard["database"])}
+            expected = {"version": 1, "database": str(self.database_path.resolve())}
+            return payload == expected and self.integrity.verify_payload(payload, str(guard["signature"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+
     def _write_event_anchor(self, connection: sqlite3.Connection, last_id: int, last_hmac: str) -> None:
         payload = self._anchor_payload(last_id, last_hmac)
         anchor = {**payload, "signature": self.integrity.sign_payload(payload)}
@@ -275,6 +302,7 @@ class Database:
             "INSERT INTO security_metadata(key,value) VALUES('event_anchor_initialized','1') "
             "ON CONFLICT(key) DO UPDATE SET value='1'"
         )
+        self._write_event_guard()
 
     def _verify_event_integrity_connection(self, connection: sqlite3.Connection) -> bool:
         import json
@@ -319,7 +347,7 @@ class Database:
         return payload["last_id"] == current_last_id and payload["last_hmac"] == last_signed
 
     def _ensure_event_anchor(self) -> None:
-        """Mavjud, to'g'ri zanjir uchun bir martalik anchor yaratadi; keyingi qisqartirish aniqlanadi."""
+        """DB anchor bilan alohida guard faylini bog'laydi; guard bo'lsa anchor qayta yaratilmaydi."""
         import json
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -329,7 +357,14 @@ class Database:
             existing_anchor = connection.execute(
                 "SELECT 1 FROM security_metadata WHERE key='event_anchor'"
             ).fetchone()
-            if initialized or existing_anchor:
+            if self._event_guard_path.exists():
+                # Guard bor, lekin DB anchor/marker yo'qolgan bo'lsa, qayta yaratish taqiqlanadi.
+                if not self._verify_event_guard() or not initialized or not existing_anchor:
+                    return
+                return
+            if initialized and existing_anchor:
+                if self._verify_event_integrity_connection(connection):
+                    self._write_event_guard()
                 return
             rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
             previous = "GENESIS"
@@ -356,6 +391,8 @@ class Database:
 
     def verify_event_integrity(self) -> bool:
         try:
+            if not self._verify_event_guard():
+                return False
             with self._connect() as connection:
                 return self._verify_event_integrity_connection(connection)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
