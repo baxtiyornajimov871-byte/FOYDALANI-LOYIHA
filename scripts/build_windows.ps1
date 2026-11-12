@@ -16,9 +16,12 @@ $Python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $Python) {
     throw "Python 3.13 was not found. Install 64-bit Python 3.13 and retry."
 }
-$PythonVersion = & python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
-if ($PythonVersion -ne "3.13") {
-    throw "Python 3.13 is required for the supported Windows release build; found $PythonVersion."
+$PythonInfo = & python -c "import struct,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}|{struct.calcsize(chr(80))*8}')"
+$PythonParts = $PythonInfo -split "\\|"
+$PythonVersion = $PythonParts[0]
+$PythonBits = $PythonParts[1]
+if ($PythonVersion -ne "3.13" -or $PythonBits -ne "64") {
+    throw "64-bit Python 3.13 is required for the supported Windows release build; found $PythonInfo."
 }
 
 $VenvPath = Join-Path $ProjectRoot ".venv"
@@ -88,6 +91,11 @@ public static class INTEGRIXNativeIcon {
 [INTEGRIXNativeIcon]::DestroyIcon($IconHandle) | Out-Null
 
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
+$DistDir = Join-Path $ProjectRoot "dist"
+$ExePath = Join-Path $DistDir "INTEGRIX.exe"
+$InstallerPath = Join-Path $DistDir "installer\\INTEGRIX-Setup-0.6.0.exe"
+Remove-Item -LiteralPath $ExePath -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $InstallerPath -Force -ErrorAction SilentlyContinue
 & $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
 $ExePath = Join-Path $ProjectRoot "dist\INTEGRIX.exe"
