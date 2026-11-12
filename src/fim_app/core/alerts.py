@@ -29,7 +29,7 @@ class AlertManager:
             raise ValueError("max_entries kamida 32 bo'lishi kerak")
         self.cooldown_seconds = float(cooldown_seconds)
         self.max_entries = int(max_entries)
-        self._recent: dict[tuple[str, str], float] = {}
+        self._recent: dict[tuple[str, str, str], float] = {}
         self._lock = threading.Lock()
 
     def evaluate(self, event: Mapping[str, Any]) -> SecurityAlert | None:
@@ -39,7 +39,8 @@ class AlertManager:
             return None
 
         path = os.path.normcase(os.path.abspath(str(event.get("path") or "")))
-        key = (event_type, path)
+        fingerprint = str(event.get("new_sha256") or event.get("old_sha256") or event.get("details") or "")[:128]
+        key = (event_type, path, fingerprint)
         now = time.monotonic()
         with self._lock:
             previous = self._recent.get(key)
