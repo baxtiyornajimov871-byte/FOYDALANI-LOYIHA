@@ -209,3 +209,12 @@ def test_remote_cursor_is_bound_to_device_incarnation(tmp_path):
     assert forwarder._device_id() != original_device
     with pytest.raises(PermissionError, match="endpoint"):
         forwarder._read_cursor()
+
+
+def test_remote_device_identity_stays_within_collector_schema_limit(tmp_path, monkeypatch):
+    import fim_app.security.remote_audit as remote_audit
+
+    db = _database(tmp_path)
+    monkeypatch.setattr(remote_audit.socket, "gethostname", lambda: "H" * 250)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    assert len(forwarder._device_id()) <= 128
