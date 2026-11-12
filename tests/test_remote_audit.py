@@ -269,3 +269,21 @@ def test_remote_audit_reads_new_integrx_environment_names(tmp_path, monkeypatch)
     forwarder = RemoteAuditForwarder.from_environment(db)
     assert forwarder is not None
     assert forwarder.endpoint == "https://collector.example/audit"
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"timeout_seconds": float("nan")},
+        {"timeout_seconds": float("inf")},
+        {"timeout_seconds": 0},
+        {"batch_size": 0},
+        {"batch_size": 101},
+    ],
+)
+def test_remote_audit_rejects_invalid_sender_limits(tmp_path, kwargs):
+    db = _database(tmp_path)
+    with pytest.raises(ValueError):
+        RemoteAuditForwarder(
+            db, "https://collector.example/audit", "x" * 40, **kwargs
+        )
