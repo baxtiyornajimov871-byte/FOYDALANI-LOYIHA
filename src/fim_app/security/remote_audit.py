@@ -37,8 +37,8 @@ class RemoteAuditForwarder:
         parsed = urllib.parse.urlsplit(str(endpoint).strip())
         if parsed.scheme.lower() != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
             raise ValueError("Masofaviy audit endpoint faqat haqiqiy HTTPS manzili bo'lishi kerak")
-        if len(token) < 32:
-            raise ValueError("Masofaviy audit tokeni kamida 32 belgidan iborat bo'lishi kerak")
+        if len(token) < 32 or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
+            raise ValueError("Masofaviy audit tokeni kamida 32 ta bosma ASCII belgidan iborat bo'lishi kerak")
         self.database = database
         self.endpoint = urllib.parse.urlunsplit(parsed)
         self.token = token.encode("utf-8")
@@ -79,9 +79,18 @@ class RemoteAuditForwarder:
         if not self.database.integrity.verify_payload(payload, signature):
             raise PermissionError("Remote audit cursor HMAC tekshiruvidan o'tmadi")
         expected = self._cursor_payload(payload["last_event_id"], payload["last_event_hmac"])
-        if payload != expected or int(payload["last_event_id"]) < 0:
+        if type(payload["version"]) is not int or type(payload["last_event_id"]) is not int:
+            raise PermissionError("Remote audit cursor maydonlari noto'g'ri turda")
+        if payload != expected or payload["last_event_id"] < 0:
             raise PermissionError("Remote audit cursor boshqa baza yoki endpointga tegishli")
-        return int(payload["last_event_id"]), str(payload["last_event_hmac"])
+        event_id = int(payload["last_event_id"])
+        event_hmac = str(payload["last_event_hmac"])
+        if event_id == 0:
+            if event_hmac != "GENESIS":
+                raise PermissionError("Boshlang'ich remote audit cursor noto'g'ri")
+        elif self.database.get_event_hmac(event_id) != event_hmac:
+            raise PermissionError("Remote audit cursor joriy bazadagi hodisa zanjiriga mos emas")
+        return event_id, event_hmac
 
     def _write_cursor(self, event_id: int, event_hmac: str) -> None:
         path = self.database.remote_audit_cursor_path
@@ -105,10 +114,17 @@ class RemoteAuditForwarder:
 
     def sync_once(self) -> dict[str, Any]:
         """Bitta cheklangan partiyani uzatadi; xatoda cursor siljimaydi."""
-        last_id, _ = self._read_cursor()
+        last_id, last_hmac = self._read_cursor()
+        head_id, head_hmac = self.database.get_event_head()
+        if head_id < last_id:
+            raise PermissionError("Remote audit cursor joriy bazadagi oxirgi hodisadan oldinga o'tib ketgan")
+        if head_id == last_id:
+            if head_hmac != last_hmac:
+                raise PermissionError("Remote audit cursor oxirgi hodisa HMAC qiymatiga mos emas")
+            return {"sent": 0, "last_event_id": last_id, "status": "up-to-date"}
         events = self.database.iter_events_after(last_id, limit=self.batch_size)
         if not events:
-            return {"sent": 0, "last_event_id": last_id, "status": "up-to-date"}
+            raise PermissionError("Remote audit cursor bilan oxirgi hodisa orasida uzilish aniqlandi")
         exported = [{
             key: event.get(key) for key in (
                 "id", "event_type", "path", "old_sha256", "new_sha256",
@@ -149,7 +165,10 @@ class RemoteAuditForwarder:
             raise OSError("Masofaviy audit serveri javobi ruxsat etilgan hajmdan katta")
         try:
             reply = json.loads(raw_reply.decode("utf-8"))
-            accepted = int(reply["accepted_through"])
+            raw_accepted = reply["accepted_through"]
+            if type(raw_accepted) is not int:
+                raise TypeError("accepted_through integer bo'lishi kerak")
+            accepted = raw_accepted
         except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
             raise OSError("Masofaviy audit serverining tasdiq javobi noto'g'ri") from exc
         expected_last = int(exported[-1]["id"])
