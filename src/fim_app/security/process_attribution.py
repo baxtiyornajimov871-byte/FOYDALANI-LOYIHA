@@ -32,7 +32,7 @@ def _windows_device_path_to_dos(path: str) -> str:
     try:
         with _DEVICE_MAP_LOCK:
             cached_at, mappings = _DEVICE_MAP_CACHE
-            if now - cached_at > 30.0:
+            if not mappings or now - cached_at > 30.0:
                 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
                 query = kernel32.QueryDosDeviceW
                 query.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
