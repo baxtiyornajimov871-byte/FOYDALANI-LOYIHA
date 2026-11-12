@@ -33,6 +33,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
 - Jadval hisobotini özbekça ustunlar bilan CSV şaklida saqlaş.
 - Dastur oynasidan mustaqil fon kuzatuvi va Windows tizimiga kirişda avtomatik boşlaş.
+- Grafik boshqaruv oynasini Windows named mutex bilan bitta nusxaga cheklash; parallel GUI jarayonlari va tiklash paytidagi DB poygasini oldini olish.
 - Fon jarayoni qaydlarini alohida faylda saqlaş.
 - Himoyalangan Windows jildlari uçun ruxsatlarni tekşiriş.
 
