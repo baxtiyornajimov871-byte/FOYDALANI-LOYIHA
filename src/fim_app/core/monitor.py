@@ -601,10 +601,10 @@ class FileMonitor:
             observer_host = socket.gethostname()
         except OSError:
             observer_host = "noma'lum"
-        observer_user = str(observer_user).replace("\\n", " ").replace("\\r", " ")[:128]
-        observer_host = str(observer_host).replace("\\n", " ").replace("\\r", " ")[:128]
+        observer_user = str(observer_user).replace("\n", " ").replace("\r", " ")[:128]
+        observer_host = str(observer_host).replace("\n", " ").replace("\r", " ")[:128]
         audit_details = (
-            f"{details}\\n" if details else ""
+            f"{details}\n" if details else ""
         ) + f"Kuzatuv muhiti: foydalanuvchi={observer_user}; kompyuter={observer_host}; PID={os.getpid()}"
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": audit_details}
