@@ -1,0 +1,84 @@
+"""Alohida jarayonda ishlaydigan fon monitoringi."""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from fim_app.config.settings import APP_DATA_DIR, DATABASE_PATH
+from fim_app.core.monitor import FileMonitor
+from fim_app.storage.database import Database
+
+STOP_FILE = APP_DATA_DIR / "worker.stop"
+PID_FILE = APP_DATA_DIR / "worker.pid"
+
+
+def _pid_is_running(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def start_background_worker(directory: str | Path) -> tuple[bool, str]:
+    """Fon worker'ini mustaqil jarayonda ishga tushiradi."""
+    if os.name != "nt":
+        return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if PID_FILE.exists():
+        try:
+            pid = int(PID_FILE.read_text(encoding="ascii").strip())
+            if _pid_is_running(pid):
+                return False, f"Fon monitoringi allaqachon ishlayapti (PID {pid})."
+        except (OSError, ValueError):
+            pass
+        PID_FILE.unlink(missing_ok=True)
+    STOP_FILE.unlink(missing_ok=True)
+    project_root = Path(__file__).resolve().parents[2]
+    entry = project_root / "run.py"
+    if getattr(sys, "frozen", False):
+        command = [sys.executable, "--worker", str(Path(directory).resolve())]
+    else:
+        python = Path(sys.executable)
+        pythonw = python.with_name("pythonw.exe")
+        executable = str(pythonw if pythonw.exists() else python)
+        command = [executable, str(entry), "--worker", str(Path(directory).resolve())]
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    try:
+        process = subprocess.Popen(command, cwd=str(project_root), creationflags=flags,
+                                   close_fds=True)
+        return True, f"Fon monitoringi ishga tushirildi (PID {process.pid})."
+    except OSError as exc:
+        return False, f"Fon jarayonini ishga tushirib bo'lmadi: {exc}"
+
+
+def stop_background_worker() -> tuple[bool, str]:
+    """Fon worker'iga xavfsiz to'xtash signalini beradi."""
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    STOP_FILE.write_text("stop", encoding="ascii")
+    return True, "Fon monitoringiga to'xtash buyrug'i yuborildi."
+
+
+def run_background_worker(directory: str | Path) -> int:
+    """Worker jarayoni; stop signali kelguncha monitoringni davom ettiradi."""
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    STOP_FILE.unlink(missing_ok=True)
+    PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+    database = Database(DATABASE_PATH)
+    monitor = FileMonitor(directory, database)
+    try:
+        database.initialize()
+        monitor.start()
+        while not STOP_FILE.exists():
+            time.sleep(0.5)
+        return 0
+    except Exception as exc:
+        database.add_event("ERROR", str(directory), details=f"Fon worker xatosi: {exc}")
+        return 1
+    finally:
+        monitor.stop()
+        PID_FILE.unlink(missing_ok=True)
+        STOP_FILE.unlink(missing_ok=True)
