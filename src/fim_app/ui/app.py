@@ -53,7 +53,13 @@ class FIMDashboard:
         self.root.minsize(1080, 720)
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
-        self.status = tk.StringVar(value="Tayyor — kuzatiş uçun jild tanlang")
+        self.status = tk.StringVar(
+            value=(
+                "XAVFSIZLIK XATOSI: istisnolar sozlamasi HMAC tekşiruvidan ötmadi — F10 orqali tekshiring"
+                if self.exclusion_load_error
+                else "Tayyor — kuzatiş uçun jild tanlang"
+            )
+        )
         self.monitor: FileMonitor | None = None
         self.alert_manager = AlertManager(cooldown_seconds=30.0)
         self.backup_store = BackupStore()
