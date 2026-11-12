@@ -203,3 +203,12 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
     assert state["locked"] is False
     assert not pid_file.exists()
     assert not stop_file.exists()
+
+
+def test_worker_control_lock_file_gets_restrictive_acl(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(background, "APP_DATA_DIR", tmp_path)
+    monkeypatch.setattr(background, "_restrict_acl", lambda path: calls.append(Path(path)))
+    with background._worker_control_lock():
+        assert (tmp_path / "worker.control.lock").is_file()
+    assert calls == [tmp_path / "worker.control.lock"]
