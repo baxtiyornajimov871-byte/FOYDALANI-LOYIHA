@@ -449,9 +449,21 @@ class FIMDashboard:
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
             return
-        labels = ("Hodisa ID", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "SHA-256")
+        labels = ("Hodisa ID", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "Yangi SHA-256")
         details = "\n\n".join(
             f"{label}:\n{value}" for label, value in zip(labels, values)
+        )
+        try:
+            event = self._event_rows.get(int(values[0]), {})
+        except (TypeError, ValueError):
+            event = {}
+        extra = (
+            ("Oldingi SHA-256", event.get("old_sha256") or "—"),
+            ("Jurnal yaxlitligi", event.get("integrity_status") or "Noma'lum"),
+            ("Tafsilot", event.get("details") or "Qo'shimcha tafsilot yo'q"),
+        )
+        details += "\n\n" + "\n\n".join(
+            f"{label}:\n{value}" for label, value in extra
         )
         messagebox.showinfo("Hodisa tafsilotlari", details, parent=self.root)
 
