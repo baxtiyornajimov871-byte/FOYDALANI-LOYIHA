@@ -117,7 +117,7 @@ class BaselineIntegrity:
     def verify_payload(self, payload: Mapping[str, Any], signature: str) -> bool:
         try:
             key = self._load_existing_key()
-        except (OSError, ValueError):
+        except (OSError, ValueError, subprocess.SubprocessError):
             return False
         actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
         return hmac.compare_digest(signature, actual)
@@ -133,7 +133,7 @@ class BaselineIntegrity:
     def verify_value(self, records: Iterable[Mapping[str, Any]], signature: str) -> bool:
         try:
             key = self._load_existing_key()
-        except (OSError, ValueError):
+        except (OSError, ValueError, subprocess.SubprocessError):
             return False
         actual = hmac.new(key, self._canonical(records), hashlib.sha256).hexdigest()
         return hmac.compare_digest(signature, actual)
