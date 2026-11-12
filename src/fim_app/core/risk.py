@@ -15,6 +15,6 @@ def classify_event_risk(event_type: str) -> str:
         return "YUQORI"
     if normalized in MEDIUM_EVENTS:
         return "O'RTA"
-    if normalized == "CREATED":
+    if normalized in {"CREATED", "RESTORED"}:
         return "PAST"
     return "NOMA'LUM"
