@@ -106,3 +106,11 @@ Desktop dashboard qoramtir professional ranglar, aniq vizual ierarxiya va moslas
 - Hozirgi jurnal tekshiruvi HMAC zanjirining to'liq ketma-ketligini tekshiradi. Bu xavfsizlikni saqlaydi, lekin jurnal kattalashgan sari tekshiruv xarajati ham oshadi. Tekshiruvni xavfsiz tezlashtirish uchun ishonchli tashqi checkpoint (masalan, boshqa qurilmadagi imzolangan checkpoint xizmati) kerak; faqat lokal keshga tayanish rollback/tamper aniqlashni susaytiradi.
 - DPAPI kaliti Windows current-user doirasida himoyalanadi va ACL qo'llanadi. .event.guard hamda SQLite bazasi bir qurilmada qoladi; lokal administrator ikkalasini birgalikda almashtirishi yoki eski nusxaga qaytarishi mumkin. Buni to'liq bartaraf etish uchun mustaqil masofaviy jurnal/checkpoint kerak.
 - DPAPI, ACL, named mutex va Task Scheduler xatti-harakatlarini yakuniy tasdiqlash haqiqiy Windows 11 muhitida alohida integratsion sinovdan o'tkazilishi shart.
+
+
+### Resurslar va fayl yo'li xavfsizligi
+- Watchdog debounce timerlari alohida ishlaydi, ammo xeshlash ishlari 4 ta worker bilan cheklanadi; navbat ham 256 ta ish bilan chegaralanadi. Bosim oshsa baseline bilan qayta solishtirish yo'qolgan hodisalarni tiklashga urinadi.
+- Monitoring to'xtatilganda kutayotgan xeshlash vazifalari bekor qilinadi, ishlayotgan vazifalar bekor qilish signaliga javob beradi.
+- Kuzatiladigan root katalogining o'zi yoki ota yo'llarida symlink/junction/reparse-point bo'lsa monitoring rad etiladi.
+- Windows'da fayl CreateFileW va FILE_FLAG_OPEN_REPARSE_POINT bilan ochilib, handle atributlari tekshiriladi; leaf reparse-point mazmuni o'qilmaydi. Fayl identifikatori xeshlashdan oldin va keyin solishtiriladi.
+- Rekursiv skaner symlink/junction bo'ylab yurishni qo'llab-quvvatlamaydi; follow_symlinks=True xavfsizlik sababli rad etiladi.
