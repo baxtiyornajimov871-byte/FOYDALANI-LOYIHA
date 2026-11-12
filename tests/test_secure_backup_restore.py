@@ -36,7 +36,11 @@ def test_secure_backup_restore_returns_database_key_and_journal(tmp_path):
     assert database.count_events() == 2
 
     assert archive.read_bytes().startswith(b"FIMENC1" + bytes([0]))
+    database.remote_audit_device_path.write_text("old-device-generation", encoding="utf-8")
+    database.remote_audit_cursor_path.write_text("old-cursor", encoding="utf-8")
     payload = database.restore_secure_backup_bundle(archive)
+    assert not database.remote_audit_device_path.exists()
+    assert not database.remote_audit_cursor_path.exists()
 
     assert payload["format"] == "FIM-SECURE-BACKUP"
     emergency = Path(payload["pre_restore_recovery"])
