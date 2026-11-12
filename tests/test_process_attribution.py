@@ -179,3 +179,27 @@ def test_parser_accepts_decimal_process_id():
     events = parse_security_4663_events(xml)
     assert len(events) == 1
     assert events[0]["process_id"] == 420
+
+
+def test_nt_device_path_matches_dos_path_after_mapping(monkeypatch):
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    monkeypatch.setattr(
+        attribution,
+        "_windows_device_path_to_dos",
+        lambda value: value.replace(
+            "\\\\Device\\\\HarddiskVolume4", "C:"
+        ),
+    )
+    native = r"\\Device\\HarddiskVolume4\\watched\\report.txt"
+    dos = r"C:\\watched\\report.txt"
+    assert attribution.WindowsAuditProcessResolver._normalize_path(native) == (
+        attribution.WindowsAuditProcessResolver._normalize_path(dos)
+    )
+
+
+def test_native_device_mapping_does_not_change_dos_path(monkeypatch):
+    monkeypatch.setattr(attribution, "os", SimpleNamespace(name="posix"))
+    path = r"C:\\watched\\report.txt"
+    assert attribution._windows_device_path_to_dos(path) == path
