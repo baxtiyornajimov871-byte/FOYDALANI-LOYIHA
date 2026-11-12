@@ -62,6 +62,7 @@ class ReportExporter:
                     "DIRECTORY_DELETED": "Içki jild öçirildi",
                     "DIRECTORY_MOVED": "Jild joyi özgartirildi",
                     "RESTORED": "Fayl qayta tiklandi",
+                    "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
                     "BASELINE_CREATED": "Etalon yaratildi",
                     "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
                     "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
