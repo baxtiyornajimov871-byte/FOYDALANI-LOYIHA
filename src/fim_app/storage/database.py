@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import subprocess
+import tempfile
 import threading
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -303,14 +304,22 @@ class Database:
         payload = {"version": 1, "database": str(self.database_path.resolve())}
         guard = {**payload, "signature": self.integrity.sign_payload(payload)}
         path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(path.suffix + ".tmp")
-        with temporary.open("w", encoding="utf-8", newline="") as stream:
-            stream.write(json.dumps(guard, sort_keys=True, separators=(",", ":")))
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        # Guard DB bilan bir katalogda turgani uchun Windows ACL ham alohida cheklanadi.
-        _restrict_acl(path)
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+        )
+        temporary = Path(temporary_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+                stream.write(json.dumps(guard, sort_keys=True, separators=(",", ":")))
+                stream.flush()
+                os.fsync(stream.fileno())
+            # Himoyani atomik e'lon qilishdan oldin vaqtinchalik faylga qo'llaymiz.
+            _restrict_acl(temporary)
+            os.replace(temporary, path)
+            # Guard DB bilan bir katalogda turgani uchun ACL alohida cheklanadi.
+            _restrict_acl(path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def _verify_event_guard(self) -> bool:
         import json
