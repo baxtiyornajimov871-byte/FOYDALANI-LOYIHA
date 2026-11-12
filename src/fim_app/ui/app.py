@@ -325,7 +325,7 @@ class FIMDashboard:
         notebook.pack(fill="both", expand=True)
 
         pages = [
-            ("Tez boshlash", [
+            ("Boshlash", [
                 ("Dastur nima qiladi?",
                  "FIM tanlangan jilddagi fayllarni tekshiradi, ularning SHA-256 xeshlarini etalon sifatida saqlaydi va keyingi o'zgarishlarni aniqlaydi. Fayl o'zgartirilsa, o'chirilsa yoki joyi almashtirilsa, hodisa nazorat jurnaliga yoziladi. Dastur o'zgarishni o'zi bloklamaydi."),
                 ("1-qadam — jild tanlash",
@@ -337,7 +337,7 @@ class FIMDashboard:
                 ("Tavsiya etilgan tartib",
                  "Har bir yangi jild uchun: jildni tanlang → etalon yarating → etalon yaxlitligini tekshiring → kuzatuvni boshlang. Jildning mazmunini ataylab yangilaganingizdan keyingina yangi etalon yarating.")
             ]),
-            ("Tugmalar izohi", [
+            ("Boshqaruv", [
                 ("Jildni tanlash",
                  "Kuzatiladigan jildni tanlaydi. Tanlangan manzil yuqoridagi yo'l maydonida ko'rinadi. Boshqa jildni tanlash avvalgi etalonni avtomatik almashtirmaydi."),
                 ("Etalon yaratish",
@@ -355,7 +355,7 @@ class FIMDashboard:
                 ("Jadval hisobotini saqlash",
                  "Nazorat jurnalidagi hodisalarni jadval fayli ko'rinishida saqlaydi. Faylni elektron jadval dasturida ochish mumkin.")
             ]),
-            ("Hodisalar va xavf", [
+            ("Hodisalar", [
                 ("Nazorat jadvali",
                  "Jadvalda hodisa vaqti, turi, xavf darajasi, fayl manzili va yangi SHA-256 xeshi ko'rsatiladi. Qator ustiga ikki marta bosilsa, hodisaning batafsil ma'lumoti ochiladi."),
                 ("Izlash va saralash",
@@ -371,7 +371,7 @@ class FIMDashboard:
                 ("Ogohlantirishlar",
                  "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantirish sifatida chiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvchini ortiqcha bezovta qilmaslik uchun qisqa muddat ichida takroriy ogohlantirish cheklanadi.")
             ]),
-            ("Faylni tiklash", [
+            ("Tiklash", [
                 ("Tiklashdan oldin",
                  "Tiklash faqat etalon yaratilgan paytda zaxiraga olingan fayllar uchun ishlaydi. Tanlangan jild etalon bilan mos bo'lishi, nazorat jurnali ishonchli bo'lishi va zaxira nusxasining SHA-256 xeshi to'g'ri chiqishi shart."),
                 ("Tiklash tartibi",
@@ -381,7 +381,7 @@ class FIMDashboard:
                 ("Zaxira nusxalari qayerda?",
                  "Zaxiralar Windows foydalanuvchi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozircha eski nusxalarni avtomatik tozalash yo'q; diskdagi bo'sh joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira o'rnini bosmaydi.")
             ]),
-            ("Fon rejimi", [
+            ("Fon", [
                 ("Oyna ichidagi kuzatuv va fon kuzatuvi farqi",
                  "Oyna ichidagi kuzatuv dastur oynasi bilan birga ishlaydi. Fon kuzatuvi esa alohida jarayonda ishlaydi va oyna yopilgandan keyin ham davom etadi."),
                 ("Fon jarayonini ishga tushirish",
@@ -391,7 +391,7 @@ class FIMDashboard:
                 ("Fon jarayonini to'xtatish",
                  "«Fon kuzatuvini to'xtatish» tugmasini bosing. Jarayonga xavfsiz to'xtash belgisi yuboriladi. To'xtaganiga ishonch hosil qilish uchun fon qaydlarini tekshirishingiz mumkin.")
             ]),
-            ("Atamalar va xavfsizlik", [
+            ("Atamalar", [
                 ("SHA-256 xeshi",
                  "Fayl mazmunidan hisoblanadigan raqamli iz. Fayl mazmuni o'zgarsa, xesh ham odatda o'zgaradi. Xesh faylning o'zini tiklamaydi; u o'zgarishni aniqlash va nusxani tekshirish uchun ishlatiladi."),
                 ("Etalon",
@@ -407,7 +407,7 @@ class FIMDashboard:
                 ("Himoya chegarasi",
                  "Dastur o'zgarishlarni aniqlaydi va qayd etadi, lekin zararli dasturni to'xtatmaydi. Joriy zaxira ombori shu kompyuter va foydalanuvchi profilida joylashadi. Mahalliy administrator yoki shu foydalanuvchi huquqiga ega zararli dasturdan mutlaq himoya kafolatlanmaydi.")
             ]),
-            ("Muammolar yechimi", [
+            ("Yechimlar", [
                 ("Jildni tanlab bo'lmayapti",
                  "Jild mavjudligini va unga kirish huquqingiz borligini tekshiring. Windows himoyalangan jildi bo'lsa, dasturni administrator sifatida ishga tushirish talab qilinishi mumkin. Belgili havola yoki maxsus yo'naltiruvchi jildlar xavfsizlik sababli qabul qilinmaydi."),
                 ("Etalon yaratish xato bilan tugadi",
@@ -421,7 +421,7 @@ class FIMDashboard:
                 ("Yordam kerak",
                  "Muammoni takrorlash ketma-ketligini yozib oling va fon qaydlari faylini saqlang. Maxfiy fayllar mazmunini yoki shaxsiy ma'lumotlarni begonalarga yubormang.")
             ]),
-            ("Tezkor tugmalar", [
+            ("Tezkor", [
                 ("F1 — qo'llanmani ochish",
                  "Istalgan vaqtda F1 tugmasini bosing yoki yuqori o'ng burchakdagi «?» tugmasini tanlang."),
                 ("F5 — jadvalni yangilash",
