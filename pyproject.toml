@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fim-file-integrity-monitor"
 version = "0.3.0"
-description = "O‘zbek tilidagi fayl yaxlitligini monitoring qilish dasturi"
+description = "O‘zbek tilidagi fayl yaxlitligini nazorat qilish dasturi"
 requires-python = ">=3.11"
 dependencies = ["watchdog>=6.0.0"]
 
