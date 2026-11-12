@@ -1070,7 +1070,7 @@ class Database:
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
-        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path):
+        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path, self.exclusions_path):
             if os.path.normcase(str(archive_path)) == os.path.normcase(str(protected)):
                 raise ValueError("Zaxira arxivini tiklash manbasi himoyalangan faol fayllardan biri bo'lishi mumkin emas.")
             if protected.exists():
@@ -1103,7 +1103,8 @@ class Database:
             # Joriy holat ishonchli bo'lsa-yu, favqulodda nusxa yaratilmasa, tiklashni boshlamaymiz.
             self.export_secure_backup(recovery_archive)
         guard_target = self._event_guard_path
-        for target in (database_target, key_target, guard_target):
+        exclusions_target = self.exclusions_path
+        for target in (database_target, key_target, guard_target, exclusions_target):
             if has_reparse_component(target) or has_reparse_component(target.parent):
                 raise PermissionError(f"Tiklash manzili havola yoki maxsus yo'naltirilgan jild ichida: {target}")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -1138,12 +1139,15 @@ class Database:
 
             # Har bir maqsad jildida staging ishlatiladi: os.replace bir disk ichida atomik.
             with tempfile.TemporaryDirectory(prefix=".fim-restore-db-", dir=database_target.parent) as db_work_name, \
-                 tempfile.TemporaryDirectory(prefix=".fim-restore-key-", dir=key_target.parent) as key_work_name:
+                 tempfile.TemporaryDirectory(prefix=".fim-restore-key-", dir=key_target.parent) as key_work_name, \
+                 tempfile.TemporaryDirectory(prefix=".fim-restore-exclusions-", dir=exclusions_target.parent) as exclusions_work_name:
                 db_work = Path(db_work_name)
                 key_work = Path(key_work_name)
+                exclusions_work = Path(exclusions_work_name)
                 staged_db = db_work / "fim.db"
                 staged_key = key_work / "security.key.dpapi"
                 staged_guard = db_work / "fim.db.event.guard"
+                staged_exclusions = exclusions_work / "exclusions.json"
                 plain_archive = db_work / "restore-source.zip"
                 archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
 
@@ -1192,13 +1196,40 @@ class Database:
                 finally:
                     check_db.close()
 
-                staged_database = Database(staged_db, integrity=restored_integrity)
+                if payload.get("version") == 2:
+                    with zipfile.ZipFile(archive_to_read, "r") as archive:
+                        with archive.open("settings/exclusions.json", "r") as src, staged_exclusions.open("wb") as dst:
+                            shutil.copyfileobj(src, dst, length=64 * 1024)
+                            dst.flush()
+                            os.fsync(dst.fileno())
+                    _restrict_acl(staged_exclusions)
+                else:
+                    # V1 arxivida sozlama fayli bo'lmagan; baseline ichidagi
+                    # HMAC bilan himoyalangan istisno ro'yxatini qayta imzolaymiz.
+                    legacy_database = Database(staged_db, integrity=restored_integrity)
+                    with legacy_database._connect() as connection:
+                        connection.execute("BEGIN")
+                        legacy_patterns = legacy_database._baseline_exclusions(connection) or ()
+                    ExclusionPolicy(
+                        staged_exclusions, integrity=restored_integrity
+                    ).save(legacy_patterns)
+
+                staged_policy = ExclusionPolicy(
+                    staged_exclusions, integrity=restored_integrity
+                )
+                staged_patterns = staged_policy.load()
+                staged_database = Database(
+                    staged_db, integrity=restored_integrity,
+                    exclusions_path=staged_exclusions,
+                )
                 # Guard staging yo'liga mos bo'lishi kerak; yuqoridagi guard maqsad yo'liga
                 # bog'langan, shuning uchun baseline/jurnal tekshiruvi alohida bajariladi.
                 if not staged_database.verify_baseline_integrity():
                     raise PermissionError("Tiklanadigan bazaning etalon HMAC imzosi tasdiqlanmadi.")
                 if not staged_database._verify_event_integrity_connection_for_restore():
                     raise PermissionError("Tiklanadigan bazaning jurnal HMAC zanjiri tasdiqlanmadi.")
+                if not staged_database.verify_baseline_exclusions(staged_patterns):
+                    raise PermissionError("Tiklanadigan istisno sozlamalari baseline bilan mos emas.")
 
                 archive_after = archive_path.stat()
                 before_state = (
@@ -1223,7 +1254,7 @@ class Database:
                 # O'zgarishdan oldingi holatni rollback uchun saqlaymiz.
                 rollback_dir = db_work / "rollback"
                 rollback_dir.mkdir()
-                old_paths = (database_target, key_target, guard_target)
+                old_paths = (database_target, key_target, guard_target, exclusions_target)
                 old_snapshots: dict[Path, Path | None] = {}
                 for index, old_path in enumerate(old_paths):
                     if old_path.exists():
@@ -1237,6 +1268,7 @@ class Database:
                     (staged_key, key_target),
                     (staged_db, database_target),
                     (staged_guard, guard_target),
+                    (staged_exclusions, exclusions_target),
                 )
                 try:
                     # Kalit avval, DB keyin, guard oxirida o'rnatiladi.
@@ -1247,7 +1279,9 @@ class Database:
                     self._storage_acl_ready = True
                     _restrict_acl(key_target)
                     _restrict_acl(guard_target)
-                    if not self.verify_baseline_integrity() or not self.verify_event_integrity():
+                    _restrict_acl(exclusions_target)
+                    restored_patterns = ExclusionPolicy(exclusions_target, integrity=self.integrity).load()
+                    if not self.verify_baseline_integrity() or not self.verify_event_integrity() or not self.verify_baseline_exclusions(restored_patterns):
                         raise PermissionError("O'rnatilgan tiklash nusxasining HMAC tekshiruvi muvaffaqiyatsiz.")
                     with self._connect() as restored_connection:
                         result = restored_connection.execute("PRAGMA integrity_check").fetchone()
