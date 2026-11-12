@@ -1,0 +1,23 @@
+from pathlib import Path
+
+from fim_app.core import scanner
+
+
+def test_detailed_scan_reports_unreadable_files(tmp_path: Path, monkeypatch) -> None:
+    good = tmp_path / "good.txt"
+    bad = tmp_path / "bad.txt"
+    good.write_text("readable", encoding="utf-8")
+    bad.write_text("unreadable", encoding="utf-8")
+    real_hash = scanner.calculate_sha256
+
+    def fake_hash(path):
+        if Path(path).name == "bad.txt":
+            raise PermissionError("test access denied")
+        return real_hash(path)
+
+    monkeypatch.setattr(scanner, "calculate_sha256", fake_hash)
+    hashes, errors = scanner.scan_directory_detailed(tmp_path)
+    assert str(good.resolve()) in hashes
+    assert str(bad.resolve()) not in hashes
+    assert len(errors) == 1
+    assert errors[0].path == str(bad)
