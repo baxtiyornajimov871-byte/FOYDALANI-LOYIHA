@@ -11,6 +11,8 @@ from fim_app.core.scanner import scan_directory_detailed
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
+from fim_app.background import start_background_worker, stop_background_worker
+from fim_app.security.scheduler import install_logon_task
 
 
 class FIMDashboard:
@@ -86,6 +88,11 @@ class FIMDashboard:
                    command=self._scan_baseline).pack(side="left", padx=4)
         ttk.Button(line, text="Monitoringni yoqish", command=self._start_monitor).pack(side="left", padx=4)
         ttk.Button(line, text="To'xtatish", command=self._stop_monitor).pack(side="left", padx=4)
+        background_line = tk.Frame(controls, bg=self.PANEL)
+        background_line.pack(fill="x", padx=16, pady=(0, 12))
+        ttk.Button(background_line, text="Fon monitoringini yoqish", command=self._start_background).pack(side="left", padx=(0, 8))
+        ttk.Button(background_line, text="Fon monitoringini to'xtatish", command=self._stop_background).pack(side="left", padx=8)
+        ttk.Button(background_line, text="Windows bilan avtomatik ishga tushirish", command=self._install_autostart).pack(side="left", padx=8)
 
         section = tk.Frame(self.root, bg=self.BG)
         section.pack(fill="both", expand=True, padx=28, pady=(0, 10))
@@ -231,6 +238,37 @@ class FIMDashboard:
     def _show_error(self, error: str) -> None:
         self.status.set("Xatolik yuz berdi")
         messagebox.showerror("FIM xatoligi", error)
+
+    def _start_background(self) -> None:
+        folder = self.folder.get().strip()
+        if not folder:
+            messagebox.showinfo("Papka tanlanmagan", "Avval kuzatiladigan papkani tanlang.")
+            return
+        warning = protected_path_warning(folder)
+        if warning:
+            messagebox.showwarning("Administrator huquqi kerak", warning)
+            return
+        accessible, access_error = check_directory_access(folder)
+        if not accessible:
+            messagebox.showwarning("Katalogga kirish imkoni yo'q", access_error or "Katalogni o'qib bo'lmadi.")
+            return
+        ok, message = start_background_worker(folder)
+        self.status.set(message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Fon monitoringi", message)
+
+    def _stop_background(self) -> None:
+        ok, message = stop_background_worker()
+        self.status.set(message)
+        messagebox.showinfo("Fon monitoringi", message)
+
+    def _install_autostart(self) -> None:
+        folder = self.folder.get().strip()
+        if not folder:
+            messagebox.showinfo("Papka tanlanmagan", "Avval kuzatiladigan papkani tanlang.")
+            return
+        ok, message = install_logon_task(folder)
+        self.status.set(message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik ishga tushirish", message)
 
     def _on_close(self) -> None:
         self._stop_monitor()
