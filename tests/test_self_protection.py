@@ -79,7 +79,7 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
     assert "*S-1-1-0" in command
     assert "*S-1-5-11" in command
     assert "*S-1-5-32-545" in command
-    assert "HOST\\tester:(OI)(CI)(F)" in command
+    assert ("HOST" + chr(92) + "tester:(OI)(CI)(F)") in command
     assert "*S-1-5-18:(OI)(CI)(F)" in command
 
 
