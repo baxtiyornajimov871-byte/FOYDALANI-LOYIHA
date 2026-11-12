@@ -206,7 +206,20 @@ class FileMonitor:
         except FileNotFoundError:
             self._deleted(path)
         except OSError as exc:
-            self._record("ERROR", path, None, details=str(exc))
+            if isinstance(exc, FileNotFoundError):
+                self._deleted(path)
+                return
+            with self._lock:
+                attempt = self._retry_counts.get(path, 0) + 1
+                self._retry_counts[path] = attempt
+            if attempt <= 3 and Path(path).exists():
+                self._record("RETRY", path, None,
+                             details=f"Fayl xeshlashdagi vaqtinchalik xato; {attempt}-qayta urinish: {exc}")
+                self._queue(event_type, path, delay=min(2 ** attempt, 8))
+            else:
+                with self._lock:
+                    self._retry_counts.pop(path, None)
+                self._record("ERROR", path, None, details=str(exc))
 
     def _deleted(self, path: str) -> None:
         resolved = str(Path(path).resolve())
