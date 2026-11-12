@@ -67,8 +67,8 @@ def scan_directory_detailed(
 ) -> tuple[dict[str, str], list[ScanError]]:
     """Xeshlar va o'qib bo'lmagan fayllar xatolarini qaytaradi.
 
-    follow_symlinks faqat chaqiruvchi ataylab ruxsat berganda ishlaydi.
-    Standart rejim root va barcha ota yo'llardagi link/reparse-pointlarni rad etadi.
+    Symlink/junction bo'ylab yurish xavfsizlik sababli qo'llab-quvvatlanmaydi.
+    follow_symlinks=True aniq ValueError bilan rad etiladi.
     """
     if follow_symlinks:
         raise ValueError(
