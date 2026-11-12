@@ -97,6 +97,25 @@ def test_backup_zip_rejects_path_traversal(tmp_path):
 
 
 
+@pytest.mark.parametrize(
+    "unsafe_name",
+    [
+        r"folder\\..\\outside.txt",
+        r"\\server\\share\\outside.txt",
+        r"C:\\outside.txt",
+        r"folder\\file.txt",
+    ],
+)
+def test_backup_zip_rejects_windows_path_separators(tmp_path, unsafe_name):
+    archive_path = tmp_path / "windows-path.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr(unsafe_name, b"unsafe")
+
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
+            _validate_backup_zip_members(archive)
+
+
 def test_backup_zip_rejects_duplicate_member_names(tmp_path):
     archive_path = tmp_path / "duplicate.zip"
     with zipfile.ZipFile(archive_path, "w") as archive:
