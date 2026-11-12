@@ -2,6 +2,8 @@
 
 **Foydalaniş qöllanmasi:** [Dasturdan foydalaniş böyiça batafsil qöllanma](docs/FOYDALANIŞ_QOLLANMASI.md). Qöllanma dastur içida yuqori öng burçakdagi **?** tugmasi yoki **F1** orqali ham oçiladi.
 
+**Texnik qo'llanmalar:** [Masofaviy audit collector'ni joylashtirish](docs/REMOTE_AUDIT_DEPLOYMENT.md) · [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro'yxati](docs/RELEASE_CHECKLIST.md).
+
 ## Loyiha haqida
 
 **INTEGRIX** — Windows tizimida tanlangan jildlardagi fayllar yaxlitligini nazorat qilish va shubhali o'zgarishlarni aniqlash dasturi. U fayllarning SHA-256 xeşlarini hisoblaydi, işonçli boşlanğiç holatni etalon sifatida saqlaydi va keyingi özgarişlarni aniqlaydi.
