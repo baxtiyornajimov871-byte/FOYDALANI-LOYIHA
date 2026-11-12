@@ -80,7 +80,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 47 | F1 tugmasini bosiş | Özbekça qöllanma oçiladi |
 | 48 | Qöllanmaning barça bölimlarini köriş | Har bir bölim öqiladi, uzun matnlar aylantiriş paneli bilan körinadi |
 | 49 | 1080×720 ölçamdagi asosiy oyna | Boşqaruv elementlari körinadi va foydalaniş mumkin böladi |
-| 50 | Ctrl + Shift + B orqali himoyalangan zaxira yaratiş | Arxiv AES-256-GCM bilan shifrlangan; ichida ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va imzolangan tavsif mavjud |
+| 50 | Ctrl + Shift + B orqali himoyalangan zaxira yaratiş | Arxiv AES-256-GCM bilan shifrlangan; ichida ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi, HMAC imzoli istisno sozlamalari va tavsif mavjud |
 | 51 | Zaxira arxividagi fayl baytlarini özgartiriş | Arxiv xeşi yoki tavsif imzosi tekşiruvdan ötmaydi; notöğri arxiv qabul qilinmaydi |
 | 52 | Arxivni boşqa Windows foydalanuvçisida oçiş | DPAPI kaliti oçilmaydi; boşqa foydalanuvçida tiklaş kafolatlanmaydi |
 | 53 | F2 bilan mavjud etalonni yangilaş | Avvalgi etalon almaştirilişidan oldin foydalanuvçidan rozilik söraladi |
