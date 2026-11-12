@@ -743,3 +743,25 @@ def test_moved_directory_partial_scan_still_queues_readable_files(tmp_path, monk
     assert "DIRECTORY_MOVED" in types
     assert "ERROR" in types
     monitor.stop()
+
+
+def test_moved_file_process_attribution_uses_destination_path(tmp_path, monkeypatch):
+    source = tmp_path / "source.txt"
+    destination = tmp_path / "destination.txt"
+    source.write_text("source", encoding="utf-8")
+    destination.write_text("destination", encoding="utf-8")
+    monitor = FileMonitor(tmp_path)
+    resolved_paths = []
+    monkeypatch.setattr(
+        monitor._process_attribution,
+        "resolve",
+        lambda path: resolved_paths.append(path) or None,
+    )
+
+    monitor._record(
+        "MOVED", str(source), "a" * 64, "b" * 64,
+        details=f"Yangi manzil: {destination}", process_path=str(destination),
+    )
+
+    assert resolved_paths == [str(destination)]
+    monitor.stop()
