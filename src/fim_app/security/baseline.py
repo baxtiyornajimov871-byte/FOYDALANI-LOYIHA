@@ -122,8 +122,13 @@ class BaselineIntegrity:
         actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
         return hmac.compare_digest(signature, actual)
 
+    def ensure_key(self) -> None:
+        """Faqat yangi, ishonchli omborni boshlashda kalit yaratishga ruxsat beradi."""
+        self._key_for_signing()
+
     def sign_value(self, records: Iterable[Mapping[str, Any]]) -> str:
-        return hmac.new(self._key_for_signing(), self._canonical(records), hashlib.sha256).hexdigest()
+        # Mavjud baseline imzosini yangilashda yo'qolgan kalit qayta yaratilmaydi.
+        return hmac.new(self._load_existing_key(), self._canonical(records), hashlib.sha256).hexdigest()
 
     def verify_value(self, records: Iterable[Mapping[str, Any]], signature: str) -> bool:
         try:
@@ -141,6 +146,7 @@ class BaselineIntegrity:
                           separators=(",", ":")).encode("utf-8")
 
     def sign(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> str:
+        self.ensure_key()
         signature = self.sign_value(records)
         target = Path(signature_path)
         target.parent.mkdir(parents=True, exist_ok=True)
