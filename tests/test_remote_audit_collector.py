@@ -442,6 +442,8 @@ def test_collector_does_not_start_when_stored_history_is_tampered(tmp_path, monk
             "INSERT INTO remote_heads(device,event_id,event_hmac,collector_hmac,head_hmac) VALUES(?,?,?,?,?)",
             ("tampered-device", 1, "a" * 64, "b" * 64, "c" * 64),
         )
+    with pytest.raises(PermissionError, match="head"):
+        collector.verify_integrity()
     # The factory must run verification before exposing the listener.
     monkeypatch.setattr(collector, "verify_integrity", lambda: (_ for _ in ()).throw(PermissionError("tampered")))
     with pytest.raises(PermissionError, match="tampered"):
