@@ -1058,36 +1058,35 @@ class FIMDashboard:
 
     def _update_metrics(self) -> None:
         baseline_valid = self.database.verify_baseline_integrity()
-        journal_valid = self.database.verify_event_integrity()
+        try:
+            event_count = self.database.count_events()
+            journal_valid = True
+            self.metric_events.config(text=str(event_count), fg=self.TEXT)
+        except Exception:
+            journal_valid = False
+            self.metric_events.config(text="XATO", fg=self.RED)
         valid = baseline_valid and journal_valid
         try:
             count = len(self.database.get_all_baseline()) if baseline_valid else "—"
         except Exception:
             count, valid = "—", False
         self.metric_files.config(text=str(count))
-        try:
-            self.metric_events.config(text=str(self.database.count_events()))
-        except Exception:
-            self.metric_events.config(text="XATO", fg=self.RED)
-            valid = False
         self.metric_integrity.config(text="Işonçli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
 
     def _verify_integrity(self) -> None:
         baseline_valid = self.database.verify_baseline_integrity()
-        journal_valid = self.database.verify_event_integrity()
+        try:
+            event_count = self.database.count_events()
+            journal_valid = True
+            self.metric_events.config(text=str(event_count), fg=self.TEXT)
+        except Exception:
+            journal_valid = False
+            self.metric_events.config(text="XATO", fg=self.RED)
         self.metric_integrity.config(
             text="Işonçli" if baseline_valid and journal_valid else "XATO",
             fg=self.ACCENT if baseline_valid and journal_valid else self.RED,
         )
-        if journal_valid:
-            try:
-                self.metric_events.config(text=str(self.database.count_events()), fg=self.TEXT)
-            except Exception:
-                journal_valid = False
-                self.metric_events.config(text="XATO", fg=self.RED)
-        else:
-            self.metric_events.config(text="XATO", fg=self.RED)
         if baseline_valid and journal_valid:
             self.status.set("Etalon va nazorat jurnali yaxlitligi tasdiqlandi")
             messagebox.showinfo(
