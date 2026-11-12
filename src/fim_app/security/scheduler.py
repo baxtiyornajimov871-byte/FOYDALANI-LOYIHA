@@ -18,7 +18,10 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
     if getattr(sys, "frozen", False):
         action = f'"{sys.executable}" --worker "{Path(directory).resolve()}"'
     else:
-        action = f'"{sys.executable}" "{entry}" --worker "{Path(directory).resolve()}"'
+        python = Path(sys.executable)
+        pythonw = python.with_name("pythonw.exe")
+        executable = pythonw if pythonw.exists() else python
+        action = f'"{executable}" "{entry}" --worker "{Path(directory).resolve()}"'
     result = subprocess.run(
         ["schtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
          "/TR", action, "/RL", "LIMITED", "/F"],
