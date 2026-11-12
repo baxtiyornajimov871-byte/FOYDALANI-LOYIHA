@@ -528,15 +528,20 @@ class Database:
         target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
         if target.exists() and target.is_dir():
             raise IsADirectoryError(f"Zaxira manzili jild bo'lishi mumkin emas: {target}")
-        if target.is_symlink() or has_reparse_component(target.parent):
+        if has_reparse_component(target) or has_reparse_component(target.parent):
             raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yo'naltirilgan jild orqali o'tmasligi kerak.")
-        protected_paths = {
-            os.path.normcase(str(self.database_path)),
-            os.path.normcase(str(self.integrity.key_path)),
-            os.path.normcase(str(self._event_guard_path)),
-        }
-        if os.path.normcase(str(target)) in protected_paths:
-            raise ValueError("Zaxira arxivini dastur ma'lumotlari fayli ustiga yozib bo'lmaydi.")
+        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path)
+        normalized_target = os.path.normcase(os.path.abspath(str(target)))
+        for protected in protected_files:
+            normalized_protected = os.path.normcase(os.path.abspath(str(protected)))
+            if normalized_target == normalized_protected:
+                raise ValueError("Zaxira arxivini dastur ma'lumotlari fayli ustiga yozib bo'lmaydi.")
+            if target.exists() and protected.exists():
+                try:
+                    if os.path.samefile(target, protected):
+                        raise ValueError("Zaxira arxivini himoyalangan dastur faylining qattiq havolasi ustiga yozib bo'lmaydi.")
+                except OSError:
+                    pass
         if not self.verify_baseline_integrity():
             raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; zaxira yaratish rad etildi.")
         if not self.verify_event_integrity():
