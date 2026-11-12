@@ -303,3 +303,17 @@ Ogohlantirish chiqqanda:
 5. Hodisa tasodifiy ommaviy amaliyot ekanini tasdiqlamaguncha tiklashni boshlamang.
 
 Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilanadi. Bu mexanizm töliq antivirus yoki EDR o'rnini bosmaydi.
+
+
+## Windows jarayonini aniqlash uchun audit sozlamasi
+
+Jarayon nomi va PID faqat Windows Security jurnalidagi mos 4663 yozuvidan olinadi. Dastur audit siyosati yoki SACL ruxsatlarini o'zi o'zgartirmaydi.
+
+1. secpol.msc oynasida Advanced Audit Policy Configuration → System Audit Policies → Object Access → Audit File System bo'limiga o'ting.
+2. Success auditini yoqing. Buni faqat administrator huquqi bilan bajaring.
+3. Kuzatiladigan papka → Properties → Security → Advanced → Auditing bo'limida kerakli foydalanuvchi yoki guruh uchun yozish, qo'shish va o'chirish amallariga SACL qo'shing.
+4. Security jurnalida 4663 hodisalari paydo bo'lishini Event Viewer orqali tekshiring.
+5. Ilovani qayta ishga tushirib, kuzatiladigan papkada test faylini Notepad yoki boshqa dastur bilan o'zgartiring.
+6. Hodisa tafsilotida jarayon nomi va PID chiqmasa, dastur taxminiy jarayon ko'rsatmaydi; audit siyosati, SACL va Security jurnalini o'qish huquqini tekshiring.
+
+Auditni butun diskka yoqish jurnal hajmini keskin oshirishi mumkin. Faqat kerakli kuzatuv papkasiga SACL qo'llang. Windows Security 4663 har bir fayl amali uchun kafolatli yozuv bermaydi; bu imkoniyat qo'shimcha dalil, to'liq EDR himoyasi emas.
