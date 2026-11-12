@@ -83,6 +83,10 @@ class RemoteAuditCollector:
             return key
         if len(key) != 32:
             raise PermissionError("Collector integrity key must be exactly 32 bytes")
+        if os.name == "nt":
+            _restrict_acl(self.key_path)
+        else:
+            os.chmod(self.key_path, 0o600)
         return key
 
     def _collector_hmac(self, device: str, event_id: int, event_json: str, previous: str) -> str:
@@ -141,6 +145,12 @@ class RemoteAuditCollector:
         )
         if any(has_reparse_component(path) for path in protected):
             raise PermissionError("Collector SQLite file or sidecar cannot be a symlink/reparse point")
+        try:
+            stored_key = self.key_path.read_bytes()
+        except OSError as exc:
+            raise PermissionError("Collector integrity key is unavailable") from exc
+        if not hmac.compare_digest(stored_key, self._integrity_key):
+            raise PermissionError("Collector integrity key changed while the service was running")
         connection = sqlite3.connect(self.database_path, timeout=15)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA busy_timeout=15000")
