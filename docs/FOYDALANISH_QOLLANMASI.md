@@ -279,7 +279,7 @@ Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa
 | `build/**` | Asosiy jild ichidagi build jildi va uning tarkibi |
 | `hisobotlar/qoralama.docx` | Faqat ko'rsatilgan nisbiy manzil |
 
-`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi. Istisnolar fayli mavjud HMAC kaliti bilan imzolanadi. Uni qo'lda o'zgartirish imzoni buzadi va kuzatuvni xavfsizlik sababli boshlashga yo'l qo'yilmaydi; qoidalarni faqat dastur oynasidan saqlang.
+`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi. Istisnolar fayli Windows DPAPI bilan himoyalangan HMAC kaliti orqali imzolanadi. Fayl qo'lda o'zgartirilsa yoki imzo mos kelmasa, dastur sozlamani ishonchsiz deb hisoblaydi va yangi etalon/kuzatuvni boshlamaydi. Istisnolar fayli mavjud HMAC kaliti bilan imzolanadi. Uni qo'lda o'zgartirish imzoni buzadi va kuzatuvni xavfsizlik sababli boshlashga yo'l qo'yilmaydi; qoidalarni faqat dastur oynasidan saqlang.
 
 **Muhim:** istisnolar etalon yaratish va skanerlashda ham qo'llanadi. Qoidalarni o'zgartirgandan keyin yangi etalon yaratish tavsiya etiladi. Oyna kuzatuvini qayta ishga tushiring; fon kuzatuvi esa eski qoidalar bilan ishlayotgan bo'lsa, uni to'xtatib qayta boshlang. Istisnoga kiritilgan fayllar nazorat qamroviga kirmaydi.
 
