@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import os
+import stat
 import tempfile
 from pathlib import Path
 
 from fim_app.config.settings import APP_DATA_DIR
-from fim_app.core.hash_engine import has_reparse_component
+from fim_app.core.hash_engine import has_reparse_component, _open_file_descriptor, calculate_sha256
 from fim_app.security.baseline import _restrict_acl
 
 
@@ -19,15 +20,36 @@ def _valid_digest(value: str) -> str:
 
 
 def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 1024) -> str:
-    digest = hashlib.sha256()
-    with source.open("rb") as stream:
-        while True:
-            chunk = stream.read(chunk_size)
-            if not chunk:
-                break
-            destination_stream.write(chunk)
-            digest.update(chunk)
-    return digest.hexdigest()
+    """Manba faylni NOFOLLOW handle orqali nusxalaydi va descriptor identifikatorini tekshiradi."""
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    fd = _open_file_descriptor(source, flags)
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or has_reparse_component(source):
+            raise OSError(f"Zaxira manbasi oddiy va reparse bo'lmagan fayl bo'lishi kerak: {source}")
+        digest = hashlib.sha256()
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            while True:
+                chunk = stream.read(chunk_size)
+                if not chunk:
+                    break
+                destination_stream.write(chunk)
+                digest.update(chunk)
+        after = os.fstat(fd)
+        current = source.stat()
+        identity = lambda item: (
+            item.st_dev, item.st_ino, item.st_size,
+            item.st_mtime_ns, item.st_ctime_ns,
+        )
+        if identity(before) != identity(after) or identity(after) != identity(current):
+            raise OSError(f"Fayl zaxiralash vaqtida o'zgardi yoki almashtirildi: {source}")
+        if has_reparse_component(source):
+            raise OSError(f"Zaxiralash vaqtida manba reparse-point bilan almashtirildi: {source}")
+        return digest.hexdigest()
+    finally:
+        os.close(fd)
 
 
 class BackupStore:
@@ -81,7 +103,6 @@ class BackupStore:
                 raise OSError(f"Mavjud zaxira nusxasi buzilgan; ustidan yozish rad etildi: {target}")
             return target
 
-        before = source_path.stat()
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{expected}.", suffix=".tmp", dir=target.parent
         )
@@ -91,10 +112,7 @@ class BackupStore:
                 actual = _copy_and_hash(source_path, output)
                 output.flush()
                 os.fsync(output.fileno())
-            after = source_path.stat()
-            identity_before = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
-            identity_after = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
-            if actual != expected or identity_before != identity_after or has_reparse_component(source_path):
+            if actual != expected or has_reparse_component(source_path):
                 raise OSError(f"Manba zaxiralash vaqtida o'zgardi yoki xesh mos emas: {source_path}")
             _restrict_acl(temporary)
             if has_reparse_component(target.parent):
@@ -159,8 +177,5 @@ class BackupStore:
 
 
 def _hash_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    """Snapshot faylini hash engine'ning NOFOLLOW va identity tekshiruvi bilan tekshiradi."""
+    return calculate_sha256(path)
