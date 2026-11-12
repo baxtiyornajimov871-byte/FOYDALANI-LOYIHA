@@ -8,6 +8,7 @@ from pathlib import Path
 import ssl
 import socket
 import sqlite3
+import stat
 import threading
 import urllib.error
 import urllib.request
