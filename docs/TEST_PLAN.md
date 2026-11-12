@@ -270,3 +270,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 179 | Collector SQLite ichidagi event JSON qo'lda o'zgartirilishi | Collector-side HMAC zanjiri verify_integrity orqali buzilishni aniqlaydi |
 | 180 | Collector integrity key ish paytida almashtirilishi yoki o'chirilishi | Har DB ulanishida key fayli tekshiriladi; collector fail-closed to'xtaydi |
 | 181 | Collector integrity key yo'qolib, eski eventlar mavjud bo'lishi | Eski jurnal yangi kalit bilan avtomatik qayta imzolanmaydi; xavfsiz migratsiya talab qilinadi |
+
+| 182 | Collector event jadvalidan oxirgi yozuvlar o'chirilishi | Alohida imzolangan head checkpoint bilan mismatch aniqlanadi |
+| 183 | Collector event jadvali butunlay bo'shatilishi, head qolishi | verify_integrity missing event rows sababli fail-closed bo'ladi |
+| 184 | Collector DB va head birgalikda oldingi haqiqiy snapshotga qaytarilishi | Lokal HMAC tekshiruvi buni aniqlay olmasligi hujjatlashtiriladi; tashqi backup/checkpoint zarur |
