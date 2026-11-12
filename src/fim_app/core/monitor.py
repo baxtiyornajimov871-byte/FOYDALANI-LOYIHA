@@ -411,15 +411,33 @@ class FileMonitor:
                 self._record("ERROR", str(self.directory), None,
                              details=f"Boşlanğiç taqqoslaş töliq bajarilmadi: {len(errors)} ta skan xatosi")
                 return
-            expected = {row["path"]: row["sha256"] for row in baseline_rows}
-            for old_path in sorted(expected.keys() - current.keys()):
+            # Dastlabki baseline bilan birga joriy sessiyada kuzatilgan yangi
+            # fayllar va hali debounce navbatida turgan yo'llar ham reconciliation
+            # holatiga kiradi. Aks holda overflow Watchdog o'tkazgan yangi faylni
+            # keyingi davriy tekshiruv ham ko'rmay qolishi mumkin.
+            expected: dict[str, tuple[str, str | None]] = {}
+            for row in baseline_rows:
+                original = os.path.abspath(os.fspath(row["path"]))
+                expected[os.path.normcase(original)] = (original, row["sha256"])
+            with self._lock:
+                observed = dict(self._last_seen_hashes)
+                pending_paths = tuple(self._timers)
+            for observed_path, digest in observed.items():
+                original = os.path.abspath(os.fspath(observed_path))
+                expected[os.path.normcase(original)] = (original, digest)
+            for pending_path in pending_paths:
+                original = os.path.abspath(os.fspath(pending_path))
+                expected.setdefault(os.path.normcase(original), (original, None))
+
+            for missing_key in sorted(expected.keys() - current.keys()):
                 if self._reconcile_cancel.is_set():
                     return
-                self._deleted(old_path)
+                self._deleted(expected[missing_key][0])
             for path, digest in current.items():
                 if self._reconcile_cancel.is_set():
                     return
-                old_digest = expected.get(path)
+                previous = expected.get(os.path.normcase(path))
+                old_digest = previous[1] if previous else None
                 if old_digest is None:
                     self._queue("CREATED", path)
                 elif old_digest != digest:
