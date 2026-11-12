@@ -83,6 +83,10 @@ def test_remote_audit_rejects_http_and_short_token(tmp_path):
         RemoteAuditForwarder(db, "http://collector.example/audit", "x" * 40)
     with pytest.raises(ValueError, match="32"):
         RemoteAuditForwarder(db, "https://collector.example/audit", "short")
+    with pytest.raises(ValueError, match="query"):
+        RemoteAuditForwarder(db, "https://collector.example/audit?token=secret", "x" * 40)
+    with pytest.raises(ValueError, match="HTTPS endpoint"):
+        RemoteAuditForwarder(db, "https://collector.example:99999/audit", "x" * 40)
 
 
 def test_remote_audit_rejects_tampered_cursor(tmp_path):
