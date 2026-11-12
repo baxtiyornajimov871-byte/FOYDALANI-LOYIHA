@@ -81,6 +81,7 @@ class FileMonitor:
         self._periodic_reconcile_thread: threading.Thread | None = None
         self._root_health_thread: threading.Thread | None = None
         self._root_failure_reported = False
+        self._root_identity: tuple[int, int] | None = None
         self._remote_audit_thread: threading.Thread | None = None
         self._remote_audit_cancel = threading.Event()
         self._remote_audit_forwarder: RemoteAuditForwarder | None = None
@@ -126,6 +127,7 @@ class FileMonitor:
             raise PermissionError("Etalon istisno qoidalariga mos emas. Yangi istisnolar bilan qayta etalon yarating.")
         if self.database and not self.database.verify_event_integrity():
             raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi. Xavfsizlik sababli kuzatuv işga tuşirilmadi.")
+        self._root_identity = self._directory_identity()
         with self._lock:
             if self._observer and self._observer.is_alive() and not self._closed:
                 return
@@ -198,6 +200,16 @@ class FileMonitor:
             )
             self._remote_audit_thread.start()
 
+    def _directory_identity(self) -> tuple[int, int] | None:
+        """Return volume/device and directory file identity where the OS exposes it."""
+        try:
+            info = self.directory.stat()
+        except OSError:
+            return None
+        inode = int(getattr(info, "st_ino", 0) or 0)
+        if inode <= 0:
+            return None
+        return int(getattr(info, "st_dev", 0) or 0), inode
     def _watch_root_health(self) -> None:
         """Detect a removed/replaced watch root and stop instead of silently following it."""
         while not self._reconcile_cancel.wait(5.0):
@@ -206,6 +218,14 @@ class FileMonitor:
                     return
             try:
                 available = self.directory.is_dir() and not has_reparse_component(self.directory)
+                current_identity = self._directory_identity() if available else None
+                if (
+                    available
+                    and self._root_identity is not None
+                    and current_identity is not None
+                    and current_identity != self._root_identity
+                ):
+                    available = False
             except OSError:
                 available = False
             if available:
@@ -219,7 +239,7 @@ class FileMonitor:
                 str(self.directory),
                 None,
                 details=(
-                    "Kuzatilayotgan asosiy jild yo'qoldi yoki reparse/mount yo'li bilan almashtirildi. "
+                    "Kuzatilayotgan asosiy jild yo'qoldi, reparse/mount yo'li bilan yoki boshqa katalog bilan almashtirildi. "
                     "Noto'g'ri yangi manzilni kuzatmaslik uchun monitor xavfsiz to'xtatildi; "
                     "jildni tekshirib, kuzatuvni qayta ishga tushiring."
                 ),
