@@ -109,7 +109,23 @@ class Database:
 
     @staticmethod
     def _normalize_root(directory: str | Path) -> str:
-        return os.path.normcase(str(Path(directory).expanduser().resolve()))
+        root = Path(directory).expanduser().resolve(strict=False)
+        if not root.is_dir():
+            raise ValueError("Baseline root mavjud katalog bo'lishi kerak")
+        return os.path.normcase(str(root))
+
+    @staticmethod
+    def _normalize_baseline_path(path: str | Path, root: str | Path | None) -> str:
+        candidate = Path(path).expanduser().resolve(strict=False)
+        if root is not None:
+            normalized_root = Path(root).expanduser().resolve(strict=False)
+            try:
+                common = Path(os.path.commonpath((str(normalized_root), str(candidate))))
+            except ValueError as exc:
+                raise ValueError("Baseline fayli root katalogidan tashqarida") from exc
+            if os.path.normcase(str(common)) != os.path.normcase(str(normalized_root)) or candidate == normalized_root:
+                raise ValueError(f"Baseline fayli root katalogi ichida bo'lishi kerak: {candidate}")
+        return str(candidate)
 
     def verify_baseline_root(self, directory: str | Path) -> bool:
         try:
@@ -163,23 +179,25 @@ class Database:
     def replace_baseline(self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None) -> int:
         """Faqat to'liq skan natijasini bitta atomik tranzaksiyada almashtirish uchun."""
         normalized = []
-        for item in records:
-            path = str(item["path"])
-            digest = self._validate_digest(str(item["sha256"]))
-            size = int(item.get("size", 0))
-            mtime_ns = int(item.get("mtime_ns", 0))
-            if size < 0 or mtime_ns < 0:
-                raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
-            normalized.append((path, digest, size, mtime_ns))
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; almashtirish bloklandi.")
+            current_root = self._baseline_root(connection)
+            effective_root = self._normalize_root(root) if root is not None else current_root
+            for item in records:
+                path = self._normalize_baseline_path(str(item["path"]), effective_root)
+                digest = self._validate_digest(str(item["sha256"]))
+                size = int(item.get("size", 0))
+                mtime_ns = int(item.get("mtime_ns", 0))
+                if size < 0 or mtime_ns < 0:
+                    raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
+                normalized.append((path, digest, size, mtime_ns))
             if root is not None:
                 connection.execute(
                     "INSERT INTO security_metadata(key,value) VALUES('baseline_root',?) "
                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                    (self._normalize_root(root),),
+                    (effective_root,),
                 )
             connection.execute("DELETE FROM baseline")
             connection.executemany("""
@@ -197,6 +215,7 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
+            path = self._normalize_baseline_path(path, self._baseline_root(connection))
             connection.execute("""
                 INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
                 VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -226,6 +245,7 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
+            path = self._normalize_baseline_path(path, self._baseline_root(connection))
             connection.execute("DELETE FROM baseline WHERE path=?", (path,))
             self._write_signature(connection)
 
