@@ -173,3 +173,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 104 | ZIP-bomba yoki 8 GiB dan katta jami ochiladigan tarkib | Siqish nisbati va umumiy ochiladigan hajm chegarasi sabab arxiv rad etiladi |
 | 105 | Kalit o'rnatilgandan keyin DB faylini almashtirishni majburan xatoga uchratish | DB, kalit, jurnal guardi va istisno sozlamalarining oldingi holati qaytariladi |
 | 106 | Rollback fayllaridan birini qaytarishni ham xatoga uchratish | Qolgan fayllarni qaytarish davom ettiriladi; rollback to'liq bo'lmagani foydalanuvchiga aniq ko'rsatiladi |
+| 107 | Eski SQLite rollback journal fayli qolgan holatda tiklash | Tiklash xavfsizlik uchun rad etiladi; eski journal yangi bazaga qayta qo'llanmaydi |
