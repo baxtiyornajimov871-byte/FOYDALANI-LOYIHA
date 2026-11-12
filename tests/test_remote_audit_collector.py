@@ -543,3 +543,26 @@ def test_tls_collector_rejects_symlinked_private_key(tmp_path):
         create_tls_collector_server(
             collector, certificate=certificate, private_key=linked_key
         )
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"host": ""},
+        {"port": 0},
+        {"port": 65536},
+        {"port": True},
+        {"endpoint_path": "api/audit"},
+        {"endpoint_path": "/api/audit\\nX-Injected: yes"},
+        {"endpoint_path": "/x" * 1100},
+    ],
+)
+def test_tls_collector_rejects_invalid_listener_configuration(tmp_path, kwargs):
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
+    with pytest.raises(ValueError, match="host, port or endpoint"):
+        create_tls_collector_server(
+            collector,
+            certificate=tmp_path / "missing-cert.pem",
+            private_key=tmp_path / "missing-key.pem",
+            **kwargs,
+        )
