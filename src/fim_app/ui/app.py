@@ -51,6 +51,7 @@ class FIMDashboard:
         self._background_was_active = False
         self._background_stop_requested = False
         self._background_failure_reported = False
+        self._local_monitor_failure_reported = False
         self._build_styles()
         self._build_layout()
         self._refresh_events()
@@ -258,7 +259,12 @@ class FIMDashboard:
         self.table.bind("<Double-1>", self._show_selected_event)
         self.table.bind("<Button-3>", self._show_event_context_menu)
         self.root.bind("<F1>", lambda _event: self._show_help())
+        self.root.bind("<F2>", lambda _event: self._scan_baseline())
         self.root.bind("<F5>", lambda _event: self._refresh_events())
+        self.root.bind("<F6>", lambda _event: self._start_monitor())
+        self.root.bind("<Shift-F6>", lambda _event: self._stop_monitor())
+        self.root.bind("<F7>", lambda _event: self._start_background())
+        self.root.bind("<Shift-F7>", lambda _event: self._stop_background())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
         self.root.bind("<Control-e>", lambda _event: self._export())
         self.root.bind("<Control-r>", lambda _event: self._restore_selected_event())
@@ -442,8 +448,14 @@ class FIMDashboard:
             ("Tezkor", [
                 ("F1 — qöllanmani oçiş",
                  "Istalgan vaqtda F1 tugmasini bosing yoki yuqori öng burçakdagi «?» tugmasini tanlang."),
+                ("F2 — etalon yaratiş",
+                 "Tanlangan jild uçun fayllar etalonini qayta yaratadi. Ishonçli jild ekanini tekşirmasdan bosmang."),
                 ("F5 — jadvalni yangilaş",
                  "Nazorat jurnalidagi sönggi hodisalarni qayta yuklaydi."),
+                ("F6 / Shift + F6 — oyna kuzatuvi",
+                 "F6 kuzatuvni boşlaydi, Shift + F6 esa oyna içidagi kuzatuvni töxtatadi."),
+                ("F7 / Shift + F7 — fon kuzatuvi",
+                 "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyrug'ini yuboradi."),
                 ("Ctrl + F — izlaş",
                  "Hodisalarni izlaş maydoniga ötadi."),
                 ("Ctrl + E — hisobot",
@@ -612,9 +624,17 @@ class FIMDashboard:
             self.monitor = FileMonitor(folder, self.database,
                                        callback=lambda event: self.root.after(0, self._on_event, event))
             self.monitor.start()
+            self._local_monitor_failure_reported = False
             self.metric_state.config(text="Faol", fg=self.ACCENT)
             self.status.set("Haqiqiy vaqtdagi kuzatuv faol. Bu rejim dastur oynasi oçiq turganida işlaydi.")
         except Exception as exc:
+            if self.monitor is not None:
+                try:
+                    self.monitor.stop()
+                except Exception:
+                    pass
+                self.monitor = None
+            self.metric_state.config(text="XATO", fg=self.RED)
             self._show_error(str(exc))
 
     def _stop_monitor(self) -> None:
@@ -879,6 +899,22 @@ class FIMDashboard:
 
     def _poll_background_status(self) -> None:
         """Fon jarayoni soğliğini muntazam tekşiradi va kutilmagan töxtaşni qayd etadi."""
+        if self.monitor is not None:
+            observer = self.monitor._observer
+            if self.monitor._closed or observer is None or not observer.is_alive():
+                self.monitor.stop()
+                self.monitor = None
+                self.metric_state.config(text="TO'XTAGAN", fg=self.RED)
+                if not self._local_monitor_failure_reported:
+                    self._local_monitor_failure_reported = True
+                    details = "Oyna içidagi fayl kuzatuvi kutilmaganda töxtadi. Etalon va nazorat jurnali yaxlitligini tekşiring."
+                    try:
+                        self.database.add_event("ERROR", self.folder.get().strip() or "FIM", details=details)
+                        self._refresh_events()
+                        self._update_metrics()
+                    except Exception:
+                        pass
+                    messagebox.showwarning("Fayl kuzatuvi töxtadi", details, parent=self.root)
         try:
             active, pid = background_worker_status()
             if active:
