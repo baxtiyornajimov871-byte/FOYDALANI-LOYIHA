@@ -1319,7 +1319,7 @@ class FIMDashboard:
                     self._local_monitor_failure_reported = True
                     details = "Oyna içidagi fayl kuzatuvi kutilmaganda töxtadi. Etalon va nazorat jurnali yaxlitligini tekşiring."
                     try:
-                        self.database.add_event("ERROR", self.folder.get().strip() or "FIM", details=details)
+                        self.database.add_event("ERROR", self.folder.get().strip() or "INTEGRIX", details=details)
                         self._refresh_events()
                         self._update_metrics()
                     except Exception:
@@ -1542,7 +1542,7 @@ class FIMDashboard:
         destination = filedialog.asksaveasfilename(
             title="Himoyalangan zaxira nusxasini saqlaş",
             defaultextension=".fimbackup",
-            filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
+            filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
             initialfile="INTEGRIX-himoyalangan-zaxira.fimbackup",
         )
         if not destination:
