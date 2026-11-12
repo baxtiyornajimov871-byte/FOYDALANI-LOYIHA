@@ -47,7 +47,7 @@ class FIMDashboard:
         self.backup_store = BackupStore()
         self._event_rows: dict[int, dict[str, object]] = {}
         self._active_alert: tk.Toplevel | None = None
-        self.background_status = tk.StringVar(value="Fon kuzatuvi: tekshirilmoqda")
+        self.background_status = tk.StringVar(value="Fon kuzatuvi: tekşirilmoqda")
         self._background_was_active = False
         self._background_stop_requested = False
         self._background_failure_reported = False
@@ -509,14 +509,14 @@ class FIMDashboard:
         if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
             if self.monitor is not None:
                 if not messagebox.askyesno(
-                    "Kuzatuvni almashtirish",
-                    "Jildni almashtirsangiz, hozirgi oyna ichidagi kuzatuv to'xtaydi. Davom etasizmi?",
+                    "Kuzatuvni almaştiriş",
+                    "Jildni almaştirsangiz, hozirgi oyna içidagi kuzatuv töxtaydi. Davom etasizmi?",
                     parent=self.root,
                 ):
                     return
                 self.monitor.stop()
                 self.monitor = None
-                self.metric_state.config(text="O'chiq", fg=self.TEXT)
+                self.metric_state.config(text="Öçiq", fg=self.TEXT)
             try:
                 background_active, _pid = background_worker_status()
             except Exception:
@@ -524,7 +524,7 @@ class FIMDashboard:
             if background_active:
                 messagebox.showinfo(
                     "Fon kuzatuvi haqida",
-                    "Alohida fon jarayoni avvalgi jildni kuzatishda davom etadi. Yangi jild uchun uni to'xtatib, qayta ishga tushiring.",
+                    "Alohida fon jarayoni avvalgi jildni kuzatişda davom etadi. Yangi jild uçun uni töxtatib, qayta işga tuşiring.",
                     parent=self.root,
                 )
         self.folder.set(selected)
@@ -719,7 +719,7 @@ class FIMDashboard:
     def _copy_selected_hash(self) -> None:
         selection = self.table.selection()
         if not selection:
-            self.status.set("Nusxa olish uchun hodisani tanlang")
+            self.status.set("Nusxa oliş uçun hodisani tanlang")
             return
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
@@ -738,11 +738,11 @@ class FIMDashboard:
         self.table.selection_set(row)
         menu = tk.Menu(self.root, tearoff=False, bg=self.PANEL_ALT, fg=self.TEXT,
                        activebackground="#24476a", activeforeground="#ffffff")
-        menu.add_command(label="Fayl manzilidan nusxa olish", command=self._copy_selected_path)
-        menu.add_command(label="SHA-256 xeshidan nusxa olish", command=self._copy_selected_hash)
+        menu.add_command(label="Fayl manzilidan nusxa oliş", command=self._copy_selected_path)
+        menu.add_command(label="SHA-256 xeşidan nusxa oliş", command=self._copy_selected_hash)
         menu.add_separator()
-        menu.add_command(label="Hodisa tafsilotlarini ochish", command=self._show_selected_event)
-        menu.add_command(label="Tanlangan faylni tiklash", command=self._restore_selected_event)
+        menu.add_command(label="Hodisa tafsilotlarini oçiş", command=self._show_selected_event)
+        menu.add_command(label="Tanlangan faylni tiklaş", command=self._restore_selected_event)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -751,7 +751,7 @@ class FIMDashboard:
     def _copy_selected_path(self) -> None:
         selection = self.table.selection()
         if not selection:
-            self.status.set("Nusxa olish uchun hodisani tanlang")
+            self.status.set("Nusxa oliş uçun hodisani tanlang")
             return
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
@@ -868,7 +868,7 @@ class FIMDashboard:
             self._show_error(f"Faylni tiklab bölmadi: {exc}")
 
     def _poll_background_status(self) -> None:
-        """Fon jarayoni sog'lig'ini muntazam tekshiradi va kutilmagan to'xtashni qayd etadi."""
+        """Fon jarayoni soğliğini muntazam tekşiradi va kutilmagan töxtaşni qayd etadi."""
         try:
             active, pid = background_worker_status()
             if active:
@@ -879,25 +879,25 @@ class FIMDashboard:
                 self._background_stop_requested = False
                 self._background_failure_reported = False
             else:
-                self.background_status.set("Fon kuzatuvi: O'CHIQ")
+                self.background_status.set("Fon kuzatuvi: ÖÇIQ")
                 self.background_status_label.config(fg=self.MUTED)
                 if self._background_was_active:
                     self._background_was_active = False
                     if not self._background_stop_requested and not self._background_failure_reported:
                         self._background_failure_reported = True
-                        details = "Fon kuzatuvi kutilmaganda to'xtadi. Fon qaydlarini tekshiring va etalon yaxlitligini tasdiqlang."
+                        details = "Fon kuzatuvi kutilmaganda töxtadi. Fon qaydlarini tekşiring va etalon yaxlitligini tasdiqlang."
                         try:
                             self.database.add_event("ERROR", str(WORKER_LOG), details=details)
                             self._refresh_events()
                             self._update_metrics()
                         except Exception:
                             pass
-                        messagebox.showwarning("Fon kuzatuvi to'xtadi", details, parent=self.root)
+                        messagebox.showwarning("Fon kuzatuvi töxtadi", details, parent=self.root)
                 self._background_stop_requested = False
         except Exception as exc:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
             self.background_status_label.config(fg="#e8bd62")
-            self.status.set(f"Fon holatini tekshirishda xato: {exc}")
+            self.status.set(f"Fon holatini tekşirişda xato: {exc}")
         try:
             if self.root.winfo_exists():
                 self.root.after(3000, self._poll_background_status)
