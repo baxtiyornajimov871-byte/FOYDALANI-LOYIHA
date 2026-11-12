@@ -62,15 +62,15 @@ def _open_file_descriptor(path: Path, flags: int) -> int:
     )
     handle_value = int(handle) if isinstance(handle, int) else handle.value
     if handle_value in (None, -1, ctypes.c_void_p(-1).value):
-        raise OSError(ctypes.get_last_error(), "Windows fayl handle'ini ochib bo'lmadi", str(path))
+        raise OSError(ctypes.get_last_error(), "Windows fayl tutqichini ochib bo'lmadi", str(path))
     transferred = False
     try:
         info = _FileAttributeTagInfo()
         # FileAttributeTagInfo = 9
         if not get_info(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
-            raise OSError(ctypes.get_last_error(), "Fayl reparse atributini tekshirib bo'lmadi", str(path))
+            raise OSError(ctypes.get_last_error(), "Faylning maxsus yo'naltirish belgisini tekshirib bo'lmadi", str(path))
         if info.FileAttributes & _REPARSE_POINT:
-            raise OSError(f"Faylning o'zi Windows reparse-point: {path}")
+            raise OSError(f"Faylning o'zi maxsus yo'naltirilgan manzil: {path}")
         fd = msvcrt.open_osfhandle(handle_value, os.O_RDONLY | getattr(os, "O_BINARY", 0))
         transferred = True
         return fd
@@ -86,10 +86,10 @@ def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
 def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> str:
     """Faylni bo'laklab xeshlaydi; yo'l linklari va xeshlash paytidagi o'zgarishni rad etadi."""
     if chunk_size < 1:
-        raise ValueError("chunk_size kamida 1 bayt bo'lishi kerak")
+        raise ValueError("Bo'lak hajmi kamida 1 bayt bo'lishi kerak")
     path = Path(os.path.abspath(os.fspath(file_path)))
     if has_reparse_component(path):
-        raise OSError(f"Symlink yoki reparse-point yo'l rad etildi: {path}")
+        raise OSError(f"Ramziy havola yoki maxsus yo'naltirilgan manzil rad etildi: {path}")
 
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
     if hasattr(os, "O_NOFOLLOW"):
@@ -98,9 +98,9 @@ def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> st
     try:
         before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode):
-            raise OSError(f"Oddiy fayl emas: {path}")
+            raise OSError(f"Bu oddiy fayl emas: {path}")
         if has_reparse_component(path):
-            raise OSError(f"Fayl ochilgandan keyin yo'l reparse-point bo'ldi: {path}")
+            raise OSError(f"Fayl ochilgandan keyin manzil maxsus yo'naltirilgan manzilga aylandi: {path}")
 
         digest = hashlib.sha256()
         with os.fdopen(fd, "rb", closefd=False) as stream:
@@ -112,10 +112,10 @@ def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> st
 
         after = os.fstat(fd)
         if has_reparse_component(path):
-            raise OSError(f"Xeshlash davomida yo'l reparse-point bilan almashtirildi: {path}")
+            raise OSError(f"Xeshlash davomida manzil maxsus yo'naltirilgan manzil bilan almashtirildi: {path}")
         current_path = path.stat()
         if _identity(before) != _identity(after) or _identity(after) != _identity(current_path):
-            raise OSError(f"Fayl xeshlash vaqtida o'zgardi yoki almashtirildi: {path}")
+            raise OSError(f"Fayl xeshlash vaqtida o'zgardi yoki boshqa fayl bilan almashtirildi: {path}")
         return digest.hexdigest()
     finally:
         os.close(fd)
