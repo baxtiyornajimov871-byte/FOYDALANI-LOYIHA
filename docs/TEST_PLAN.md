@@ -183,7 +183,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 
 | 103 | Zaxira ZIP ichida takroriy nom, yo'l traversal yoki ramziy havola yaratish | Arxiv tekshiruvdan o'tmaydi; tashqi manzilga yozish yoki havolani tiklashga ruxsat berilmaydi |
 | 104 | ZIP-bomba yoki 8 GiB dan katta jami ochiladigan tarkib | Siqish nisbati va umumiy ochiladigan hajm chegarasi sabab arxiv rad etiladi |
-| 105 | Kalit o'rnatilgandan keyin DB faylini almashtirishni majburan xatoga uchratish | DB, kalit, jurnal guardi va istisno sozlamalarining oldingi holati qaytariladi |
+| 105 | Kalit, DB, jurnal guardi yoki istisno faylini o'rnatish bosqichlaridan istalganini majburan xatoga uchratish | Har bir bosqichda DB, kalit, jurnal guardi va istisno sozlamalarining oldingi holati qaytariladi |
 | 106 | Rollback fayllaridan birini qaytarishni ham xatoga uchratish | Qolgan fayllarni qaytarish davom ettiriladi; rollback to'liq bo'lmagani foydalanuvchiga aniq ko'rsatiladi |
 | 107 | Eski SQLite rollback journal fayli qolgan holatda tiklash | Tiklash xavfsizlik uchun rad etiladi; eski journal yangi bazaga qayta qo'llanmaydi |
 | 108 | ZIP ichida bitta yoki bir nechta Windows `\\` ajratgichidan foydalanish (UNC, drive va ichki yo'l) | Windows yo'l ajratgichlari qabul qilinmaydi; ZIP a'zolari faqat xavfsiz POSIX nisbiy yo'llardan iborat bo'ladi |
