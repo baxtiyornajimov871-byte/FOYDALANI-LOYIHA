@@ -215,3 +215,20 @@ def test_native_device_mapping_api_failure_returns_original_path(monkeypatch):
     )
     path = r"\Device\HarddiskVolume4\watched\report.txt"
     assert attribution._windows_device_path_to_dos(path) == path
+
+
+def test_nt_device_path_prefix_is_case_insensitive(monkeypatch):
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    monkeypatch.setattr(
+        attribution, "_windows_device_path_to_dos",
+        lambda value: value.replace(
+            "\\dEVICE\\hARDDISKvOLUME4", "C:"
+        ),
+    )
+    native = r"\dEVICE\hARDDISKvOLUME4\watched\report.txt"
+    dos = r"C:\watched\report.txt"
+    assert attribution.WindowsAuditProcessResolver._normalize_path(native) == (
+        attribution.WindowsAuditProcessResolver._normalize_path(dos)
+    )
