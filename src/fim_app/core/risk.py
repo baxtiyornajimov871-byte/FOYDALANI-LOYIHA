@@ -15,6 +15,6 @@ def classify_event_risk(event_type: str) -> str:
         return "YUQORI"
     if normalized in MEDIUM_EVENTS:
         return "O'RTA"
-    if normalized in {"CREATED", "RESTORED"}:
+    if normalized in {"CREATED", "RESTORED", "BASELINE_CREATED", "MONITOR_STARTED", "MONITOR_STOPPED", "BACKGROUND_STARTED", "BACKGROUND_STOP_REQUESTED", "AUTOSTART_ENABLED", "AUTOSTART_DISABLED"}:
         return "PAST"
     return "NOMA'LUM"
