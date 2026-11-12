@@ -1,9 +1,11 @@
-"""SQLite saqlash qatlami va HMAC bilan baseline yaxlitligini nazorat qilish."""
+"""SQLite saqlash qatlami; baseline imzosi DB tranzaksiyasi bilan atomik saqlanadi."""
 from __future__ import annotations
+
 import sqlite3
 import threading
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+
 from fim_app.security.baseline import BaselineIntegrity
 
 
@@ -12,6 +14,7 @@ class Database:
                  integrity: BaselineIntegrity | None = None) -> None:
         self.database_path = Path(database_path)
         self.integrity = integrity or BaselineIntegrity()
+        # Eski versiyadagi tashqi imzo faylini migratsiya uchun saqlab qolamiz.
         self.signature_path = self.database_path.with_suffix(self.database_path.suffix + ".baseline.sig")
         self._lock = threading.RLock()
 
@@ -22,6 +25,12 @@ class Database:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 15000")
         return connection
+
+    @staticmethod
+    def _records(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+        return [dict(row) for row in connection.execute(
+            "SELECT path, sha256 FROM baseline ORDER BY path"
+        ).fetchall()]
 
     def initialize(self) -> None:
         with self._connect() as connection:
@@ -39,19 +48,39 @@ class Database:
                 );
                 CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at);
                 CREATE INDEX IF NOT EXISTS idx_events_path ON events(path);
+                CREATE TABLE IF NOT EXISTS security_metadata (
+                    key TEXT PRIMARY KEY, value TEXT NOT NULL
+                );
             """)
-        if not self.signature_path.exists() and not self.get_all_baseline():
-            self._sign_baseline()
+            row = connection.execute(
+                "SELECT value FROM security_metadata WHERE key='baseline_hmac'"
+            ).fetchone()
+            if row is None:
+                records = self._records(connection)
+                legacy_ok = bool(records) and self.integrity.verify(records, self.signature_path)
+                if records and not legacy_ok:
+                    # Eski baseline imzosiz yoki buzilgan: uni avtomatik qayta imzolamaymiz.
+                    return
+                signature = self.integrity.sign_value(records)
+                connection.execute(
+                    "INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)",
+                    (signature,),
+                )
 
-    def _sign_baseline(self) -> None:
-        self.integrity.sign(self.get_all_baseline(), self.signature_path)
+    def _signature(self, connection: sqlite3.Connection) -> str | None:
+        row = connection.execute(
+            "SELECT value FROM security_metadata WHERE key='baseline_hmac'"
+        ).fetchone()
+        return str(row["value"]) if row else None
 
     def verify_baseline_integrity(self) -> bool:
-        if not self.signature_path.is_file():
-            return False
         try:
-            return self.integrity.verify(self.get_all_baseline(), self.signature_path)
-        except (OSError, ValueError, KeyError, TypeError):
+            with self._connect() as connection:
+                signature = self._signature(connection)
+                if not signature:
+                    return False
+                return self.integrity.verify_value(self._records(connection), signature)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
     def _require_trusted_baseline(self) -> None:
@@ -67,8 +96,16 @@ class Database:
             raise ValueError("SHA-256 qiymati 64 ta hexadecimal belgidan iborat bo'lishi kerak")
         return sha256.lower()
 
+    def _write_signature(self, connection: sqlite3.Connection) -> None:
+        signature = self.integrity.sign_value(self._records(connection))
+        connection.execute(
+            """INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)
+               ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
+            (signature,),
+        )
+
     def replace_baseline(self, records: Iterable[Mapping[str, Any]]) -> int:
-        """To'liq skan natijasini bitta tranzaksiyada yozadi va bir marta imzolaydi."""
+        """Faqat to'liq skan natijasini bitta atomik tranzaksiyada almashtirish uchun."""
         normalized = []
         for item in records:
             path = str(item["path"])
@@ -78,33 +115,34 @@ class Database:
             if size < 0 or mtime_ns < 0:
                 raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
             normalized.append((path, digest, size, mtime_ns))
-        with self._lock:
-            self._require_trusted_baseline()
-            with self._connect() as connection:
-                connection.execute("DELETE FROM baseline")
-                connection.executemany("""
-                    INSERT INTO baseline(path, sha256, size, mtime_ns)
-                    VALUES (?, ?, ?, ?)
-                """, normalized)
-            self._sign_baseline()
+        with self._lock, self._connect() as connection:
+            if not self.verify_baseline_integrity():
+                raise PermissionError("Etalon baza ishonchli emas; almashtirish bloklandi.")
+            connection.execute("DELETE FROM baseline")
+            connection.executemany("""
+                INSERT INTO baseline(path, sha256, size, mtime_ns)
+                VALUES (?, ?, ?, ?)
+            """, normalized)
+            self._write_signature(connection)
         return len(normalized)
 
     def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
         digest = self._validate_digest(sha256)
         if size < 0 or mtime_ns < 0:
             raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
-        with self._lock:
-            self._require_trusted_baseline()
-            with self._connect() as connection:
-                connection.execute("""
-                    INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
-                    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-                    ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,
-                    size=excluded.size, mtime_ns=excluded.mtime_ns, updated_at=CURRENT_TIMESTAMP
-                """, (path, digest, size, mtime_ns))
-            self._sign_baseline()
+        with self._lock, self._connect() as connection:
+            if not self.verify_baseline_integrity():
+                raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
+            connection.execute("""
+                INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
+                VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,
+                size=excluded.size, mtime_ns=excluded.mtime_ns, updated_at=CURRENT_TIMESTAMP
+            """, (path, digest, size, mtime_ns))
+            self._write_signature(connection)
 
     def get_baseline(self, path: str) -> dict[str, Any] | None:
+        self._require_trusted_baseline()
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline WHERE path=?",
@@ -113,17 +151,18 @@ class Database:
             return dict(row) if row else None
 
     def get_all_baseline(self) -> list[dict[str, Any]]:
+        self._require_trusted_baseline()
         with self._connect() as connection:
             return [dict(row) for row in connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
             ).fetchall()]
 
     def remove_baseline(self, path: str) -> None:
-        with self._lock:
-            self._require_trusted_baseline()
-            with self._connect() as connection:
-                connection.execute("DELETE FROM baseline WHERE path=?", (path,))
-            self._sign_baseline()
+        with self._lock, self._connect() as connection:
+            if not self.verify_baseline_integrity():
+                raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
+            connection.execute("DELETE FROM baseline WHERE path=?", (path,))
+            self._write_signature(connection)
 
     def add_event(self, event_type: str, path: str, old_sha256: str | None = None,
                   new_sha256: str | None = None, details: str | None = None) -> int:
