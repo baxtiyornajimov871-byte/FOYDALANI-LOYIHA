@@ -54,6 +54,10 @@ class FileMonitor:
         self._closed = False
         self._last_seen_hashes: dict[str, str] = {}
         self._retry_counts: dict[str, int] = {}
+        # Startup reconciliation va Watchdog bir hodisani parallel yuborishi mumkin.
+        # Qisqa deduplikatsiya oynasi aynan bir xil audit hodisasini takror yozishni to'xtatadi.
+        self._recent_events: dict[tuple[str, str, str | None], float] = {}
+        self._event_dedupe_window = max(1.0, self.debounce_seconds * 2)
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -325,6 +329,25 @@ class FileMonitor:
 
     def _record(self, event_type: str, path: str, new_hash: str | None,
                 old_hash: str | None = None, details: str | None = None) -> None:
+        # Directory-level Watchdog events va reconciliation child events bir xil
+        # fayl hodisasini alohida yuborishi mumkin. Faqat aynan bir xil operatsiyani
+        # qisqa vaqt ichida bitta audit yozuviga birlashtiramiz.
+        deduplicated_types = {"DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
+        if event_type in deduplicated_types:
+            normalized_path = os.path.normcase(str(Path(path).resolve(strict=False)))
+            key = (event_type, normalized_path, details)
+            now = time.monotonic()
+            with self._lock:
+                previous = self._recent_events.get(key)
+                if previous is not None and now - previous < self._event_dedupe_window:
+                    return
+                self._recent_events[key] = now
+                cutoff = now - self._event_dedupe_window
+                if len(self._recent_events) > 2048:
+                    self._recent_events = {
+                        item: seen for item, seen in self._recent_events.items()
+                        if seen >= cutoff
+                    }
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": details}
         if self.database:
