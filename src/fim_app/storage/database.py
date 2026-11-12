@@ -1140,6 +1140,7 @@ class Database:
                         os.replace(staged, target)
                     self._storage_acl_ready = False
                     self._secure_storage_acl()
+                    self._storage_acl_ready = True
                     _restrict_acl(key_target)
                     _restrict_acl(guard_target)
                     if not self.verify_baseline_integrity() or not self.verify_event_integrity():
@@ -1161,6 +1162,11 @@ class Database:
                             os.replace(rollback_temp, old_path)
                     self._storage_acl_ready = False
                     self._secure_storage_acl()
+                    self._storage_acl_ready = True
+                    if key_target.exists():
+                        _restrict_acl(key_target)
+                    if guard_target.exists():
+                        _restrict_acl(guard_target)
                     raise
 
         return payload
