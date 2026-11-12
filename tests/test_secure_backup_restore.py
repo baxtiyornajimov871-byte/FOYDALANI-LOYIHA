@@ -198,3 +198,39 @@ def test_legacy_v1_archive_rebuilds_signed_exclusions_from_baseline(tmp_path):
     assert payload["version"] == 1
     assert ExclusionPolicy(database.exclusions_path, integrity=database.integrity).load() == original_patterns
     assert database.verify_baseline_exclusions(original_patterns)
+
+
+
+def test_restore_rolls_back_when_second_file_replacement_fails(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    database = _database(tmp_path)
+    database.add_event("CREATED", r"C:\\FIM-test\\before.txt")
+    archive = database.export_secure_backup(tmp_path / "restore-replace.fimbackup")
+    database.add_event("MODIFIED", r"C:\\FIM-test\\after.txt")
+    before_count = database.count_events()
+
+    original_replace = database_module.os.replace
+    failure = {"raised": False}
+
+    def fail_database_install_once(source, destination):
+        if (
+            Path(destination) == database.database_path
+            and not failure["raised"]
+            and ".fim-restore-db-" in str(source)
+        ):
+            failure["raised"] = True
+            raise OSError("test: database replacement failure")
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(database_module.os, "replace", fail_database_install_once)
+    with pytest.raises(OSError, match="database replacement failure"):
+        database.restore_secure_backup_bundle(archive)
+
+    monkeypatch.setattr(database_module.os, "replace", original_replace)
+    assert failure["raised"] is True
+    assert database.count_events() == before_count
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+    assert database.integrity._load_existing_key()
+    assert ExclusionPolicy(database.exclusions_path, integrity=database.integrity).load() == ()
