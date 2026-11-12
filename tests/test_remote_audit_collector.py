@@ -649,6 +649,7 @@ def _raw_tls_collector_response(tmp_path, request_bytes):
             with context.wrap_socket(raw, server_hostname="localhost") as secure:
                 secure.settimeout(5)
                 secure.sendall(request_bytes)
+                secure.shutdown(socket.SHUT_WR)
                 chunks = []
                 while True:
                     try:
