@@ -130,3 +130,10 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 - Bu xulq-atvoriy alomat detektori bo'lib, zararli dastur tashxisi emas. U jarayonni to'xtatmaydi, fayllarni bloklamaydi va avtomatik karantinga olmaydi; ommaviy qonuniy fayl amallari noto'g'ri ogohlantirish berishi mumkin.
 
 - Fayl tizimi kuzatuvchisi xabarni o'tkazib yuborgan bo'lishi mumkin bo'lgan holatlarni aniqlash uchun har 15 daqiqada etalon bilan to'liq solishtirish bajariladi. Boshlang'ich, davriy va navbat to'lib ketgandan keyingi solishtirishlar o'zaro qulflanadi; kuzatuv to'xtaganda davriy oqim ham bekor qilinadi.
+
+
+### Windows NT device yo'llarini jarayon auditiga bog'lash
+Security 4663 ObjectName ba'zi tizimlarda DOS drive harfi o'rniga NT device yo'li sifatida qaytadi. Resolver QueryDosDeviceW orqali mavjud drive harflari xaritasini oladi va uni 30 soniya keshlaydi; eng uzun device prefix tanlanib, faqat aniq normallashtirilgan yo'l mos kelganda jarayon bog'lanadi. Mos xarita bo'lmasa, jarayon taxmin qilinmaydi.
+
+### Windows FIM ma'lumotlarining o'zini himoyalash
+FIM ma'lumotlar katalogi va kalit fayllarida ACL merosi o'chiriladi; Everyone, Authenticated Users va BUILTIN Users guruhlarining grant ACE'lari olib tashlanadi. To'liq nazorat joriy foydalanuvchi va SYSTEM SID'lariga beriladi. HMAC kalit fayli va uning ota yo'llari symlink/junction/reparse-point bo'lsa, kalit o'qish yoki yaratish amali fail-closed rad etiladi. Bu oddiy foydalanuvchi huquqlari bilan ruxsatsiz o'zgartirishni kamaytiradi, lekin administrator hujumiga qarshi mutlaq kafolat bermaydi.
