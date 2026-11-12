@@ -60,3 +60,22 @@ def test_scanner_skips_symlink_directory_by_default(tmp_path: Path) -> None:
     results, errors = scanner.scan_directory_detailed(root)
     assert str(target.resolve()) not in results
     assert not errors
+
+
+
+def test_scanner_reports_reparse_inspection_errors(tmp_path: Path, monkeypatch) -> None:
+    root = tmp_path / "root"
+    blocked = root / "blocked"
+    root.mkdir()
+    blocked.mkdir()
+    real_lstat = Path.lstat
+
+    def failing_lstat(path):
+        if path == blocked:
+            raise PermissionError("cannot inspect directory attributes")
+        return real_lstat(path)
+
+    monkeypatch.setattr(Path, "lstat", failing_lstat)
+    hashes, errors = scanner.scan_directory_detailed(root)
+    assert not hashes
+    assert any(item.path == str(blocked) for item in errors)
