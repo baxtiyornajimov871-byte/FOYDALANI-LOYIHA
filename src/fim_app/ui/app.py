@@ -11,6 +11,7 @@ from fim_app.core.monitor import FileMonitor
 from fim_app.core.scanner import scan_directory_detailed
 from fim_app.core.hash_engine import calculate_sha256
 from fim_app.core.risk import classify_event_risk
+from fim_app.core.alerts import AlertManager
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
@@ -38,6 +39,8 @@ class FIMDashboard:
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun papka tanlang")
         self.monitor: FileMonitor | None = None
+        self.alert_manager = AlertManager(cooldown_seconds=30.0)
+        self._active_alert: tk.Toplevel | None = None
         self._build_styles()
         self._build_layout()
         self._refresh_events()
@@ -337,7 +340,51 @@ class FIMDashboard:
     def _on_event(self, event: dict[str, str | None]) -> None:
         self._refresh_events()
         self._update_metrics()
-        self.status.set(f"Hodisa aniqlandi: {event.get('event_type')} — {event.get('path')}")
+        event_type = str(event.get("event_type") or "UNKNOWN")
+        path = str(event.get("path") or "")
+        risk = classify_event_risk(event_type)
+        self.status.set(f"Hodisa aniqlandi: {event_type} — {path}")
+        alert = self.alert_manager.evaluate(event)
+        if alert is not None:
+            self._show_alert(alert.title, alert.message, alert.severity)
+
+    def _show_alert(self, title: str, message: str, severity: str) -> None:
+        """Takrorlanmaydigan, modal bo'lmagan xavfsizlik ogohlantirishi."""
+        if not self.root.winfo_exists():
+            return
+        if self._active_alert is not None:
+            try:
+                if self._active_alert.winfo_exists():
+                    self._active_alert.destroy()
+            except tk.TclError:
+                pass
+        palette = {
+            "KRITIK": ("#3b1e2b", "#ff7188"),
+            "YUQORI": ("#39271e", "#ffad78"),
+        }
+        background, accent = palette.get(severity, ("#1d2d43", self.ACCENT))
+        popup = tk.Toplevel(self.root)
+        self._active_alert = popup
+        popup.title("FIM xavfsizlik ogohlantirishi")
+        popup.configure(bg=background)
+        popup.resizable(False, False)
+        popup.transient(self.root)
+        popup.attributes("-topmost", True)
+        frame = tk.Frame(popup, bg=background, padx=20, pady=16)
+        frame.pack(fill="both", expand=True)
+        tk.Label(frame, text=f"{severity} XAVF", bg=background, fg=accent,
+                 font=("Segoe UI Semibold", 10)).pack(anchor="w")
+        tk.Label(frame, text=title, bg=background, fg=self.TEXT,
+                 font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(5, 7))
+        tk.Label(frame, text=message, bg=background, fg=self.MUTED,
+                 font=("Segoe UI", 9), justify="left", wraplength=420).pack(anchor="w")
+        ttk.Button(frame, text="Tushunarli", command=popup.destroy).pack(anchor="e", pady=(12, 0))
+        popup.update_idletasks()
+        width, height = popup.winfo_width(), popup.winfo_height()
+        x = self.root.winfo_rootx() + max(20, self.root.winfo_width() - width - 28)
+        y = self.root.winfo_rooty() + 70
+        popup.geometry(f"+{x}+{y}")
+        popup.after(8000, lambda: popup.destroy() if popup.winfo_exists() else None)
 
     def _refresh_events(self) -> None:
         for item in self.table.get_children():
