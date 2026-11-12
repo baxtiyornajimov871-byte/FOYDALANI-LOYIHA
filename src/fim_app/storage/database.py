@@ -1,7 +1,9 @@
 """SQLite saqlash qatlami; baseline imzosi DB tranzaksiyasi bilan atomik saqlanadi."""
 from __future__ import annotations
 
+import os
 import sqlite3
+import subprocess
 import threading
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -31,6 +33,27 @@ class Database:
         return [dict(row) for row in connection.execute(
             "SELECT path, sha256 FROM baseline ORDER BY path"
         ).fetchall()]
+
+    def _secure_storage_acl(self) -> None:
+        """Windows'da FIM ma'lumotlar katalogi va DB faylini foydalanuvchi/SYSTEM bilan cheklaydi."""
+        if os.name != "nt":
+            return
+        user = os.environ.get("USERNAME")
+        domain = os.environ.get("USERDOMAIN")
+        if not user:
+            raise PermissionError("Windows foydalanuvchisi aniqlanmadi; DB ACL o'rnatilmadi.")
+        account = f"{domain}\\\\{user}" if domain else user
+        subprocess.run(
+            ["icacls", str(self.database_path.parent), "/inheritance:r", "/grant:r",
+             f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)"],
+            check=True, capture_output=True, text=True,
+        )
+        if self.database_path.exists():
+            subprocess.run(
+                ["icacls", str(self.database_path), "/inheritance:r", "/grant:r",
+                 f"{account}:(F)", "*S-1-5-18:(F)"],
+                check=True, capture_output=True, text=True,
+            )
 
     def initialize(self) -> None:
         with self._connect() as connection:
@@ -72,6 +95,7 @@ class Database:
                     "INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)",
                     (signature,),
                 )
+        self._secure_storage_acl()
 
     def _signature(self, connection: sqlite3.Connection) -> str | None:
         row = connection.execute(
