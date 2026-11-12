@@ -259,33 +259,37 @@ def run_background_worker(directory: str | Path) -> int:
         policy = ExclusionPolicy(EXCLUSIONS_PATH)
         monitor = FileMonitor(directory, database, exclude_patterns=policy.load())
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if not _acquire_worker_mutex():
-            logger.info("Ikkinçi fon jarayonining işga tuşişi töxtatildi; boşqa jarayon allaqaçon faol.")
-            return 0
-        owns_worker = True
-        # Töxtatish belgisi işga tuşirişdan oldin yuborilgan bölişi mumkin.
-        _validate_control_path(PID_FILE)
-        PID_FILE.write_text(str(os.getpid()), encoding="ascii")
-        _restrict_acl(PID_FILE)
-        logger = _worker_logger()
-        if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
-            raise PermissionError("Etalon bazasi mavjud emas yoki HMAC imzosi tekşiruvdan ötmadi.")
-        if not database.verify_baseline_root(directory):
-            raise PermissionError("Fon jarayoni uçun tanlangan jild etalon bilan mos emas.")
-        logger.info("Fon kuzatuvi işga tuşmoqda: %s", directory)
-        monitor.start()
-        try:
-            user = getpass.getuser()
-        except Exception:
-            user = os.environ.get("USERNAME") or "noma'lum"
-        try:
-            host = socket.gethostname()
-        except OSError:
-            host = "noma'lum"
-        database.add_event(
-            "BACKGROUND_STARTED", str(directory),
-            details=f"Fon kuzatuvi işga tuşdi; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}",
-        )
+        # Tiklash jarayoni bilan worker startini bitta OS qulfida ketma-ket bajaramiz.
+        # Mutex olinmaguncha qulf bo'shatilmaydi: restore endi "worker yo'q" deb
+        # tekshirib, ayni vaqtda yangi worker DBga kirib ketishiga yo'l qo'ymaydi.
+        with _worker_control_lock():
+            if not _acquire_worker_mutex():
+                logger.info("Ikkinçi fon jarayonining işga tuşişi töxtatildi; boşqa jarayon allaqaçon faol.")
+                return 0
+            owns_worker = True
+            # Töxtatish belgisi işga tuşirişdan oldin yuborilgan bölişi mumkin.
+            _validate_control_path(PID_FILE)
+            PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+            _restrict_acl(PID_FILE)
+            logger = _worker_logger()
+            if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
+                raise PermissionError("Etalon bazasi mavjud emas yoki HMAC imzosi tekşiruvdan ötmadi.")
+            if not database.verify_baseline_root(directory):
+                raise PermissionError("Fon jarayoni uçun tanlangan jild etalon bilan mos emas.")
+            logger.info("Fon kuzatuvi işga tuşmoqda: %s", directory)
+            monitor.start()
+            try:
+                user = getpass.getuser()
+            except Exception:
+                user = os.environ.get("USERNAME") or "noma'lum"
+            try:
+                host = socket.gethostname()
+            except OSError:
+                host = "noma'lum"
+            database.add_event(
+                "BACKGROUND_STARTED", str(directory),
+                details=f"Fon kuzatuvi işga tuşdi; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}",
+            )
         while True:
             _validate_control_path(STOP_FILE)
             if STOP_FILE.exists():
