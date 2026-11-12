@@ -62,6 +62,8 @@ class FileMonitor:
         self._reconcile_thread: threading.Thread | None = None
         self._max_pending_events = 10000
         self._overflow_reported = False
+        self._recovery_thread: threading.Thread | None = None
+        self._recovery_lock = threading.Lock()
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -110,7 +112,8 @@ class FileMonitor:
             if len(self._timers) >= self._max_pending_events:
                 if not self._overflow_reported:
                     self._overflow_reported = True
-                    self._record("ERROR", str(self.directory), None, details=f"Monitoring navbati {self._max_pending_events} ta kutilayotgan hodisa chegarasiga yetdi; qayta solishtirish talab qilinadi")
+                    self._record("ERROR", str(self.directory), None, details=f"Monitoring navbati {self._max_pending_events} ta hodisa chegarasiga yetdi; navbat bo'shagach avtomatik qayta solishtirish boshlanadi")
+                    self._schedule_overflow_recovery()
                 return
             timer = threading.Timer(self.debounce_seconds if delay is None else max(0.1, delay), self._process, args=(event_type, key))
             timer.daemon = True
@@ -145,8 +148,44 @@ class FileMonitor:
             self._record("ERROR", str(self.directory), None,
                          details=f"Boshlang'ich holatni solishtirishda xato: {exc}")
         finally:
+            # Overflow holatini recovery worker boshqaradi; bu yerda erta tozalamaymiz.
+            pass
+
+    def _schedule_overflow_recovery(self) -> None:
+        """Navbat bo'shagach baseline bilan qayta solishtirib, tushib qolgan hodisalarni topadi."""
+        with self._recovery_lock:
+            if self._recovery_thread and self._recovery_thread.is_alive():
+                return
+            self._recovery_thread = threading.Thread(
+                target=self._recover_after_overflow,
+                name="fim-overflow-recovery",
+                daemon=True,
+            )
+            self._recovery_thread.start()
+
+    def _recover_after_overflow(self) -> None:
+        # Kutilayotgan timerlar qayta ishlanishiga imkon beramiz; katta navbatni
+        # darhol yana to'ldirib yubormaslik uchun 25% dan pastga tushishini kutamiz.
+        while not self._reconcile_cancel.is_set():
             with self._lock:
-                self._overflow_reported = False
+                if self._closed:
+                    return
+                pending = len(self._timers)
+            if pending <= max(1, self._max_pending_events // 4):
+                break
+            self._reconcile_cancel.wait(0.25)
+        if self._reconcile_cancel.is_set():
+            return
+        with self._lock:
+            self._overflow_reported = False
+        self._record("INFO", str(self.directory), None,
+                     details="Navbat bosimi kamaydi; yo'qolishi mumkin bo'lgan hodisalar uchun qayta solishtirish boshlandi")
+        self._reconcile_startup_state()
+        with self._lock:
+            overflowed_again = self._overflow_reported and not self._closed
+        if overflowed_again and not self._reconcile_cancel.is_set():
+            # Ikkinchi urinish navbat bosimi pasaygach davom etadi.
+            self._schedule_overflow_recovery()
 
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni to'xtatadi; buzilgan etalondan foydalanmaydi."""
