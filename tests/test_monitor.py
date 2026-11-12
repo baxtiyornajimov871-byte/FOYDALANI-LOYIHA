@@ -610,3 +610,29 @@ def test_stop_reports_observer_that_did_not_exit(tmp_path):
     monitor = FileMonitor(tmp_path)
     monitor._observer = StuckObserver()
     assert monitor.stop(wait_timeout=0.01) is False
+
+
+def test_timed_out_reconcile_thread_is_retained_and_blocks_restart(tmp_path):
+    import pytest
+
+    class StuckThread:
+        alive = True
+
+        def is_alive(self):
+            return self.alive
+
+        def join(self, timeout=None):
+            pass
+
+    monitor = FileMonitor(tmp_path)
+    stuck = StuckThread()
+    monitor._reconcile_thread = stuck
+
+    assert monitor.stop(wait_timeout=0.01) is False
+    assert monitor._reconcile_thread is stuck
+    with pytest.raises(RuntimeError, match="hali tugamagan"):
+        monitor.start()
+
+    stuck.alive = False
+    assert monitor.stop(wait_timeout=0.01) is True
+    assert monitor._reconcile_thread is None
