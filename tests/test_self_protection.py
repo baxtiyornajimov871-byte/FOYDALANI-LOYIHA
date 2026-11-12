@@ -48,10 +48,15 @@ def test_key_acl_removes_broad_groups_and_grants_only_user_and_system(monkeypatc
     )
     baseline._restrict_acl(tmp_path / "security.key")
     command = calls[0]
-    assert "/reset" in command
-    assert "/inheritance:r" in command
-    assert "HOST\\tester:(F)" in command
-    assert "*S-1-5-18:(F)" in command
+    import base64
+    script = base64.b64decode(command[-1]).decode("utf-16le")
+    assert command[0] == "powershell.exe"
+    assert "SetAccessRuleProtection($true, $false)" in script
+    assert "RemoveAccessRuleAll" in script
+    assert "$isDirectory = $false" in script
+    assert "FullControl" in script
+    assert "S-1-5-18" in script
+    assert "HOST\\tester" in script
 
 
 def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
@@ -61,8 +66,8 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
         SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
     )
     monkeypatch.setattr(
-        "fim_app.storage.database.subprocess.run",
-        lambda command, **kwargs: calls.append(command),
+        database_module, "_restrict_directory_acl",
+        lambda path: calls.append(("directory", Path(path))),
     )
     database = object.__new__(Database)
     database.database_path = tmp_path / "fim.db"
@@ -70,12 +75,7 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
     database.exclusions_path = tmp_path / "exclusions.json"
     database.signature_path = tmp_path / "fim.db.baseline.sig"
     database._secure_storage_acl()
-    assert len(calls) == 1
-    command = calls[0]
-    assert "/reset" in command
-    assert "/inheritance:r" in command
-    assert ("HOST" + chr(92) + "tester:(OI)(CI)(F)") in command
-    assert "*S-1-5-18:(OI)(CI)(F)" in command
+    assert calls == [("directory", tmp_path)]
 
 
 def test_database_refuses_reparse_sqlite_sidecar_before_open(tmp_path: Path):
@@ -128,10 +128,15 @@ def test_hmac_key_directory_acl_removes_broad_groups(monkeypatch, tmp_path):
     )
     baseline._restrict_directory_acl(tmp_path)
     command = calls[0]
-    assert "/reset" in command
-    assert "/inheritance:r" in command
-    assert ("HOST" + chr(92) + "tester:(OI)(CI)(F)") in command
-    assert "*S-1-5-18:(OI)(CI)(F)" in command
+    import base64
+    script = base64.b64decode(command[-1]).decode("utf-16le")
+    assert command[0] == "powershell.exe"
+    assert "SetAccessRuleProtection($true, $false)" in script
+    assert "RemoveAccessRuleAll" in script
+    assert "$isDirectory = $true" in script
+    assert "ContainerInherit" in script
+    assert "ObjectInherit" in script
+    assert "S-1-5-18" in script
 
 
 def test_key_creation_restricts_parent_before_writing(tmp_path, monkeypatch):
@@ -172,8 +177,7 @@ def test_database_secures_custom_key_directory(monkeypatch, tmp_path):
         database_module, "os",
         SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
     )
-    monkeypatch.setattr(database_module.subprocess, "run", lambda command, **kwargs: calls.append(command))
-    monkeypatch.setattr(database_module, "_restrict_directory_acl", lambda path: calls.append(["KEY_DIR", str(path)]))
+    monkeypatch.setattr(database_module, "_restrict_directory_acl", lambda path: calls.append(["DIR", str(path)]))
     database = object.__new__(Database)
     database.database_path = database_dir / "fim.db"
     database.integrity = baseline.BaselineIntegrity(key_dir / "security.key")
@@ -183,8 +187,8 @@ def test_database_secures_custom_key_directory(monkeypatch, tmp_path):
     database._secure_storage_acl()
 
     assert key_dir.is_dir()
-    assert ["KEY_DIR", str(key_dir)] in calls
-    assert any(command[0] == "icacls" and str(database_dir) in command for command in calls)
+    assert ["DIR", str(key_dir)] in calls
+    assert ["DIR", str(database_dir)] in calls
 
 
 def test_database_refuses_reparse_remote_device_identity(tmp_path: Path):
