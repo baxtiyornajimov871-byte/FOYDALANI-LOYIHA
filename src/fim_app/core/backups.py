@@ -101,6 +101,7 @@ class BackupStore:
         if target.exists():
             if has_reparse_component(target) or _hash_file(target) != expected:
                 raise OSError(f"Mavjud zaxira nusxasi buzilgan; ustidan yozish rad etildi: {target}")
+            _restrict_acl(target)
             return target
 
         fd, temporary_name = tempfile.mkstemp(
