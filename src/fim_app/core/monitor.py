@@ -841,7 +841,7 @@ class FileMonitor:
         # Directory-level Watchdog events va reconciliation child events bir xil
         # fayl hodisasini alohida yuborishi mumkin. Faqat aynan bir xil operatsiyani
         # qisqa vaqt ichida bitta audit yozuviga birlashtiramiz.
-        deduplicated_types = {"DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
+        deduplicated_types = {"DELETED", "MOVED", "DIRECTORY_CREATED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
         if event_type in deduplicated_types:
             normalized_path = os.path.normcase(os.path.abspath(os.fspath(path)))
             key = (event_type, normalized_path, details)
