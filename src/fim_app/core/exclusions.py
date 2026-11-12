@@ -28,17 +28,19 @@ class ExclusionPolicy:
         cleaned: list[str] = []
         seen: set[str] = set()
         for raw in patterns:
-            value = str(raw).strip().replace("\\", "/")
+            value = str(raw).strip().replace("\\\\", "/")
             if not value or value.startswith("#"):
                 continue
+            directory_only = value.endswith("/")
             if len(value) > 240 or value.startswith("/") or ":" in value:
                 raise ValueError(f"Istisno qoidasi nisbiy va 240 belgidan qisqa bölişi kerak: {value[:80]}")
             parts = [part for part in value.split("/") if part not in {"", "."}]
             if not parts or any(part == ".." for part in parts):
                 raise ValueError(f"Istisno qoidasi tashqi jildga chiqmasligi kerak: {value}")
-            normalized = "/".join(parts)
-            if normalized not in seen:
-                seen.add(normalized)
+            normalized = "/".join(parts) + ("/" if directory_only else "")
+            key = normalized.casefold()
+            if key not in seen:
+                seen.add(key)
                 cleaned.append(normalized)
         if len(cleaned) > 256:
             raise ValueError("Bir vaqtda eng ko'pi bilan 256 ta istisno qoidasini saqlash mumkin.")
@@ -106,20 +108,26 @@ def is_path_excluded(
     if not relative or relative == ".":
         return False
     parts = [part for part in relative.split("/") if part]
-    prefixes = ["/".join(parts[:index]) for index in range(1, len(parts) + 1)]
+    directory_parts = parts if is_directory else parts[:-1]
     for raw_pattern in patterns:
-        directory_only = str(raw_pattern).endswith("/")
-        pattern = str(raw_pattern).rstrip("/")
+        raw = str(raw_pattern).replace("\\\\", "/")
+        directory_only = raw.endswith("/")
+        pattern = raw.rstrip("/")
         if not pattern:
             continue
-        if "/" in pattern:
-            candidates = prefixes if directory_only or len(parts) > 1 else [relative]
-            if any(fnmatch.fnmatchcase(candidate, pattern) for candidate in candidates):
+        if directory_only:
+            candidates = ["/".join(directory_parts[:index]) for index in range(1, len(directory_parts) + 1)]
+            if "/" not in pattern:
+                candidates = directory_parts
+            if any(fnmatch.fnmatchcase(candidate.casefold(), pattern.casefold()) for candidate in candidates):
                 return True
-            if pattern.endswith("/**") and relative.startswith(pattern[:-3].rstrip("/") + "/"):
+            continue
+        if "/" not in pattern:
+            if any(fnmatch.fnmatchcase(part.casefold(), pattern.casefold()) for part in parts):
                 return True
-        else:
-            candidates = parts if directory_only or len(parts) > 1 else [relative]
-            if any(fnmatch.fnmatchcase(part, pattern) for part in candidates):
-                return True
+            continue
+        if fnmatch.fnmatchcase(relative.casefold(), pattern.casefold()):
+            return True
+        if pattern.endswith("/**") and relative.casefold().startswith(pattern[:-3].rstrip("/").casefold() + "/"):
+            return True
     return False
