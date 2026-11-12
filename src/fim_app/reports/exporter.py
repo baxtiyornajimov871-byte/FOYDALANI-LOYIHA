@@ -10,7 +10,7 @@ def _safe_spreadsheet_cell(value):
     if not isinstance(value, str):
         return value
     stripped = value.lstrip(" " + chr(9) + chr(10) + chr(13))
-    if stripped.startswith(("=", "+", "-", "@", chr(9), chr(13)):
+    if stripped.startswith(("=", "+", "-", "@", chr(9), chr(13))):
         return "'" + value
     return value
 
