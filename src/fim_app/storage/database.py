@@ -88,6 +88,8 @@ def _encrypt_backup_file(
 def _materialize_backup_zip(source: Path, destination: Path) -> Path:
     """Yangi AES-GCM arxivini vaqtinchalik ZIPga ochadi; eski ZIP formatini ham o'qiydi."""
     source = Path(source)
+    if source.stat().st_size > 9 * 1024 * 1024 * 1024:
+        raise ValueError("Zaxira arxivi 9 GiB xavfsizlik chegarasidan katta.")
     with source.open("rb") as stream:
         prefix = stream.read(len(_BACKUP_ENCRYPTED_MAGIC))
     if prefix != _BACKUP_ENCRYPTED_MAGIC:
@@ -917,6 +919,9 @@ class Database:
                 manifest_info = archive.getinfo("manifest.json")
                 key_info = archive.getinfo("security/security.key.dpapi")
                 guard_info = archive.getinfo("integrity/fim.db.event.guard")
+                database_info = archive.getinfo("database/fim.db")
+                if database_info.file_size > 8 * 1024 * 1024 * 1024:
+                    raise ValueError("Zaxira ma'lumotlar bazasi 8 GiB xavfsizlik chegarasidan katta.")
                 if manifest_info.file_size > 1024 * 1024:
                     raise ValueError("Zaxira arxivi tavsifi ruxsat etilgan hajmdan katta.")
                 if key_info.file_size > 64 * 1024 or guard_info.file_size > 1024 * 1024:
@@ -996,6 +1001,7 @@ class Database:
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
+        archive_initial = archive_path.stat()
 
         # Arxivni almashtirishdan oldin uning imzosi, xeshlari, DPAPI kaliti,
         # SQLite bazasi va jurnal zanjiri to'liq tekshiriladi.
@@ -1038,7 +1044,6 @@ class Database:
 
                 # Tekshiruvdan keyin arxiv o'zgartirilmaganini qayta tekshirish uchun
                 # boshlang'ich fayl holatini saqlaymiz.
-                archive_before = archive_path.stat()
                 with zipfile.ZipFile(archive_to_read, "r") as archive:
                     with archive.open("database/fim.db", "r") as src, staged_db.open("wb") as dst:
                         shutil.copyfileobj(src, dst, length=1024 * 1024)
@@ -1092,8 +1097,8 @@ class Database:
 
                 archive_after = archive_path.stat()
                 before_state = (
-                    archive_before.st_dev, archive_before.st_ino, archive_before.st_size,
-                    archive_before.st_mtime_ns, archive_before.st_ctime_ns,
+                    archive_initial.st_dev, archive_initial.st_ino, archive_initial.st_size,
+                    archive_initial.st_mtime_ns, archive_initial.st_ctime_ns,
                 )
                 after_state = (
                     archive_after.st_dev, archive_after.st_ino, archive_after.st_size,
