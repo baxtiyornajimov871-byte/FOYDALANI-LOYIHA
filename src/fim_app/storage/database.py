@@ -116,15 +116,17 @@ class Database:
 
     @staticmethod
     def _normalize_baseline_path(path: str | Path, root: str | Path | None) -> str:
+        # Root bilan bog'lanmagan eski/test bazalarida mavjud yo'l formatini saqlaymiz.
+        if root is None:
+            return str(path)
         candidate = Path(path).expanduser().resolve(strict=False)
-        if root is not None:
-            normalized_root = Path(root).expanduser().resolve(strict=False)
-            try:
-                common = Path(os.path.commonpath((str(normalized_root), str(candidate))))
-            except ValueError as exc:
-                raise ValueError("Baseline fayli root katalogidan tashqarida") from exc
-            if os.path.normcase(str(common)) != os.path.normcase(str(normalized_root)) or candidate == normalized_root:
-                raise ValueError(f"Baseline fayli root katalogi ichida bo'lishi kerak: {candidate}")
+        normalized_root = Path(root).expanduser().resolve(strict=False)
+        try:
+            common = Path(os.path.commonpath((str(normalized_root), str(candidate))))
+        except ValueError as exc:
+            raise ValueError("Baseline fayli root katalogidan tashqarida") from exc
+        if os.path.normcase(str(common)) != os.path.normcase(str(normalized_root)) or candidate == normalized_root:
+            raise ValueError(f"Baseline fayli root katalogi ichida bo'lishi kerak: {candidate}")
         return str(candidate)
 
     def verify_baseline_root(self, directory: str | Path) -> bool:
