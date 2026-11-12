@@ -19,6 +19,9 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - JIDDIY, YUQORI, ÖRTA va PAST xavf darajalarini körsatiş.
 - Bir xil xavfli hodisalar uçun takroriy ogohlantirişlarni çeklaş.
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
+- SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli alohida `.fimbackup` arxiviga saqlaş.
+- Fon va oyna kuzatuvi kutilmaganda töxtashini aniqlash, boşqaruv amallarini nazorat jurnaliga yozish.
+- Kuzatuvçi foydalanuvçi, kompyuter va jarayon raqamini qayd etish; faylni özgartirgan tashqi dastur yoki şaxsni Windows auditisiz tasdiqlamaslik.
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
 - Jadval hisobotini özbekça ustunlar bilan CSV şaklida saqlaş.
 - Dastur oynasidan mustaqil fon kuzatuvi va Windows tizimiga kirişda avtomatik boşlaş.
