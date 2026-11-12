@@ -70,6 +70,8 @@ class ExclusionPolicy:
                 raise PermissionError("Istisnolar sozlamasining HMAC imzosi noto'g'ri yoki mavjud emas.")
             self._patterns = self.validate(values)
             return self._patterns
+        except PermissionError:
+            raise
         except (OSError, json.JSONDecodeError) as exc:
             raise ValueError(f"Istisno qoidalarini öqib bölmadi: {exc}") from exc
 
