@@ -1009,6 +1009,22 @@ class Database:
         payload = self.verify_secure_backup_bundle(archive_path)
         database_target = self.database_path
         key_target = self.integrity.key_path
+
+        # Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin alohida
+        # AES-256-GCM favqulodda arxiv yaratamiz. Joriy holat buzilgan bo'lsa,
+        # tiklashga to'sqinlik qilmaymiz: xatoda vaqtinchalik rollback nusxalari ishlatiladi.
+        recovery_archive: Path | None = None
+        if database_target.is_file() and self.verify_baseline_integrity() and self.verify_event_integrity():
+            recovery_dir = database_target.parent / "recovery"
+            if has_reparse_component(recovery_dir):
+                raise PermissionError("Favqulodda zaxira jildi havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
+            recovery_dir.mkdir(parents=True, exist_ok=True)
+            if has_reparse_component(recovery_dir):
+                raise PermissionError("Favqulodda zaxira jildi yaratilgandan keyin yo'naltirilgan manzilga aylandi.")
+            recovery_name = datetime.now(timezone.utc).strftime("fim-pre-restore-%Y%m%dT%H%M%S%fZ.fimbackup")
+            recovery_archive = recovery_dir / recovery_name
+            # Joriy holat ishonchli bo'lsa-yu, favqulodda nusxa yaratilmasa, tiklashni boshlamaymiz.
+            self.export_secure_backup(recovery_archive)
         guard_target = self._event_guard_path
         for target in (database_target, key_target, guard_target):
             if has_reparse_component(target) or has_reparse_component(target.parent):
@@ -1180,7 +1196,9 @@ class Database:
                         _restrict_acl(guard_target)
                     raise
 
-        return payload
+        result_payload = dict(payload)
+        result_payload["pre_restore_recovery"] = str(recovery_archive) if recovery_archive else None
+        return result_payload
 
 
     def _verify_event_integrity_connection_for_restore(self) -> bool:
