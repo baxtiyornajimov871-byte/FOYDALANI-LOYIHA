@@ -16,4 +16,5 @@ def _data_home() -> Path:
 
 APP_DATA_DIR = _data_home()
 DATABASE_PATH = APP_DATA_DIR / "fim.db"
+EXCLUSIONS_PATH = APP_DATA_DIR / "exclusions.json"
 LOG_PATH = APP_DATA_DIR / "logs" / "fim.log"
