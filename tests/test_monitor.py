@@ -711,3 +711,35 @@ def test_new_directory_partial_scan_still_queues_readable_files(tmp_path, monkey
     assert "DIRECTORY_CREATED" in types
     assert "ERROR" in types
     monitor.stop()
+
+
+def test_moved_directory_partial_scan_still_queues_readable_files(tmp_path, monkeypatch):
+    from fim_app.core.scanner import ScanError
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    moved_dir = watched / "incoming"
+    moved_dir.mkdir()
+    child = moved_dir / "visible.txt"
+    child.write_text("visible", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monkeypatch.setattr(
+        "fim_app.core.scanner.scan_directory_detailed",
+        lambda *_args, **_kwargs: (
+            {os.path.abspath(child): "a" * 64},
+            [ScanError(str(moved_dir / "locked.txt"), "access denied")],
+        ),
+    )
+    queued = []
+    monitor = FileMonitor(watched, database)
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: queued.append((kind, path)))
+
+    monitor._moved_directory(str(tmp_path / "outside" / "incoming"), str(moved_dir))
+
+    assert queued == [("CREATED", os.path.abspath(child))]
+    types = {event["event_type"] for event in database.get_events(10)}
+    assert "DIRECTORY_MOVED" in types
+    assert "ERROR" in types
+    monitor.stop()
