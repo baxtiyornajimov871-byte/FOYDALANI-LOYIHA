@@ -134,11 +134,13 @@ class BaselineIntegrity:
 
     def sign_value(self, records: Iterable[Mapping[str, Any]], context: Mapping[str, Any] | None = None) -> str:
         # Context (masalan, kuzatiladigan root katalog) ham baseline imzosiga kiradi.
+        records = list(records)
         payload = {"records": json.loads(self._canonical_full(records)), "context": dict(context or {})}
         return hmac.new(self._load_existing_key(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
 
     def verify_value(self, records: Iterable[Mapping[str, Any]], signature: str,
                      context: Mapping[str, Any] | None = None) -> bool:
+        records = list(records)
         try:
             key = self._load_existing_key()
         except (OSError, ValueError, subprocess.SubprocessError):
