@@ -1,6 +1,8 @@
 """Watchdog asosida fayl tizimi hodisalarini xavfsiz qayd etiş."""
 from __future__ import annotations
 
+import getpass
+import socket
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -589,11 +591,26 @@ class FileMonitor:
                         item: seen for item, seen in self._recent_events.items()
                         if seen >= cutoff
                     }
+        # Bu maydon hodisani kuzatgan dastur jarayonini qayd etadi; faylni o'zgartirgan
+        # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
+        try:
+            observer_user = getpass.getuser()
+        except Exception:
+            observer_user = os.environ.get("USERNAME") or "noma'lum"
+        try:
+            observer_host = socket.gethostname()
+        except OSError:
+            observer_host = "noma'lum"
+        observer_user = str(observer_user).replace("\\n", " ").replace("\\r", " ")[:128]
+        observer_host = str(observer_host).replace("\\n", " ").replace("\\r", " ")[:128]
+        audit_details = (
+            f"{details}\\n" if details else ""
+        ) + f"Kuzatuv muhiti: foydalanuvchi={observer_user}; kompyuter={observer_host}; PID={os.getpid()}"
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
-                   "new_sha256": new_hash, "details": details}
+                   "new_sha256": new_hash, "details": audit_details}
         if self.database:
             try:
-                self.database.add_event(event_type, path, old_hash, new_hash, details)
+                self.database.add_event(event_type, path, old_hash, new_hash, audit_details)
             except Exception as exc:
                 payload["details"] = f"{details or ''} | Jurnalga yoziş xatosi: {exc}".strip()
         if self.callback:
