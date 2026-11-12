@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+import os
+
+import fim_app.security.process_attribution as attribution
 
 from fim_app.security.process_attribution import parse_security_4663_events
 
@@ -61,3 +65,23 @@ def test_parser_orders_same_path_events_newest_first():
         r"C:\Windows\System32\newer.exe",
         r"C:\Windows\System32\older.exe",
     ]
+
+
+def test_resolver_queries_security_log_and_matches_exact_path(monkeypatch):
+    xml = _event_xml()
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    monkeypatch.setattr(
+        attribution.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0, stdout=xml, stderr=""
+        ),
+    )
+    resolver = attribution.WindowsAuditProcessResolver()
+    result = resolver.resolve(r"C:\watched\report.txt")
+
+    assert result is not None
+    assert result["process_id"] == 420
+    assert result["process_name"].endswith("notepad.exe")
