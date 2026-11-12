@@ -2,13 +2,31 @@
 
 | № | Sinov | Kutiladigan natija |
 |---|---|---|
-| 1 | O‘zgarmagan faylni qayta tekshirish | Xesh bir xil |
-| 2 | Faylga bitta belgi qo‘shish | MODIFIED hodisasi |
+| 1 | O'zgarmagan faylni qayta tekshirish | Xesh bir xil |
+| 2 | Faylga bitta belgi qo'shish | MODIFIED hodisasi |
 | 3 | Yangi fayl yaratish | CREATED hodisasi |
-| 4 | Faylni o‘chirish | DELETED hodisasi |
-| 5 | Fayl nomini o‘zgartirish | MOVED hodisasi |
-| 6 | Bo‘sh faylni xeshlash | SHA-256 to‘g‘ri hisoblanadi |
-| 7 | Katta faylni xeshlash | Bo‘laklab o‘qish ishlaydi |
-| 8 | Ruxsat berilmagan fayl | Xatolik jurnalga yoziladi |
+| 4 | Faylni o'chirish | DELETED hodisasi, baseline yozuvi saqlanadi |
+| 5 | Fayl nomini o'zgartirish | Bitta MOVED hodisasi; manzil hodisa tafsilotida ko'rsatiladi |
+| 6 | Bo'sh faylni xeshlash | SHA-256 to'g'ri hisoblanadi |
+| 7 | Katta faylni xeshlash | Bo'laklab o'qish ishlaydi |
+| 8 | Ruxsat berilmagan fayl | Skan xato qaytaradi; baseline qisman almashtirilmaydi |
+| 9 | Baseline jadvalidagi SHA-256 qiymatini qo'lda o'zgartirish | HMAC tekshiruvi muvaffaqiyatsiz; o'qish va monitoring bloklanadi |
+| 10 | HMAC kalit faylini o'chirish | Tekshiruv yangi kalit yaratmaydi va ishonchsiz bazani qabul qilmaydi |
+| 11 | Hodisa jurnalidagi yozuvni o'zgartirish | HMAC zanjiri buzilgan deb aniqlanadi |
+| 12 | Hodisa jurnalining o'rtasidan yozuv o'chirish | Keyingi yozuv bilan zanjir uzilishi aniqlanadi |
+| 13 | Fon worker'ini baseline'siz ishga tushirish | Worker ishga tushishi rad etiladi |
+| 14 | Fon worker xatosi | Xato LOCALAPPDATA\\FIM\\worker.log fayliga yoziladi |
+| 15 | Task Scheduler vazifasini yaratish/o'chirish | Vazifa schtasks orqali boshqariladi |
+| 16 | Windows qayta kirishidan keyin avtomatik start | Task Scheduler orqali worker ishga tushishi alohida Windows sinovida tasdiqlanadi |
 
-Sinovlar kod yozilishi bilan pytest orqali avtomatlashtiriladi.
+## Hozirgi avtomatlashtirilgan testlar
+- SHA-256 standart kutubxona natijasi bilan solishtiriladi.
+- HMAC buzilgan baseline'ni aniqlaydi.
+- Kalit yo'q bo'lganda verify yangi kalit yaratmasligi tekshiriladi.
+- SQLite baseline yozuvi qo'lda o'zgartirilganda o'qish bloklanishi tekshiriladi.
+- Hodisa HMAC zanjiridagi o'zgartirish aniqlanishi tekshiriladi.
+- Monitor ishonchsiz baseline bilan ishga tushmasligi tekshiriladi.
+- Skaner o'qilmaydigan faylni xato sifatida qaytarishi tekshiriladi.
+
+## Muhim
+GitHub Actions workflow'lari mavjud, lekin oxirgi ishga tushirishlar muvaffaqiyatsiz yakunlangan. Loglar olinmagani sababli testlar muvaffaqiyatli o'tdi deb xulosa qilinmaydi. Windows 11 qurilmasida DPAPI, ACL, Task Scheduler, worker restart va GUI smoke-testlari qo'lda bajarilishi kerak.
