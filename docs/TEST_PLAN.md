@@ -53,3 +53,5 @@ GitHub Actions workflow'lari mavjud, lekin oxirgi urinishlarda runner ajratilmag
 - Symlink orqali ota katalog tashqariga yo'naltirilsa monitoring fayl mazmunini xeshlamasligi tekshiriladi.
 - Xeshlash davomida oddiy fayl symlink bilan almashtirilsa, post-hash tekshiruvi natijani rad etishi tekshiriladi.
 - Monitoring navbati 256 hodisa bilan cheklanishi va overflow'dan so'ng qayta solishtirish boshlanishi tekshiriladi.
+
+- Ko'chirish hodisasida manzil fayli xeshlash davomida symlink/reparse point bilan almashtirilsa, MOVED yozilmasligi va SECURITY_ERROR qayd etilishi tekshiriladi.
