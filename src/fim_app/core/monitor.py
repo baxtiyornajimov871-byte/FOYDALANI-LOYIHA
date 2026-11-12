@@ -139,13 +139,6 @@ class FileMonitor:
         except ValueError:
             return False
 
-    @staticmethod
-    def _is_reparse_or_symlink(path: Path) -> bool:
-        info = path.lstat()
-        if path.is_symlink():
-            return True
-        attributes = getattr(info, "st_file_attributes", 0)
-        return bool(attributes & getattr(os, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
 
     def _path_has_reparse_component(self, path: str | Path) -> bool:
         """Butun yo'l, jumladan root va uning ota kataloglari reparse emasligini tekshiradi."""
