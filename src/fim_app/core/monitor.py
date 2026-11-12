@@ -18,6 +18,7 @@ from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
 from fim_app.core.exclusions import is_path_excluded
 from fim_app.core.threat_detection import RansomwareDetector
 from fim_app.storage.database import Database
+from fim_app.security.process_attribution import WindowsAuditProcessResolver
 
 EventCallback = Callable[[dict[str, str | None]], None]
 
@@ -58,6 +59,7 @@ class FileMonitor:
         self.exclude_patterns = tuple(exclude_patterns)
         self.reconcile_interval_seconds = max(30.0, float(reconcile_interval_seconds))
         self._threat_detector = RansomwareDetector()
+        self._process_attribution = WindowsAuditProcessResolver()
         self.debounce_seconds = max(0.1, debounce_seconds)
         self._observer: Observer | None = None
         self._timers: dict[str, threading.Timer] = {}
@@ -97,7 +99,7 @@ class FileMonitor:
             host = "noma'lum"
         user = str(user).replace("\n", " ").replace("\r", " ")[:128]
         host = str(host).replace("\n", " ").replace("\r", " ")[:128]
-        return f"Kuzatuv muhiti: foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
+        return f"FIM kuzatuv jarayoni: foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -723,6 +725,23 @@ class FileMonitor:
         # Bu maydon hodisani kuzatgan dastur jarayonini qayd etadi; faylni o'zgartirgan
         # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
         audit_details = (f"{details}\n" if details else "") + self._observer_context
+        if os.name == "nt" and event_type in {"CREATED", "MODIFIED", "DELETED", "MOVED"}:
+            process_info = self._process_attribution.resolve(path)
+            if process_info:
+                audit_details += (
+                    "\nFaylga yozish/o'chirish jarayoni: "
+                    f"{process_info['process_name']}; PID={process_info['process_id']}; "
+                    f"AccessMask={process_info['access_mask']}; "
+                    f"manba={process_info['source']}; vaqt={process_info['event_time']}"
+                )
+            else:
+                audit_details += (
+                    "\nFaylni o'zgartirgan jarayon: aniqlanmadi "
+                    "(Windows Security 4663 hodisasi topilmadi yoki Audit File System/SACL sozlanmagan)."
+                )
+                audit_error = self._process_attribution.last_error
+                if audit_error:
+                    audit_details += f" Audit xabari: {audit_error}"
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": audit_details}
         if self.database:
