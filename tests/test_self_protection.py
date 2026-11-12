@@ -64,7 +64,7 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
         SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
     )
     monkeypatch.setattr(
-        "fim_app.database_module.subprocess.run",
+        "fim_app.storage.database.subprocess.run",
         lambda command, **kwargs: calls.append(command),
     )
     database = object.__new__(Database)
