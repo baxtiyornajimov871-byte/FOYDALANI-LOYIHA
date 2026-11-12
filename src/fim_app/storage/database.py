@@ -199,9 +199,11 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
 
     # DPAPI bloki faqat shu Windows foydalanuvchisi tomonidan ochilishi mumkin.
     key_file = destination.with_name(destination.name + ".key.dpapi")
+    key_file_created = False
     temporary_plaintext: Path | None = None
     try:
         with key_file.open("xb") as key_stream:
+            key_file_created = True
             key_stream.write(key_blob)
             key_stream.flush()
             os.fsync(key_stream.fileno())
@@ -212,7 +214,8 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
             modes.GCM(nonce, tag),
         ).decryptor()
         decryptor.authenticate_additional_data(header)
-        _restrict_acl(destination.parent)
+        # Faqat ochiladigan faylning o'ziga ACL qo'llanadi; foydalanuvchining
+        # tanlagan ota jildi ruxsatsiz o'zgartirilmaydi.
 
         # Autentifikatsiya finalize() bilan tasdiqlanmaguncha ochilgan ZIP
         # yakuniy nomda ko'rinmasin. Jarayon majburan to'xtasa, faqat ACL bilan
@@ -267,7 +270,8 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
     finally:
         if temporary_plaintext is not None:
             temporary_plaintext.unlink(missing_ok=True)
-        key_file.unlink(missing_ok=True)
+        if key_file_created:
+            key_file.unlink(missing_ok=True)
 
 
 class Database:
