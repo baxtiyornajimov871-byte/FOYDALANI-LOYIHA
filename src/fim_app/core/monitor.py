@@ -451,10 +451,38 @@ class FileMonitor:
 
     def _moved_directory(self, source: str, destination: str) -> None:
         src_path = os.path.abspath(os.fspath(source))
-        if not self._path_is_within_root(src_path) or not self._trusted(src_path):
+        dst_root = Path(os.path.abspath(os.fspath(destination)))
+        source_inside = self._path_is_within_root(src_path)
+        destination_inside = self._path_is_within_root(dst_root)
+
+        # Tashqi katalog root ichiga ko'chirilsa, OS faqat directory move hodisasini
+        # yuborishi mumkin. Yangi subtree'ni skan qilib, har bir faylni navbatga qo'shamiz.
+        if not source_inside and destination_inside:
+            if not self._trusted(str(dst_root)):
+                return
+            try:
+                if self._path_has_reparse_component(dst_root):
+                    self._record("SECURITY_ERROR", str(dst_root), None,
+                                 details="Root ichiga ko'chirilgan katalog symlink/reparse-point; skanerlash rad etildi")
+                    return
+                from fim_app.core.scanner import scan_directory_detailed
+                current, errors = scan_directory_detailed(dst_root)
+                if errors:
+                    self._record("ERROR", str(dst_root), None,
+                                 details=f"Ko'chirilgan katalogni to'liq skanlab bo'lmadi: {len(errors)} ta xato")
+                    return
+                for path in current:
+                    self._queue("CREATED", path)
+                self._record("DIRECTORY_MOVED", str(dst_root), None,
+                             details=f"Tashqi katalog kuzatiladigan root ichiga ko'chirildi: {src_path}")
+            except (OSError, ValueError) as exc:
+                self._record("ERROR", str(dst_root), None,
+                             details=f"Ko'chirilgan katalogni tekshirishda xato: {exc}")
+            return
+
+        if not source_inside or not self._trusted(src_path):
             return
         src_root = Path(src_path)
-        dst_root = Path(os.path.abspath(os.fspath(destination)))
         for old_path in self._paths_under(str(src_root)):
             try:
                 relative = Path(old_path).relative_to(src_root)
