@@ -163,8 +163,12 @@ class FileMonitor:
             executor.shutdown(wait=False, cancel_futures=True)
 
     def _is_excluded_path(self, path: str | Path, *, is_directory: bool = False) -> bool:
+        absolute = os.path.abspath(os.fspath(path))
+        root = os.path.abspath(str(self.directory))
         try:
-            relative = Path(os.path.abspath(os.fspath(path))).relative_to(self.directory).as_posix()
+            if os.path.normcase(os.path.commonpath((root, absolute))) != os.path.normcase(root):
+                return True
+            relative = os.path.relpath(absolute, root).replace(os.sep, "/")
         except ValueError:
             return True
         return is_path_excluded(relative, self.exclude_patterns, is_directory=is_directory)
