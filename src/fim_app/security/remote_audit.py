@@ -114,6 +114,8 @@ class RemoteAuditForwarder:
                 return self._device_id()
             try:
                 _restrict_acl(path)
+                if self._device_id() != expected_device_id:
+                    raise PermissionError("Remote audit device identity changed before cursor commit")
             except Exception:
                 path.unlink(missing_ok=True)
                 raise
@@ -122,11 +124,13 @@ class RemoteAuditForwarder:
         hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:100]
         return f"{hostname}:{payload['device_uuid']}"
 
-    def _cursor_payload(self, event_id: int, event_hmac: str) -> dict[str, Any]:
+    def _cursor_payload(
+        self, event_id: int, event_hmac: str, *, device_id: str | None = None
+    ) -> dict[str, Any]:
         return {
             "version": 1,
             "database": str(self.database.database_path),
-            "device_id": self._device_id(),
+            "device_id": device_id or self._device_id(),
             "endpoint_sha256": hashlib.sha256(self.endpoint.encode("utf-8")).hexdigest(),
             "last_event_id": int(event_id),
             "last_event_hmac": str(event_hmac),
@@ -166,11 +170,16 @@ class RemoteAuditForwarder:
             raise PermissionError("Remote audit cursor joriy bazadagi hodisa zanjiriga mos emas")
         return event_id, event_hmac
 
-    def _write_cursor(self, event_id: int, event_hmac: str) -> None:
+    def _write_cursor(
+        self, event_id: int, event_hmac: str, *, device_id: str | None = None
+    ) -> None:
         path = self.database.remote_audit_cursor_path
         if has_reparse_component(path) or has_reparse_component(path.parent):
             raise PermissionError("Remote audit cursor xavfsiz oddiy fayl manzilida bo'lishi kerak")
-        payload = self._cursor_payload(event_id, event_hmac)
+        expected_device_id = device_id or self._device_id()
+        if self._device_id() != expected_device_id:
+            raise PermissionError("Remote audit device identity changed during batch delivery")
+        payload = self._cursor_payload(event_id, event_hmac, device_id=expected_device_id)
         document = {**payload, "signature": self.database.integrity.sign_payload(payload)}
         path.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(path.parent) or has_reparse_component(path):
@@ -211,9 +220,10 @@ class RemoteAuditForwarder:
                 "details", "created_at", "previous_hmac", "event_hmac",
             )
         } for event in events]
+        device_id = self._device_id()
         document = {
             "schema": "fim.remote-audit.v1",
-            "device": self._device_id(),
+            "device": device_id,
             "first_event_id": int(exported[0]["id"]),
             "last_event_id": int(exported[-1]["id"]),
             "events": exported,
@@ -257,5 +267,5 @@ class RemoteAuditForwarder:
         expected_last = int(exported[-1]["id"])
         if accepted != expected_last:
             raise OSError("Masofaviy audit serveri partiyaning aynan oxirgi ID'sini tasdiqlamadi")
-        self._write_cursor(accepted, str(exported[-1]["event_hmac"] or ""))
+        self._write_cursor(accepted, str(exported[-1]["event_hmac"] or ""), device_id=device_id)
         return {"sent": len(exported), "last_event_id": accepted, "status": "delivered"}
