@@ -8,22 +8,22 @@ from pathlib import Path
 
 from fim_app.core.hash_engine import has_reparse_component
 
-TASK_NAME = "FIM Background Monitor"
+TASK_NAME = "FIM Fon Kuzatuvi"
 
 
 def _validated_directory(directory: str | Path) -> Path:
     path = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not path.is_dir():
-        raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {path}")
+        raise NotADirectoryError(f"Kuzatiladigan jild topilmadi: {path}")
     if has_reparse_component(path):
-        raise PermissionError("Symlink/junction/reparse-point katalogni avtomatik kuzatish taqiqlangan.")
+        raise PermissionError("Ramziy havola, ulanish jildi yoki maxsus yo'naltirilgan jildni avtomatik kuzatish xavfsizlik sababli taqiqlangan.")
     return path
 
 
 def install_logon_task(directory: str | Path) -> tuple[bool, str]:
     """Joriy foydalanuvchi tizimga kirganda FIM worker'ini ishga tushiradi."""
     if os.name != "nt":
-        return False, "Task Scheduler integratsiyasi faqat Windows'da mavjud."
+        return False, "Windows vazifalar rejalashtirgichi bilan bog'lanish faqat Windows tizimida mavjud."
     try:
         target = _validated_directory(directory)
         project_root = Path(__file__).resolve().parents[2]
@@ -41,26 +41,26 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
             capture_output=True, text=True, check=False, timeout=30,
         )
     except subprocess.TimeoutExpired:
-        return False, "Task Scheduler 30 soniyada javob bermadi; vazifa holatini tekshiring."
+        return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except (OSError, ValueError) as exc:
-        return False, f"Avtomatik ishga tushirishni sozlab bo'lmadi: {exc}"
+        return False, f"Avtomatik boshlashni sozlab bo'lmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifa yaratilmadi."
-    return True, "FIM fon monitoringi uchun tizimga kirish vazifasi yaratildi."
+    return True, "Windows tizimiga kirilganda FIM fon kuzatuvini boshlaydigan vazifa yaratildi."
 
 
 def remove_logon_task() -> tuple[bool, str]:
     if os.name != "nt":
-        return False, "Task Scheduler integratsiyasi faqat Windows'da mavjud."
+        return False, "Windows vazifalar rejalashtirgichi bilan bog'lanish faqat Windows tizimida mavjud."
     try:
         result = subprocess.run(
             ["schtasks", "/Delete", "/TN", TASK_NAME, "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
     except subprocess.TimeoutExpired:
-        return False, "Task Scheduler 30 soniyada javob bermadi; vazifa holatini tekshiring."
+        return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except OSError as exc:
-        return False, f"Avtomatik ishga tushish vazifasini o'chirib bo'lmadi: {exc}"
+        return False, f"Avtomatik boshlash vazifasini o'chirib bo'lmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifani o'chirib bo'lmadi."
-    return True, "Avtomatik ishga tushish vazifasi o'chirildi."
+    return True, "Avtomatik boshlash vazifasi o'chirildi."
