@@ -70,6 +70,10 @@ def scan_directory_detailed(
     follow_symlinks faqat chaqiruvchi ataylab ruxsat berganda ishlaydi.
     Standart rejim root va barcha ota yo'llardagi link/reparse-pointlarni rad etadi.
     """
+    if follow_symlinks:
+        raise ValueError(
+            "Xavfsizlik sababli symlink/junction bo'ylab skanerlash qo'llab-quvvatlanmaydi"
+        )
     root = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not root.exists():
         raise FileNotFoundError(f"Katalog topilmadi: {root}")
@@ -85,13 +89,13 @@ def scan_directory_detailed(
         errors.append(ScanError(str(error.filename or root), str(error)))
 
     for current, dirs, names in os.walk(
-        root, topdown=True, onerror=on_walk_error, followlinks=follow_symlinks
+        root, topdown=True, onerror=on_walk_error, followlinks=False
     ):
         safe_dirs: list[str] = []
         for name in sorted(dirs):
             candidate = Path(current) / name
             try:
-                if follow_symlinks or not _is_link_or_reparse(candidate):
+                if not _is_link_or_reparse(candidate):
                     safe_dirs.append(name)
             except OSError as exc:
                 errors.append(ScanError(str(candidate), str(exc)))
@@ -100,10 +104,10 @@ def scan_directory_detailed(
         for name in sorted(names):
             path = Path(current) / name
             try:
-                if not follow_symlinks and _is_link_or_reparse(path):
+                if _is_link_or_reparse(path):
                     continue
                 if path.is_file():
-                    digest = _stable_sha256(path) if not follow_symlinks else calculate_sha256(path)
+                    digest = _stable_sha256(path)
                     # resolve() ishlatilmaydi: symlink yo'nalishini skanerlashdan keyin
                     # qayta yechib, boshqa fayl yo'lini baseline'ga yozib qo'ymaslik uchun.
                     results[os.path.normcase(os.path.abspath(os.fspath(path)))] = digest
