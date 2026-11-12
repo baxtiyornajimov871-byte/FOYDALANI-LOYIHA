@@ -577,3 +577,20 @@ def test_record_includes_only_resolved_source_process_details(tmp_path, monkeypa
     assert "PID=420" in details
     assert "Windows Security 4663" in details
     monitor.stop()
+
+
+def test_stop_reports_undrained_jobs_and_blocks_unsafe_restart(tmp_path):
+    import pytest
+
+    monitor = FileMonitor(tmp_path)
+    monitor._active_jobs = 1
+    monitor._jobs_drained.clear()
+
+    assert monitor.stop(wait_timeout=0.01) is False
+    with pytest.raises(RuntimeError, match="hali yakunlanmagan"):
+        monitor.start()
+
+    with monitor._lock:
+        monitor._active_jobs = 0
+        monitor._jobs_drained.set()
+    assert monitor.stop(wait_timeout=0.01) is True
