@@ -254,3 +254,14 @@ def test_remote_audit_rejects_duplicate_ack_json_keys(tmp_path, monkeypatch):
     with pytest.raises(OSError, match="tasdiq javobi noto'g'ri"):
         forwarder.sync_once()
     assert not db.remote_audit_cursor_path.exists()
+
+
+def test_remote_audit_reads_new_integrx_environment_names(tmp_path, monkeypatch):
+    db = _database(tmp_path)
+    monkeypatch.setenv("INTEGRIX_REMOTE_AUDIT_URL", "https://collector.example/audit")
+    monkeypatch.setenv("INTEGRIX_REMOTE_AUDIT_TOKEN", "i" * 40)
+    monkeypatch.delenv("FIM_REMOTE_AUDIT_URL", raising=False)
+    monkeypatch.delenv("FIM_REMOTE_AUDIT_TOKEN", raising=False)
+    forwarder = RemoteAuditForwarder.from_environment(db)
+    assert forwarder is not None
+    assert forwarder.endpoint == "https://collector.example/audit"
