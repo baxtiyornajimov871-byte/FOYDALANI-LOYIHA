@@ -1015,6 +1015,15 @@ class Database:
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
+        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path):
+            if os.path.normcase(str(archive_path)) == os.path.normcase(str(protected)):
+                raise ValueError("Zaxira arxivini tiklash manbasi himoyalangan faol fayllardan biri bo'lishi mumkin emas.")
+            if protected.exists():
+                try:
+                    if os.path.samefile(archive_path, protected):
+                        raise ValueError("Zaxira arxivi himoyalangan faol fayl bilan bir xil fayl.")
+                except OSError:
+                    pass
         archive_initial = archive_path.stat()
 
         # Arxivni almashtirishdan oldin uning imzosi, xeshlari, DPAPI kaliti,
