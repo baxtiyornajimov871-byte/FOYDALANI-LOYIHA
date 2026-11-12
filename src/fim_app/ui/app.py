@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+from collections import deque
 import getpass
 import os
 import socket
@@ -90,6 +91,9 @@ class FIMDashboard:
         self.alert_manager = AlertManager(cooldown_seconds=30.0)
         self.backup_store = BackupStore()
         self._event_rows: dict[int, dict[str, object]] = {}
+        self._pending_ui_events: deque[dict[str, str | None]] = deque(maxlen=500)
+        self._ui_refresh_scheduled = False
+        self._search_refresh_after: str | None = None
         self._active_alert: tk.Toplevel | None = None
         self.background_status = tk.StringVar(value="Fon kuzatuvi: tekşirilmoqda")
         self._background_was_active = False
@@ -313,7 +317,7 @@ class FIMDashboard:
         search.insert(0, "Hodisani izlaş...")
         search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
                     if search.get() == "Hodisani izlaş..." else None)
-        search.bind("<KeyRelease>", lambda _event: self._refresh_events())
+        search.bind("<KeyRelease>", self._schedule_search_refresh)
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=14,
             values=("Barça darajalar", "JIDDIY", "YUQORI", "ÖRTA", "PAST", "ANIQLANMAGAN")
@@ -951,7 +955,7 @@ class FIMDashboard:
                 self.monitor.stop()
             self.monitor = FileMonitor(
                 folder, self.database,
-                callback=lambda event: self.root.after(0, self._on_event, event),
+                callback=lambda event: self.root.after(0, self._queue_event_ui_update, event),
                 exclude_patterns=self.exclusion_patterns,
             )
             self.monitor.start()
@@ -984,12 +988,47 @@ class FIMDashboard:
         self.status.set("Kuzatuv töxtatildi")
         return True
 
-    def _on_event(self, event: dict[str, str | None]) -> None:
+    def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:
+        """Coalesce bursts so Tk redraws the audit view once per burst."""
+        self._pending_ui_events.append(event)
+        if not self._ui_refresh_scheduled:
+            self._ui_refresh_scheduled = True
+            self.root.after(140, self._flush_event_ui_updates)
+
+    def _flush_event_ui_updates(self) -> None:
+        self._ui_refresh_scheduled = False
+        if not self.root.winfo_exists():
+            self._pending_ui_events.clear()
+            return
+        pending = list(self._pending_ui_events)
+        self._pending_ui_events.clear()
+        if not pending:
+            return
         self._refresh_events()
         self._update_metrics()
+        for event in pending:
+            self._on_event(event, refresh=False)
+
+    def _schedule_search_refresh(self, _event=None) -> None:
+        if self._search_refresh_after is not None:
+            try:
+                self.root.after_cancel(self._search_refresh_after)
+            except tk.TclError:
+                pass
+        self._search_refresh_after = self.root.after(180, self._run_search_refresh)
+
+    def _run_search_refresh(self) -> None:
+        self._search_refresh_after = None
+        self._refresh_events()
+
+    def _on_event(self, event: dict[str, str | None], *, refresh: bool = True) -> None:
+        if refresh:
+            self._refresh_events()
+            self._update_metrics()
         event_type = str(event.get("event_type") or "UNKNOWN")
         if event_type == "JOURNAL_INTEGRITY_ERROR" or (
-            event_type == "SECURITY_ERROR" and self.monitor is not None and self.monitor._closed
+            event_type in {"SECURITY_ERROR", "ROOT_UNAVAILABLE"}
+            and self.monitor is not None and self.monitor._closed
         ):
             self._local_monitor_failure_reported = True
             self.metric_state.config(text="XATO", fg=self.RED)
@@ -998,7 +1037,6 @@ class FIMDashboard:
         alert = self.alert_manager.evaluate(event)
         if alert is not None:
             self._show_alert(alert.title, alert.message, alert.severity)
-
     def _show_alert(self, title: str, message: str, severity: str) -> None:
         """Takrorlanmaydigan, modal bölmagan xavfsizlik ogohlantirişi."""
         if not self.root.winfo_exists():
