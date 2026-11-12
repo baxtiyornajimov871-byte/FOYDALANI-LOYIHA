@@ -1386,6 +1386,9 @@ class FIMDashboard:
             return
 
         try:
+            # Noto'g'ri arxiv sababli kuzatuvni behuda to'xtatmaslik uchun avval tekshiramiz.
+            # Backend tiklashdan oldin yana tekshiradi: bu ikki bosqich orasidagi almashtirishni aniqlaydi.
+            self.database.verify_secure_backup_bundle(source)
             # Mahalliy watcher to'xtatiladi va fon workeriga aniq stop signali yuboriladi.
             self._stop_monitor()
             active, _pid = background_worker_status()
