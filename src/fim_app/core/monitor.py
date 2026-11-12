@@ -197,7 +197,8 @@ class FileMonitor:
             if self._closed:
                 self._timers.pop(path, None)
                 return
-        if not self._processing_slots.acquire(blocking=False):
+        slots = self._processing_slots
+        if not slots.acquire(blocking=False):
             with self._lock:
                 self._overflow_reported = True
             self._record(
@@ -209,13 +210,13 @@ class FileMonitor:
         try:
             with self._lock:
                 if self._closed or self._executor_shutdown:
-                    self._processing_slots.release()
+                    slots.release()
                     self._timers.pop(path, None)
                     return
                 future = self._executor.submit(self._process, event_type, path)
-            future.add_done_callback(lambda _future: self._processing_slots.release())
+            future.add_done_callback(lambda _future, semaphore=slots: semaphore.release())
         except RuntimeError:
-            self._processing_slots.release()
+            slots.release()
             with self._lock:
                 self._timers.pop(path, None)
                 self._overflow_reported = True
