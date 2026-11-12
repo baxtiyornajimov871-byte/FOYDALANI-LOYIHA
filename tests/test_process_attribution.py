@@ -189,11 +189,11 @@ def test_nt_device_path_matches_dos_path_after_mapping(monkeypatch):
         attribution,
         "_windows_device_path_to_dos",
         lambda value: value.replace(
-            "\\\\Device\\\\HarddiskVolume4", "C:"
+            "\\Device\\HarddiskVolume4", "C:"
         ),
     )
-    native = r"\\Device\\HarddiskVolume4\\watched\\report.txt"
-    dos = r"C:\\watched\\report.txt"
+    native = r"\Device\HarddiskVolume4\watched\report.txt"
+    dos = r"C:\watched\report.txt"
     assert attribution.WindowsAuditProcessResolver._normalize_path(native) == (
         attribution.WindowsAuditProcessResolver._normalize_path(dos)
     )
@@ -201,5 +201,5 @@ def test_nt_device_path_matches_dos_path_after_mapping(monkeypatch):
 
 def test_native_device_mapping_does_not_change_dos_path(monkeypatch):
     monkeypatch.setattr(attribution, "os", SimpleNamespace(name="posix"))
-    path = r"C:\\watched\\report.txt"
+    path = r"C:\watched\report.txt"
     assert attribution._windows_device_path_to_dos(path) == path
