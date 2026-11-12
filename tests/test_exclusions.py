@@ -16,7 +16,7 @@ def test_exclusion_policy_validates_and_deduplicates_patterns(tmp_path: Path):
     assert policy.load() == saved
 
 
-@pytest.mark.parametrize("pattern", ["../outside", "/absolute/path", "C:/outside", "a/../../b"])
+@pytest.mark.parametrize("pattern", ["../outside", "/absolute/path", "C:/outside", "a/../../b", r"nested\\..\\outside"])
 def test_exclusion_policy_rejects_paths_outside_root(tmp_path: Path, pattern: str):
     with pytest.raises(ValueError):
         ExclusionPolicy(
