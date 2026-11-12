@@ -184,9 +184,14 @@ class FileMonitor:
                 executor = None
         if executor is not None:
             executor.shutdown(wait=False, cancel_futures=True)
-        # Restore kabi operatsiyalar faol event workerlari DB yozishini tugatganini
-        # tasdiqlashi kerak; wait=False ning o'zi buning kafolati emas.
-        return self._jobs_drained.wait(timeout=max(0.0, float(wait_timeout)))
+        # Restore kabi operatsiyalar observer, reconciliation va event workerlarining
+        # barchasi DBga yozishni tugatganini tasdiqlashi kerak.
+        jobs_drained = self._jobs_drained.wait(timeout=max(0.0, float(wait_timeout)))
+        threads_stopped = all(
+            thread is None or not thread.is_alive()
+            for thread in (observer, reconcile_thread, periodic_thread, recovery_thread)
+        )
+        return jobs_drained and threads_stopped
 
     def _is_excluded_path(self, path: str | Path, *, is_directory: bool = False) -> bool:
         absolute = os.path.abspath(os.fspath(path))
