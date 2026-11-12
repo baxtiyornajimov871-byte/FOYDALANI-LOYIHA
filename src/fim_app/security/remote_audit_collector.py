@@ -482,7 +482,7 @@ def create_tls_collector_server(
         raise ValueError("Collector endpoint path must be an absolute URL path")
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "FIMRemoteAudit/1"
+        server_version = "INTEGRIXRemoteAudit/1"
         sys_version = ""
 
         def setup(self) -> None:
