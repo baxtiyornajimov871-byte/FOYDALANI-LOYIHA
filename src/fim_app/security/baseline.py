@@ -78,26 +78,43 @@ class BaselineIntegrity:
     def __init__(self, key_path: str | Path | None = None) -> None:
         self.key_path = Path(key_path) if key_path else default_key_path()
 
-    def _load_or_create_key(self) -> bytes:
-        self.key_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            stored = self.key_path.read_bytes()
-            key = _dpapi(stored, protect=False) if os.name == "nt" else stored
-        except FileNotFoundError:
-            key = secrets.token_bytes(32)
-            stored = _dpapi(key, protect=True) if os.name == "nt" else key
-            try:
-                fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(fd, "wb") as stream:
-                    stream.write(stored)
-                _restrict_acl(self.key_path)
-            except FileExistsError:
-                stored = self.key_path.read_bytes()
-                key = _dpapi(stored, protect=False) if os.name == "nt" else stored
+    def _load_existing_key(self) -> bytes:
+        """Faqat mavjud kalitni o'qiydi; tekshiruv paytida yangi kalit yaratmaydi."""
+        stored = self.key_path.read_bytes()
+        key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
             raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bo'lishi kerak")
         _restrict_acl(self.key_path)
         return key
+
+    def _create_key(self) -> bytes:
+        self.key_path.parent.mkdir(parents=True, exist_ok=True)
+        key = secrets.token_bytes(32)
+        stored = _dpapi(key, protect=True) if os.name == "nt" else key
+        fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(stored)
+            stream.flush()
+            os.fsync(stream.fileno())
+        _restrict_acl(self.key_path)
+        return key
+
+    def _key_for_signing(self) -> bytes:
+        try:
+            return self._load_existing_key()
+        except FileNotFoundError:
+            return self._create_key()
+
+    def sign_value(self, records: Iterable[Mapping[str, Any]]) -> str:
+        return hmac.new(self._key_for_signing(), self._canonical(records), hashlib.sha256).hexdigest()
+
+    def verify_value(self, records: Iterable[Mapping[str, Any]], signature: str) -> bool:
+        try:
+            key = self._load_existing_key()
+        except (OSError, ValueError):
+            return False
+        actual = hmac.new(key, self._canonical(records), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(signature, actual)
 
     @staticmethod
     def _canonical(records: Iterable[Mapping[str, Any]]) -> bytes:
@@ -107,7 +124,7 @@ class BaselineIntegrity:
                           separators=(",", ":")).encode("utf-8")
 
     def sign(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> str:
-        signature = hmac.new(self._load_or_create_key(), self._canonical(records), hashlib.sha256).hexdigest()
+        signature = self.sign_value(records)
         target = Path(signature_path)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp = target.with_suffix(target.suffix + ".tmp")
@@ -123,8 +140,6 @@ class BaselineIntegrity:
     def verify(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> bool:
         try:
             expected = Path(signature_path).read_text(encoding="ascii").strip()
-            key = self._load_or_create_key()
         except (OSError, ValueError):
             return False
-        actual = hmac.new(key, self._canonical(records), hashlib.sha256).hexdigest()
-        return hmac.compare_digest(expected, actual)
+        return self.verify_value(records, expected)
