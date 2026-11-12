@@ -210,7 +210,7 @@ class FIMDashboard:
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
                                   selectmode="browse")
         headings = [
-            ("event_id", "RAQAM", 0), ("time", "VAQT", 150), ("type", "HODISA TURI", 145),
+            ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 150), ("type", "HODISA TURI", 145),
             ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
             ("hash", "SHA-256", 260)
         ]
@@ -609,7 +609,7 @@ class FIMDashboard:
             return
         self._event_rows = {}
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
-        if query == "hodisani qidirish...":
+        if query == "hodisani izlash...":
             query = ""
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
         selected_risk = {
@@ -675,8 +675,8 @@ class FIMDashboard:
             event = {}
         extra = (
             ("Oldingi SHA-256 xeshi", event.get("old_sha256") or "—"),
-            ("Jurnal yaxlitligi", event.get("integrity_status") or "Noma'lum"),
-            ("Tafsilot", event.get("details") or "Qo'shimcha tafsilot yo'q"),
+            ("Jurnal yaxlitligi", event.get("integrity_status") or "Aniqlanmagan"),
+            ("Izoh", event.get("details") or "Qo'shimcha izoh yo'q"),
         )
         details += "\n\n" + "\n\n".join(
             f"{label}:\n{value}" for label, value in extra
@@ -806,7 +806,7 @@ class FIMDashboard:
     def _stop_background(self) -> None:
         ok, message = stop_background_worker()
         self.status.set(message)
-        messagebox.showinfo("Fon monitoringi", message)
+        messagebox.showinfo("Fon kuzatuvi", message)
 
     def _install_autostart(self) -> None:
         folder = self.folder.get().strip()
