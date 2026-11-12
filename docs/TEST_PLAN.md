@@ -187,7 +187,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 106 | Rollback fayllaridan birini qaytarishni ham xatoga uchratish | Qolgan fayllarni qaytarish davom ettiriladi; rollback to'liq bo'lmagani foydalanuvchiga aniq ko'rsatiladi |
 | 107 | Eski SQLite rollback journal fayli qolgan holatda tiklash | Tiklash xavfsizlik uchun rad etiladi; eski journal yangi bazaga qayta qo'llanmaydi |
 | 108 | ZIP ichida bitta yoki bir nechta Windows `\\` ajratgichidan foydalanish (UNC, drive va ichki yo'l) | Windows yo'l ajratgichlari qabul qilinmaydi; ZIP a'zolari faqat xavfsiz POSIX nisbiy yo'llardan iborat bo'ladi |
-| 109 | Tiklash o'rnatishida xato va rollbackning o'zida yana xato yuz berishi | Qolgan rollback qadamlari davom etadi; to'rtta eski fayl snapshoti ACL bilan doimiy recovery jildida va recovery.json tavsifi bilan saqlanadi |
+| 109 | Tiklash o'rnatishida xato va rollbackning o'zida yana xato yuz berishi | Qolgan rollback qadamlari davom etadi; barcha mavjud eski himoyalangan fayl snapshotlari ACL bilan doimiy recovery jildida va recovery.json tavsifi bilan saqlanadi |
 | 110 | AES-GCM sarlavhasidagi salt, nonce yoki DPAPI kalit blokini o'zgartirish | Autentifikatsiya yoki DPAPI tekshiruvi rad etadi; yakuniy ochiq ZIP fayli paydo bo'lmaydi |
 | 111 | AES-GCM noto'g'ri kalit bilan ochishga urinish | Autentifikatsiya muvaffaqiyatsiz; vaqtinchalik ochiq ma'lumot o'chiriladi |
 | 112 | AES-GCM ochish jarayonini autentifikatsiya yakunlanishidan oldin to'xtatish | Yakuniy ZIP nomi e'lon qilinmaydi; faqat ACL bilan cheklangan vaqtinchalik fayl qolishi mumkin |
