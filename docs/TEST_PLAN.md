@@ -113,7 +113,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 80 | RANSOMWARE_SUSPECTED hodisasini CSV hisobotiga chiqarish | Hodisa turi o'zbekcha, xavf darajasi JIDDIY sifatida eksport qilinadi |
 | 81 | To'liq zaxirani tiklash | Baza, DPAPI kaliti, jurnal himoya fayli va istisno sozlamalari bitta amaliyotda qaytariladi; HMAC tekshiruvlari o'tadi |
 | 82 | Zaxira arxivining DB baytlarini o'zgartirish | Manifest SHA-256 tekshiruvi tiklashdan oldin arxivni rad etadi; joriy baza o'zgarmaydi |
-| 83 | Tiklashdan keyingi tekshiruvni majburan xatoga uchratish | Uch faylning avvalgi holati rollback orqali qaytariladi |
+| 83 | Tiklashdan keyingi tekshiruvni majburan xatoga uchratish | To'rtta himoyalangan faylning avvalgi holati rollback orqali qaytariladi |
 | 84 | Fon workeri faol paytda to'liq tiklashni boshlash | GUI workerga to'xtash signalini beradi; 15 soniyada to'xtamasa tiklash boshlanmaydi |
 | 85 | Yangi `.fimbackup` arxivining sarlavhasini tekshirish | Arxiv FIMENC1 identifikatori bilan boshlanadi va ZIP mazmuni AES-256-GCM bilan shifrlangan bo'ladi |
 | 86 | AES-GCM autentifikatsiya belgisini o'zgartirish | Arxiv shifrdan ochilmaydi; tiklash boshlanmaydi va joriy baza o'zgarmaydi |
@@ -167,3 +167,9 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 100 | Fon workerini tartibli to'xtatish | PID/stop fayllari tozalanadi va Windows named mutex aniq bo'shatiladi |
 | 101 | Eski V1 arxividan to'liq tiklash | Arxivda alohida exclusions fayli bo'lmasa, baseline HMAC metama'lumotidan mos siyosat qayta yaratiladi |
 | 102 | Zaxira tiklangandan so'ng GUI istisno siyosati | Oyna eski keshni ishlatmaydi; tiklangan HMAC imzoli istisnolar qayta yuklanadi |
+
+
+| 103 | Zaxira ZIP ichida takroriy nom, yo'l traversal yoki ramziy havola yaratish | Arxiv tekshiruvdan o'tmaydi; tashqi manzilga yozish yoki havolani tiklashga ruxsat berilmaydi |
+| 104 | ZIP-bomba yoki 8 GiB dan katta jami ochiladigan tarkib | Siqish nisbati va umumiy ochiladigan hajm chegarasi sabab arxiv rad etiladi |
+| 105 | Kalit o'rnatilgandan keyin DB faylini almashtirishni majburan xatoga uchratish | DB, kalit, jurnal guardi va istisno sozlamalarining oldingi holati qaytariladi |
+| 106 | Rollback fayllaridan birini qaytarishni ham xatoga uchratish | Qolgan fayllarni qaytarish davom ettiriladi; rollback to'liq bo'lmagani foydalanuvchiga aniq ko'rsatiladi |
