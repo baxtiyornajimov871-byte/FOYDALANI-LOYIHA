@@ -240,8 +240,8 @@ class Database:
                   new_sha256: str | None = None, details: str | None = None) -> int:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            if not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Hodisalar jurnali buzilgan; yangi yozuv qo'shish bloklandi.")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Hodisalar jurnali yoki uning tashqi guard fayli buzilgan; yangi yozuv qo'shish bloklandi.")
             previous = connection.execute(
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
