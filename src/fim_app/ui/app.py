@@ -41,6 +41,8 @@ class FIMDashboard:
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun papka tanlang")
         self.monitor: FileMonitor | None = None
         self.alert_manager = AlertManager(cooldown_seconds=30.0)
+        self.backup_store = BackupStore()
+        self._event_rows: dict[int, dict[str, object]] = {}
         self._active_alert: tk.Toplevel | None = None
         self._build_styles()
         self._build_layout()
