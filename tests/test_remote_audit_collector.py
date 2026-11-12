@@ -497,3 +497,20 @@ def test_collector_fails_closed_when_unix_database_permissions_cannot_be_restric
     monkeypatch.setattr(module.os, "chmod", fail_database_chmod)
     with pytest.raises(PermissionError, match="database permissions"):
         RemoteAuditCollector(database_path, TOKEN)
+
+
+def test_collector_refuses_shared_directory_before_restricting_permissions(tmp_path):
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    unrelated = shared / "keep-me.txt"
+    unrelated.write_text("do not change this directory", encoding="utf-8")
+    original_mode = shared.stat().st_mode
+    with pytest.raises(PermissionError, match="not dedicated"):
+        RemoteAuditCollector(shared / "remote.db", TOKEN)
+    assert unrelated.read_text(encoding="utf-8") == "do not change this directory"
+    assert shared.stat().st_mode == original_mode
+
+
+def test_collector_requires_absolute_database_path():
+    with pytest.raises(ValueError, match="absolute"):
+        RemoteAuditCollector("relative-collector.db", TOKEN)
