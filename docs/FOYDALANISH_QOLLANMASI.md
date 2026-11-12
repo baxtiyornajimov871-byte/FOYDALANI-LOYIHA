@@ -41,7 +41,7 @@ Tekşiruv xato bilan tugasa, dastur çala natijani etalon sifatida qabul qilmayd
 
 1. Etalon yaratilgaç, **«Kuzatuvni boşlaş»** tugmasini bosing.
 2. Pastdagi holat satrida kuzatuv faol ekanini tekşiring.
-3. Dastur tanlangan jilddagi özgarişlarni haqiqiy vaqtda kuzatadi.
+3. Dastur tanlangan jilddagi özgarişlarni haqiqiy vaqtda kuzatadi. Bundan tashqari, Watchdog xabari o'tkazib yuborilgan bo'lishi mumkin bo'lgan holatlarni topish uchun etalon bilan to'liq solishtirish har 15 daqiqada avtomatik takrorlanadi.
 
 Bu tugma dastur oynasi oçiq turganida işlaydi. Oynani yopsangiz, şu oynaga boğlangan kuzatuv töxtaydi. Oyna yopilgandan keyin ham kuzatuv davom etişi kerak bölsa, fon kuzatuvidan foydalaning.
 
