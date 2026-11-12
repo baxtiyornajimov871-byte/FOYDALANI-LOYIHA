@@ -105,6 +105,8 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 70 | Boshlang'ich, davriy va navbat tiklash solishtirishlarini bir vaqtda chaqirish | Bir vaqtda faqat bitta to'liq solishtirish bajariladi |
 | 71 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
 | 72 | Istisno manzili kuzatuv jildi ichidan tashqariga ko'chirilishi | Tashqariga ko'chirish hodisasi yo'qolmaydi; kuzatuv ichiga kirgan istisno bo'lmagan fayl CREATED sifatida qayd etiladi |
+| 73 | RANSOMWARE_SUSPECTED hodisasini CSV hisobotiga chiqarish | Hodisa turi o'zbekcha, xavf darajasi JIDDIY sifatida eksport qilinadi |
+| 74 | Istisnolar yangilanishini CSV hisobotiga chiqarish | EXCLUSIONS_UPDATED hodisasi o'zbekcha nom bilan, PAST darajasida ko'rsatiladi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
