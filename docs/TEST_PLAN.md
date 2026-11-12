@@ -187,3 +187,4 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 106 | Rollback fayllaridan birini qaytarishni ham xatoga uchratish | Qolgan fayllarni qaytarish davom ettiriladi; rollback to'liq bo'lmagani foydalanuvchiga aniq ko'rsatiladi |
 | 107 | Eski SQLite rollback journal fayli qolgan holatda tiklash | Tiklash xavfsizlik uchun rad etiladi; eski journal yangi bazaga qayta qo'llanmaydi |
 | 108 | ZIP ichida bitta yoki bir nechta Windows `\\` ajratgichidan foydalanish (UNC, drive va ichki yo'l) | Windows yo'l ajratgichlari qabul qilinmaydi; ZIP a'zolari faqat xavfsiz POSIX nisbiy yo'llardan iborat bo'ladi |
+| 109 | Tiklash o'rnatishida xato va rollbackning o'zida yana xato yuz berishi | Qolgan rollback qadamlari davom etadi; to'rtta eski fayl snapshoti ACL bilan doimiy recovery jildida va recovery.json tavsifi bilan saqlanadi |
