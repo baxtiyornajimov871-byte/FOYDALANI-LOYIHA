@@ -24,7 +24,7 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 
 ## Hozirgi tekshiruv holati
 
-Kod va regression testlar GitHub'ga joylangan. GitHub Actions ishga tushmoqda, biroq joriy workflow urinishlari muvaffaqiyatsiz tugagan; job loglari GitHub API orqali olinmadi, shuning uchun xatoning aniq sababi hozircha tasdiqlanmagan. DPAPI, ACL, Task Scheduler, fon jarayoni va GUI Windows 11 / Python 3.13 da muvaffaqiyatli sinovdan o'tdi deb hisoblanmaydi. EXE hali yakuniy yig'ilmagan.
+Kod va regression testlar GitHub'ga joylangan. GitHub Actions workflow'lari yaratilgan, biroq joriy urinishlar runner ajratilmasdan muvaffaqiyatsiz yakunlangan (job'da runner_id=0 va bajarilgan step yo'q). Shu sababli testlar kod xatosi tufayli yiqildimi yoki Actions runner/billing sozlamasi sabab umuman boshlanmadimi — hozircha tasdiqlanmagan. DPAPI, ACL, Task Scheduler, fon jarayoni va GUI Windows 11 / Python 3.13 da muvaffaqiyatli sinovdan o'tdi deb hisoblanmaydi. EXE hali yakuniy yig'ilmagan.
 
 ## Xavfsizlik chegaralari
 
