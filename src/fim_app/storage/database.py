@@ -8,7 +8,6 @@ import shutil
 import sqlite3
 import stat
 import struct
-import subprocess
 import tempfile
 import threading
 import zipfile
