@@ -10,6 +10,20 @@ class ScanError(NamedTuple):
     path: str
     error: str
 
+def _is_link_or_reparse(path: Path) -> bool:
+    """Symlink va Windows junction/reparse-point obyektlarini kuzatuv daraxtidan chiqaradi."""
+    try:
+        info = path.lstat()
+    except OSError:
+        return True
+    if path.is_symlink():
+        return True
+    if getattr(info, "st_file_attributes", 0) & 0x400:  # FILE_ATTRIBUTE_REPARSE_POINT
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction and is_junction())
+
+
 def scan_directory(directory: str | Path, *, follow_symlinks: bool = False) -> dict[str, str]:
     """O'qiladigan fayllar uchun {absolyut_yo'l: SHA-256} qaytaradi."""
     results, _ = scan_directory_detailed(directory, follow_symlinks=follow_symlinks)
@@ -47,11 +61,14 @@ def scan_directory_detailed(directory: str | Path, *, follow_symlinks: bool = Fa
     def on_walk_error(error: OSError) -> None:
         errors.append(ScanError(str(error.filename or root), str(error)))
     for current, dirs, names in os.walk(root, topdown=True, onerror=on_walk_error, followlinks=follow_symlinks):
-        dirs[:] = sorted(name for name in dirs if follow_symlinks or not (Path(current) / name).is_symlink())
+        dirs[:] = sorted(
+            name for name in dirs
+            if follow_symlinks or not _is_link_or_reparse(Path(current) / name)
+        )
         for name in sorted(names):
             path = Path(current) / name
             try:
-                if path.is_symlink() and not follow_symlinks:
+                if not follow_symlinks and _is_link_or_reparse(path):
                     continue
                 if path.is_file():
                     results[str(path.resolve())] = _stable_sha256(path)
