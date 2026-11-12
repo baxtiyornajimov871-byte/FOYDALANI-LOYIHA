@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from fim_app.core.hash_engine import has_reparse_component
+from fim_app.security.windows import is_windows_admin
 
 TASK_NAME = "FIM Fon Kuzatuvi"
 LEGACY_TASK_NAME = "FIM Background Monitor"
@@ -42,9 +43,10 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
             ["schtasks.exe", "/Delete", "/TN", LEGACY_TASK_NAME, "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
+        run_level = "HIGHEST" if is_windows_admin() else "LIMITED"
         result = subprocess.run(
             ["schtasks.exe", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
-             "/TR", action, "/RL", "LIMITED", "/F"],
+             "/TR", action, "/RL", run_level, "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
     except subprocess.TimeoutExpired:
