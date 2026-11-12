@@ -136,7 +136,7 @@ Boşqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **
 - nazorat jurnalining alohida himoya belgisi;
 - har bir fayl xeşi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
 
-Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Uni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. F9 tekşiruvi arxiv içidagi DPAPI kalit nusxasidan foydalanadi; şu sababli joriy dasturdagi kalit fayli yöqolgan bölsa ham, ayni Windows foydalanuvçisi arxivni tekşira oladi.
+Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Uni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. F9 tekşiruvi arxiv içidagi DPAPI kalit nusxasidan foydalanadi. Agar dastur joriy kalit fayli yöqolgani sababli oçilmasa, arxivni quyidagi PowerShell buyrug'i orqali tekşiring. Arxiv baribir ayni Windows foydalanuvçisi profilida DPAPI bilan oçiladi.
 
 Dastur oynasi açılamasa ham, arxivni PowerShell orqali tekşirish mumkin. Loyiha jildida quyidagi buyruqni bajaring:
 
