@@ -1,35 +1,35 @@
 # FIM arxitekturasi
 
 ## Ma'lumotlar oqimi
-1. Foydalanuvchi kuzatiladigan katalogni tanlaydi.
-2. Scanner katalogni rekursiv ko'rib chiqadi va xatolarni alohida yig'adi.
-3. Birorta fayl yoki katalog o'qilmasa, qisman natija baseline o'rniga yozilmaydi.
-4. Hash engine faylni ochilgan deskriptor orqali 1 MiB bo'laklarda SHA-256 qiladi; xeshlashdan oldingi/keyingi deskriptor va yo'l identifikatorlari teng bo'lmasa natija rad etiladi.
-5. Baseline yozilishidan oldin har bir faylning mazmuni SHA-256 bo'yicha tekshirilib, content-addressed backup omboriga atomik saqlanadi. Zaxiralash xatosi bo'lsa baseline tranzaksiyasi boshlanmaydi.
-6. To'liq natija SQLite baseline jadvaliga yoziladi; yo'l, xesh, hajm, mtime va root katalog konteksti HMAC bilan imzolanadi. Imzo shu tranzaksiyada security_metadata jadvaliga yangilanadi.
-7. Watchdog fayl tizimidagi hodisalarni qabul qiladi.
-8. Har bir hodisa qayta tekshiriladi, baseline HMAC va root katalog mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
+1. Foydalanuvchi kuzatiladigan jildni tanlaydi.
+2. Skaner jild va uning ichki jildlarini tekshiradi, xatolarni alohida yig'adi.
+3. Birorta fayl yoki katalog o'qilmasa, chala natija etalon o'rniga yozilmaydi.
+4. Xesh hisoblash moduli faylni ochilgan fayl tutqichi orqali 1 MiB bo'laklarda SHA-256 qiladi; xeshlashdan oldingi/keyingi deskriptor va yo'l identifikatorlari teng bo'lmasa natija rad etiladi.
+5. Etalon yozilishidan oldin har bir faylning mazmuni SHA-256 bo'yicha tekshirilib, SHA-256 bo'yicha nomlangan zaxira omboriga atomik saqlanadi. Zaxiralash xatosi bo'lsa etalon tranzaksiyasi boshlanmaydi.
+6. To'liq natija SQLite etalon jadvaliga yoziladi; yo'l, xesh, hajm, o'zgartirilgan vaqt va asosiy jild ma'lumoti HMAC bilan imzolanadi. Imzo shu tranzaksiyada security_metadata jadvaliga yangilanadi.
+7. Watchdog kutubxonasi fayl tizimidagi hodisalarni qabul qiladi.
+8. Har bir hodisa qayta tekshiriladi, etalon HMAC imzosi va asosiy jild mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
 9. Yangi hodisa avvalgi HMAC bilan bog'lanib imzolanadi; imzolangan jurnal boshining anchor qiymati yangilanadi. Jurnal buzilgan bo'lsa yangi hodisa yozilmaydi.
-10. KRITIK/YUQORI hodisalar deduplikatsiyalangan GUI ogohlantirishini chaqiradi; foydalanuvchi audit jadvalidan baseline snapshot'ini tasdiq bilan tiklashi mumkin.
-11. Fon worker mustaqil jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
+10. JIDDIY/YUQORI hodisalar deduplikatsiyalangan grafik ogohlantirishni chaqiradi; foydalanuvchi nazorat jadvalidan etalon zaxira nusxasini tasdiq bilan tiklashi mumkin.
+11. Fon kuzatuvi alohida jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
 
 ## Xavfsizlik qatlamlari
 - SHA-256 fayl tarkibidagi o'zgarishni aniqlaydi.
-- Baseline HMAC-SHA256 etalon yozuvlarining yaxlitligini tekshiradi.
+- Etalon HMAC-SHA256 etalon yozuvlarining yaxlitligini tekshiradi.
 - HMAC kaliti Windows DPAPI (joriy foydalanuvchi) orqali himoyalanadi.
-- Baseline imzosi va baseline yozuvlari bitta SQLite tranzaksiyasida yangilanadi.
-- Baseline imzosi fayl hajmi, mtime va kuzatiladigan katalog root qiymatini ham qamrab oladi.
-- GUI va fon worker faqat imzolangan baseline root bilan mos katalogni kuzata oladi.
-- Monitor hodisa yo'lini root ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota kataloglarda symlink/reparse-point borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi. Xeshlashdan oldin va keyin tekshiruv takrorlanadi; bu poyga oynasini qisqartiradi, ammo foydalanuvchi darajasidagi Python yo'l API'lari bilan barcha ota kataloglarni atomik handle zanjiri sifatida ochish kafolatlanmaydi.
-- Ichki katalog o'chirilishi yoki ko'chirilishida baseline yo'llari `resolve()` bilan symlink bo'ylab yechilmaydi; taqqoslash normallashtirilgan mutlaq yo'llar bilan bajariladi.
-- DB qatlami baseline yozuvlarini ham root ichiga cheklaydi; root tashqarisidagi yo'l, root katalogning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
-- Windows worker mutex chaqiruvi ctypes prototiplari bilan aniq tiplangan; monitorning umumiy retry/hash keshlari lock bilan himoyalangan.
-- Baseline imzosi tekshirilmasa, baseline o'qish va monitoring fail-closed tartibda bloklanadi.
+- Etalon imzosi va etalon yozuvlari bitta SQLite tranzaksiyasida yangilanadi.
+- Etalon imzosi fayl hajmi, mtime va kuzatiladigan katalog root qiymatini ham qamrab oladi.
+- grafik boshqaruv oynasi va fon jarayoni faqat imzolangan etalonning asosiy jildi bilan mos katalogni kuzata oladi.
+- Kuzatuv moduli hodisa manzilini asosiy jild ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota kataloglarda ramziy havola yoki maxsus yo'naltirilgan manzil borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi. Xeshlashdan oldin va keyin tekshiruv takrorlanadi; bu poyga oynasini qisqartiradi, ammo foydalanuvchi darajasidagi Python yo'l API'lari bilan barcha ota kataloglarni atomik handle zanjiri sifatida ochish kafolatlanmaydi.
+- Ichki katalog o'chirilishi yoki ko'chirilishida etalon yo'llari `resolve()` bilan ramziy havola bo'ylab yechilmaydi; taqqoslash normallashtirilgan mutlaq yo'llar bilan bajariladi.
+- DB qatlami etalon yozuvlarini ham asosiy jild ichiga cheklaydi; asosiy jilddan tashqaridagi yo'l, asosiy jildning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
+- Windows jarayonlararo qulf chaqiruvi ctypes prototiplari bilan aniq tiplangan; monitorning umumiy qayta urinish va xesh keshlari lock bilan himoyalangan.
+- Etalon imzosi tekshirilmasa, etalon o'qish va monitoring xavfsizlikni birinchi o'ringa qo'ygan holda bloklanadi.
 - Yangi hodisalar oldingi HMAC qiymatiga bog'lanib, zanjir shaklida imzolanadi.
-- Jurnal boshining HMAC anchor qiymati metadata'da saqlanadi; tail-truncation yoki anchor yo'qolishi tekshiruvni yiqitadi.
+- Jurnal boshining HMAC tayanch imzosi qiymati metadata'da saqlanadi; jurnal oxiridan yozuvlarni o'chirish yoki anchor yo'qolishi tekshiruvni yiqitadi.
 - Mavjud jurnal yaxlitligi tekshirilmasdan yangi hodisa qo'shilmaydi.
-- CSV kataklarida formula injection belgilariga apostrof prefiksi qo'llanadi.
-- Windows ACL FIM saqlash katalogi va DB fayliga qo'llanadi.
+- Jadval faylidagi formula sifatida bajarilishi mumkin bo'lgan matn oldiga apostrof qo'yiladi.
+- Windows kirish ruxsatlari (ACL) FIM saqlash katalogi va DB fayliga qo'llanadi.
 
 ## Hodisa turlari
 - CREATED — yangi fayl yaratildi.
@@ -37,24 +37,24 @@
 - DELETED — fayl o'chirildi.
 - MOVED — fayl nomi yoki joylashuvi o'zgardi; manba va manzil bitta hodisada bog'lanadi.
 - ERROR — faylni o'qish yoki tekshirishda xatolik yuz berdi.
-- SECURITY_ERROR — baseline HMAC buzilishi yoki symlink/reparse-point orqali xavfli yo'l aniqlanishi qayd etildi.
-- RESTORED — foydalanuvchi tasdig'i bilan tekshirilgan baseline snapshot faylga tiklandi.
+- SECURITY_ERROR — etalon HMAC buzilishi yoki ramziy havola yoki maxsus yo'naltirilgan manzil orqali xavfli yo'l aniqlanishi qayd etildi.
+- RESTORED — foydalanuvchi tasdig'i bilan tekshirilgan etalon snapshot faylga tiklandi.
 
 ## Ishonchlilik tamoyillari
 - Fayllar xotiraga to'liq yuklanmaydi; SHA-256 bo'laklab hisoblanadi.
-- Debounce navbati ko'pi bilan 256 ta timer bilan cheklanadi; ortiqcha hodisalar yo'qolib qolmasligi uchun navbat pasaygach baseline bilan qayta solishtirish ishga tushadi.
-- Fayl barqarorlashishini kutish 30 soniyagacha davom etadi; barqarorlashmasa chegaralangan backoff bilan uch martagacha qayta urinish amalga oshiriladi.
-- Skanerlash vaqtida o'zgargan fayl qayta xeshlanadi; UI baseline yozish oldidan xesh va statni yana tekshiradi.
+- Debounce navbati ko'pi bilan 256 ta timer bilan cheklanadi; ortiqcha hodisalar yo'qolib qolmasligi uchun navbat pasaygach etalon bilan qayta solishtirish ishga tushadi.
+- Fayl barqarorlashishini kutish 30 soniyagacha davom etadi; barqarorlashmasa chegaralangan kutish oralig'ini bosqichma-bosqich oshirish bilan uch martagacha qayta urinish amalga oshiriladi.
+- Skanerlash vaqtida o'zgargan fayl qayta xeshlanadi; UI etalon yozish oldidan xesh va statni yana tekshiradi.
 - Katalogga kirish huquqi ichki kataloglar bo'yicha rekursiv tekshiriladi.
 - Ruxsat xatolari va fon worker xatolari qayd etiladi.
-- Qisman skan baseline'ni almashtira olmaydi.
-- Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi.
+- Qisman skan etalonni almashtira olmaydi.
+- Fayl o'chirilganda yoki ko'chirilganda eski etalon yozuvi saqlanadi.
 - Dastur o'zgarishlarni aniqlaydi, ammo avtomatik bloklamaydi yoki tiklamaydi.
 
 ## Cheklovlar
 - Eski versiyadagi hodisalar HMAC imzosiz bo'lishi mumkin; ular dashboardda alohida belgilanadi.
 - Jurnal head-anchor'i DB ichida saqlanadi. DB va anchor metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil anchor bo'lmagani uchun rollback to'liq aniqlanishi kafolatlanmaydi.
-- Task Scheduler vazifasi foydalanuvchi tizimga kirganda worker'ni ishga tushiradi; worker Windows service emas.
+- Windows vazifalar rejalashtirgichi vazifasi foydalanuvchi tizimga kirganda worker'ni ishga tushiradi; fon jarayoni Windows xizmati emas.
 
 
 ### Audit guard fayli ACL himoyasi
@@ -62,33 +62,33 @@ Event journal uchun tashqi `.event.guard` fayli atomik almashtirishdan oldin vaq
 
 
 ### Monitoring hodisalarini deduplikatsiya qilish
-Startup reconciliation va Watchdog bir xil o'chirish/ko'chirish amalini qayta yuborsa, monitor normallashtirilgan manzil va hodisa tafsilotlari bo'yicha qisqa vaqt oynasida takroriy audit yozuvini bostiradi. Kesh hajmi chegaralangan; bu turli vaqtda sodir bo'lgan haqiqiy o'zgarishlarni doimiy ravishda yashirmaydi.
+Ishga tushishdagi qayta taqqoslash va Watchdog bir xil o'chirish/ko'chirish amalini qayta yuborsa, monitor normallashtirilgan manzil va hodisa tafsilotlari bo'yicha qisqa vaqt oynasida takroriy audit yozuvini bostiradi. Kesh hajmi chegaralangan; bu turli vaqtda sodir bo'lgan haqiqiy o'zgarishlarni doimiy ravishda yashirmaydi.
 
 ### Worker start/stop muvofiqlashtirish
-Worker launcher start va stop buyruqlarini `worker.control.lock` fayli orqali jarayonlararo lock bilan ketma-ket bajaradi. Windows'da `msvcrt` nonblocking lock, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni start jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; workerning Windows named mutex himoyasi qo'shimcha qatlam sifatida saqlanadi.
+Worker launcher start va stop buyruqlarini `worker.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni start jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; workerning Windows nomlangan jarayonlararo qulf himoyasi qo'shimcha qatlam sifatida saqlanadi.
 
 
-### Symlink va Windows reparse-point filtrlash
-Rekursiv skaner standart rejimda symlink fayl/kataloglarni, Windows `FILE_ATTRIBUTE_REPARSE_POINT` belgisiga ega obyektlarni va mavjud bo'lsa junction aniqlash API'si orqali junction'larni kuzatuv daraxtidan chiqaradi. Bu tashqi katalog daraxtiga kutilmagan o'tishni kamaytiradi. Hash engine Windows'da yakuniy faylni ochishdagi reparse-point poyga holatini alohida Win32 handle bilan hali to'liq yopmaydi; shu sababli bu filtrlash to'liq TOCTOU kafolati deb talqin qilinmasligi kerak.
+### Symlink va Windows maxsus yo'naltirilgan manzil filtrlash
+Rekursiv skaner standart rejimda ramziy havola fayl/kataloglarni, Windows `FILE_ATTRIBUTE_REPARSE_POINT` belgisiga ega obyektlarni va mavjud bo'lsa junction aniqlash API'si orqali junction'larni kuzatuv daraxtidan chiqaradi. Bu tashqi katalog daraxtiga kutilmagan o'tishni kamaytiradi. Hash engine Windows'da yakuniy faylni ochishdagi maxsus yo'naltirilgan manzil poyga holatini alohida Win32 handle bilan hali to'liq yopmaydi; shu sababli bu filtrlash to'liq TOCTOU kafolati deb talqin qilinmasligi kerak.
 
 
 ### Ko'chirilgan fayl manzilini qayta tekshirish
-Ko'chirish hodisasida yangi manzil fayli xeshlashdan oldin va keyin yana symlink/reparse-point bo'yicha tekshiriladi. Agar xeshlash oralig'ida oddiy fayl link yoki junction bilan almashtirilsa, xesh natijasi qabul qilinmaydi va SECURITY_ERROR qayd etiladi. Bu tekshiruv poyga oynasini qisqartiradi, ammo Windows parent-handle zanjirini atomik ochish kafolatini bermaydi.
+Ko'chirish hodisasida yangi manzil fayli xeshlashdan oldin va keyin yana ramziy havola yoki maxsus yo'naltirilgan manzil bo'yicha tekshiriladi. Agar xeshlash oralig'ida oddiy fayl link yoki junction bilan almashtirilsa, xesh natijasi qabul qilinmaydi va SECURITY_ERROR qayd etiladi. Bu tekshiruv poyga oynasini qisqartiradi, ammo Windows parent-handle zanjirini atomik ochish kafolatini bermaydi.
 
 
 ## Ish yukini cheklash va Windows handle himoyasi
-Monitoring hodisalari debounce timerlaridan so'ng 4 ishchili ThreadPoolExecutor orqali xeshlanadi. Semaphore faol va navbatdagi xeshlash ishlarini 256 taga cheklaydi. Limit oshganda hodisalar tashlab ketilishi mumkinligi auditga yoziladi va navbat pasaygach baseline bilan to'liq reconciliation ishga tushadi. To'xtatish signali barqarorlashish kutishlarini uzadi, navbatdagi vazifalar bekor qilinadi.
+Monitoring hodisalari debounce timerlaridan so'ng 4 ishchili ThreadPoolExecutor orqali xeshlanadi. Semaphore faol va navbatdagi xeshlash ishlarini 256 taga cheklaydi. Limit oshganda hodisalar tashlab ketilishi mumkinligi auditga yoziladi va navbat pasaygach etalon bilan to'liq reconciliation ishga tushadi. To'xtatish signali barqarorlashish kutishlarini uzadi, navbatdagi vazifalar bekor qilinadi.
 
-Windows'da xesh dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT ishlatadi va ochilgan handle'dagi FileAttributeTagInfo atributini tekshiradi. Bu leaf symlink/reparse-pointni targetiga ergashmasdan aniqlaydi. Yo'lning ota komponentlari ham xeshlashdan oldin/keyin tekshiriladi; fayl identifikatori handle va yo'l metadata orqali solishtiriladi. Bu user-mode tekshiruvlar poyga oynasini kamaytiradi, lekin barcha parent directory handle'larini atomik zanjir qilib ochishning to'liq kafolati emas.
+Windows'da xesh dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT ishlatadi va ochilgan handle'dagi FileAttributeTagInfo atributini tekshiradi. Bu leaf ramziy havola yoki maxsus yo'naltirilgan manzilni targetiga ergashmasdan aniqlaydi. Yo'lning ota komponentlari ham xeshlashdan oldin/keyin tekshiriladi; fayl identifikatori handle va yo'l metadata orqali solishtiriladi. Bu user-mode tekshiruvlar poyga oynasini kamaytiradi, lekin barcha parent directory handle'larini atomik zanjir qilib ochishning to'liq kafolati emas.
 
-Skaner symlink/junction bo'ylab yurishni ataylab qo'llab-quvvatlamaydi. follow_symlinks=True chaqiruvi aniq xato bilan rad etiladi, chunki kuzatiladigan root tashqarisiga chiqish monitoring chegarasini buzishi mumkin.
+Skaner ramziy havola/junction bo'ylab yurishni ataylab qo'llab-quvvatlamaydi. follow_ramziy havolas=True chaqiruvi aniq xato bilan rad etiladi, chunki kuzatiladigan root tashqarisiga chiqish monitoring chegarasini buzishi mumkin.
 
 
 ## Saqlash va boshqaruv fayllarining himoyasi
-SQLite ulanishi yaratilishidan avval DB fayli va ota kataloglari reparse-point bo'yicha tekshiriladi. Windows'da ma'lumotlar katalogining ACL'i birinchi DB ochilishidan oldin joriy foydalanuvchi va SYSTEM bilan cheklanadi. Worker PID/stop/log/lock yo'llari ham reparse-pointdan himoyalanadi. CSV eksport to'liq yozilib `fsync` qilingandan keyingina atomik almashtiriladi; Task Scheduler chaqiruvlari timeout bilan chegaralangan.
+SQLite ulanishi yaratilishidan avval DB fayli va ota kataloglari maxsus yo'naltirilgan manzil bo'yicha tekshiriladi. Windows'da ma'lumotlar katalogining ACL'i birinchi DB ochilishidan oldin joriy foydalanuvchi va SYSTEM bilan cheklanadi. Worker PID/stop/log/lock yo'llari ham maxsus yo'naltirilgan manzildan himoyalanadi. CSV eksport to'liq yozilib `fsync` qilingandan keyingina atomik almashtiriladi; Task Scheduler chaqiruvlari timeout bilan chegaralangan.
 
 
-Tashqaridan kuzatiladigan root ichiga ko'chirilgan katalog uchun subtree xavfsiz skan qilinadi; xatolar bo'lsa to'liq skan muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar baseline bilan solishtirish uchun monitoring navbatiga yuboriladi.
+Tashqaridan kuzatiladigan asosiy jild ichiga ko'chirilgan katalog uchun subtree xavfsiz skan qilinadi; xatolar bo'lsa to'liq skan muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar etalon bilan solishtirish uchun monitoring navbatiga yuboriladi.
 
 
 ## Aqlli ogohlantirishlar
@@ -97,6 +97,6 @@ Tashqaridan kuzatiladigan root ichiga ko'chirilgan katalog uchun subtree xavfsiz
 
 ## Zaxira va tiklash oqimi
 
-`core/backups.py` fayllarni SHA-256 digest bo'yicha nomlangan, content-addressed snapshot sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Snapshot yozilishi vaqtinchalik fayl, `fsync`, digest tekshiruvi va atomik rename orqali bajariladi; Windows'da backup kataloglariga ACL qo'llanadi. Tiklash vaqtida digest baseline yozuvidan olinadi (hodisaning vaqtinchalik oldingi xeshidan emas), snapshot qayta xeshlanadi va faqat kuzatiladigan root ichidagi manzilga atomik yoziladi. O'chirilgan ichki katalog bo'lsa, zarur ota kataloglar qayta yaratiladi va reparse-point holati yana tekshiriladi. Har bir tiklash alohida RESTORED audit hodisasi bilan qayd etiladi.
+`core/backups.py` fayllarni SHA-256 digest bo'yicha nomlangan, content-addressed snapshot sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Snapshot yozilishi vaqtinchalik fayl, `fsync`, digest tekshiruvi va atomik rename orqali bajariladi; Windows'da backup kataloglariga ACL qo'llanadi. Tiklash vaqtida digest etalon yozuvidan olinadi (hodisaning vaqtinchalik oldingi xeshidan emas), snapshot qayta xeshlanadi va faqat kuzatiladigan root ichidagi manzilga atomik yoziladi. O'chirilgan ichki katalog bo'lsa, zarur ota kataloglar qayta yaratiladi va maxsus yo'naltirilgan manzil holati yana tekshiriladi. Har bir tiklash alohida RESTORED audit hodisasi bilan qayd etiladi.
 
 Snapshotlar hozircha avtomatik retention bilan o'chirilmaydi. Backup ombori lokal profil ichida joylashadi va mustaqil tashqi/offline nusxa o'rnini bosmaydi.
