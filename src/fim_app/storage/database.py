@@ -1091,7 +1091,21 @@ class Database:
         # AES-256-GCM favqulodda arxiv yaratamiz. Joriy holat buzilgan bo'lsa,
         # tiklashga to'sqinlik qilmaymiz: xatoda vaqtinchalik rollback nusxalari ishlatiladi.
         recovery_archive: Path | None = None
-        if database_target.is_file() and self.verify_baseline_integrity() and self.verify_event_integrity():
+        exclusions_trusted = False
+        try:
+            current_patterns = ExclusionPolicy(
+                self.exclusions_path, integrity=self.integrity
+            ).load()
+            exclusions_trusted = self.verify_baseline_exclusions(current_patterns)
+        except (OSError, ValueError, TypeError):
+            # Buzilgan sozlama tiklashni to'xtatmasin; faqat favqulodda arxivni o'tkazib yuboramiz.
+            exclusions_trusted = False
+        if (
+            database_target.is_file()
+            and self.verify_baseline_integrity()
+            and self.verify_event_integrity()
+            and exclusions_trusted
+        ):
             recovery_dir = database_target.parent / "recovery"
             if has_reparse_component(recovery_dir):
                 raise PermissionError("Favqulodda zaxira jildi havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
@@ -1288,7 +1302,7 @@ class Database:
                         if not result or str(result[0]).lower() != "ok":
                             raise sqlite3.DatabaseError("Tiklangan baza yakuniy SQLite tekshiruvidan o'tmadi.")
                 except Exception:
-                    # Uch faylni birgalikda almashtirish OS darajasida atomik emas;
+                    # To'rtta faylni birgalikda almashtirish OS darajasida atomik emas;
                     # xatoda mavjud fayllarni oldingi nusxasiga qaytaramiz.
                     for old_path in reversed(old_paths):
                         snapshot = old_snapshots[old_path]
@@ -1305,6 +1319,8 @@ class Database:
                         _restrict_acl(key_target)
                     if guard_target.exists():
                         _restrict_acl(guard_target)
+                    if exclusions_target.exists():
+                        _restrict_acl(exclusions_target)
                     raise
 
         result_payload = dict(payload)
