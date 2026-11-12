@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+import ctypes
 from pathlib import Path
 
 _REPARSE_POINT = 0x400
@@ -29,6 +30,55 @@ def has_reparse_component(file_path: str | Path) -> bool:
     return False
 
 
+def _open_file_descriptor(path: Path, flags: int) -> int:
+    """Windows'da leaf reparse-pointni ochiq handle orqali tekshiradi."""
+    if os.name != "nt":
+        return os.open(path, flags)
+
+    import msvcrt
+    from ctypes import wintypes
+
+    class _FileAttributeTagInfo(ctypes.Structure):
+        _fields_ = [("FileAttributes", wintypes.DWORD), ("ReparseTag", wintypes.DWORD)]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create_file = kernel32.CreateFileW
+    create_file.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    ]
+    create_file.restype = wintypes.HANDLE
+    get_info = kernel32.GetFileInformationByHandleEx
+    get_info.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+    get_info.restype = wintypes.BOOL
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = [wintypes.HANDLE]
+    close_handle.restype = wintypes.BOOL
+
+    # FILE_FLAG_OPEN_REPARSE_POINT leaf linkning targetini emas, o'zini ochadi.
+    handle = create_file(
+        str(path), 0x80000000, 0x1 | 0x2 | 0x4, None, 3,
+        0x00200000 | 0x08000000, None,
+    )
+    handle_value = ctypes.cast(handle, ctypes.c_void_p).value
+    if handle_value in (None, ctypes.c_void_p(-1).value):
+        raise OSError(ctypes.get_last_error(), "Windows fayl handle'ini ochib bo'lmadi", str(path))
+    transferred = False
+    try:
+        info = _FileAttributeTagInfo()
+        # FileAttributeTagInfo = 9
+        if not get_info(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
+            raise OSError(ctypes.get_last_error(), "Fayl reparse atributini tekshirib bo'lmadi", str(path))
+        if info.FileAttributes & _REPARSE_POINT:
+            raise OSError(f"Faylning o'zi Windows reparse-point: {path}")
+        fd = msvcrt.open_osfhandle(handle_value, os.O_RDONLY | getattr(os, "O_BINARY", 0))
+        transferred = True
+        return fd
+    finally:
+        if not transferred:
+            close_handle(handle)
+
+
 def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
@@ -44,7 +94,7 @@ def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> st
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
-    fd = os.open(path, flags)
+    fd = _open_file_descriptor(path, flags)
     try:
         before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode):
