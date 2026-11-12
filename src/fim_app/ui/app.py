@@ -125,7 +125,7 @@ class FIMDashboard:
         self.metric_files = self._metric(cards, "ETALON FAYLLAR", "0", "ETALON", self.ACCENT, 0)
         self.metric_events = self._metric(cards, "JAMI HODISALAR", "0", "NAZORAT JURNALI", "#75a7ff", 1)
         self.metric_integrity = self._metric(cards, "BAZA YAXLITLIGI", "Tekshirilmagan", "HMAC-SHA256", "#e8bd62", 2)
-        self.metric_state = self._metric(cards, "KUZATUV HOLATI", "O'chiq", "REAL-TIME", "#b69cff", 3)
+        self.metric_state = self._metric(cards, "KUZATUV HOLATI", "O'chiq", "HAQIQIY VAQT", "#b69cff", 3)
 
         # Folder and action panel
         controls = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
@@ -135,7 +135,7 @@ class FIMDashboard:
         control_head.pack(fill="x", padx=18, pady=(16, 10))
         tk.Label(control_head, text="KUZATUVNI BOSHQARISH", bg=self.PANEL, fg=self.TEXT,
                  font=("Segoe UI Semibold", 10)).pack(side="left")
-        tk.Label(control_head, text="1. PAPKA TANLANG   2. ETALON YARATING   3. KUZATISHNI BOSHLANG",
+        tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOSHLANG",
                  bg=self.PANEL, fg=self.MUTED,
                  font=("Segoe UI", 8)).pack(side="right")
         path_row = tk.Frame(controls, bg=self.PANEL)
@@ -210,7 +210,7 @@ class FIMDashboard:
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
                                   selectmode="browse")
         headings = [
-            ("event_id", "ID", 0), ("time", "VAQT", 150), ("type", "HODISA", 145),
+            ("event_id", "RAQAM", 0), ("time", "VAQT", 150), ("type", "HODISA TURI", 145),
             ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
             ("hash", "SHA-256", 260)
         ]
@@ -462,7 +462,7 @@ class FIMDashboard:
         return label
 
     def _choose_folder(self) -> None:
-        selected = filedialog.askdirectory(title="Kuzatiladigan papkani tanlang")
+        selected = filedialog.askdirectory(title="Kuzatiladigan jildni tanlang")
         if selected:
             self.folder.set(selected)
 
@@ -556,7 +556,7 @@ class FIMDashboard:
         self._update_metrics()
         event_type = str(event.get("event_type") or "UNKNOWN")
         path = str(event.get("path") or "")
-        self.status.set(f"Yangi hodisa aniqlandi: {event_type} — {path}")
+        self.status.set(f"Yangi hodisa aniqlandi: {self._event_label(event_type)} — {path}")
         alert = self.alert_manager.evaluate(event)
         if alert is not None:
             self._show_alert(alert.title, alert.message, alert.severity)
@@ -585,7 +585,7 @@ class FIMDashboard:
         popup.attributes("-topmost", True)
         frame = tk.Frame(popup, bg=background, padx=20, pady=16)
         frame.pack(fill="both", expand=True)
-        tk.Label(frame, text=f"{severity} XAVF", bg=background, fg=accent,
+        tk.Label(frame, text=f"{self._risk_label(severity)} XAVF", bg=background, fg=accent,
                  font=("Segoe UI Semibold", 10)).pack(anchor="w")
         tk.Label(frame, text=title, bg=background, fg=self.TEXT,
                  font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(5, 7))
@@ -605,7 +605,7 @@ class FIMDashboard:
         try:
             events = self.database.get_events(150)
         except Exception as exc:
-            self.table.insert("", "end", values=("", "JURNAL XATOSI", "KRITIK", str(exc), "—"), tags=("critical",))
+            self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o'qib bo'lmadi: " + str(exc), "—"), tags=("critical",))
             return
         self._event_rows = {}
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
@@ -801,7 +801,7 @@ class FIMDashboard:
             return
         ok, message = start_background_worker(folder)
         self.status.set(message)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Fon monitoringi", message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
     def _stop_background(self) -> None:
         ok, message = stop_background_worker()
