@@ -48,7 +48,9 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 ## 5. Tarqatish
 
 - [ ] EXE va Setup trusted code-signing sertifikati bilan imzolanadi.
-- [ ] SHA-256 checksum va release notes tayyorlanadi.
+- [ ] Build skripti yaratgan `dist\\INTEGRIX.exe.sha256` checksum fayli EXE bilan solishtirib tekshiriladi.
+- [ ] Agar Setup yaratilgan bo'lsa, uning `.sha256` checksum fayli ham tekshiriladi.
+- [ ] Release notes tayyorlanadi.
 - [ ] Toza Windows 11 x64 profilida Setup o'rnatish va uninstall qayta tekshiriladi.
 - [ ] Release faqat barcha majburiy bandlar tasdiqlangandan keyin e'lon qilinadi.
 
