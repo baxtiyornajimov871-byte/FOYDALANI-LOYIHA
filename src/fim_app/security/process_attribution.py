@@ -26,7 +26,7 @@ _DEVICE_MAP_LOCK = threading.Lock()
 def _windows_device_path_to_dos(path: str) -> str:
     """Windows 4663 ObjectName NT device yo'lini mavjud drive harfiga moslaydi."""
     global _DEVICE_MAP_CACHE
-    if os.name != "nt" or not path.startswith("\\Device\\"):
+    if os.name != "nt" or not path.casefold().startswith("\\device\\"):
         return path
     now = time.monotonic()
     try:
