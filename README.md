@@ -15,6 +15,8 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 - Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit, ma'lumotlar bazasi va FIM saqlash katalogiga ACL cheklovi qo'llanadi. Fon worker mutex API chaqiruvida Windows ctypes argument va qaytish turlari aniq ko'rsatilgan.
 - Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, barqarorlashmagan fayllar uchun chegaralangan qayta urinishlar, fayl va katalog create/modify/delete/move hodisalari mavjud. Monitoring ishga tushgach, kuzatuvchi avval faollashadi va keyin boshlang'ich holat baseline bilan solishtiriladi. Debounce navbati 256 ta timer bilan cheklanadi; overflow bo'lsa navbat bo'shagach baseline bilan qayta solishtiriladi.
 - Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi; hodisa etalonni o'chirib yubormaydi.
+- Baseline yaratilishida fayllarning tekshirilgan mazmuni SHA-256 nomli content-addressed zaxira omboriga atomik saqlanadi; nusxalar takroriy fayllar uchun qayta ishlatiladi va Windows ACL bilan cheklanadi.
+- Audit jadvalidan MODIFIED/DELETED/MOVED hodisasini tanlab, foydalanuvchi tasdig'i bilan baseline'dagi ishonchli nusxani tiklash mumkin. Tiklashdan oldin backup SHA-256 qayta tekshiriladi, manzil kuzatiladigan root ichida bo'lishi shart va natija atomik almashtiriladi; tiklash amali alohida RESTORED audit hodisasi sifatida yoziladi.
 - O'zbekcha dark desktop dashboard hodisalarni KRITIK/YUQORI/O'RTA/PAST xavf darajalariga ajratib ko'rsatadi; CSV hisobotida ham xavf darajasi alohida ustun sifatida beriladi.
 - Aqlli ogohlantirish moduli KRITIK va YUQORI xavfli hodisalar uchun modal bo'lmagan bildirishnoma chiqaradi; bir xil hodisa turi, fayl va xesh uchun 30 soniyalik cooldown takroriy signalni kamaytiradi, lekin boshqa xesh bilan yangi o'zgarish alohida ogohlantiriladi. PAST va O'RTA darajalar audit jurnalida qoladi, lekin foydalanuvchini bezovta qilmaydi.
 - Himoyalangan Windows kataloglari uchun administrator huquqi tekshiriladi va ogohlantirish ko'rsatiladi.
@@ -39,7 +41,10 @@ Kod va regression testlar GitHub'ga joylangan. Oxirgi GitHub Actions urinishlari
 4. HMAC baseline ma'lumotlari o'zgarganini aniqlaydi. Baseline'ni qayta yaratish faqat ongli ravishda yangi etalon skanerlash orqali bajarilishi kerak.
 5. Administrator bo'lmagan jarayon himoyalangan tizim kataloglarini to'liq o'qiy olmasligi mumkin. Dastur bunday kataloglarni oldindan ogohlantirib bloklaydi.
 6. Fon worker GUI oynasidan alohida ishlaydi. Task Scheduler vazifasi foydalanuvchi tizimga kirganda ishga tushadi; bu Windows service emas.
-7. Hozirgi loyiha o'zgarishni aniqlashga mo'ljallangan, faylni avtomatik bloklash yoki tiklash funksiyasini bajarmaydi.
+7. Dastur xavfli o'zgarishni avtomatik bloklamaydi. Tiklash faqat avval baseline uchun zaxiralangan fayllarga va foydalanuvchining aniq tasdig'idan keyin bajariladi.
+
+### Zaxira nusxalari bo'yicha eslatma
+Zaxira nusxalari `%LOCALAPPDATA%\\FIM\\backups` ichida saqlanadi. Har bir noyob SHA-256 mazmuni bir marta saqlanadi; eski snapshotlar hozircha avtomatik o'chirilmaydi. Shu sababli disk sarfi kuzatilishi kerak. Backup ombori shu kompyuter va foydalanuvchi profilida joylashadi; alohida disk yoki masofaviy immutable backup bilan teng emas.
 
 ## Texnologiyalar
 
