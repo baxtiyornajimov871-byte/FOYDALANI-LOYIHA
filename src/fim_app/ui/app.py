@@ -509,8 +509,8 @@ class FIMDashboard:
                 ("Muhim ogohlantiriş",
                  "Tiklaş faylning hozirgi mazmunini almaştiradi. Agar hozirgi mazmun ham kerak bölsa, avval uni boşqa joyga nusxalang. Dastur faqat kuzatilayotgan jild içiga tiklaydi; taşqi manzilga tiklaşga ruxsat bermaydi."),
                 ("Zaxira nusxalari qayerda?",
-                 "Zaxiralar Windows foydalanuvçi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira örnini bosmaydi.")
-,                ("Ma'lumotlar bazasining himoyalangan arxivi",
+                 "Zaxiralar Windows foydalanuvçi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira örnini bosmaydi."),
+                ("Ma'lumotlar bazasining himoyalangan arxivi",
                  "Alohida .fimbackup arxivi SQLite bazasi, DPAPI kaliti va jurnal himoya belgisini saqlaydi. Yangi arxivlar AES-256-GCM bilan shifrlanadi, HMAC va SHA-256 bilan tekshiriladi. Eski shifrlanmagan arxivlar ham moslik uchun o'qiladi."),
                 ("To'liq zaxiradan tiklash",
                  "«Zaxiradan to'liq tiklash» tugmasi tanlangan arxivdan baza, DPAPI kaliti va jurnal himoyasini qaytaradi. Avval mahalliy watcher va fon worker to'xtatiladi. Joriy holat ishonchli bo'lsa, %LOCALAPPDATA%\\FIM\\recovery ichida favqulodda shifrlangan nusxa yaratiladi. Xatoda oldingi fayllar rollback orqali qaytarishga uriniladi. Tiklash tugagach kuzatuvni qo'lda qayta yoqing.")
