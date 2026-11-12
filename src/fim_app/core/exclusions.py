@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Iterable
 
 from fim_app.security.baseline import _restrict_acl
+from fim_app.core.hash_engine import has_reparse_component
 
 
 class ExclusionPolicy:
@@ -31,7 +32,7 @@ class ExclusionPolicy:
             if not value or value.startswith("#"):
                 continue
             if len(value) > 240 or value.startswith("/") or ":" in value:
-                raise ValueError(f"Istisno qoidasi nisbiy va 240 belgidan qisqa bo'lishi kerak: {value[:80]}")
+                raise ValueError(f"Istisno qoidasi nisbiy va 240 belgidan qisqa bölişi kerak: {value[:80]}")
             parts = [part for part in value.split("/") if part not in {"", "."}]
             if not parts or any(part == ".." for part in parts):
                 raise ValueError(f"Istisno qoidasi tashqi jildga chiqmasligi kerak: {value}")
@@ -47,8 +48,8 @@ class ExclusionPolicy:
         if not self.path.exists():
             self._patterns = ()
             return self._patterns
-        if self.path.is_symlink() or not self.path.is_file():
-            raise PermissionError("Istisnolar fayli oddiy, havolasiz fayl bo'lishi kerak.")
+        if has_reparse_component(self.path.parent) or self.path.is_symlink() or not self.path.is_file():
+            raise PermissionError("Istisnolar fayli oddiy, havolasiz fayl bölişi kerak.")
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(data, dict) or data.get("version") != 1:
@@ -59,13 +60,13 @@ class ExclusionPolicy:
             self._patterns = self.validate(values)
             return self._patterns
         except (OSError, json.JSONDecodeError) as exc:
-            raise ValueError(f"Istisno qoidalarini o'qib bo'lmadi: {exc}") from exc
+            raise ValueError(f"Istisno qoidalarini öqib bölmadi: {exc}") from exc
 
     def save(self, patterns: Iterable[str]) -> tuple[str, ...]:
         validated = self.validate(patterns)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.parent.is_symlink() or self.path.is_symlink():
-            raise PermissionError("Istisnolar saqlanadigan manzil ramziy havola bo'lishi mumkin emas.")
+        if has_reparse_component(self.path.parent) or self.path.is_symlink():
+            raise PermissionError("Istisnolar saqlanadigan manzil ramziy havola bölişi mumkin emas.")
         payload = json.dumps(
             {"version": 1, "patterns": list(validated)},
             ensure_ascii=False, indent=2,
