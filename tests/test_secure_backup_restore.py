@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import zipfile
 
 import pytest
 
@@ -31,6 +30,7 @@ def test_secure_backup_restore_returns_database_key_and_journal(tmp_path):
     database.add_event("DELETED", r"C:\FIM-test\ikki.txt", details="keyingi holat")
     assert database.count_events() == 2
 
+    assert archive.read_bytes().startswith(b"FIMENC1\\x00")
     payload = database.restore_secure_backup_bundle(archive)
 
     assert payload["format"] == "FIM-SECURE-BACKUP"
@@ -48,14 +48,11 @@ def test_tampered_backup_is_rejected_without_changing_database(tmp_path):
     database.add_event("MODIFIED", r"C:\FIM-test\bir.txt")
     before_count = database.count_events()
 
-    # ZIP tarkibidagi baza baytini o'zgartirish CRC yoki manifest SHA-256 tekshiruvini buzadi.
+    # AES-GCM autentifikatsiya belgisining bitta baytini o'zgartirish shifrdan ochishni rad etishi kerak.
     tampered = tmp_path / "tampered.fimbackup"
-    with zipfile.ZipFile(archive, "r") as source, zipfile.ZipFile(tampered, "w") as target:
-        for item in source.infolist():
-            data = source.read(item.filename)
-            if item.filename == "database/fim.db":
-                data = data + b"tampered"
-            target.writestr(item, data)
+    damaged = bytearray(archive.read_bytes())
+    damaged[-1] ^= 0x01
+    tampered.write_bytes(damaged)
 
     with pytest.raises(Exception):
         database.restore_secure_backup_bundle(tampered)
