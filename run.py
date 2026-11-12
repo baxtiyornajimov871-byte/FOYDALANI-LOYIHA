@@ -1,4 +1,4 @@
-"""FIM ilovasini GUI yoki fon worker rejimida ishga tushirish."""
+"""FIM ilovasini GUI yoki fon worker rejimida işga tuşiriş."""
 from __future__ import annotations
 
 import argparse
@@ -10,8 +10,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligini nazorat qilish")
-    parser.add_argument("--worker", metavar="JILD_MANZILI", help="Grafik oynasiz fon kuzatuvini boshlash")
+    parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligini nazorat qiliş")
+    parser.add_argument("--worker", metavar="JILD_MANZILI", help="Grafik oynasiz fon kuzatuvini boşlaş")
     args = parser.parse_args()
     if args.worker:
         from fim_app.background import run_background_worker
