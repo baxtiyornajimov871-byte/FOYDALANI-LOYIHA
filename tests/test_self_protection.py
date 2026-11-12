@@ -169,3 +169,29 @@ def test_database_refuses_reparse_remote_audit_cursor(tmp_path: Path):
     with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
         database._connect()
     assert outside.read_text(encoding="utf-8") == "{}"
+
+
+def test_database_secures_custom_key_directory(monkeypatch, tmp_path):
+    from fim_app import storage
+
+    calls = []
+    database_dir = tmp_path / "database"
+    key_dir = tmp_path / "separate-keys"
+    database_dir.mkdir()
+    monkeypatch.setattr(
+        storage.database, "os",
+        SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
+    )
+    monkeypatch.setattr(storage.database.subprocess, "run", lambda command, **kwargs: calls.append(command))
+    monkeypatch.setattr(storage.database, "_restrict_directory_acl", lambda path: calls.append(["KEY_DIR", str(path)]))
+    database = object.__new__(Database)
+    database.database_path = database_dir / "fim.db"
+    database.integrity = baseline.BaselineIntegrity(key_dir / "security.key")
+    database.exclusions_path = database_dir / "exclusions.json"
+    database.signature_path = database_dir / "fim.db.baseline.sig"
+
+    database._secure_storage_acl()
+
+    assert key_dir.is_dir()
+    assert ["KEY_DIR", str(key_dir)] in calls
+    assert any(command[0] == "icacls" and str(database_dir) in command for command in calls)
