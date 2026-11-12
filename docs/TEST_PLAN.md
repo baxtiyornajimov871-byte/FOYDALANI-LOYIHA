@@ -25,7 +25,7 @@
 | 21 | Buzilgan jurnalga yangi hodisa qo'shish | Yangi yozuv qo'shilishi bloklanadi |
 | 22 | Fayl xeshlash vaqtida o'zgartirish | Scanner qayta urinish qiladi yoki xatoni qaytaradi |
 | 23 | CSV ichida =HYPERLINK(...) qiymati | Eksport qilingan katak formula sifatida bajarilmaydi |
-| 24 | Baseline hajmi yoki mtime qiymatini o'zgartirish | HMAC tekshiruvi muvaffaqiyatsiz bo'ladi |\n| 25 | SECURITY_ERROR hodisasini dashboard/CSV'da ko'rsatish | Xavf darajasi KRITIK deb chiqadi |\n| 26 | CREATED hodisasini dashboard/CSV'da ko'rsatish | Xavf darajasi PAST deb chiqadi |
+| 24 | Baseline hajmi yoki mtime qiymatini o'zgartirish | HMAC tekshiruvi muvaffaqiyatsiz bo'ladi |\n| 25 | SECURITY_ERROR hodisasini dashboard/CSV'da ko'rsatish | Xavf darajasi KRITIK deb chiqadi |\n| 26 | CREATED hodisasini dashboard/CSV'da ko'rsatish | Xavf darajasi PAST deb chiqadi |\n| 27 | Windows junction/reparse-point katalogini skanerlash | Standart rejimda tashqi katalog daraxtiga o'tilmaydi |
 
 ## Hozirgi avtomatlashtirilgan testlar
 - SHA-256 standart kutubxona natijasi bilan solishtiriladi.
@@ -43,4 +43,4 @@
 
 ## Muhim
 GitHub Actions workflow'lari mavjud, lekin oxirgi urinishlarda runner ajratilmagan (runner_id=0, steps=[]). Demak, bu urinishlar testlarning o'tganini ham, kod sababli yiqilganini ham isbotlamaydi. GitHub Actions runner/billing sozlamasini tekshirish va testlarni Windows 11 qurilmasida mahalliy bajarish kerak. Windows 11 qurilmasida DPAPI, ACL, Task Scheduler, worker restart va GUI smoke-testlari qo'lda bajarilishi kerak.
-\n- Hodisa xavf darajasi klassifikatori KRITIK/YUQORI/O'RTA/PAST va noma'lum tur uchun tekshiriladi.\n
+\n- Hodisa xavf darajasi klassifikatori KRITIK/YUQORI/O'RTA/PAST va noma'lum tur uchun tekshiriladi.\n- Symlink/junction/reparse-point obyektlari standart skanerlashda tashlab ketilishi tekshiriladi.\n
