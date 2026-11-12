@@ -43,7 +43,7 @@ class RansomwareDetector:
         self.cooldown_seconds = float(cooldown_seconds)
         self.max_samples = int(max_samples)
         self._samples: deque[tuple[float, str, str, str]] = deque()
-        self._last_alert = 0.0
+        self._last_alert: float | None = None
         self._lock = threading.Lock()
 
     def observe(
@@ -70,7 +70,7 @@ class RansomwareDetector:
             event_count = len(self._samples)
             if event_count < self.minimum_events or len(unique_paths) < self.minimum_unique_paths:
                 return None
-            if timestamp - self._last_alert < self.cooldown_seconds:
+            if self._last_alert is not None and timestamp - self._last_alert < self.cooldown_seconds:
                 return None
             self._last_alert = timestamp
             extensions = tuple(sorted({sample[3] for sample in self._samples}))
@@ -84,4 +84,4 @@ class RansomwareDetector:
     def reset(self) -> None:
         with self._lock:
             self._samples.clear()
-            self._last_alert = 0.0
+            self._last_alert = None
