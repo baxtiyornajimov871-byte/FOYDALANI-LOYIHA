@@ -1064,7 +1064,7 @@ class FIMDashboard:
         ok, message = start_background_worker(folder)
         if ok:
             self._background_stop_requested = False
-            self._record_ui_action("BACKGROUND_STARTED", folder, "Alohida fon kuzatuvi işga tuşirildi")
+            self._record_ui_action("BACKGROUND_START_REQUESTED", folder, "Alohida fon kuzatuvini işga tuşiriş buyruği yuborildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
