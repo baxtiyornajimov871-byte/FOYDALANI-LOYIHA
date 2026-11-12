@@ -77,6 +77,12 @@ class FIMDashboard:
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT,
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
+        style.configure("TNotebook", background=self.BG, borderwidth=0)
+        style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
+                        padding=(13, 9), font=("Segoe UI Semibold", 9))
+        style.map("TNotebook.Tab",
+                  background=[("selected", self.PANEL), ("active", "#20334c")],
+                  foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
 
     def _build_layout(self) -> None:
         # Main shell
@@ -290,10 +296,16 @@ class FIMDashboard:
         """Dastur ichidagi batafsil, bo'limlarga ajratilgan o'zbekcha qo'llanma."""
         window = tk.Toplevel(self.root)
         window.title("Foydalanish qo'llanmasi — FIM")
-        window.geometry("1080x760")
-        window.minsize(900, 620)
+        window.geometry("1000x680")
+        window.minsize(820, 560)
         window.configure(bg=self.BG)
         window.transient(self.root)
+        window.update_idletasks()
+        x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - window.winfo_width()) // 2)
+        y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - window.winfo_height()) // 2)
+        window.geometry(f"+{x}+{y}")
+        window.lift()
+        window.focus_set()
 
         hero = tk.Frame(window, bg="#123b38", padx=24, pady=19)
         hero.pack(fill="x", padx=18, pady=(18, 12))
@@ -373,7 +385,7 @@ class FIMDashboard:
                 ("Oyna ichidagi kuzatuv va fon kuzatuvi farqi",
                  "Oyna ichidagi kuzatuv dastur oynasi bilan birga ishlaydi. Fon kuzatuvi esa alohida jarayonda ishlaydi va oyna yopilgandan keyin ham davom etadi."),
                 ("Fon jarayonini ishga tushirish",
-                 "Avval kerakli jildni tanlang va shu jild uchun etalon yarating. So'ng «Fonda kuzatishni boshlash» tugmasini bosing. Dastur etalon imzosini va jild mosligini tekshirmasdan fon jarayonini ishga tushirmaydi."),
+                 "Avval kerakli jildni tanlang va shu jild uchun etalon yarating. So'ng «Fon kuzatuvini boshlash» tugmasini bosing. Dastur etalon imzosini va jild mosligini tekshirmasdan fon jarayonini ishga tushirmaydi."),
                 ("Windows kirishida avtomatik boshlash",
                  "«Windows bilan avtomatik boshlash» tugmasi foydalanuvchi tizimga kirganda ishga tushadigan vazifani yaratadi. Bu Windows xizmati emas; foydalanuvchi tizimga kirishi kerak. Vazifani o'chirish uchun «Avtomatik boshlashni o'chirish» tugmasidan foydalaning."),
                 ("Fon jarayonini to'xtatish",
