@@ -24,6 +24,7 @@ def _acquire_worker_mutex() -> bool:
     global _WORKER_MUTEX_HANDLE
     if os.name != "nt":
         return False
+    ctypes.set_last_error(0)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.CreateMutexW.restype = ctypes.c_void_p
     handle = kernel32.CreateMutexW(None, True, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
