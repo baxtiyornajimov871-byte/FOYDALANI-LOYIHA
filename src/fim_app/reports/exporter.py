@@ -37,21 +37,57 @@ class ReportExporter:
         temporary = Path(temporary_name)
         try:
             with os.fdopen(fd, "w", newline="", encoding="utf-8-sig") as stream:
+                columns = [
+                    ("Hodisa raqami", "id"),
+                    ("Sana va vaqt", "created_at"),
+                    ("Hodisa turi", "event_type"),
+                    ("Xavf darajasi", "risk_level"),
+                    ("Fayl manzili", "path"),
+                    ("Oldingi SHA-256 xeshi", "old_sha256"),
+                    ("Yangi SHA-256 xeshi", "new_sha256"),
+                    ("Izoh", "details"),
+                ]
                 writer = csv.DictWriter(
                     stream,
-                    fieldnames=["id", "created_at", "event_type", "risk_level", "path",
-                                "old_sha256", "new_sha256", "details"],
+                    fieldnames=[label for label, _key in columns],
                     extrasaction="ignore",
                     lineterminator="\r\n",
                 )
                 writer.writeheader()
+                event_labels = {
+                    "CREATED": "Yangi fayl yaratildi",
+                    "MODIFIED": "Fayl o'zgartirildi",
+                    "DELETED": "Fayl o'chirildi",
+                    "MOVED": "Fayl joyi o'zgartirildi",
+                    "DIRECTORY_DELETED": "Ichki jild o'chirildi",
+                    "DIRECTORY_MOVED": "Jild joyi o'zgartirildi",
+                    "RESTORED": "Fayl qayta tiklandi",
+                    "ERROR": "Dastur xatoligi",
+                    "RETRY": "Qayta urinish",
+                    "MOVED_PENDING": "Ko'chirish tekshirilmoqda",
+                    "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
+                    "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
+                    "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
+                    "DATABASE_TAMPERED": "Ma'lumotlar bazasi o'zgartirilgan",
+                    "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
+                }
                 for row in self.database.iter_events(batch_size=512):
-                    safe_row = {
-                        key: _safe_spreadsheet_cell(row.get(key))
-                        for key in writer.fieldnames
+                    event_type = str(row.get("event_type") or "")
+                    risk = classify_event_risk(event_type)
+                    values = {
+                        "id": row.get("id"),
+                        "created_at": row.get("created_at"),
+                        "event_type": event_labels.get(event_type, event_type),
+                        "risk_level": {"KRITIK": "JIDDIY", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
+                        "path": row.get("path"),
+                        "old_sha256": row.get("old_sha256"),
+                        "new_sha256": row.get("new_sha256"),
+                        "details": row.get("details"),
                     }
-                    safe_row["risk_level"] = classify_event_risk(row.get("event_type", ""))
-                    writer.writerow(safe_row)
+                    writer.writerow({
+                        label: _safe_spreadsheet_cell(values.get(key))
+                        for label, key in columns
+                    })
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, target)
