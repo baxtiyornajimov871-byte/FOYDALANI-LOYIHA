@@ -593,6 +593,24 @@ class FIMDashboard:
         if not accessible:
             messagebox.showwarning("Jildga kiriş imkoni yöq", access_error or "Jildni öqib bölmadi.")
             return
+        if not self.database.verify_baseline_integrity():
+            messagebox.showerror("Etalon ishonçsiz", "Etalon yaxlitligi tasdiqlanmadi. Yangi etalon yaratish taqiqlandi.")
+            return
+        if not self.database.verify_event_integrity():
+            messagebox.showerror("Nazorat jurnali ishonçsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
+            return
+        try:
+            existing_count = len(self.database.get_all_baseline())
+            has_existing_root = self.database.verify_baseline_root(folder)
+        except Exception as exc:
+            self._show_error(f"Etalon holatini tekşirib bölmadi: {exc}")
+            return
+        if (existing_count or has_existing_root) and not messagebox.askyesno(
+            "Etalonni yangilaşni tasdiqlang",
+            f"Yangi etalon avvalgi ishonçli holatni almashtiradi.\n\nJild: {folder}\nMavjud etalon fayllari: {existing_count}\n\nJilddagi joriy fayllar ishonçli ekanini tekşirdingizmi?",
+            parent=self.root,
+        ):
+            return
         self.status.set("Jild tekşirilmoqda…")
         def worker() -> None:
             try:
@@ -622,26 +640,37 @@ class FIMDashboard:
                 for record in records:
                     self.backup_store.store_file(record["path"], record["sha256"])
                 self.database.replace_baseline(records, root=folder)
+                audit_warning = None
                 try:
                     self.database.add_event(
                         "BASELINE_CREATED", folder,
                         details=f"Etalon yaratildi; fayllar soni={len(records)}; {self._operator_context()}",
                     )
                 except Exception as audit_error:
-                    self.root.after(0, lambda error=str(audit_error): self.status.set(
-                        f"Etalon yaratildi, ammo nazorat jurnaliga yozilmadi: {error}"
-                    ))
-                self.root.after(0, lambda: self._scan_done(len(records), len(errors)))
+                    audit_warning = str(audit_error)
+                self.root.after(0, lambda warning=audit_warning: self._scan_done(
+                    len(records), len(errors), warning
+                ))
             except Exception as exc:
                 self.root.after(0, lambda error=str(exc): self._show_error(error))
         threading.Thread(target=worker, daemon=True).start()
 
-    def _scan_done(self, count: int, errors: int) -> None:
+    def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
         self.status.set(f"Tekşiriş tugadi: {count} ta fayl; xatolar yöq")
         self._update_metrics()
         self._refresh_events()
-        messagebox.showinfo("Tekşiruv yakunlandi",
-                            f"{count} ta fayl etalon va tekşirilgan zaxira nusxalariga saqlandi. Xatolar: 0.")
+        if audit_warning:
+            messagebox.showwarning(
+                "Etalon yaratildi, ammo jurnal qaydi saqlanmadi",
+                f"Etalon yaratildi, lekin nazorat jurnaliga yozilmadi.\n\n{audit_warning}",
+                parent=self.root,
+            )
+        else:
+            messagebox.showinfo(
+                "Tekşiruv yakunlandi",
+                f"{count} ta fayl etalon va tekşirilgan zaxira nusxalariga saqlandi. Xatolar: 0.",
+                parent=self.root,
+            )
 
     def _start_monitor(self) -> None:
         folder = self.folder.get().strip()
