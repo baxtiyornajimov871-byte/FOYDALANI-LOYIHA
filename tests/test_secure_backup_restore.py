@@ -94,3 +94,35 @@ def test_restore_rolls_back_if_post_install_validation_fails(tmp_path, monkeypat
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
     assert database.count_events() == before_count
+
+
+def test_restore_holds_worker_control_lock_for_entire_restore(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from fim_app import background
+
+    database = _database(tmp_path)
+    state = {"locked": False, "restore_called": False}
+
+    @contextmanager
+    def fake_control_lock():
+        assert not state["locked"]
+        state["locked"] = True
+        try:
+            yield
+        finally:
+            state["locked"] = False
+
+    monkeypatch.setattr(background, "_worker_control_lock", fake_control_lock)
+    monkeypatch.setattr(background, "background_worker_status", lambda: (False, None))
+
+    def fake_restore(source):
+        assert state["locked"] is True
+        state["restore_called"] = True
+        return {"source": str(source)}
+
+    monkeypatch.setattr(database, "_restore_secure_backup_bundle_locked", fake_restore)
+    result = database.restore_secure_backup_bundle(tmp_path / "archive.fimbackup")
+
+    assert result["source"].endswith("archive.fimbackup")
+    assert state["restore_called"] is True
+    assert state["locked"] is False
