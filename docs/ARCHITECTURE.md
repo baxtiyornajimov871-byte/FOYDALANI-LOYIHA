@@ -141,3 +141,7 @@ FIM ma'lumotlar katalogi va kalit fayllarida ACL merosi o'chiriladi; Everyone, A
 
 ## Masofaviy himoyalangan audit uzatish
 Ixtiyoriy remote audit forwarder mahalliy HMAC zanjiri tekshirilgan hodisalarni HTTPS collector'ga 100 tagacha bo'lgan kichik partiyalarda yuboradi. So'rov bearer token bilan autentifikatsiya qilinadi va JSON tanasi shu token asosida HMAC-SHA256 bilan imzolanadi. Redirect'lar taqiqlangan, TLS sertifikat tekshiruvi standart holatda yoqilgan va so'rov timeout bilan cheklangan. Server faqat qabul qilgan oxirgi event ID'ni accepted_through sifatida tasdiqlasa, lokal cursor atomik yoziladi; cursor mahalliy DPAPI/HMAC kaliti bilan imzolanadi va ACL bilan himoyalanadi. Tarmoq uzilishi mahalliy kuzatuvni to'xtatmaydi, partiya keyingi siklda qayta yuboriladi. Collector event ID diapazoni bo'yicha idempotent qabul qilish va token HMAC tekshiruvini amalga oshirishi shart. Dastur collector serverini o'zi joylashtirmaydi.
+
+
+### HMAC kaliti katalogining ACL himoyasi
+HMAC kaliti ma'lumotlar bazasi katalogidan alohida joyda sozlangan bo'lsa, uning ota katalogi ham kalit yaratilishidan oldin va Windows saqlash ACL'i tayyorlanayotganda alohida qattiqlashtiriladi. Bu faqat fayl ACL'iga tayanib qolmaslik va boshqa oddiy foydalanuvchi katalog orqali kalitni almashtirish xavfini kamaytirish uchun qo'shilgan. Remote audit cursor fayli ham DB katalogidagi himoyalangan fayllar ro'yxatiga kiritilgan.
