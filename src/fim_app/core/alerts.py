@@ -71,7 +71,7 @@ class AlertManager:
             "SECURITY_ERROR": "Xavfsizlik nazorati xavfli holatni aniqladi",
             "BASELINE_TAMPERED": "Etalon ma'lumotlari özgartirilgan bölişi mumkin",
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
-            "RANSOMWARE_SUSPECTED": "Ko'p fayl o'zgarishida to'lov dasturi alomati aniqlandi",
+            "RANSOMWARE_SUSPECTED": "Köp fayl o'zgarishida tölov dasturi alomati aniqlandi",
             "MODIFIED": "Kuzatilayotgan fayl özgartirildi",
             "DELETED": "Kuzatilayotgan fayl öçirildi",
             "MOVED": "Kuzatilayotgan fayl joyi özgartirildi",
