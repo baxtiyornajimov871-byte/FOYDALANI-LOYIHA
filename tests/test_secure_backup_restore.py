@@ -201,30 +201,43 @@ def test_legacy_v1_archive_rebuilds_signed_exclusions_from_baseline(tmp_path):
 
 
 
-def test_restore_rolls_back_when_second_file_replacement_fails(tmp_path, monkeypatch):
+
+@pytest.mark.parametrize(
+    "failed_target",
+    [
+        "security.key.dpapi",
+        "fim.db",
+        "fim.db.event.guard",
+        "exclusions.json",
+    ],
+)
+def test_restore_rolls_back_when_any_protected_file_replacement_fails(
+    tmp_path, monkeypatch, failed_target
+):
     import fim_app.storage.database as database_module
 
     database = _database(tmp_path)
-    database.add_event("CREATED", r"C:\\FIM-test\\before.txt")
+    database.add_event("CREATED", r"C:\FIM-test\before.txt")
     archive = database.export_secure_backup(tmp_path / "restore-replace.fimbackup")
-    database.add_event("MODIFIED", r"C:\\FIM-test\\after.txt")
+    database.add_event("MODIFIED", r"C:\FIM-test\after.txt")
     before_count = database.count_events()
 
     original_replace = database_module.os.replace
     failure = {"raised": False}
 
-    def fail_database_install_once(source, destination):
+    def fail_one_install(source, destination):
+        source_text = str(source)
         if (
-            Path(destination) == database.database_path
+            Path(destination).name == failed_target
+            and ".fim-restore-" in source_text
             and not failure["raised"]
-            and ".fim-restore-db-" in str(source)
         ):
             failure["raised"] = True
-            raise OSError("test: database replacement failure")
+            raise OSError(f"test: {failed_target} replacement failure")
         return original_replace(source, destination)
 
-    monkeypatch.setattr(database_module.os, "replace", fail_database_install_once)
-    with pytest.raises(OSError, match="database replacement failure"):
+    monkeypatch.setattr(database_module.os, "replace", fail_one_install)
+    with pytest.raises(OSError, match="replacement failure"):
         database.restore_secure_backup_bundle(archive)
 
     monkeypatch.setattr(database_module.os, "replace", original_replace)
@@ -234,7 +247,6 @@ def test_restore_rolls_back_when_second_file_replacement_fails(tmp_path, monkeyp
     assert database.verify_event_integrity()
     assert database.integrity._load_existing_key()
     assert ExclusionPolicy(database.exclusions_path, integrity=database.integrity).load() == ()
-
 
 
 def test_restore_refuses_stale_sqlite_rollback_journal(tmp_path):
