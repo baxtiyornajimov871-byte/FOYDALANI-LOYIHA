@@ -66,3 +66,28 @@ def test_monitor_requires_same_root_as_signed_baseline(tmp_path: Path) -> None:
     right_monitor = FileMonitor(watched, database)
     right_monitor.start()
     right_monitor.stop()
+
+
+
+def test_directory_deletion_records_all_baseline_descendants(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    nested = watched / "nested"
+    nested.mkdir(parents=True)
+    file_a = nested / "a.txt"
+    file_b = nested / "b.txt"
+    file_a.write_text("a", encoding="utf-8")
+    file_b.write_text("b", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    rows = [
+        {"path": str(p.resolve()), "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+         "size": p.stat().st_size, "mtime_ns": p.stat().st_mtime_ns}
+        for p in (file_a, file_b)
+    ]
+    database.replace_baseline(rows, root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._deleted_directory(str(nested))
+    events = database.get_events(10)
+    deleted_paths = {e["path"] for e in events if e["event_type"] == "DELETED"}
+    assert deleted_paths == {str(file_a.resolve()), str(file_b.resolve())}
+    assert database.verify_baseline_integrity()
