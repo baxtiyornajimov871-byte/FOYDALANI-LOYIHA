@@ -338,3 +338,29 @@ def test_monitor_rechecks_reparse_path_after_hashing(tmp_path: Path, monkeypatch
     assert not any(item["event_type"] == "CREATED" for item in recorded)
     monitor.stop()
 
+def test_moved_file_rechecks_reparse_path_after_hashing(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    source = watched / "source.txt"
+    destination = watched / "destination.txt"
+    external = tmp_path / "external.txt"
+    source.write_text("source", encoding="utf-8")
+    destination.write_text("destination", encoding="utf-8")
+    external.write_text("external secret", encoding="utf-8")
+    recorded = []
+    monitor = FileMonitor(watched, callback=recorded.append)
+
+    def swap_to_symlink(_path):
+        destination.unlink()
+        try:
+            destination.symlink_to(external)
+        except (OSError, NotImplementedError):
+            pytest.skip("File symlinks are not available on this platform")
+        return hashlib.sha256(b"destination").hexdigest()
+
+    monkeypatch.setattr("fim_app.core.monitor.calculate_sha256", swap_to_symlink)
+    monitor._moved(str(source), str(destination))
+    assert any(item["event_type"] == "SECURITY_ERROR" for item in recorded)
+    assert not any(item["event_type"] == "MOVED" for item in recorded)
+    monitor.stop()
+
