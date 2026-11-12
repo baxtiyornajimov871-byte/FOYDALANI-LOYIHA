@@ -283,14 +283,14 @@ Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa
 
 **Muhim:** istisnolar etalon yaratish va skanerlashda ham qo'llanadi. Qoidalarni o'zgartirgandan keyin yangi etalon yaratish tavsiya etiladi. Oyna kuzatuvini qayta ishga tushiring; fon kuzatuvi esa eski qoidalar bilan ishlayotgan bo'lsa, uni to'xtatib qayta boshlang. Istisnoga kiritilgan fayllar nazorat qamroviga kirmaydi.
 
-## 14. To'lov dasturi hujumi alomatlari
+## 14. Tölov dasturi hujumi alomatlari
 
-FIM qisqa vaqt ichida ko'p sonli turli fayllar o'zgartirilishi, o'chirilishi yoki ko'chirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — to'lov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
+FIM qisqa vaqt ichida köp sonli turli fayllar özgartirilishi, öçirilishi yoki köçirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — tölov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
 
 Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham shunga o'xshash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
 
 Ogohlantirish chiqqanda:
-1. Shubhali faoliyat davom etayotgan bo'lsa, kompyuterni tarmoqdan uzishni ko'rib chiqing.
+1. Shubhali faoliyat davom etayotgan bo'lsa, kompyuterni tarmoqdan uzishni körib çiqing.
 2. Fayllarni ommaviy o'chirmang va yangi etalon yaratmang.
 3. Hodisa tafsilotlari, vaqt, fayl manzillari va fon qaydlarini saqlang.
 4. Ishonchli zaxira mavjudligini boshqa qurilmada tekshiring.
