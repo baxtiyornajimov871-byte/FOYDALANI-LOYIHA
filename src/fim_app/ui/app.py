@@ -312,7 +312,7 @@ class FIMDashboard:
         self._update_metrics()
         self._refresh_events()
         messagebox.showinfo("Skanerlash yakunlandi",
-                            f"{count} ta fayl etalon bazaga xavfsiz yozildi. Xatolar: 0.")
+                            f"{count} ta fayl baseline va tekshirilgan zaxira nusxalariga saqlandi. Xatolar: 0.")
 
     def _start_monitor(self) -> None:
         folder = self.folder.get().strip()
@@ -350,7 +350,6 @@ class FIMDashboard:
         self._update_metrics()
         event_type = str(event.get("event_type") or "UNKNOWN")
         path = str(event.get("path") or "")
-        risk = classify_event_risk(event_type)
         self.status.set(f"Hodisa aniqlandi: {event_type} — {path}")
         alert = self.alert_manager.evaluate(event)
         if alert is not None:
