@@ -40,6 +40,10 @@ class BackupStore:
         )))
 
     def _prepare_directory(self, directory: Path) -> None:
+        self.directory.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(self.directory):
+            raise PermissionError(f"Zaxira katalogi reparse-point bo'lishi mumkin emas: {self.directory}")
+        _restrict_acl(self.directory)
         if has_reparse_component(directory.parent):
             raise PermissionError(f"Zaxira katalogining ota yo'li reparse-point: {directory.parent}")
         directory.mkdir(parents=True, exist_ok=True)
@@ -124,6 +128,9 @@ class BackupStore:
             raise ValueError("Tiklash manzili kuzatiladigan katalog ichida bo'lishi kerak")
         if has_reparse_component(target.parent) or has_reparse_component(target):
             raise PermissionError("Tiklash manzili symlink/junction/reparse-point orqali o'tadi")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(target.parent):
+            raise PermissionError("Tiklash katalogi yaratish vaqtida reparse-point bilan almashtirildi")
 
         snapshot = self._snapshot_path(expected)
         if has_reparse_component(snapshot) or not snapshot.is_file():
