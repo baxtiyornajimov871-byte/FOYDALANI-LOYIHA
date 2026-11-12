@@ -60,3 +60,7 @@ Startup reconciliation va Watchdog bir xil o'chirish/ko'chirish amalini qayta yu
 
 ### Worker start/stop muvofiqlashtirish
 Worker launcher start va stop buyruqlarini `worker.control.lock` fayli orqali jarayonlararo lock bilan ketma-ket bajaradi. Windows'da `msvcrt` nonblocking lock, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni start jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; workerning Windows named mutex himoyasi qo'shimcha qatlam sifatida saqlanadi.
+
+
+### Symlink va Windows reparse-point filtrlash
+Rekursiv skaner standart rejimda symlink fayl/kataloglarni, Windows `FILE_ATTRIBUTE_REPARSE_POINT` belgisiga ega obyektlarni va mavjud bo'lsa junction aniqlash API'si orqali junction'larni kuzatuv daraxtidan chiqaradi. Bu tashqi katalog daraxtiga kutilmagan o'tishni kamaytiradi. Hash engine Windows'da yakuniy faylni ochishdagi reparse-point poyga holatini alohida Win32 handle bilan hali to'liq yopmaydi; shu sababli bu filtrlash to'liq TOCTOU kafolati deb talqin qilinmasligi kerak.
