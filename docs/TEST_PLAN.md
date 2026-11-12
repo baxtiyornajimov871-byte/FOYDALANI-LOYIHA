@@ -150,3 +150,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 85 | Yangi \`.fimbackup\` arxivining sarlavhasini tekshirish | Arxiv FIMENC1 identifikatori bilan boshlanadi va ZIP mazmuni AES-256-GCM bilan shifrlangan bo'ladi |
 | 86 | AES-GCM autentifikatsiya belgisini o'zgartirish | Arxiv shifrdan ochilmaydi; tiklash boshlanmaydi va joriy baza o'zgarmaydi |
 | 87 | Eski shifrlanmagan ZIP-format \`.fimbackup\` arxivini tekshirish | Avvalgi versiyalar bilan moslik saqlanadi; eski arxiv shifrlangan deb ko'rsatilmaydi |
+| 88 | Joriy baza va jurnal ishonchli holatda to'liq tiklashni boshlash | Tiklashdan oldin AES-256-GCM bilan shifrlangan favqulodda nusxa `%LOCALAPPDATA%\\FIM\\recovery` ichida saqlanadi |
