@@ -147,7 +147,7 @@ class RemoteAuditForwarder:
         } for event in events]
         document = {
             "schema": "fim.remote-audit.v1",
-            "device": socket.gethostname()[:128],
+            "device": f"{socket.gethostname()[:100]}:{hashlib.sha256(str(self.database.database_path.resolve()).encode('utf-8')).hexdigest()[:16]}",
             "first_event_id": int(exported[0]["id"]),
             "last_event_id": int(exported[-1]["id"]),
             "events": exported,
