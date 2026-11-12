@@ -67,3 +67,7 @@ Worker launcher start va stop buyruqlarini `worker.control.lock` fayli orqali ja
 
 ### Symlink va Windows reparse-point filtrlash
 Rekursiv skaner standart rejimda symlink fayl/kataloglarni, Windows `FILE_ATTRIBUTE_REPARSE_POINT` belgisiga ega obyektlarni va mavjud bo'lsa junction aniqlash API'si orqali junction'larni kuzatuv daraxtidan chiqaradi. Bu tashqi katalog daraxtiga kutilmagan o'tishni kamaytiradi. Hash engine Windows'da yakuniy faylni ochishdagi reparse-point poyga holatini alohida Win32 handle bilan hali to'liq yopmaydi; shu sababli bu filtrlash to'liq TOCTOU kafolati deb talqin qilinmasligi kerak.
+
+
+### Ko'chirilgan fayl manzilini qayta tekshirish
+Ko'chirish hodisasida yangi manzil fayli xeshlashdan oldin va keyin yana symlink/reparse-point bo'yicha tekshiriladi. Agar xeshlash oralig'ida oddiy fayl link yoki junction bilan almashtirilsa, xesh natijasi qabul qilinmaydi va SECURITY_ERROR qayd etiladi. Bu tekshiruv poyga oynasini qisqartiradi, ammo Windows parent-handle zanjirini atomik ochish kafolatini bermaydi.
