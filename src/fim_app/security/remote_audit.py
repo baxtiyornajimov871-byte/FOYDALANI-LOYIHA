@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import os
 import socket
 import stat
@@ -56,11 +57,22 @@ class RemoteAuditForwarder:
             raise ValueError("Masofaviy audit endpoint faqat query/userinfo/fragment bo'lmagan haqiqiy HTTPS manzili bo'lishi kerak")
         if len(token) < 32 or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
             raise ValueError("Masofaviy audit tokeni kamida 32 ta bosma ASCII belgidan iborat bo'lishi kerak")
+        try:
+            timeout_seconds = float(timeout_seconds)
+            batch_size = int(batch_size)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Masofaviy audit timeout yoki batch hajmi noto'g'ri") from exc
+        if not math.isfinite(timeout_seconds):
+            raise ValueError("Masofaviy audit timeout chekli son bo'lishi kerak")
+        if not 0.0 < timeout_seconds <= 60.0:
+            raise ValueError("Masofaviy audit timeout 0–60 soniya oralig'ida bo'lishi kerak")
+        if not 1 <= batch_size <= 100:
+            raise ValueError("Masofaviy audit batch hajmi 1–100 oralig'ida bo'lishi kerak")
         self.database = database
         self.endpoint = urllib.parse.urlunsplit(parsed)
         self.token = token.encode("utf-8")
-        self.timeout_seconds = min(10.0, max(1.0, float(timeout_seconds)))
-        self.batch_size = min(100, max(1, int(batch_size)))
+        self.timeout_seconds = min(10.0, max(1.0, timeout_seconds))
+        self.batch_size = batch_size
         self._opener = urllib.request.build_opener(_NoRedirect())
 
     @classmethod
