@@ -1408,6 +1408,13 @@ class FIMDashboard:
         messagebox.showinfo("Fon kuzatuvi", message)
 
     def _install_autostart(self) -> None:
+        if self.exclusion_load_error:
+            messagebox.showerror(
+                "Istisnolar sozlamasi ishonchsiz",
+                "Avtomatik bo'shlashni yoqishdan oldin F10 orqali istisnolar faylini tekshirib, qayta saqlang.",
+                parent=self.root,
+            )
+            return
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
