@@ -303,8 +303,14 @@ class RemoteAuditCollector:
             raise ValueError("Event ID must be a positive integer")
         for field, maximum in (("event_type", 64), ("path", 32768), ("created_at", 64)):
             value = event[field]
-            if not isinstance(value, str) or not value or len(value) > maximum or any(ord(ch) < 32 for ch in value):
+            if not isinstance(value, str) or not value or len(value) > maximum or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
                 raise ValueError(f"Invalid {field} field")
+        try:
+            event_time = datetime.fromisoformat(event["created_at"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("Invalid created_at timestamp") from exc
+        if event_time.tzinfo is None or event_time.utcoffset() is None:
+            raise ValueError("created_at timestamp must include a timezone")
         details = event["details"]
         if details is not None and (not isinstance(details, str) or len(details) > 16384):
             raise ValueError("Invalid details field")
@@ -357,7 +363,8 @@ class RemoteAuditCollector:
         device = document["device"]
         if (
             not isinstance(device, str) or not device or len(device) > 128
-            or any(ord(ch) < 32 for ch in device)
+            or len(device.encode("utf-8")) > 256
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in device)
         ):
             raise ValueError("Invalid device identifier")
         events_raw = document["events"]
@@ -484,6 +491,7 @@ def create_tls_collector_server(
     """Create a TLS 1.2+ HTTPS receiver; caller controls server lifetime."""
     if (
         not isinstance(host, str) or not host.strip()
+        or any(ord(char) < 32 or ord(char) == 127 for char in host)
         or type(port) is not int or not 1 <= port <= 65535
         or not isinstance(endpoint_path, str) or not endpoint_path.startswith("/")
         or "?" in endpoint_path or "#" in endpoint_path
