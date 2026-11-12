@@ -50,7 +50,7 @@ class ExclusionPolicy:
         if not self.path.exists():
             self._patterns = ()
             return self._patterns
-        if has_reparse_component(self.path.parent) or self.path.is_symlink() or not self.path.is_file():
+        if has_reparse_component(self.path.parent) or has_reparse_component(self.path) or not self.path.is_file():
             raise PermissionError("Istisnolar fayli oddiy, havolasiz fayl bölişi kerak.")
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
@@ -67,7 +67,7 @@ class ExclusionPolicy:
     def save(self, patterns: Iterable[str]) -> tuple[str, ...]:
         validated = self.validate(patterns)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        if has_reparse_component(self.path.parent) or self.path.is_symlink():
+        if has_reparse_component(self.path.parent) or has_reparse_component(self.path):
             raise PermissionError("Istisnolar saqlanadigan manzil ramziy havola bölişi mumkin emas.")
         payload = json.dumps(
             {"version": 1, "patterns": list(validated)},
