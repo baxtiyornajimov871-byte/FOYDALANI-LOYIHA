@@ -12,7 +12,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from fim_app.config.settings import APP_DATA_DIR, DATABASE_PATH
+from fim_app.config.settings import APP_DATA_DIR, DATABASE_PATH, EXCLUSIONS_PATH
+from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.hash_engine import has_reparse_component
 from fim_app.core.monitor import FileMonitor
 from fim_app.security.baseline import _restrict_acl
@@ -218,7 +219,8 @@ def run_background_worker(directory: str | Path) -> int:
     """Fon jarayoni; töxtaş belgisi kelgunça kuzatuvni davom ettiradi."""
     logger = logging.getLogger("fim.worker")
     database = Database(DATABASE_PATH)
-    monitor = FileMonitor(directory, database)
+    policy = ExclusionPolicy(EXCLUSIONS_PATH)
+    monitor = FileMonitor(directory, database, exclude_patterns=policy.load())
     owns_worker = False
     try:
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
