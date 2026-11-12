@@ -46,7 +46,7 @@ def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 10
         if identity(before) != identity(after) or identity(after) != identity(current):
             raise OSError(f"Fayl zaxiralash vaqtida o'zgardi yoki almashtirildi: {source}")
         if has_reparse_component(source):
-            raise OSError(f"Zaxiralash vaqtida manba reparse-point bilan almashtirildi: {source}")
+            raise OSError(f"Zaxiralash vaqtida manba maxsus yo'naltirilgan manzil bilan almashtirildi: {source}")
         return digest.hexdigest()
     finally:
         os.close(fd)
@@ -62,16 +62,16 @@ class BackupStore:
 
     def _prepare_directory(self, directory: Path) -> None:
         if has_reparse_component(self.directory):
-            raise PermissionError(f"Zaxira katalogi yoki ota yo'li reparse-point: {self.directory}")
+            raise PermissionError(f"Zaxira katalogi yoki ota yo'li maxsus yo'naltirilgan manzil: {self.directory}")
         self.directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.directory):
-            raise PermissionError(f"Zaxira katalogi reparse-point bo'lishi mumkin emas: {self.directory}")
+            raise PermissionError(f"Zaxira katalogi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {self.directory}")
         _restrict_acl(self.directory)
         if has_reparse_component(directory.parent):
-            raise PermissionError(f"Zaxira katalogining ota yo'li reparse-point: {directory.parent}")
+            raise PermissionError(f"Zaxira katalogining ota yo'li maxsus yo'naltirilgan manzil: {directory.parent}")
         directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(directory):
-            raise PermissionError(f"Zaxira katalogi reparse-point bo'lishi mumkin emas: {directory}")
+            raise PermissionError(f"Zaxira katalogi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {directory}")
         _restrict_acl(directory)
 
     def _snapshot_path(self, digest: str) -> Path:
@@ -90,7 +90,7 @@ class BackupStore:
             return False
 
     def store_file(self, source: str | Path, expected_digest: str) -> Path:
-        """Manba faylning tekshirilgan mazmunini immutable, atomik nusxa sifatida saqlaydi."""
+        """Manba faylning tekshirilgan mazmunini o'zgarmas, atomik nusxa sifatida saqlaydi."""
         expected = _valid_digest(expected_digest)
         source_path = Path(os.path.abspath(os.fspath(source)))
         if has_reparse_component(source_path) or not source_path.is_file():
@@ -117,7 +117,7 @@ class BackupStore:
                 raise OSError(f"Manba zaxiralash vaqtida o'zgardi yoki xesh mos emas: {source_path}")
             _restrict_acl(temporary)
             if has_reparse_component(target.parent):
-                raise PermissionError("Zaxira katalogi yozish vaqtida reparse-point bilan almashtirildi")
+                raise PermissionError("Zaxira katalogi yozish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
             if target.exists():
                 if has_reparse_component(target) or _hash_file(target) != expected:
                     raise OSError("Zaxira nusxasi bilan nomlangan SHA-256 mos kelmadi")
@@ -140,7 +140,7 @@ class BackupStore:
         root = Path(os.path.abspath(os.fspath(monitored_root)))
         target = Path(os.path.abspath(os.fspath(destination)))
         if has_reparse_component(root) or not root.is_dir():
-            raise PermissionError("Kuzatiladigan root katalogi xavfsiz yoki mavjud emas")
+            raise PermissionError("Kuzatiladigan asosiy jild xavfsiz yoki mavjud emas")
         try:
             common = os.path.normcase(os.path.commonpath((str(root), str(target))))
         except ValueError as exc:
@@ -148,10 +148,10 @@ class BackupStore:
         if common != os.path.normcase(str(root)) or os.path.normcase(str(target)) == os.path.normcase(str(root)):
             raise ValueError("Tiklash manzili kuzatiladigan katalog ichida bo'lishi kerak")
         if has_reparse_component(target.parent) or has_reparse_component(target):
-            raise PermissionError("Tiklash manzili symlink/junction/reparse-point orqali o'tadi")
+            raise PermissionError("Tiklash manzili symlink/junction/maxsus yo'naltirilgan manzil orqali o'tadi")
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
-            raise PermissionError("Tiklash katalogi yaratish vaqtida reparse-point bilan almashtirildi")
+            raise PermissionError("Tiklash katalogi yaratish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
 
         snapshot = self._snapshot_path(expected)
         if has_reparse_component(snapshot) or not snapshot.is_file():
@@ -171,7 +171,7 @@ class BackupStore:
             if restored_digest != expected:
                 raise OSError("Tiklash vaqtida zaxira nusxasi o'zgardi")
             if has_reparse_component(target.parent) or has_reparse_component(target):
-                raise PermissionError("Tiklashdan oldin manzil reparse-point bilan almashtirildi")
+                raise PermissionError("Tiklashdan oldin manzil maxsus yo'naltirilgan manzil bilan almashtirildi")
             os.replace(temporary, target)
             return target
         finally:
