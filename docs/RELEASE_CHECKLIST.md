@@ -7,7 +7,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] `feature/advanced-threat-detection` branch'ining oxirgi commit'ini oling.
 - [ ] 64-bit Python 3.13 o'rnatilganini tekshiring.
 - [ ] PowerShell'da `Set-ExecutionPolicy -Scope Process Bypass` bajaring.
-- [ ] `.\\scripts\\build_windows.ps1` ishga tushiring.
+- [ ] `.\scripts\build_windows.ps1` ishga tushiring.
 - [ ] Pytest to'liq muvaffaqiyatli o'tganini tekshiring; xato bo'lsa EXE/Setup yaratilmasligi kerak.
 - [ ] `dist\INTEGRIX.exe` yaratilganini tekshiring.
 - [ ] Inno Setup 6 o'rnatilgan bo'lsa `dist\installer\INTEGRIX-Setup-0.6.0.exe` yaratilganini tekshiring.
