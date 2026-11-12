@@ -23,7 +23,7 @@ def default_key_path() -> Path:
 def _dpapi(data: bytes, *, protect: bool) -> bytes:
     """Current Windows foydalanuvchisi DPAPI orqali ma'lumotni himoyalaydi."""
     if os.name != "nt":
-        raise OSError("DPAPI faqat Windows tizimida ishlaydi")
+        raise OSError("DPAPI faqat Windows tizimida işlaydi")
 
     class DATA_BLOB(ctypes.Structure):
         _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
@@ -66,7 +66,7 @@ def _restrict_acl(path: Path) -> None:
     user = os.environ.get("USERNAME")
     domain = os.environ.get("USERDOMAIN")
     if not user:
-        raise OSError("Windows foydalanuvchisi aniqlanmadi; kirish ruxsatlari o'rnatilmadi")
+        raise OSError("Windows foydalanuvçisi aniqlanmadi; kiriş ruxsatlari örnatilmadi")
     username = f"{domain}\\{user}" if domain else user
     subprocess.run(
         ["icacls", str(path), "/inheritance:r", "/grant:r",
@@ -85,7 +85,7 @@ class BaselineIntegrity:
         stored = self.key_path.read_bytes()
         key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
-            raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bo'lishi kerak")
+            raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bölişi kerak")
         return key
 
     def _create_key(self) -> bytes:
@@ -122,7 +122,7 @@ class BaselineIntegrity:
                     return self._load_existing_key()
                 except (FileNotFoundError, ValueError, PermissionError):
                     time.sleep(0.05 * (attempt + 1))
-            raise OSError("Bir vaqtdagi kalit yaratish yakunlanmadi; mavjud kalitni o'qib bo'lmadi")
+            raise OSError("Bir vaqtdagi kalit yaratiş yakunlanmadi; mavjud kalitni öqib bölmadi")
 
     @staticmethod
     def _canonical_payload(payload: Mapping[str, Any]) -> bytes:
