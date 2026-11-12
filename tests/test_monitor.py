@@ -535,3 +535,22 @@ def test_monitor_refuses_exclusion_policy_different_from_signed_baseline(tmp_pat
     with pytest.raises(PermissionError, match="istisno"):
         monitor.start()
     monitor.stop()
+
+
+def test_running_monitor_halts_when_baseline_exclusion_policy_changes(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched, exclusions=("Cache/",))
+    monitor = FileMonitor(watched, database, exclude_patterns=("Cache/",))
+    monitor.start()
+    database.replace_baseline([], root=watched, exclusions=("build/",))
+    assert not monitor._trusted(str(watched / "file.txt"))
+    assert monitor._closed
+    assert any(
+        event["event_type"] == "SECURITY_ERROR"
+        and "istisno siyosati" in (event["details"] or "")
+        for event in database.get_events(10)
+    )
+    monitor.stop()
