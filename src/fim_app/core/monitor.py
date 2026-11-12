@@ -52,6 +52,8 @@ class FileMonitor:
     def start(self) -> None:
         if not self.directory.is_dir():
             raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {self.directory}")
+        if self.database and not self.database.verify_baseline_integrity():
+            raise PermissionError("Baseline HMAC tekshiruvidan o'tmadi. Monitoring ishga tushirilmadi.")
         with self._lock:
             if self._observer and self._observer.is_alive():
                 return
@@ -94,7 +96,7 @@ class FileMonitor:
             previous = None
             stable_checks = 0
             is_stable = False
-            for _ in range(20):
+            for _ in range(120):
                 stat = target.stat()
                 current = (stat.st_size, stat.st_mtime_ns)
                 stable_checks = stable_checks + 1 if current == previous else 0
@@ -102,9 +104,9 @@ class FileMonitor:
                     is_stable = True
                     break
                 previous = current
-                time.sleep(0.15)
+                time.sleep(0.25)
             if not is_stable:
-                self._record("ERROR", path, None, details="Fayl yozilishi tugamadi; xesh hisoblanmadi")
+                self._record("ERROR", path, None, details="Fayl 30 soniya ichida barqarorlashmadi; xesh hisoblanmadi")
                 return
             digest = calculate_sha256(target)
             baseline = self.database.get_baseline(path) if self.database else None
@@ -134,8 +136,15 @@ class FileMonitor:
         baseline = self.database.get_baseline(src) if self.database else None
         old = old or (baseline["sha256"] if baseline else None)
         # Eski manzil baseline'da qoladi: ko'chirish ham yaxlitlik buzilishi hisoblanadi.
-        self._record("MOVED", src, None, old, details=f"Yangi manzil: {dst}")
-        self._queue("CREATED", dst)
+        new_hash = None
+        try:
+            destination = Path(dst)
+            if destination.is_file():
+                new_hash = calculate_sha256(destination)
+                self._last_seen_hashes[dst] = new_hash
+        except OSError as exc:
+            self._record("ERROR", dst, None, old, details=f"Ko'chirilgan fayl xeshini olishda xato: {exc}")
+        self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}")
 
     def _record(self, event_type: str, path: str, new_hash: str | None,
                 old_hash: str | None = None, details: str | None = None) -> None:
