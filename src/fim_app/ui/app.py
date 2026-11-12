@@ -434,7 +434,7 @@ class FIMDashboard:
             visible_count += 1
         if visible_count == 0:
             self.table.insert("", "end", values=(
-                "—", "HODISA TOPILMADI", "—",
+                0, "—", "HODISA TOPILMADI", "—",
                 "Qidiruv yoki xavf filtri bo'yicha natija yo'q", "—"
             ), tags=("unknown",))
 
