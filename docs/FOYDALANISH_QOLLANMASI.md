@@ -365,3 +365,7 @@ Grafik dastur, Windows avtomatik ishga tushirish vazifasi va yangi Setup **INTEG
 INTEGRIX standart holatda joriy foydalanuvchi huquqida ishlaydi. O'z ma'lumotlar katalogi va kalitlari uchun himoyalangan ACL'larni avtomatik o'rnatadi. UAC'ni yashirincha chetlab o'tmaydi va o'ziga administrator huquqini bermaydi. Windows himoyalangan tizim kataloglariga kirish uchun administrator tasdig'i kerak bo'lishi mumkin; oddiy foydalanuvchi jildini tanlash orqali bunday ruxsat so'rovlarining oldini olish mumkin.
 
 Masofaviy audit serverini sozlash uchun `docs/REMOTE_AUDIT_DEPLOYMENT.md` yo'riqnomasiga qarang. Windows EXE/Setup yig'ish bo'yicha `installer/README.md` mavjud.
+
+
+### Asosiy jildning yo'qolishi
+INTEGRIX tanlangan asosiy jild holatini har 5 soniyada tekshiradi. Jild o'chirilsa, ko'chirilsa yoki yo'li reparse-point bilan almashtirilsa, SECURITY_ERROR qayd etilib, kuzatuv xavfsizlik sababli to'xtaydi. Manzilni tekshirib, kerak bo'lsa qayta ulab, monitoringni qayta ishga tushiring. Bu barcha disk/volume nosozliklarini aniqlash kafolati emas.
