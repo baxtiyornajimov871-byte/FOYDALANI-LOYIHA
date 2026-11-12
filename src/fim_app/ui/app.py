@@ -1,4 +1,4 @@
-"""Zamonaviy, özbekça FIM boşqaruv paneli — Tkinter/ttk."""
+"""Zamonaviy, özbekcha INTEGRIX boshqaruv paneli — Tkinter/ttk."""
 from __future__ import annotations
 
 import ctypes
@@ -494,7 +494,7 @@ class FIMDashboard:
         pages = [
             ("Boşlaş", [
                 ("Dastur nima qiladi?",
-                 "FIM tanlangan jilddagi fayllarni tekşiradi, ularning SHA-256 xeşlarini etalon sifatida saqlaydi va keyingi özgarişlarni aniqlaydi. Fayl özgartirilsa, öçirilsa yoki joyi almaştirilsa, hodisa nazorat jurnaliga yoziladi. Dastur özgarişni özi bloklamaydi."),
+                 "INTEGRIX tanlangan jilddagi fayllarni tekşiradi, ularning SHA-256 xeşlarini etalon sifatida saqlaydi va keyingi özgarişlarni aniqlaydi. Fayl özgartirilsa, öçirilsa yoki joyi almaştirilsa, hodisa nazorat jurnaliga yoziladi. Dastur özgarişni özi bloklamaydi."),
                 ("1-qadam — jild tanlaş",
                  "«Jildni tanlaş» tugmasini bosing va kuzatmoqçi bölgan jildni belgilang. Şaxsiy hujjatlar yoki loyiha jildi kabi kerakli manzilni tanlang. Windows tizimining himoyalangan jildlari uçun administrator ruxsati talab qilinişi mumkin."),
                 ("2-qadam — etalon yaratiş",
@@ -542,7 +542,7 @@ class FIMDashboard:
                 ("Ogohlantirişlar",
                  "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantiriş sifatida çiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvçini ortiqça bezovta qilmaslik uçun qisqa muddat içida takroriy ogohlantiriş çeklanadi."),
                 ("Faylni o'zgartirgan jarayon",
-                 "Jurnaldagi FIM PID'i kuzatuv dasturining o'z PID raqamidir. Tashqi dastur nomi va PID'i faqat Windows Security 4663 hodisasi hamda papka SACL auditi sozlangan bo'lsa qo'shiladi. Audit yoqilmagan yoki mos hodisa topilmagan bo'lsa, dastur jarayonni taxmin qilmaydi va «aniqlanmadi» deb yozadi.")
+                 "Jurnaldagi INTEGRIX PID'i kuzatuv dasturining o'z PID raqamidir. Tashqi dastur nomi va PID'i faqat Windows Security 4663 hodisasi hamda papka SACL auditi sozlangan bo'lsa qo'shiladi. Audit yoqilmagan yoki mos hodisa topilmagan bo'lsa, dastur jarayonni taxmin qilmaydi va «aniqlanmadi» deb yozadi.")
             ]),
             ("Tiklaş", [
                 ("Tiklaşdan oldin",
@@ -979,7 +979,7 @@ class FIMDashboard:
                     raise RuntimeError("Mahalliy monitoring workerlarining barchasi 15 soniyada tugamadi; tiklash xavfsizlik uchun bekor qilindi.")
                 return False
             self.monitor = None
-            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "FIM", "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan töxtatildi")
+            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "INTEGRIX", "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan töxtatildi")
         self.metric_state.config(text="Öçiq", fg=self.TEXT)
         self.status.set("Kuzatuv töxtatildi")
         return True
@@ -1421,7 +1421,7 @@ class FIMDashboard:
         """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
         source = filedialog.askopenfilename(
             title="Tiklanadigan INTEGRIX zaxira arxivini tanlang",
-            filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
+            filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
         )
         if not source:
             return
