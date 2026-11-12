@@ -138,3 +138,28 @@ def test_remote_audit_cursor_rejects_unknown_fields(tmp_path):
     db.remote_audit_cursor_path.write_text(json.dumps(document), encoding="utf-8")
     with pytest.raises(PermissionError, match="formatga mos emas"):
         forwarder._read_cursor()
+
+
+def test_remote_cursor_rejects_oversized_file(tmp_path):
+    db = _database(tmp_path)
+    db.remote_audit_cursor_path.write_bytes(b" " * (16 * 1024 + 1))
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    with pytest.raises(PermissionError, match="16 KiB"):
+        forwarder._read_cursor()
+
+
+def test_remote_cursor_acl_failure_removes_published_file(tmp_path, monkeypatch):
+    import fim_app.security.remote_audit as remote_audit
+
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    calls = []
+    def fail_after_publish(path):
+        calls.append(path)
+        if len(calls) == 2:
+            raise PermissionError("ACL denied")
+    monkeypatch.setattr(remote_audit, "_restrict_acl", fail_after_publish)
+    with pytest.raises(PermissionError, match="ACL denied"):
+        forwarder._write_cursor(0, "GENESIS")
+    assert len(calls) == 2
+    assert not db.remote_audit_cursor_path.exists()
