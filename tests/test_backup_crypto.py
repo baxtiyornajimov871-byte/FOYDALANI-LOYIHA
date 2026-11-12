@@ -183,3 +183,40 @@ def test_backup_decryption_does_not_overwrite_existing_destination(tmp_path):
 
     assert destination.read_bytes() == b"do-not-overwrite"
     assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+
+def test_aes_256_key_derivation_rejects_invalid_key_or_salt():
+    from fim_app.storage.database import _derive_backup_key
+
+    with pytest.raises(ValueError, match="aynan 32 bayt"):
+        _derive_backup_key(b"short", os.urandom(16))
+    with pytest.raises(ValueError, match="salt uzunligi"):
+        _derive_backup_key(os.urandom(32), b"short")
+
+
+def test_wrong_backup_key_cannot_decrypt_and_plaintext_is_not_stored(tmp_path):
+    source = tmp_path / "source.zip"
+    secret = b"PRIVATE-FIM-BACKUP-CONTENT"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("secret.txt", secret)
+
+    encryption_key = os.urandom(32)
+    wrong_key = os.urandom(32)
+    encrypted = tmp_path / "encrypted.fimbackup"
+    key_blob = _dpapi(wrong_key, protect=True) if os.name == "nt" else wrong_key
+    _encrypt_backup_file(source, encrypted, encryption_key, key_blob)
+
+    ciphertext = encrypted.read_bytes()
+    assert secret not in ciphertext
+    destination = tmp_path / "wrong-key-open.zip"
+    with pytest.raises(Exception):
+        _materialize_backup_zip(encrypted, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+
+
+def test_encryption_refuses_source_and_destination_alias(tmp_path):
+    source = tmp_path / "same.zip"
+    source.write_bytes(b"preserve-me")
+    with pytest.raises(ValueError, match="bir xil"):
+        _encrypt_backup_file(source, source, os.urandom(32), b"key-blob")
+    assert source.read_bytes() == b"preserve-me"
