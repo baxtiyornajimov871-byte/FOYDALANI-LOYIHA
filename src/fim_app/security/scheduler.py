@@ -6,27 +6,44 @@ import subprocess
 import sys
 from pathlib import Path
 
+from fim_app.core.hash_engine import has_reparse_component
+
 TASK_NAME = "FIM Background Monitor"
+
+
+def _validated_directory(directory: str | Path) -> Path:
+    path = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
+    if not path.is_dir():
+        raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {path}")
+    if has_reparse_component(path):
+        raise PermissionError("Symlink/junction/reparse-point katalogni avtomatik kuzatish taqiqlangan.")
+    return path
 
 
 def install_logon_task(directory: str | Path) -> tuple[bool, str]:
     """Joriy foydalanuvchi tizimga kirganda FIM worker'ini ishga tushiradi."""
     if os.name != "nt":
         return False, "Task Scheduler integratsiyasi faqat Windows'da mavjud."
-    project_root = Path(__file__).resolve().parents[2]
-    entry = project_root / "run.py"
-    if getattr(sys, "frozen", False):
-        action = f'"{sys.executable}" --worker "{Path(directory).resolve()}"'
-    else:
-        python = Path(sys.executable)
-        pythonw = python.with_name("pythonw.exe")
-        executable = pythonw if pythonw.exists() else python
-        action = f'"{executable}" "{entry}" --worker "{Path(directory).resolve()}"'
-    result = subprocess.run(
-        ["schtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
-         "/TR", action, "/RL", "LIMITED", "/F"],
-        capture_output=True, text=True, check=False
-    )
+    try:
+        target = _validated_directory(directory)
+        project_root = Path(__file__).resolve().parents[2]
+        entry = project_root / "run.py"
+        if getattr(sys, "frozen", False):
+            action = f'"{sys.executable}" --worker "{target}"'
+        else:
+            python = Path(sys.executable)
+            pythonw = python.with_name("pythonw.exe")
+            executable = pythonw if pythonw.exists() else python
+            action = f'"{executable}" "{entry}" --worker "{target}"'
+        result = subprocess.run(
+            ["schtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
+             "/TR", action, "/RL", "LIMITED", "/F"],
+            capture_output=True, text=True, check=False, timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "Task Scheduler 30 soniyada javob bermadi; vazifa holatini tekshiring."
+    except (OSError, ValueError) as exc:
+        return False, f"Avtomatik ishga tushirishni sozlab bo'lmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifa yaratilmadi."
     return True, "FIM fon monitoringi uchun tizimga kirish vazifasi yaratildi."
@@ -35,10 +52,15 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
 def remove_logon_task() -> tuple[bool, str]:
     if os.name != "nt":
         return False, "Task Scheduler integratsiyasi faqat Windows'da mavjud."
-    result = subprocess.run(
-        ["schtasks", "/Delete", "/TN", TASK_NAME, "/F"],
-        capture_output=True, text=True, check=False
-    )
+    try:
+        result = subprocess.run(
+            ["schtasks", "/Delete", "/TN", TASK_NAME, "/F"],
+            capture_output=True, text=True, check=False, timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "Task Scheduler 30 soniyada javob bermadi; vazifa holatini tekshiring."
+    except OSError as exc:
+        return False, f"Avtomatik ishga tushish vazifasini o'chirib bo'lmadi: {exc}"
     if result.returncode:
-        return False, result.stderr.strip() or "Vazifani o'chirib bo'lmadi."
+        return False, result.stderr.strip() or result.stdout.strip() or "Vazifani o'chirib bo'lmadi."
     return True, "Avtomatik ishga tushish vazifasi o'chirildi."
