@@ -887,7 +887,7 @@ class Database:
                 "SELECT event_hmac FROM events WHERE id=?",
                 (int(event_id),),
             ).fetchone()
-            return str(row["event_hmac"]) if row and row["event_hmac"] else None
+            return str(row["event_hmac"] or "") if row else None
 
     def get_event_head(self) -> tuple[int, str]:
         """Oxirgi event ID/HMAC juftligini kichik so'rov bilan qaytaradi."""
