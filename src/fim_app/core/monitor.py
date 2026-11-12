@@ -164,28 +164,30 @@ class FileMonitor:
             self._recovery_thread.start()
 
     def _recover_after_overflow(self) -> None:
-        # Kutilayotgan timerlar qayta ishlanishiga imkon beramiz; katta navbatni
-        # darhol yana to'ldirib yubormaslik uchun 25% dan pastga tushishini kutamiz.
+        # Har bir qayta solishtirishdan oldin navbatning bo'shashini kutamiz.
+        # Katta kataloglarda bir necha sikl kerak bo'lishi mumkin.
         while not self._reconcile_cancel.is_set():
+            while not self._reconcile_cancel.is_set():
+                with self._lock:
+                    if self._closed:
+                        return
+                    pending = len(self._timers)
+                if pending <= max(1, self._max_pending_events // 4):
+                    break
+                self._reconcile_cancel.wait(0.25)
+            if self._reconcile_cancel.is_set():
+                return
+            with self._lock:
+                self._overflow_reported = False
+            self._record("INFO", str(self.directory), None,
+                         details="Navbat bosimi kamaydi; yo'qolishi mumkin bo'lgan hodisalar uchun qayta solishtirish boshlandi")
+            self._reconcile_startup_state()
             with self._lock:
                 if self._closed:
                     return
-                pending = len(self._timers)
-            if pending <= max(1, self._max_pending_events // 4):
-                break
-            self._reconcile_cancel.wait(0.25)
-        if self._reconcile_cancel.is_set():
-            return
-        with self._lock:
-            self._overflow_reported = False
-        self._record("INFO", str(self.directory), None,
-                     details="Navbat bosimi kamaydi; yo'qolishi mumkin bo'lgan hodisalar uchun qayta solishtirish boshlandi")
-        self._reconcile_startup_state()
-        with self._lock:
-            overflowed_again = self._overflow_reported and not self._closed
-        if overflowed_again and not self._reconcile_cancel.is_set():
-            # Ikkinchi urinish navbat bosimi pasaygach davom etadi.
-            self._schedule_overflow_recovery()
+                if not self._overflow_reported:
+                    return
+            # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
 
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni to'xtatadi; buzilgan etalondan foydalanmaydi."""
