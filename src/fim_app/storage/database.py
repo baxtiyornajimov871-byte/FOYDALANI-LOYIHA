@@ -44,7 +44,8 @@ class Database:
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL,
                     path TEXT NOT NULL, old_sha256 TEXT, new_sha256 TEXT,
-                    details TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    details TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    previous_hmac TEXT, event_hmac TEXT
                 );
                 CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at);
                 CREATE INDEX IF NOT EXISTS idx_events_path ON events(path);
@@ -52,6 +53,11 @@ class Database:
                     key TEXT PRIMARY KEY, value TEXT NOT NULL
                 );
             """)
+            event_columns = {row["name"] for row in connection.execute("PRAGMA table_info(events)")}
+            if "previous_hmac" not in event_columns:
+                connection.execute("ALTER TABLE events ADD COLUMN previous_hmac TEXT")
+            if "event_hmac" not in event_columns:
+                connection.execute("ALTER TABLE events ADD COLUMN event_hmac TEXT")
             row = connection.execute(
                 "SELECT value FROM security_metadata WHERE key='baseline_hmac'"
             ).fetchone()
@@ -164,19 +170,59 @@ class Database:
             connection.execute("DELETE FROM baseline WHERE path=?", (path,))
             self._write_signature(connection)
 
+    @staticmethod
+    def _event_payload(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {key: row[key] for key in (
+            "id", "event_type", "path", "old_sha256", "new_sha256",
+            "details", "created_at", "previous_hmac"
+        )}
+
     def add_event(self, event_type: str, path: str, old_sha256: str | None = None,
                   new_sha256: str | None = None, details: str | None = None) -> int:
         with self._connect() as connection:
+            previous = connection.execute(
+                "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            previous_hmac = str(previous["event_hmac"]) if previous else "GENESIS"
             cursor = connection.execute(
-                "INSERT INTO events(event_type,path,old_sha256,new_sha256,details) VALUES (?,?,?,?,?)",
-                (event_type, path, old_sha256, new_sha256, details),
+                """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac)
+                   VALUES (?,?,?,?,?,?)""",
+                (event_type, path, old_sha256, new_sha256, details, previous_hmac),
             )
-            return int(cursor.lastrowid)
+            event_id = int(cursor.lastrowid)
+            row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+            signature = self.integrity.sign_payload(self._event_payload(dict(row)))
+            connection.execute("UPDATE events SET event_hmac=? WHERE id=?", (signature, event_id))
+            return event_id
+
+    def verify_event_integrity(self) -> bool:
+        try:
+            with self._connect() as connection:
+                rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
+                previous = "GENESIS"
+                for raw in rows:
+                    row = dict(raw)
+                    signature = row.get("event_hmac")
+                    if not signature:
+                        continue  # Eski versiyadagi tarixiy yozuvlar imzosiz deb belgilanadi.
+                    if row.get("previous_hmac") != previous:
+                        return False
+                    if not self.integrity.verify_payload(self._event_payload(row), str(signature)):
+                        return False
+                    previous = str(signature)
+                return True
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            return False
 
     def get_events(self, limit: int = 500) -> list[dict[str, Any]]:
         if limit < 1:
             raise ValueError("limit kamida 1 bo'lishi kerak")
+        if not self.verify_event_integrity():
+            raise PermissionError("Hodisalar jurnali HMAC zanjiri buzilgan. Jurnal ko'rsatilishi bloklandi.")
         with self._connect() as connection:
-            return [dict(row) for row in connection.execute(
+            rows = [dict(row) for row in connection.execute(
                 "SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()]
+            for row in rows:
+                row["integrity_status"] = "HMAC bilan tasdiqlangan" if row.get("event_hmac") else "Eski yozuv — imzosiz"
+            return rows
