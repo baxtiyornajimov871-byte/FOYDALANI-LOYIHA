@@ -55,7 +55,7 @@ class FIMDashboard:
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(
             value=(
-                "XAVFSIZLIK XATOSI: istisnolar sozlamasi HMAC tekşiruvidan ötmadi — F10 orqali tekshiring"
+                "XAVFSIZLIK XATOSI: istisnolar sozlamasi ishonçli emas yoki öqilmadi — F10 orqali tuzating"
                 if self.exclusion_load_error
                 else "Tayyor — kuzatiş uçun jild tanlang"
             )
@@ -462,7 +462,7 @@ class FIMDashboard:
                 ("Jildni tanlaş",
                  "Kuzatiladigan jildni tanlaydi. Tanlangan manzil yuqoridagi yöl maydonida körinadi. Boşqa jildni tanlaş avvalgi etalonni avtomatik almaştirmaydi."),
                 ("Kuzatuv istisnolari — F10",
-                 "F10 yoki «Istisnolar…» tugmasi orqali kuzatuvdan chiqariladigan fayl va jild naqshlarini belgilang. Masalan, *.tmp vaqtinchalik fayllarni, Cache/ nomi Cache bo'lgan ichki jildlarni, build/** esa build jildi ichidagilarni istisno qiladi. Qoidalar faqat tanlangan asosiy jild ichida amal qiladi. Mutlaq yo'llar va .. orqali tashqariga chiqish taqiqlanadi. Istisnolar o'zgarsa, yangi etalon yaratish va fon kuzatuvini qayta ishga tushirish tavsiya etiladi."),
+                 "F10 yoki «Istisnolar…» tugmasi orqali kuzatuvdan chiqariladigan fayl va jild naqshlarini belgilang. Masalan, *.tmp vaqtinchalik fayllarni, Cache/ nomi Cache bölgan içki jildlarni, build/** esa build jildi ichidagilarni istisno qiladi. Qoidalar faqat tanlangan asosiy jild ichida amal qiladi. Mutlaq yöllar va .. orqali taşqariga çiqiş taqiqlanadi. Istisnolar özgarsa, yangi etalon yaratish va fon kuzatuvini qayta işga tuşiriş tavsiya etiladi."),
                 ("Etalon yaratiş",
                  "Tanlangan jilddagi fayllarning boşlanğiç holatini hisoblaydi va himoyalangan etalon bazasiga yozadi. Şu bilan birga fayllarning tiklaş nusxalari ham tayyorlanadi. Bu amalni faqat jildning ayni holati işonçli ekaniga amin bölganingizda bajaring."),
                 ("Kuzatuvni boşlaş / töxtatiş",
