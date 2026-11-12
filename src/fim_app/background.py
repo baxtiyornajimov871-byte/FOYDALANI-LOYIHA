@@ -257,7 +257,7 @@ def run_background_worker(directory: str | Path) -> int:
         logger.info("Fon kuzatuvi foydalanuvçi buyruği bilan töxtatildi.")
         database.add_event(
             "BACKGROUND_STOPPED", str(directory),
-            details=f"Fon kuzatuvi xavfsiz to'xtatildi; PID={os.getpid()}",
+            details=f"Fon kuzatuvi xavfsiz töxtatildi; PID={os.getpid()}",
         )
         return 0
     except Exception as exc:
