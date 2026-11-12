@@ -84,3 +84,8 @@ def test_windows_pid_probe_treats_access_denied_as_running(monkeypatch):
 def test_windows_pid_probe_rejects_nonexistent_process(monkeypatch):
     _mock_windows_process_api(monkeypatch, open_result=None, last_error=87)
     assert background._pid_is_running(12345) is False
+
+
+def test_windows_pid_probe_treats_unknown_open_error_as_running(monkeypatch):
+    _mock_windows_process_api(monkeypatch, open_result=None, last_error=6)
+    assert background._pid_is_running(12345) is True
