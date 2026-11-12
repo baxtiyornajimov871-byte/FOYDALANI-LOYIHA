@@ -18,6 +18,14 @@
 | 14 | Fon worker xatosi | Xato LOCALAPPDATA\\FIM\\worker.log fayliga yoziladi |
 | 15 | Task Scheduler vazifasini yaratish/o'chirish | Vazifa schtasks orqali boshqariladi |
 | 16 | Windows qayta kirishidan keyin avtomatik start | Task Scheduler orqali worker ishga tushishi alohida Windows sinovida tasdiqlanadi |
+| 17 | Baseline root qiymatini o'zgartirish | HMAC buzilgan deb aniqlanadi |
+| 18 | Boshqa katalogni monitoringga berish | Monitoring va worker ishga tushishi rad etiladi |
+| 19 | Hodisalar jurnalining oxirgi yozuvini o'chirish | Head-anchor bilan truncation aniqlanadi |
+| 20 | Jurnal anchor yozuvini o'chirish | Jurnal yaxlitligi xato qaytaradi; qayta initialize uni jim qayta yaratmaydi |
+| 21 | Buzilgan jurnalga yangi hodisa qo'shish | Yangi yozuv qo'shilishi bloklanadi |
+| 22 | Fayl xeshlash vaqtida o'zgartirish | Scanner qayta urinish qiladi yoki xatoni qaytaradi |
+| 23 | CSV ichida =HYPERLINK(...) qiymati | Eksport qilingan katak formula sifatida bajarilmaydi |
+| 24 | Baseline hajmi yoki mtime qiymatini o'zgartirish | HMAC tekshiruvi muvaffaqiyatsiz bo'ladi |
 
 ## Hozirgi avtomatlashtirilgan testlar
 - SHA-256 standart kutubxona natijasi bilan solishtiriladi.
@@ -27,6 +35,11 @@
 - Hodisa HMAC zanjiridagi o'zgartirish aniqlanishi tekshiriladi.
 - Monitor ishonchsiz baseline bilan ishga tushmasligi tekshiriladi.
 - Skaner o'qilmaydigan faylni xato sifatida qaytarishi tekshiriladi.
+- Fayl xeshlash vaqtida o'zgarsa scanner qayta urinish qilishi tekshiriladi.
+- Baseline root katalog bilan bog'lanishi va boshqa katalog rad etilishi tekshiriladi.
+- Jurnal tail-truncation, anchor yo'qolishi va buzilgan jurnalga append bloklanishi tekshiriladi.
+- CSV formula injection neytrallanishi tekshiriladi.
+- Baseline hajmi va mtime metama'lumotlari ham HMAC bilan himoyalanishi tekshiriladi.
 
 ## Muhim
 GitHub Actions workflow'lari mavjud, lekin oxirgi urinishlarda runner ajratilmagan (runner_id=0, steps=[]). Demak, bu urinishlar testlarning o'tganini ham, kod sababli yiqilganini ham isbotlamaydi. GitHub Actions runner/billing sozlamasini tekshirish va testlarni Windows 11 qurilmasida mahalliy bajarish kerak. Windows 11 qurilmasida DPAPI, ACL, Task Scheduler, worker restart va GUI smoke-testlari qo'lda bajarilishi kerak.
