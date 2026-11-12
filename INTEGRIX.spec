@@ -9,7 +9,7 @@ a = Analysis(
     ["run.py"],
     pathex=["src"],
     binaries=watchdog_binaries + crypto_binaries,
-    datas=watchdog_datas + crypto_datas,
+    datas=watchdog_datas + crypto_datas + [("build/INTEGRIX.ico", "assets")],
     hiddenimports=watchdog_hidden + crypto_hidden + collect_submodules("watchdog"),
     hookspath=[],
     hooksconfig={},
