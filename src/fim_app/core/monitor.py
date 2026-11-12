@@ -51,10 +51,12 @@ class FileMonitor:
     """Fayl hodisalarini qayd etadi; etalon xeşlarni avtomatik özgartirmaydi."""
     def __init__(self, directory: str | Path, database: Database | None = None,
                  callback: EventCallback | None = None, debounce_seconds: float = 0.5,
-                 exclude_patterns: tuple[str, ...] = ()) -> None:
+                 exclude_patterns: tuple[str, ...] = (),
+                 reconcile_interval_seconds: float = 900.0) -> None:
         self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         self.database, self.callback = database, callback
         self.exclude_patterns = tuple(exclude_patterns)
+        self.reconcile_interval_seconds = max(30.0, float(reconcile_interval_seconds))
         self._threat_detector = RansomwareDetector()
         self.debounce_seconds = max(0.1, debounce_seconds)
         self._observer: Observer | None = None
@@ -71,6 +73,8 @@ class FileMonitor:
         self._reconcile_cancel = threading.Event()
         self._process_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
+        self._periodic_reconcile_thread: threading.Thread | None = None
+        self._reconcile_lock = threading.Lock()
         self._max_pending_events = 256
         # Watchdog timer'lari faqat debounce qiladi; xeshlash cheklangan worker hovuzida.
         self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
@@ -133,6 +137,12 @@ class FileMonitor:
         self._reconcile_cancel.clear()
         self._reconcile_thread = threading.Thread(target=self._reconcile_startup_state, name="fim-startup-reconcile", daemon=True)
         self._reconcile_thread.start()
+        self._periodic_reconcile_thread = threading.Thread(
+            target=self._periodic_reconciliation,
+            name="fim-periodic-reconcile",
+            daemon=True,
+        )
+        self._periodic_reconcile_thread.start()
 
     def stop(self) -> None:
         with self._lock:
@@ -142,8 +152,10 @@ class FileMonitor:
             timers, self._timers = list(self._timers.values()), {}
             observer, self._observer = self._observer, None
             reconcile_thread = self._reconcile_thread
+            periodic_thread = self._periodic_reconcile_thread
             recovery_thread = self._recovery_thread
             self._reconcile_thread = None
+            self._periodic_reconcile_thread = None
         for timer in timers:
             timer.cancel()
         if observer:
@@ -151,6 +163,8 @@ class FileMonitor:
             observer.join(timeout=5)
         if reconcile_thread and reconcile_thread.is_alive() and reconcile_thread is not threading.current_thread():
             reconcile_thread.join(timeout=5)
+        if periodic_thread and periodic_thread.is_alive() and periodic_thread is not threading.current_thread():
+            periodic_thread.join(timeout=5)
         if recovery_thread and recovery_thread.is_alive() and recovery_thread is not threading.current_thread():
             recovery_thread.join(timeout=5)
         with self._lock:
@@ -257,6 +271,26 @@ class FileMonitor:
         semaphore.release()
 
     def _reconcile_startup_state(self) -> None:
+        """Bir vaqtda faqat bitta to'liq solishtirish bajarilishiga ruxsat beradi."""
+        if not self._reconcile_lock.acquire(blocking=False):
+            return
+        try:
+            self._reconcile_once()
+        finally:
+            self._reconcile_lock.release()
+
+    def _periodic_reconciliation(self) -> None:
+        """Watchdog o'tkazib yuborgan hodisalarni davriy to'liq solishtirish bilan qoplaydi."""
+        while not self._reconcile_cancel.wait(self.reconcile_interval_seconds):
+            with self._lock:
+                if self._closed:
+                    return
+                startup = self._reconcile_thread
+            if startup and startup.is_alive() and startup is not threading.current_thread():
+                continue
+            self._reconcile_startup_state()
+
+    def _reconcile_once(self) -> None:
         if not self.database or not self._trusted(str(self.directory)):
             return
         try:
