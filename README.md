@@ -23,7 +23,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Qisqa vaqt ichida köp sonli turli fayllar özgartirilishi yoki öçirilishi kabi tölov dasturi alomatlarini aniqlash va JIDDIY ogohlantirish yaratish.
 - Fayl tizimi bildirishnomalari o'tkazib yuborilgan holatlarni topish uchun har 15 daqiqada etalon bilan davriy to'liq solishtirish.
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
-- SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli, AES-256-GCM bilan shifrlangan alohida `.fimbackup` arxiviga saqlaş; shifrlash kaliti DPAPI bilan joriy Windows foydalanuvçisiga boğlanadi.
+- SQLite ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va HMAC imzoli istisno sozlamalarini AES-256-GCM bilan shifrlangan `.fimbackup` arxiviga saqlash; shifrlash kaliti DPAPI bilan joriy Windows foydalanuvchisiga bog'lanadi.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
 - Boşqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan tekşirilgan arxivdan SQLite bazasi, DPAPI kaliti va jurnal himoya faylini birgalikda qaytariş; xatoda avvalgi fayllarni rollback qilişga urinish.
 - Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin `%LOCALAPPDATA%\\FIM\\recovery` ichida alohida AES-256-GCM favqulodda arxiv yaratish.
