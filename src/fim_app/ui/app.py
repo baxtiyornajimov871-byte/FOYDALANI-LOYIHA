@@ -199,6 +199,18 @@ class FIMDashboard:
         ttk.Button(background_line, text="Fon qaydlarini oçiş ↗",
                    command=self._open_worker_log).pack(side="right")
 
+        backup_line = tk.Frame(controls, bg=self.PANEL)
+        backup_line.pack(fill="x", padx=18, pady=(0, 14))
+        ttk.Button(
+            backup_line, text="Himoyalangan baza nusxasini saqlaş",
+            command=self._export_secure_backup,
+        ).pack(side="left")
+        tk.Label(
+            backup_line,
+            text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoya belgisi",
+            bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8),
+        ).pack(side="left", padx=(12, 0))
+
         # Audit log panel
         section = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
                            highlightthickness=1)
@@ -273,6 +285,7 @@ class FIMDashboard:
         self.root.bind("<Control-c>", lambda _event: self._copy_selected_path())
         self.root.bind("<Control-Shift-C>", lambda _event: self._copy_selected_hash())
         self.root.bind("<Control-Shift-S>", lambda _event: self._scan_baseline())
+        self.root.bind("<Control-Shift-B>", lambda _event: self._export_secure_backup())
         self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
         # Bottom status strip
@@ -302,6 +315,7 @@ class FIMDashboard:
             "DIRECTORY_DELETED": "Içki jild öçirildi",
             "DIRECTORY_MOVED": "Jild joyi özgartirildi",
             "RESTORED": "Fayl qayta tiklandi",
+            "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
             "BASELINE_CREATED": "Etalon yaratildi",
             "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
             "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
@@ -506,6 +520,8 @@ class FIMDashboard:
                  "Tanlangan hodisaning SHA-256 xeşini vaqtinçalik buferga nusxalaydi."),
                 ("Ctrl + Shift + S — etalon",
                  "Tanlangan jild uçun yangi etalon yaratişni boşlaydi; avvalgi etalon yangilanişi mumkin."),
+                ("Ctrl + Shift + B — himoyalangan zaxira",
+                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini imzolangan arxivga saqlaydi. Arxivni boshqa Windows foydalanuvchisida ochib bo'lmaydi."),
                 ("Siçqonçaning öng tugmasi",
                  "Hodisa ustida bosilganda nusxalaş, tafsilotlarni oçiş va tiklaş buyruqlarini körsatadi."),
                 ("Esc — filtrlarni tozalaş",
@@ -1041,6 +1057,29 @@ class FIMDashboard:
             self.metric_events.config(text="XATO", fg=self.RED)
         self.metric_integrity.config(text="Işonçli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
+
+    def _export_secure_backup(self) -> None:
+        destination = filedialog.asksaveasfilename(
+            title="Himoyalangan zaxira nusxasini saqlaş",
+            defaultextension=".fimbackup",
+            filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
+            initialfile="FIM-himoyalangan-zaxira.fimbackup",
+        )
+        if not destination:
+            return
+        try:
+            archive = self.database.export_secure_backup(destination)
+            self._record_ui_action(
+                "BACKUP_EXPORTED", str(archive),
+                "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi alohida arxivga saqlandi",
+            )
+            messagebox.showinfo(
+                "Himoyalangan zaxira tayyor",
+                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxivni faqat shu Windows foydalanuvchisi ochishi mumkin.",
+                parent=self.root,
+            )
+        except Exception as exc:
+            self._show_error(f"Himoyalangan zaxira yaratilmadi: {exc}")
 
     def _export(self) -> None:
         destination = filedialog.asksaveasfilename(
