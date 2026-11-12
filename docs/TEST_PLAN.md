@@ -162,3 +162,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 
 
 | 97 | Fon worker mutexi faol, ammo PID fayli eskirgan yoki noto'g'ri | Mutex faol bo'lsa, fon workeri faol deb olinadi; tiklashga ruxsat berilmaydi |
+| 98 | To'liq tiklashdan oldin watcher, reconciliation va event workerlarini to'xtatish | Birortasi ham belgilangan muddatda tugamasa, tiklash bekor qilinadi va faol DB yozuvlari ustidan almashtirish bajarilmaydi |
