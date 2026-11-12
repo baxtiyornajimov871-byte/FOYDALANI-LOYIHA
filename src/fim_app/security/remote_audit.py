@@ -8,6 +8,7 @@ import os
 import socket
 import stat
 import tempfile
+import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -57,10 +58,75 @@ class RemoteAuditForwarder:
             raise ValueError("Masofaviy audit uchun FIM_REMOTE_AUDIT_URL va FIM_REMOTE_AUDIT_TOKEN ikkalasi ham kerak")
         return cls(database, endpoint, token)
 
+    def _device_id(self) -> str:
+        """Persist a signed per-database incarnation ID; restore rotates it."""
+        path = self.database.remote_audit_device_path
+        if has_reparse_component(path):
+            raise PermissionError("Remote audit device identity cannot be a symlink/reparse point")
+        try:
+            info = path.stat()
+        except FileNotFoundError:
+            info = None
+        if info is not None:
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 4096:
+                raise PermissionError("Remote audit device identity file is invalid or oversized")
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            expected_keys = {"version", "database", "device_uuid", "signature"}
+            if not isinstance(raw, dict) or set(raw) != expected_keys:
+                raise PermissionError("Remote audit device identity schema is invalid")
+            payload = {key: raw[key] for key in ("version", "database", "device_uuid")}
+            if (
+                type(payload["version"]) is not int
+                or payload["version"] != 1
+                or payload["database"] != str(self.database.database_path)
+                or not isinstance(payload["device_uuid"], str)
+            ):
+                raise PermissionError("Remote audit device identity does not match this database")
+            try:
+                parsed_uuid = uuid.UUID(payload["device_uuid"])
+            except (ValueError, AttributeError) as exc:
+                raise PermissionError("Remote audit device UUID is invalid") from exc
+            if parsed_uuid.hex != payload["device_uuid"]:
+                raise PermissionError("Remote audit device UUID is not canonical")
+            if not self.database.integrity.verify_payload(payload, str(raw["signature"])):
+                raise PermissionError("Remote audit device identity HMAC verification failed")
+            hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:100]
+            return f"{hostname}:{parsed_uuid.hex}"
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "version": 1,
+            "database": str(self.database.database_path),
+            "device_uuid": uuid.uuid4().hex,
+        }
+        document = {**payload, "signature": self.database.integrity.sign_payload(payload)}
+        fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+        temporary = Path(name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+                json.dump(document, stream, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                stream.flush()
+                os.fsync(stream.fileno())
+            _restrict_acl(temporary)
+            try:
+                os.link(temporary, path)
+            except FileExistsError:
+                return self._device_id()
+            try:
+                _restrict_acl(path)
+            except Exception:
+                path.unlink(missing_ok=True)
+                raise
+        finally:
+            temporary.unlink(missing_ok=True)
+        hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:100]
+        return f"{hostname}:{payload['device_uuid']}"
+
     def _cursor_payload(self, event_id: int, event_hmac: str) -> dict[str, Any]:
         return {
             "version": 1,
             "database": str(self.database.database_path),
+            "device_id": self._device_id(),
             "endpoint_sha256": hashlib.sha256(self.endpoint.encode("utf-8")).hexdigest(),
             "last_event_id": int(event_id),
             "last_event_hmac": str(event_hmac),
@@ -77,11 +143,11 @@ class RemoteAuditForwarder:
         if not stat.S_ISREG(cursor_stat.st_mode) or cursor_stat.st_size > 16 * 1024:
             raise PermissionError("Remote audit cursor oddiy fayl bo'lishi va 16 KiB dan oshmasligi kerak")
         raw = json.loads(path.read_text(encoding="utf-8"))
-        expected_keys = {"version", "database", "endpoint_sha256", "last_event_id", "last_event_hmac", "signature"}
+        expected_keys = {"version", "database", "device_id", "endpoint_sha256", "last_event_id", "last_event_hmac", "signature"}
         if not isinstance(raw, dict) or set(raw) != expected_keys:
             raise PermissionError("Remote audit cursor tarkibi kutilgan formatga mos emas")
         payload = {key: raw[key] for key in (
-            "version", "database", "endpoint_sha256", "last_event_id", "last_event_hmac"
+            "version", "database", "device_id", "endpoint_sha256", "last_event_id", "last_event_hmac"
         )}
         signature = str(raw["signature"])
         if not self.database.integrity.verify_payload(payload, signature):
@@ -147,7 +213,7 @@ class RemoteAuditForwarder:
         } for event in events]
         document = {
             "schema": "fim.remote-audit.v1",
-            "device": f"{socket.gethostname()[:100]}:{hashlib.sha256(str(self.database.database_path.resolve()).encode('utf-8')).hexdigest()[:16]}",
+            "device": self._device_id(),
             "first_event_id": int(exported[0]["id"]),
             "last_event_id": int(exported[-1]["id"]),
             "events": exported,
