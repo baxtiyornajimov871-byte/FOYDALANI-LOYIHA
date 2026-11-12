@@ -219,10 +219,11 @@ def run_background_worker(directory: str | Path) -> int:
     """Fon jarayoni; töxtaş belgisi kelgunça kuzatuvni davom ettiradi."""
     logger = logging.getLogger("fim.worker")
     database = Database(DATABASE_PATH)
-    policy = ExclusionPolicy(EXCLUSIONS_PATH)
-    monitor = FileMonitor(directory, database, exclude_patterns=policy.load())
+    monitor: FileMonitor | None = None
     owns_worker = False
     try:
+        policy = ExclusionPolicy(EXCLUSIONS_PATH)
+        monitor = FileMonitor(directory, database, exclude_patterns=policy.load())
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
         if not _acquire_worker_mutex():
             logger.info("Ikkinçi fon jarayonining işga tuşişi töxtatildi; boşqa jarayon allaqaçon faol.")
@@ -273,7 +274,8 @@ def run_background_worker(directory: str | Path) -> int:
             pass
         return 1
     finally:
-        monitor.stop()
+        if monitor is not None:
+            monitor.stop()
         if owns_worker:
             PID_FILE.unlink(missing_ok=True)
             STOP_FILE.unlink(missing_ok=True)
