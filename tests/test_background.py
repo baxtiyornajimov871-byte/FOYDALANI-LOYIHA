@@ -126,3 +126,80 @@ def test_worker_mutex_is_released_and_handle_cleared(monkeypatch):
 
     assert calls == [456, 456]
     assert background._WORKER_MUTEX_HANDLE is None
+
+
+def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    state = {"locked": False, "mutex_acquired": False, "monitor_started": False}
+    class FakeLogger:
+        def info(self, *args, **kwargs):
+            pass
+        def exception(self, *args, **kwargs):
+            pass
+
+    class FakeDatabase:
+        def verify_baseline_integrity(self):
+            return True
+        def verify_baseline_root(self, _directory):
+            return True
+        def add_event(self, *args, **kwargs):
+            pass
+
+    class FakePolicy:
+        def __init__(self, _path):
+            pass
+        def load(self):
+            return ()
+
+    class FakeObserver:
+        def is_alive(self):
+            return True
+
+    class FakeMonitor:
+        def __init__(self, *_args, **_kwargs):
+            self._closed = False
+            self._observer = FakeObserver()
+        def start(self):
+            assert state["locked"] is True
+            state["monitor_started"] = True
+        def stop(self):
+            pass
+
+    @contextmanager
+    def fake_control_lock():
+        assert state["locked"] is False
+        state["locked"] = True
+        try:
+            yield
+        finally:
+            state["locked"] = False
+
+    app_data = tmp_path / "app-data"
+    app_data.mkdir()
+    pid_file = app_data / "worker.pid"
+    stop_file = app_data / "worker.stop"
+    stop_file.write_text("stop", encoding="ascii")
+
+    monkeypatch.setattr(background, "APP_DATA_DIR", app_data)
+    monkeypatch.setattr(background, "PID_FILE", pid_file)
+    monkeypatch.setattr(background, "STOP_FILE", stop_file)
+    monkeypatch.setattr(background, "WORKER_LOG", app_data / "worker.log")
+    monkeypatch.setattr(background, "_worker_control_lock", fake_control_lock)
+    monkeypatch.setattr(background, "_validate_control_path", lambda _path: None)
+    monkeypatch.setattr(background, "_restrict_acl", lambda _path: None)
+    monkeypatch.setattr(background, "_worker_logger", lambda: FakeLogger())
+    monkeypatch.setattr(background, "_acquire_worker_mutex", lambda: (
+        state.__setitem__("mutex_acquired", state["locked"]) or True
+    ))
+    monkeypatch.setattr(background, "_release_worker_mutex", lambda: None)
+    monkeypatch.setattr(background, "Database", lambda *_args, **_kwargs: FakeDatabase())
+    monkeypatch.setattr(background, "ExclusionPolicy", FakePolicy)
+    monkeypatch.setattr(background, "FileMonitor", FakeMonitor)
+
+    assert background.run_background_worker(tmp_path) == 0
+    assert state["mutex_acquired"] is True
+    assert state["monitor_started"] is True
+    assert state["locked"] is False
+    assert not pid_file.exists()
+    assert not stop_file.exists()
