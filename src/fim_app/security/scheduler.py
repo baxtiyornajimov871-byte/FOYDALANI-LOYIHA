@@ -1,4 +1,4 @@
-"""Windows Task Sçeduler orqali tizimga kirişda worker'ni işga tuşiriş."""
+"""Windows Task Scheduler orqali tizimga kirişda worker'ni işga tuşiriş."""
 from __future__ import annotations
 
 import os
