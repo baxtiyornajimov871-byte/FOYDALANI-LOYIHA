@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 import socket
+import stat
 import tempfile
 import urllib.error
 import urllib.parse
@@ -67,10 +68,14 @@ class RemoteAuditForwarder:
 
     def _read_cursor(self) -> tuple[int, str]:
         path = self.database.remote_audit_cursor_path
-        if not path.exists():
-            return 0, "GENESIS"
         if has_reparse_component(path):
             raise PermissionError("Remote audit cursor symlink yoki reparse-point bo'lishi mumkin emas")
+        try:
+            cursor_stat = path.stat()
+        except FileNotFoundError:
+            return 0, "GENESIS"
+        if not stat.S_ISREG(cursor_stat.st_mode) or cursor_stat.st_size > 16 * 1024:
+            raise PermissionError("Remote audit cursor oddiy fayl bo'lishi va 16 KiB dan oshmasligi kerak")
         raw = json.loads(path.read_text(encoding="utf-8"))
         expected_keys = {"version", "database", "endpoint_sha256", "last_event_id", "last_event_hmac", "signature"}
         if not isinstance(raw, dict) or set(raw) != expected_keys:
@@ -113,7 +118,11 @@ class RemoteAuditForwarder:
                 os.fsync(stream.fileno())
             _restrict_acl(temporary)
             os.replace(temporary, path)
-            _restrict_acl(path)
+            try:
+                _restrict_acl(path)
+            except Exception:
+                path.unlink(missing_ok=True)
+                raise
         finally:
             temporary.unlink(missing_ok=True)
 
