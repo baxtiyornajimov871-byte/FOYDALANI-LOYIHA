@@ -91,3 +91,29 @@ def test_directory_deletion_records_all_baseline_descendants(tmp_path: Path) -> 
     deleted_paths = {e["path"] for e in events if e["event_type"] == "DELETED"}
     assert deleted_paths == {str(file_a.resolve()), str(file_b.resolve())}
     assert database.verify_baseline_integrity()
+
+
+
+def test_directory_move_records_moved_baseline_descendants(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    source_dir = watched / "old"
+    source_dir.mkdir(parents=True)
+    source_file = source_dir / "report.txt"
+    source_file.write_text("report", encoding="utf-8")
+    destination_dir = watched / "new"
+    destination_dir.mkdir()
+    destination_file = destination_dir / "report.txt"
+    destination_file.write_text("report", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline(
+        [{"path": str(source_file.resolve()),
+          "sha256": hashlib.sha256(source_file.read_bytes()).hexdigest(),
+          "size": source_file.stat().st_size, "mtime_ns": source_file.stat().st_mtime_ns}],
+        root=watched,
+    )
+    monitor = FileMonitor(watched, database)
+    monitor._moved_directory(str(source_dir), str(destination_dir))
+    events = database.get_events(10)
+    assert any(e["event_type"] == "MOVED" and e["path"] == str(source_file.resolve()) for e in events)
+    assert database.get_baseline(str(source_file.resolve())) is not None
