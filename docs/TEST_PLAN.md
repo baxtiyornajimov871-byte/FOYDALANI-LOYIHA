@@ -251,3 +251,15 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 163 | Remote collector 2xx bo'lmagan HTTP status qaytarishi | Javob tasdiq sifatida qabul qilinmaydi; remote cursor siljimaydi |
 | 164 | Remote collector accepted_through qiymatini boolean yoki satr ko'rinishida qaytarishi | Faqat JSON integer qabul qilinadi; noto'g'ri tasdiq rad etiladi |
 | 165 | Remote cursor JSON ichiga noma'lum maydon qo'shilishi | Kutilgan imzolangan sxema bilan mos kelmagani uchun cursor rad etiladi |
+
+| 166 | Collector noto'g'ri Bearer token yoki request HMAC olishi | 401 javob; hech qanday event saqlanmaydi |
+| 167 | Collector bir xil event ID bilan o'zgartirilgan payload olishi | Konflikt rad etiladi; avvalgi yozuv o'zgarmaydi |
+| 168 | Collector keyingi batchda oldingi event HMAC bilan mos kelmaydigan zanjir olishi | Batch rad etiladi; qisman yozuv bo'lmaydi |
+| 169 | Collector aynan bir xil batchni qayta olishi | Idempotent tasdiq qaytariladi; eventlar soni oshmaydi |
+| 170 | Collector TLS serveri 1.2 dan past protokol bilan ishga tushirilishi | Server TLS minimumini 1.2 qilib o'rnatadi |
+| 171 | Collector HTTP endpoint noto'g'ri path yoki Content-Type olishi | 404 yoki 415; body saqlanmaydi |
+| 172 | Collector DB yozuvi vaqtida SQLite xatosi yuz berishi | 503 javob; sender cursorini oldinga surmaydi |
+| 173 | Monitoringda tashqi katalog kuzatiladigan root ichiga qisman xatolar bilan ko'chirilishi | O'qiladigan fayllar navbatga tushadi; DIRECTORY_MOVED va ERROR yoziladi |
+| 174 | MOVED hodisasida Windows 4663 jarayon attribution yo'li | Resolver manba emas, yangi destination path bo'yicha qidiradi |
+| 175 | ACL himoyasida avvaldan qo'shilgan begona explicit principal mavjud bo'lishi | ACL reset qilinib, faqat joriy foydalanuvchi va SYSTEM qayta beriladi |
+| 176 | Remote cursor fayli 16 KiB dan katta yoki ACL o'rnatish muvaffaqiyatsiz | Cursor rad etiladi yoki nashr qilingan fayl o'chiriladi |
