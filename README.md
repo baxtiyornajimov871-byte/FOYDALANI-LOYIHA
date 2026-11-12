@@ -18,6 +18,8 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Hodisalarni özaro imzolangan nazorat jurnalida saqlaş.
 - JIDDIY, YUQORI, ÖRTA va PAST xavf darajalarini körsatiş.
 - Bir xil xavfli hodisalar uçun takroriy ogohlantirişlarni çeklaş.
+- F10 orqali nisbiy naqshlar bilan fayl va ichki jildlarni istisno qiliş; istisnolar etalon skaneri, oyna va fon kuzatuvida bir xil qo'llanadi.
+- Qisqa vaqt ichida ko'p sonli turli fayllar o'zgartirilishi yoki o'chirilishi kabi to'lov dasturi alomatlarini aniqlash va JIDDIY ogohlantirish yaratish.
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
 - SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli alohida `.fimbackup` arxiviga saqlaş.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
@@ -78,7 +80,7 @@ Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil maz
 
 ## Loyiha tuzilişi
 
-- **src/fim_app/core** — xeşlaş, tekşiriş, kuzatuv, ogohlantiriş, zaxiralaş va tiklaş.
+- **src/fim_app/core** — xeşlaş, tekşiriş, kuzatuv, istisnolar, tahdid alomatlarini aniqlash, ogohlantiriş, zaxiralaş va tiklaş.
 - **src/fim_app/storage** — SQLite ma'lumotlar bazasi.
 - **src/fim_app/security** — etalon imzosi, Windows ruxsatlari va avtomatik boşlaş.
 - **src/fim_app/reports** — jadval hisobotlarini tayyorlaş.
