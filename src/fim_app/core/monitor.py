@@ -133,7 +133,8 @@ class FileMonitor:
                 if self._is_reparse_or_symlink(current):
                     return True
             except FileNotFoundError:
-                return False
+                # Yo'qolgan leaf ota kataloglarni tekshirishni to'xtatmasligi kerak.
+                pass
             parent = current.parent
             if parent == current:
                 return True
