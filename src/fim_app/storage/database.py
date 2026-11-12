@@ -18,6 +18,17 @@ from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
 from fim_app.core.hash_engine import has_reparse_component
 
 
+def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 class Database:
     def __init__(self, database_path: str | Path = "data/fim.db",
                  integrity: BaselineIntegrity | None = None) -> None:
@@ -618,7 +629,7 @@ class Database:
                 "integrity/fim.db.event.guard": snapshot_guard,
             }
             file_hashes = {
-                archive_name: hashlib.sha256(file_path.read_bytes()).hexdigest()
+                archive_name: _sha256_file(file_path)
                 for archive_name, file_path in entries.items()
             }
             payload = {
