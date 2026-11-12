@@ -36,9 +36,24 @@ class RemoteAuditForwarder:
         self, database: Database, endpoint: str, token: str, *,
         timeout_seconds: float = 5.0, batch_size: int = 50,
     ) -> None:
-        parsed = urllib.parse.urlsplit(str(endpoint).strip())
-        if parsed.scheme.lower() != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
-            raise ValueError("Masofaviy audit endpoint faqat haqiqiy HTTPS manzili bo'lishi kerak")
+        endpoint_text = str(endpoint).strip()
+        if not endpoint_text or len(endpoint_text) > 2048 or any(ord(ch) < 32 for ch in endpoint_text):
+            raise ValueError("Masofaviy audit endpoint bo'sh, juda uzun yoki boshqaruv belgilariga ega")
+        try:
+            parsed = urllib.parse.urlsplit(endpoint_text)
+            parsed_port = parsed.port
+        except ValueError as exc:
+            raise ValueError("Masofaviy audit HTTPS endpoint manzili noto'g'ri") from exc
+        if (
+            parsed.scheme.lower() != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+            or (parsed_port is not None and not 1 <= parsed_port <= 65535)
+        ):
+            raise ValueError("Masofaviy audit endpoint faqat query/userinfo/fragment bo'lmagan haqiqiy HTTPS manzili bo'lishi kerak")
         if len(token) < 32 or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
             raise ValueError("Masofaviy audit tokeni kamida 32 ta bosma ASCII belgidan iborat bo'lishi kerak")
         self.database = database
