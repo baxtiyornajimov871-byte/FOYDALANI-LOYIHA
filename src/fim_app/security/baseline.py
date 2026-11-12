@@ -1,6 +1,7 @@
 """Etalon baseline HMAC-SHA256 va Windows DPAPI bilan himoyalangan kalit."""
 from __future__ import annotations
 
+import base64
 import ctypes
 import hashlib
 import hmac
@@ -61,6 +62,47 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
         kernel.LocalFree(ctypes.cast(output.pbData, ctypes.c_void_p))
 
 
+def _apply_restricted_acl(path: Path, username: str, *, directory: bool) -> None:
+    """Build a fresh least-privilege DACL in one PowerShell ACL update."""
+    target = str(Path(path))
+    quote = lambda value: "'" + str(value).replace("'", "''") + "'"
+    script = f"""
+$ErrorActionPreference = 'Stop'
+$targetPath = {quote(target)}
+$userName = {quote(username)}
+$isDirectory = {"$true" if directory else "$false"}
+$acl = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
+$acl.SetAccessRuleProtection($true, $false)
+foreach ($existingRule in @($acl.Access)) {{
+    [void]$acl.RemoveAccessRuleAll($existingRule)
+}}
+$inheritance = [System.Security.AccessControl.InheritanceFlags]::None
+if ($isDirectory) {{
+    $inheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+}}
+$propagation = [System.Security.AccessControl.PropagationFlags]::None
+$rights = [System.Security.AccessControl.FileSystemRights]::FullControl
+$allow = [System.Security.AccessControl.AccessControlType]::Allow
+$user = [System.Security.Principal.NTAccount]::new($userName)
+$system = [System.Security.Principal.SecurityIdentifier]::new('S-1-5-18')
+$userRule = [System.Security.AccessControl.FileSystemAccessRule]::new($user, $rights, $inheritance, $propagation, $allow)
+$systemRule = [System.Security.AccessControl.FileSystemAccessRule]::new($system, $rights, $inheritance, $propagation, $allow)
+[void]$acl.AddAccessRule($userRule)
+[void]$acl.AddAccessRule($systemRule)
+Set-Acl -LiteralPath $targetPath -AclObject $acl -ErrorAction Stop
+"""
+    encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-NonInteractive",
+            "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded,
+        ],
+        check=True, capture_output=True, text=True, timeout=20,
+        creationflags=flags,
+    )
+
+
 def _restrict_acl(path: Path) -> None:
     """Kalit/imzo faylini joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
     if os.name != "nt":
@@ -68,17 +110,11 @@ def _restrict_acl(path: Path) -> None:
     user = os.environ.get("USERNAME")
     domain = os.environ.get("USERDOMAIN")
     if not user:
-        raise OSError("Windows foydalanuvçisi aniqlanmadi; kiriş ruxsatlari örnatilmadi")
-    username = f"{domain}\\{user}" if domain else user
+        raise OSError("Windows foydalanuvchisi aniqlanmadi; kiriş ruxsatlari örnatilmadi")
     if has_reparse_component(path):
         raise PermissionError(f"Himoyalanadigan fayl reparse-point bo'lishi mumkin emas: {path}")
-    subprocess.run(
-        [
-            "icacls", str(path), "/reset", "/inheritance:r",
-            "/grant:r", f"{username}:(F)", "*S-1-5-18:(F)",
-        ],
-        check=True, capture_output=True, text=True,
-    )
+    username = f"{domain}\\{user}" if domain else user
+    _apply_restricted_acl(path, username, directory=False)
 
 
 def _restrict_directory_acl(path: Path) -> None:
@@ -91,14 +127,8 @@ def _restrict_directory_acl(path: Path) -> None:
         raise OSError("Windows foydalanuvchisi aniqlanmadi; kalit katalogi ACL'i o'rnatilmadi")
     if has_reparse_component(path):
         raise PermissionError(f"Kalit katalogi reparse-point bo'lishi mumkin emas: {path}")
-    username = f"{domain}{chr(92)}{user}" if domain else user
-    subprocess.run(
-        [
-            "icacls", str(path), "/reset", "/inheritance:r",
-            "/grant:r", f"{username}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)",
-        ],
-        check=True, capture_output=True, text=True,
-    )
+    username = f"{domain}\\{user}" if domain else user
+    _apply_restricted_acl(path, username, directory=True)
 
 
 class BaselineIntegrity:
