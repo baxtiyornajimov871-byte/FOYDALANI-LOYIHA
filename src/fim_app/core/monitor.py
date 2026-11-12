@@ -318,6 +318,7 @@ class FileMonitor:
                 return
             self._closed = True
             self._process_cancel.set()
+            self._reconcile_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
             observer = self._observer
         for timer in timers:
@@ -328,12 +329,13 @@ class FileMonitor:
                      details="Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv töxtatildi.")
 
     def _halt_for_journal_integrity_error(self) -> None:
-        """Nazorat jurnali buzilsa, yangi fayl hodisalarini qayd etishni to'xtatadi."""
+        """Nazorat jurnali buzilsa, yangi fayl hodisalarini qayd etishni töxtatadi."""
         with self._lock:
             if self._closed:
                 return
             self._closed = True
             self._process_cancel.set()
+            self._reconcile_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
             observer = self._observer
         for timer in timers:
