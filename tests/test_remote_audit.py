@@ -186,3 +186,26 @@ def test_remote_audit_device_id_distinguishes_database_profiles(tmp_path, monkey
     body_one = json.loads(forwarder_one._opener.request.data)
     body_two = json.loads(forwarder_two._opener.request.data)
     assert body_one["device"] != body_two["device"]
+
+
+def test_remote_device_identity_is_stable_and_hmac_protected(tmp_path):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    first = forwarder._device_id()
+    assert forwarder._device_id() == first
+    document = json.loads(db.remote_audit_device_path.read_text(encoding="utf-8"))
+    document["device_uuid"] = "0" * 32
+    db.remote_audit_device_path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(PermissionError, match="HMAC"):
+        forwarder._device_id()
+
+
+def test_remote_cursor_is_bound_to_device_incarnation(tmp_path):
+    db = _database(tmp_path)
+    forwarder = RemoteAuditForwarder(db, "https://collector.example/audit", "x" * 40)
+    forwarder._write_cursor(1, db.get_event_hmac(1) or "")
+    original_device = forwarder._device_id()
+    db.remote_audit_device_path.unlink()
+    assert forwarder._device_id() != original_device
+    with pytest.raises(PermissionError, match="endpoint"):
+        forwarder._read_cursor()
