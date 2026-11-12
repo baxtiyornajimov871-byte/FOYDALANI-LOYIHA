@@ -51,10 +51,21 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
         return False, f"Avtomatik boşlaşni sozlab bölmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifa yaratilmadi."
+    cleanup_warnings = []
     for old_name in LEGACY_TASK_NAMES:
-        subprocess.run(
-            ["schtasks.exe", "/Delete", "/TN", old_name, "/F"],
-            capture_output=True, text=True, check=False, timeout=30,
+        try:
+            cleanup = subprocess.run(
+                ["schtasks.exe", "/Delete", "/TN", old_name, "/F"],
+                capture_output=True, text=True, check=False, timeout=10,
+            )
+            if cleanup.returncode:
+                cleanup_warnings.append(old_name)
+        except (OSError, subprocess.TimeoutExpired):
+            cleanup_warnings.append(old_name)
+    if cleanup_warnings:
+        return True, (
+            "INTEGRIX avtomatik ishga tushirish vazifasi yaratildi. "
+            "Eski vazifa(lar)ni qo'lda tekshiring: " + ", ".join(cleanup_warnings)
         )
     return True, "Windows tizimiga kirilganda INTEGRIX fon kuzatuvini boshlaydigan vazifa yaratildi."
 
