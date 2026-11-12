@@ -122,3 +122,5 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 - Skaner, oyna kuzatuvi va mustaqil fon jarayoni bir xil istisno qoidalaridan foydalanadi. Istisnolar etalon tarkibiga ham ta'sir qiladi; qoidalar o'zgarganda yangi etalon tavsiya etiladi.
 - `core/threat_detection.py` cheklangan xotirali vaqt oynasida fayl o'zgarishlari oqimini tahlil qiladi. 20 soniyada kamida 25 hodisa va 15 alohida manzil kuzatilsa, `RANSOMWARE_SUSPECTED` JIDDIY hodisasi yaratiladi. Takroriy signal 120 soniya bilan cheklanadi.
 - Bu xulq-atvoriy alomat detektori bo'lib, zararli dastur tashxisi emas. U jarayonni to'xtatmaydi, fayllarni bloklamaydi va avtomatik karantinga olmaydi; ommaviy qonuniy fayl amallari noto'g'ri ogohlantirish berishi mumkin.
+
+- Fayl tizimi kuzatuvchisi xabarni o'tkazib yuborgan bo'lishi mumkin bo'lgan holatlarni aniqlash uchun har 15 daqiqada etalon bilan to'liq solishtirish bajariladi. Boshlang'ich, davriy va navbat to'lib ketgandan keyingi solishtirishlar o'zaro qulflanadi; kuzatuv to'xtaganda davriy oqim ham bekor qilinadi.
