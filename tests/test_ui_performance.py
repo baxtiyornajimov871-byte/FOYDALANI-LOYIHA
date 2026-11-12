@@ -1,5 +1,8 @@
 from collections import deque
 
+import pytest
+pytest.importorskip("tkinter")
+
 from fim_app.ui.app import FIMDashboard
 
 
