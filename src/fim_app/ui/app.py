@@ -1437,7 +1437,7 @@ class FIMDashboard:
             )
             messagebox.showinfo(
                 "Himoyalangan zaxira tayyor",
-                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxivni faqat shu Windows foydalanuvçisi ochishi mumkin.",
+                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvçisi ochishi mumkin.",
                 parent=self.root,
             )
         except Exception as exc:
