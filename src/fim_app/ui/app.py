@@ -1057,9 +1057,11 @@ class FIMDashboard:
             return
 
     def _update_metrics(self) -> None:
-        valid = self.database.verify_baseline_integrity()
+        baseline_valid = self.database.verify_baseline_integrity()
+        journal_valid = self.database.verify_event_integrity()
+        valid = baseline_valid and journal_valid
         try:
-            count = len(self.database.get_all_baseline()) if valid else "—"
+            count = len(self.database.get_all_baseline()) if baseline_valid else "—"
         except Exception:
             count, valid = "—", False
         self.metric_files.config(text=str(count))
@@ -1067,6 +1069,7 @@ class FIMDashboard:
             self.metric_events.config(text=str(self.database.count_events()))
         except Exception:
             self.metric_events.config(text="XATO", fg=self.RED)
+            valid = False
         self.metric_integrity.config(text="Işonçli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
 
