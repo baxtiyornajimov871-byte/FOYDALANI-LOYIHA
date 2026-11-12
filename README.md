@@ -92,3 +92,7 @@ Fon worker GUI yopilgandan keyin ham ishlashda davom etadi. Uni to'xtatish uchun
 - `src/fim_app/ui` — grafik interfeys
 - `tests` — regression testlar
 - `docs` — arxitektura va sinov hujjatlari
+
+
+### Interfeys dizayni
+Desktop dashboard qoramtir professional ranglar, aniq vizual ierarxiya va moslashuvchan boshqaruv panellari bilan yangilandi. Yuqori qismda baseline fayllari, hodisalar soni, HMAC yaxlitligi va monitoring holati alohida KPI kartalarida ko'rsatiladi. Monitoring katalogi va asosiy amallar bitta boshqaruv panelida jamlangan; fon worker va Windows autostart amallari ikkinchi qatorda joylashgan. Audit jadvalida xavf darajasi rang bilan ajratiladi, qidiruv maydoni, gorizontal/vertikal scroll va CSV eksport mavjud. Interfeys 1380×900 boshlang'ich o'lchamga, kamida 1080×720 oynaga moslangan.
