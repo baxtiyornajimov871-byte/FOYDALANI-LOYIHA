@@ -101,6 +101,9 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 68 | F10 tugmasini bosish | Kuzatuv istisnolarini boshqarish oynasi ochiladi |
 | 69 | Istisnolar JSON faylidagi naqshni qo'lda o'zgartirish | HMAC mos kelmagani uchun sozlama ishonchsiz deb rad etiladi va kuzatuv boshlanmaydi |
 | 70 | Istisnolar sozlamasini to'g'ri HMAC bilan saqlash | Sozlama qayta yuklanganda aynan saqlangan qoidalar tiklanadi |
+| 71 | Etalonni `Cache/` istisnosi bilan yaratib, kuzatuvni bo'sh istisnolar bilan boshlash | Kuzatuv mos kelmaslik sababli rad etiladi |
+| 72 | Ishlayotgan worker paytida etalonning imzolangan istisnolar ro'yxatini yangilash | Eski worker keyingi tekshiruvda to'xtaydi va JIDDIY xavfsizlik hodisasi yozadi |
+| 73 | Fon kuzatuvi faol paytda yangi etalon yaratishga urinish | GUI etalon yangilashni xavfsiz ravishda bloklaydi |
 | 69 | Davriy solishtirish vaqtida kuzatuvni to'xtatish | Davriy oqim bekor qilinadi va yangi solishtirish boshlanmaydi |
 | 70 | Boshlang'ich, davriy va navbat tiklash solishtirishlarini bir vaqtda chaqirish | Bir vaqtda faqat bitta to'liq solishtirish bajariladi |
 | 71 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
