@@ -196,7 +196,7 @@ class FIMDashboard:
         search.bind("<KeyRelease>", lambda _event: self._refresh_events())
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=14,
-            values=("Barcha darajalar", "KRITIK", "YUQORI", "O'RTA", "PAST", "NOMA'LUM")
+            values=("Barcha darajalar", "JIDDIY", "YUQORI", "O'RTA", "PAST", "ANIQLANMAGAN")
         )
         risk_select.pack(side="left", padx=(0, 7))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
@@ -611,7 +611,11 @@ class FIMDashboard:
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
         if query == "hodisani qidirish...":
             query = ""
-        selected_risk = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
+        selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
+        selected_risk = {
+            "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "O'RTA": "O'RTA",
+            "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
+        }.get(selected_risk_label, selected_risk_label)
         visible_count = 0
         for event in events:
             digest = event.get("new_sha256") or "—"
@@ -620,11 +624,16 @@ class FIMDashboard:
             if selected_risk != "Barcha darajalar" and risk != selected_risk:
                 continue
             if event.get("integrity_status") == "Eski yozuv — imzosiz":
-                event_type += " [ESKI, IMZOSIZ]"
+                event_type += " [ESKI YOZUV, IMZOSIZ]"
+            event_type_label = self._event_label(event_type.split(" [", 1)[0])
+            if " [ESKI YOZUV, IMZOSIZ]" in event_type:
+                event_type_label += " [ESKI YOZUV, IMZOSIZ]"
+            risk_label = self._risk_label(risk)
             path = event.get("path", "")
             created_at = event.get("created_at", "")
-            searchable = " ".join((str(created_at), str(event_type), str(risk),
-                                   str(path), str(digest), str(event.get("old_sha256") or ""),
+            searchable = " ".join((str(created_at), str(event_type), str(event_type_label),
+                                   str(risk), str(risk_label), str(path), str(digest),
+                                   str(event.get("old_sha256") or ""),
                                    str(event.get("details") or ""))).lower()
             if query and query not in searchable:
                 continue
@@ -635,7 +644,7 @@ class FIMDashboard:
             event_id = int(event.get("id") or 0)
             self._event_rows[event_id] = event
             self.table.insert("", "end", values=(
-                event_id, created_at, event_type, risk, path, digest
+                event_id, created_at, event_type_label, risk_label, path, digest
             ), tags=(risk_tag,))
             visible_count += 1
         if visible_count == 0:
