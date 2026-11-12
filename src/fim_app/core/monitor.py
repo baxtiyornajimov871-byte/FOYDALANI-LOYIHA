@@ -291,9 +291,19 @@ class FileMonitor:
                         self._retry_counts.pop(path, None)
                     self._record("ERROR", path, None, details="Fayl 4 urinishdan keyin ham 30 soniya davomida barqarorlashmadi")
                 return
+            # Hashlashdan oldin va keyin ota kataloglarni qayta tekshirish
+            # symlink/reparse almashtirish poygasi oynasini qisqartiradi.
+            if self._path_has_reparse_component(target):
+                self._record("SECURITY_ERROR", path, None,
+                             details="Xeshlashdan oldin symlink/reparse point paydo bo'ldi; mazmun o'qilmadi")
+                return
             before_hash = target.stat()
             digest = calculate_sha256(target)
             after_hash = target.stat()
+            if self._path_has_reparse_component(target):
+                self._record("SECURITY_ERROR", path, None,
+                             details="Xeshlash davomida symlink/reparse point aniqlandi; natija qabul qilinmadi")
+                return
             if (before_hash.st_dev, before_hash.st_ino, before_hash.st_size, before_hash.st_mtime_ns) != (after_hash.st_dev, after_hash.st_ino, after_hash.st_size, after_hash.st_mtime_ns):
                 with self._lock:
                     attempt = self._retry_counts.get(path, 0) + 1
@@ -458,7 +468,7 @@ class FileMonitor:
         # qisqa vaqt ichida bitta audit yozuviga birlashtiramiz.
         deduplicated_types = {"DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
         if event_type in deduplicated_types:
-            normalized_path = os.path.normcase(str(Path(path).resolve(strict=False)))
+            normalized_path = os.path.normcase(os.path.abspath(os.fspath(path)))
             key = (event_type, normalized_path, details)
             now = time.monotonic()
             with self._lock:
