@@ -1395,6 +1395,7 @@ class Database:
                     if old_path.exists():
                         snapshot = (key_work if old_path == key_target else rollback_dir) / f"old-{index}.bin"
                         _copy_file_durable(old_path, snapshot)
+                        _restrict_acl(snapshot)
                         old_snapshots[old_path] = snapshot
                     else:
                         old_snapshots[old_path] = None
@@ -1483,7 +1484,9 @@ class Database:
                                     "target": str(old_path),
                                     "existed_before_restore": snapshot is not None,
                                 }
-                                if snapshot is not None and snapshot.is_file():
+                                if snapshot is not None:
+                                    if not snapshot.is_file():
+                                        raise OSError(f"Rollback snapshoti topilmadi: {snapshot}")
                                     preserved = recovery_dir / f"old-{index}.bin"
                                     snapshot_digest = _copy_file_durable(snapshot, preserved)
                                     _restrict_acl(preserved)
@@ -1492,10 +1495,10 @@ class Database:
                                     entry["size"] = preserved.stat().st_size
                                 recovery_manifest["files"][old_path.name] = entry
                             manifest_path = recovery_dir / "recovery.json"
-                            manifest_path.write_text(
-                                json.dumps(recovery_manifest, ensure_ascii=False, indent=2),
-                                encoding="utf-8",
-                            )
+                            with manifest_path.open("x", encoding="utf-8") as manifest_stream:
+                                json.dump(recovery_manifest, manifest_stream, ensure_ascii=False, indent=2)
+                                manifest_stream.flush()
+                                os.fsync(manifest_stream.fileno())
                             _restrict_acl(manifest_path)
                         except Exception as preserve_error:
                             raise RuntimeError(
