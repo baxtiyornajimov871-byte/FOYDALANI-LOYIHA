@@ -291,11 +291,11 @@ class FIMDashboard:
         self.root.bind("<F9>", lambda _event: self._verify_secure_backup())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
         self.root.bind("<Control-e>", lambda _event: self._export())
-        self.root.bind("<Control-r>", lambda _event: self._restore_selected_event())
-        self.root.bind("<Control-c>", lambda _event: self._copy_selected_path())
-        self.root.bind("<Control-Shift-C>", lambda _event: self._copy_selected_hash())
-        self.root.bind("<Control-Shift-S>", lambda _event: self._scan_baseline())
-        self.root.bind("<Control-Shift-B>", lambda _event: self._export_secure_backup())
+        self.root.bind("<Control-r>", lambda event: self._shortcut_if_not_typing(event, self._restore_selected_event))
+        self.root.bind("<Control-c>", self._copy_path_shortcut)
+        self.root.bind("<Control-Shift-C>", self._copy_hash_shortcut)
+        self.root.bind("<Control-Shift-S>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
+        self.root.bind("<Control-Shift-B>", lambda event: self._shortcut_if_not_typing(event, self._export_secure_backup))
         self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
         # Bottom status strip
@@ -857,6 +857,24 @@ class FIMDashboard:
                 "Izlaş yoki xavf darajasi böyiça natija topilmadi", "—"
             ), tags=("unknown",))
 
+    def _shortcut_if_not_typing(self, event, action):
+        if isinstance(event.widget, (tk.Entry, ttk.Entry, tk.Text, ttk.Combobox)):
+            return None
+        action()
+        return "break"
+
+    def _copy_path_shortcut(self, event):
+        if event.widget is self.table:
+            self._copy_selected_path()
+            return "break"
+        return None
+
+    def _copy_hash_shortcut(self, event):
+        if event.widget is self.table:
+            self._copy_selected_hash()
+            return "break"
+        return None
+
     def _copy_selected_hash(self) -> None:
         selection = self.table.selection()
         if not selection:
@@ -1132,7 +1150,7 @@ class FIMDashboard:
             file_count = len(payload.get("files", {}))
             messagebox.showinfo(
                 "Zaxira arxivi ishonçli",
-                f"Arxivning barcha tekshiruvlari muvaffaqiyatli ötdi.\n\n"
+                f"Arxivning barcha tekşiruvlari muvaffaqiyatli ötdi.\n\n"
                 f"Yaratilgan vaqt: {created_at}\n"
                 f"Arxiv fayllari: {file_count} ta\n"
                 f"Asl ma'lumotlar bazasi: {original_path}",
