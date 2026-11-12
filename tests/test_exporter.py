@@ -53,3 +53,15 @@ def test_iter_events_rejects_tampered_journal_before_yielding(tmp_path: Path) ->
         connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
     with pytest.raises(PermissionError):
         list(database.iter_events(batch_size=1))
+
+
+
+def test_csv_export_uses_new_uzbek_alphabet_for_medium_risk(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("RETRY", "C:/files/sample.txt")
+    destination = tmp_path / "medium-risk.csv"
+    ReportExporter(database).export_csv(destination)
+    with destination.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows[0]["risk_level"] == "ÖRTA"
