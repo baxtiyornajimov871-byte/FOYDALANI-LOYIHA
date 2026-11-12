@@ -254,3 +254,29 @@ def test_encryption_refuses_source_and_destination_alias(tmp_path):
     with pytest.raises(ValueError, match="bir xil"):
         _encrypt_backup_file(source, source, os.urandom(32), b"key-blob")
     assert source.read_bytes() == b"preserve-me"
+
+
+def test_decryption_acl_failure_removes_published_and_temporary_plaintext(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("secret.txt", b"ACL failure must not leave plaintext")
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+    destination = tmp_path / "opened.zip"
+
+    original_restrict = database_module._restrict_acl
+    def fail_destination_acl(path):
+        if os.fspath(path) == os.fspath(destination):
+            raise PermissionError("injected ACL failure")
+        return original_restrict(path)
+    monkeypatch.setattr(database_module, "_restrict_acl", fail_destination_acl)
+
+    with pytest.raises(PermissionError, match="injected ACL failure"):
+        _materialize_backup_zip(encrypted, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+    assert not (tmp_path / (destination.name + ".key.dpapi")).exists()
