@@ -99,7 +99,7 @@ class FileMonitor:
             host = "noma'lum"
         user = str(user).replace("\n", " ").replace("\r", " ")[:128]
         host = str(host).replace("\n", " ").replace("\r", " ")[:128]
-        return f"FIM kuzatuv jarayoni: foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
+        return f"Kuzatuv muhiti: FIM jarayoni; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
 
     def start(self) -> None:
         if not self.directory.is_dir():
