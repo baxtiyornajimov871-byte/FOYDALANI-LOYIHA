@@ -23,9 +23,11 @@ def main() -> None:
         except Exception as exc:
             print(f"Zaxira arxivi tekşiruvdan ötmadi: {exc}", file=sys.stderr)
             raise SystemExit(2)
+        created_at = str(payload.get("created_at") or "Noma'lum")
+        original_path = str(payload.get("original_database_path") or "Manzil körsatilmagan")
         print("Zaxira arxivi ishonçli; barcha xeshlar va imzolar tasdiqlandi.")
-        print(f"Yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}")
-        print(f"Asl ma'lumotlar bazasi: {payload.get('original_database_path', 'Manzil körsatilmagan')}")
+        print(f"Yaratilgan vaqt: {created_at}")
+        print(f"Asl ma'lumotlar bazasi: {original_path}")
         return
     if args.worker:
         from fim_app.background import run_background_worker
