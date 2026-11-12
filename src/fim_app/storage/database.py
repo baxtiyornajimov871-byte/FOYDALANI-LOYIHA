@@ -352,6 +352,7 @@ class Database:
             raise PermissionError("Windows foydalanuvçisi aniqlanmadi; ma'lumotlar bazasiga kiriş ruxsatlari örnatilmadi.")
         account = f"{domain}\\{user}" if domain else user
         if self.integrity.key_path.parent != self.database_path.parent:
+            self.integrity.key_path.parent.mkdir(parents=True, exist_ok=True)
             _restrict_directory_acl(self.integrity.key_path.parent)
         subprocess.run(
             [
