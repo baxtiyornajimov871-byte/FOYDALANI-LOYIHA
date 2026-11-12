@@ -87,7 +87,8 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 54 | Ctrl + R, Ctrl + C, Ctrl + Shift + C va siçqonçaning öng tugmasi | Tanlangan faylni tiklaş, manzil/xeş nusxalaş va tafsilotlarni oçiş işlaydi |
 | 55 | Ctrl + Shift + S va Ctrl + Shift + B | Etalon yaratiş va himoyalangan zaxira oynalari oçiladi |
 | 56 | Fon yoki oyna kuzatuvini majburan töxtatiş | Boşqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
-| 57 | F8 yoki «Yaxlitlikni tekşirish» tugmasini bosiş | Etalon HMAC imzosi va nazorat jurnalining HMAC zanjiri bitta tekshiruv amali bilan tasdiqlanadi |
+| 57 | F8 yoki «Yaxlitlikni tekşirish» tugmasini bosiş | Etalon HMAC imzosi va nazorat jurnalining HMAC zanjiri bitta tekşiruv amali bilan tasdiqlanadi |
+| 58 | F9 orqali .fimbackup arxivini tekşirish | Arxiv imzosi, har bir fayl xeshi, DPAPI kaliti va SQLite ma'lumotlar bazasi tekshiriladi; o'zgartirilgan arxiv rad etiladi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
@@ -108,7 +109,7 @@ Loyihadagi avtomatlaştirilgan sinovlar quyidagi yönalişlarni qamrab olişi k�
 
 ## 8. Sinov holati va bajariş tartibi
 
-Oxirgi GitHub Actions urinişlarida sinov bajariladigan bosqiçlar işga tuşmagan (runner ajratilmagan, bajariladigan bosqiçlar röyxati böş). Şu sababli bu urinişlar sinovlar muvaffaqiyatli ötganini ham, kod xatosi sababli yiqilganini ham isbotlamaydi.
+Oxirgi GitHub Actions urinişlarida sinov bajariladigan bosqiçlar işga tuşmagan (sinov muhiti ajratilmagan, bajariladigan bosqiçlar röyxati böş). Şu sababli bu urinişlar sinovlar muvaffaqiyatli ötganini ham, kod xatosi sababli yiqilganini ham isbotlamaydi.
 
 Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 
