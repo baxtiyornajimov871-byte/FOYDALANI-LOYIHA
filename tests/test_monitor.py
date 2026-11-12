@@ -459,3 +459,17 @@ def test_monitor_records_ransomware_like_burst_as_critical_event(tmp_path: Path)
     assert reported[-1]["event_type"] == "RANSOMWARE_SUSPECTED"
     assert "5 ta fayl hodisasi" in (reported[-1]["details"] or "")
     monitor.stop()
+
+
+def test_move_from_watched_root_to_outside_is_still_audited_with_exclusions(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    source = watched / "important.txt"
+    destination = tmp_path / "moved-out.txt"
+    source.write_text("important", encoding="utf-8")
+    destination.write_text("important", encoding="utf-8")
+    reported = []
+    monitor = FileMonitor(watched, callback=reported.append, exclude_patterns=("*.tmp",))
+    monitor._moved(str(source), str(destination))
+    assert any(event["event_type"] == "MOVED" for event in reported)
+    monitor.stop()
