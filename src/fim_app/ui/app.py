@@ -250,6 +250,200 @@ class FIMDashboard:
                  bg=self.BG, fg="#5d718d", font=("Segoe UI Semibold", 8)).pack(side="right")
         self._update_metrics()
 
+    @staticmethod
+    def _event_label(event_type: str) -> str:
+        labels = {
+            "CREATED": "Yangi fayl yaratildi",
+            "MODIFIED": "Fayl o'zgartirildi",
+            "DELETED": "Fayl o'chirildi",
+            "MOVED": "Fayl joyi o'zgartirildi",
+            "DIRECTORY_DELETED": "Ichki jild o'chirildi",
+            "DIRECTORY_MOVED": "Jild joyi o'zgartirildi",
+            "RESTORED": "Fayl qayta tiklandi",
+            "ERROR": "Dastur xatoligi",
+            "RETRY": "Qayta urinish",
+            "MOVED_PENDING": "Ko'chirish tekshirilmoqda",
+            "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
+            "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
+            "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
+            "DATABASE_TAMPERED": "Ma'lumotlar bazasi o'zgartirilgan",
+            "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
+            "UNKNOWN": "Noma'lum hodisa",
+        }
+        return labels.get(str(event_type or "UNKNOWN").upper(), str(event_type))
+
+    @staticmethod
+    def _risk_label(risk: str) -> str:
+        return {"KRITIK": "JIDDIY", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk)
+
+    def _show_help(self) -> None:
+        """Dastur ichidagi batafsil, bo'limlarga ajratilgan o'zbekcha qo'llanma."""
+        window = tk.Toplevel(self.root)
+        window.title("Foydalanish qo'llanmasi — FIM")
+        window.geometry("1080x760")
+        window.minsize(900, 620)
+        window.configure(bg=self.BG)
+        window.transient(self.root)
+
+        hero = tk.Frame(window, bg="#123b38", padx=24, pady=19)
+        hero.pack(fill="x", padx=18, pady=(18, 12))
+        tk.Label(hero, text="FIM  /  FOYDALANISH QO'LLANMASI",
+                 bg="#123b38", fg=self.ACCENT,
+                 font=("Segoe UI Semibold", 10)).pack(anchor="w")
+        tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
+                 bg="#123b38", fg="#ffffff",
+                 font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(6, 4))
+        tk.Label(hero, text="Bosqichma-bosqich yo'riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
+                 bg="#123b38", fg="#c3d9d5",
+                 font=("Segoe UI", 9), wraplength=930, justify="left").pack(anchor="w")
+
+        body = tk.Frame(window, bg=self.BG)
+        body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
+        notebook = ttk.Notebook(body)
+        notebook.pack(fill="both", expand=True)
+
+        pages = [
+            ("Tez boshlash", [
+                ("Dastur nima qiladi?",
+                 "FIM tanlangan jilddagi fayllarni tekshiradi, ularning SHA-256 xeshlarini etalon sifatida saqlaydi va keyingi o'zgarishlarni aniqlaydi. Fayl o'zgartirilsa, o'chirilsa yoki joyi almashtirilsa, hodisa nazorat jurnaliga yoziladi. Dastur o'zgarishni o'zi bloklamaydi."),
+                ("1-qadam — jild tanlash",
+                 "«Jildni tanlash» tugmasini bosing va kuzatmoqchi bo'lgan jildni belgilang. Shaxsiy hujjatlar yoki loyiha jildi kabi kerakli manzilni tanlang. Windows tizimining himoyalangan jildlari uchun administrator ruxsati talab qilinishi mumkin."),
+                ("2-qadam — etalon yaratish",
+                 "«Etalon yaratish» tugmasini bosing. Dastur jild ichidagi fayllarni tekshiradi, har birining SHA-256 xeshini hisoblaydi va mazmunini tiklash uchun zaxira omboriga saqlaydi. Tekshiruv xatosiz tugamaguncha avvalgi etalon o'zgarmaydi. Jarayon davomida fayllarni tahrirlamang."),
+                ("3-qadam — kuzatuvni boshlash",
+                 "«Kuzatuvni boshlash» tugmasini bosing. Dastur jilddagi yangi, o'zgargan, o'chirilgan yoki ko'chirilgan fayllarni haqiqiy vaqtda kuzatadi. Bu usul dastur oynasi ochiq turganida ishlaydi. Oyna yopilganda shu oynaga bog'langan kuzatuv to'xtaydi."),
+                ("Tavsiya etilgan tartib",
+                 "Har bir yangi jild uchun: jildni tanlang → etalon yarating → etalon yaxlitligini tekshiring → kuzatuvni boshlang. Jildning mazmunini ataylab yangilaganingizdan keyingina yangi etalon yarating.")
+            ]),
+            ("Tugmalar izohi", [
+                ("Jildni tanlash",
+                 "Kuzatiladigan jildni tanlaydi. Tanlangan manzil yuqoridagi yo'l maydonida ko'rinadi. Boshqa jildni tanlash avvalgi etalonni avtomatik almashtirmaydi."),
+                ("Etalon yaratish",
+                 "Tanlangan jilddagi fayllarning boshlang'ich holatini hisoblaydi va himoyalangan etalon bazasiga yozadi. Shu bilan birga fayllarning tiklash nusxalari ham tayyorlanadi. Bu amalni faqat jildning ayni holati ishonchli ekaniga amin bo'lganingizda bajaring."),
+                ("Kuzatuvni boshlash / to'xtatish",
+                 "Birinchi tugma haqiqiy vaqtdagi kuzatuvni ishga tushiradi. Ikkinchisi faqat shu dastur oynasidagi kuzatuvni to'xtatadi; alohida fon jarayonini to'xtatmaydi."),
+                ("Fonda kuzatishni boshlash / to'xtatish",
+                 "Fon jarayoni dastur oynasidan mustaqil ishlaydi. Oynani yopsangiz ham davom etadi. To'xtatish tugmasi unga xavfsiz to'xtash buyrug'ini yuboradi."),
+                ("Windows bilan avtomatik boshlash",
+                 "Windows foydalanuvchisi tizimga kirganida fon jarayonini ishga tushiradigan vazifani rejalashtirgichga qo'shadi. Buning uchun avval etalon yaratilgan va aynan shu jild tanlangan bo'lishi kerak."),
+                ("Avtomatik boshlashni o'chirish",
+                 "Avval yaratilgan avtomatik boshlash vazifasini olib tashlaydi. Bu fon jarayonini darhol to'xtatmaydi; zarur bo'lsa, fon kuzatuvini to'xtatish tugmasini ham bosing."),
+                ("Fon qaydlarini ochish",
+                 "Fon jarayoni yozgan texnik qaydlar faylini ochadi. Xatolik yuz bersa, mutaxassisga ushbu qaydlar yordam berishi mumkin."),
+                ("Jadval hisobotini saqlash",
+                 "Nazorat jurnalidagi hodisalarni jadval fayli ko'rinishida saqlaydi. Faylni elektron jadval dasturida ochish mumkin.")
+            ]),
+            ("Hodisalar va xavf", [
+                ("Nazorat jadvali",
+                 "Jadvalda hodisa vaqti, turi, xavf darajasi, fayl manzili va yangi SHA-256 xeshi ko'rsatiladi. Qator ustiga ikki marta bosilsa, hodisaning batafsil ma'lumoti ochiladi."),
+                ("Izlash va saralash",
+                 "Izlash maydoniga fayl nomi, manzil, hodisa turi yoki xeshning bir qismini kiriting. Xavf darajasi ro'yxati orqali faqat kerakli darajadagi hodisalarni ko'ring. «Qayta yuklash» jadvalni yangilaydi."),
+                ("JIDDIY",
+                 "Etalon, ma'lumotlar bazasi, xavfsizlik kaliti yoki nazorat jurnali yaxlitligiga tahdid aniqlanganini bildiradi. Bunday holatda tiklash va yangi kuzatuvni boshlashdan oldin sababini aniqlang."),
+                ("YUQORI",
+                 "Kuzatilayotgan fayl o'zgartirilgan, o'chirilgan yoki joyi almashtirilgan. Hodisani ochib, manzil va xeshlarni tekshiring. O'zgarish sizga tegishli bo'lmasa, faylni ishonchli zaxiradan tiklashni ko'rib chiqing."),
+                ("O'RTA",
+                 "Qayta urinish yoki vaqtinchalik muammo kabi e'tibor talab qiladigan, ammo darhol jiddiy xavf bo'lmagan hodisa."),
+                ("PAST",
+                 "Yangi fayl yaratilishi yoki foydalanuvchi tasdig'i bilan muvaffaqiyatli tiklash kabi odatiy hodisa."),
+                ("Ogohlantirishlar",
+                 "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantirish sifatida chiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvchini ortiqcha bezovta qilmaslik uchun qisqa muddat ichida takroriy ogohlantirish cheklanadi.")
+            ]),
+            ("Faylni tiklash", [
+                ("Tiklashdan oldin",
+                 "Tiklash faqat etalon yaratilgan paytda zaxiraga olingan fayllar uchun ishlaydi. Tanlangan jild etalon bilan mos bo'lishi, nazorat jurnali ishonchli bo'lishi va zaxira nusxasining SHA-256 xeshi to'g'ri chiqishi shart."),
+                ("Tiklash tartibi",
+                 "1) Nazorat jadvalidan o'zgargan, o'chirilgan yoki ko'chirilgan fayl hodisasini tanlang. 2) «Tanlangan faylni tiklash» tugmasini bosing. 3) Ko'rsatilgan manzilni tekshiring. 4) Tasdiqlash oynasida «Ha» desangiz, zaxira nusxasi faylga qayta yoziladi. 5) Amal alohida «Fayl qayta tiklandi» hodisasi sifatida jurnalga qo'shiladi."),
+                ("Muhim ogohlantirish",
+                 "Tiklash faylning hozirgi mazmunini almashtiradi. Agar hozirgi mazmun ham kerak bo'lsa, avval uni boshqa joyga nusxalang. Dastur faqat kuzatilayotgan jild ichiga tiklaydi; tashqi manzilga tiklashga ruxsat bermaydi."),
+                ("Zaxira nusxalari qayerda?",
+                 "Zaxiralar Windows foydalanuvchi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozircha eski nusxalarni avtomatik tozalash yo'q; diskdagi bo'sh joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira o'rnini bosmaydi.")
+            ]),
+            ("Fon rejimi", [
+                ("Oyna ichidagi kuzatuv va fon kuzatuvi farqi",
+                 "Oyna ichidagi kuzatuv dastur oynasi bilan birga ishlaydi. Fon kuzatuvi esa alohida jarayonda ishlaydi va oyna yopilgandan keyin ham davom etadi."),
+                ("Fon jarayonini ishga tushirish",
+                 "Avval kerakli jildni tanlang va shu jild uchun etalon yarating. So'ng «Fonda kuzatishni boshlash» tugmasini bosing. Dastur etalon imzosini va jild mosligini tekshirmasdan fon jarayonini ishga tushirmaydi."),
+                ("Windows kirishida avtomatik boshlash",
+                 "«Windows bilan avtomatik boshlash» tugmasi foydalanuvchi tizimga kirganda ishga tushadigan vazifani yaratadi. Bu Windows xizmati emas; foydalanuvchi tizimga kirishi kerak. Vazifani o'chirish uchun «Avtomatik boshlashni o'chirish» tugmasidan foydalaning."),
+                ("Fon jarayonini to'xtatish",
+                 "«Fon kuzatuvini to'xtatish» tugmasini bosing. Jarayonga xavfsiz to'xtash belgisi yuboriladi. To'xtaganiga ishonch hosil qilish uchun fon qaydlarini tekshirishingiz mumkin.")
+            ]),
+            ("Atamalar va xavfsizlik", [
+                ("SHA-256 xeshi",
+                 "Fayl mazmunidan hisoblanadigan raqamli iz. Fayl mazmuni o'zgarsa, xesh ham odatda o'zgaradi. Xesh faylning o'zini tiklamaydi; u o'zgarishni aniqlash va nusxani tekshirish uchun ishlatiladi."),
+                ("Etalon",
+                 "Fayllarning ishonchli deb qabul qilingan boshlang'ich holati. Keyingi holatlar shu ma'lumot bilan solishtiriladi."),
+                ("HMAC-SHA256",
+                 "Maxfiy kalit yordamida etalon va nazorat jurnalining o'zgartirilmaganini tekshiruvchi raqamli tasdiq. Windows DPAPI kalitni joriy foydalanuvchi profiliga bog'lab himoyalashga yordam beradi."),
+                ("Nazorat jurnali",
+                 "Dastur aniqlagan hodisalar ketma-ketligi. Yozuvlar HMAC zanjiri bilan bog'lanadi. Jurnal yaxlitligi buzilgan bo'lsa, dastur ishonchsiz ma'lumotga tayangan holda tiklashni bloklaydi."),
+                ("Zaxira nusxasi",
+                 "Etalon yaratilgan vaqtdagi fayl mazmunining alohida saqlangan nusxasi. Tiklashdan oldin uning xeshi qayta tekshiriladi."),
+                ("Haqiqiy vaqtdagi kuzatuv",
+                 "Fayl tizimida sodir bo'layotgan hodisalarni kutmasdan aniqlashga mo'ljallangan kuzatuv usuli."),
+                ("Himoya chegarasi",
+                 "Dastur o'zgarishlarni aniqlaydi va qayd etadi, lekin zararli dasturni to'xtatmaydi. Joriy zaxira ombori shu kompyuter va foydalanuvchi profilida joylashadi. Mahalliy administrator yoki shu foydalanuvchi huquqiga ega zararli dasturdan mutlaq himoya kafolatlanmaydi.")
+            ]),
+            ("Muammolar yechimi", [
+                ("Jildni tanlab bo'lmayapti",
+                 "Jild mavjudligini va unga kirish huquqingiz borligini tekshiring. Windows himoyalangan jildi bo'lsa, dasturni administrator sifatida ishga tushirish talab qilinishi mumkin. Belgili havola yoki maxsus yo'naltiruvchi jildlar xavfsizlik sababli qabul qilinmaydi."),
+                ("Etalon yaratish xato bilan tugadi",
+                 "Xato oynasidagi manzil va sababni o'qing. Fayl ochiq yoki band bo'lishi, ruxsat yetishmasligi yoki tekshiruv vaqtida o'zgarishi mumkin. Muammoni bartaraf etib, etalon yaratishni qayta bajaring. Chala natija eski etalonni almashtirmaydi."),
+                ("Fon kuzatuvi boshlanmayapti",
+                 "Etalon mavjudligi, uning yaxlitligi va tanlangan jild mosligini tekshiring. Fon jarayoni allaqachon ishlayotgan bo'lishi ham mumkin. Fon qaydlarini ochib, oxirgi xabarni ko'ring."),
+                ("Faylni tiklab bo'lmayapti",
+                 "Etalon uchun zaxira nusxasi mavjudligini tekshiring. Jild yo'li etalon yaratilgan manzil bilan bir xil bo'lishi kerak. Nazorat jurnali yaxlitligi buzilgan bo'lsa, tiklash xavfsizlik sababli bloklanadi."),
+                ("Jadvalda hodisa ko'rinmayapti",
+                 "Izlash maydonini tozalang, xavf darajasini «Barcha darajalar»ga qaytaring va «Qayta yuklash»ni bosing."),
+                ("Yordam kerak",
+                 "Muammoni takrorlash ketma-ketligini yozib oling va fon qaydlari faylini saqlang. Maxfiy fayllar mazmunini yoki shaxsiy ma'lumotlarni begonalarga yubormang.")
+            ]),
+            ("Tezkor tugmalar", [
+                ("F1 — qo'llanmani ochish",
+                 "Istalgan vaqtda F1 tugmasini bosing yoki yuqori o'ng burchakdagi «?» tugmasini tanlang."),
+                ("F5 — jadvalni yangilash",
+                 "Nazorat jurnalidagi so'nggi hodisalarni qayta yuklaydi."),
+                ("Ctrl + F — izlash",
+                 "Hodisalarni izlash maydoniga o'tadi."),
+                ("Ctrl + E — hisobot",
+                 "Jadval hisobotini saqlash oynasini ochadi."),
+                ("Esc — filtrlarni tozalash",
+                 "Izlash matni va xavf darajasi filtrini boshlang'ich holatga qaytaradi."),
+                ("Ikki marta bosish",
+                 "Tanlangan hodisaning batafsil ma'lumotlarini ochadi.")
+            ])
+        ]
+
+        for page_title, sections in pages:
+            page = tk.Frame(notebook, bg=self.PANEL)
+            notebook.add(page, text=page_title)
+            text_frame = tk.Frame(page, bg=self.PANEL)
+            text_frame.pack(fill="both", expand=True, padx=12, pady=12)
+            content = tk.Text(
+                text_frame, wrap="word", bg=self.PANEL, fg=self.TEXT,
+                insertbackground=self.TEXT, relief="flat", bd=0,
+                padx=18, pady=15, spacing1=3, spacing3=8,
+                font=("Segoe UI", 10), cursor="arrow",
+                selectbackground="#24476a", selectforeground="#ffffff",
+            )
+            scroll = ttk.Scrollbar(text_frame, orient="vertical", command=content.yview)
+            content.configure(yscrollcommand=scroll.set)
+            content.pack(side="left", fill="both", expand=True)
+            scroll.pack(side="right", fill="y")
+            content.tag_configure("heading", font=("Segoe UI Semibold", 12), foreground=self.ACCENT, spacing1=12, spacing3=4)
+            content.tag_configure("body", font=("Segoe UI", 10), foreground=self.TEXT, lmargin1=8, lmargin2=8, spacing3=8)
+            for heading, paragraph in sections:
+                content.insert("end", heading + "\n", "heading")
+                content.insert("end", paragraph + "\n\n", "body")
+            content.configure(state="disabled")
+
+        footer = tk.Frame(window, bg=self.BG)
+        footer.pack(fill="x", padx=18, pady=(0, 16))
+        tk.Label(footer, text="Qo'llanmani istalgan vaqtda F1 tugmasi orqali ochishingiz mumkin.",
+                 bg=self.BG, fg=self.MUTED, font=("Segoe UI", 9)).pack(side="left")
+        ttk.Button(footer, text="Yopish", command=window.destroy).pack(side="right")
+
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
         card = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
