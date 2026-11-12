@@ -65,7 +65,7 @@ def test_exclusion_policy_rejects_tampered_settings(tmp_path: Path):
     policy.save(["*.tmp"])
     data = path.read_text(encoding="utf-8").replace("*.tmp", "*.exe")
     path.write_text(data, encoding="utf-8")
-    with pytest.raises(ValueError, match="HMAC"):
+    with pytest.raises(PermissionError, match="HMAC"):
         policy.load()
 
 
