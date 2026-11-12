@@ -100,3 +100,21 @@ def test_database_refuses_reparse_sqlite_sidecar_before_open(tmp_path: Path):
     with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
         database._connect()
     assert outside.read_bytes() == b"not a sqlite sidecar"
+
+
+def test_database_refuses_symlinked_exclusions_before_open(tmp_path: Path):
+    outside = tmp_path / "outside-exclusions.json"
+    outside.write_text("{}", encoding="utf-8")
+    exclusions_link = tmp_path / "exclusions.json"
+    try:
+        exclusions_link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    database = Database(
+        tmp_path / "fim.db",
+        integrity=baseline.BaselineIntegrity(tmp_path / "security.key"),
+        exclusions_path=exclusions_link,
+    )
+    with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
+        database._connect()
+    assert outside.read_text(encoding="utf-8") == "{}"
