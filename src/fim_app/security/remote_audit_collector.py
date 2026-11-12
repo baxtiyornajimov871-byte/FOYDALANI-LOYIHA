@@ -479,20 +479,23 @@ def create_tls_collector_server(
 
 def create_collector_from_environment() -> ThreadingHTTPServer:
     """Build a TLS receiver from FIM_REMOTE_COLLECTOR_* environment variables."""
-    token = os.environ.get("FIM_REMOTE_COLLECTOR_TOKEN", "")
-    certificate = os.environ.get("FIM_REMOTE_COLLECTOR_CERT", "")
-    private_key = os.environ.get("FIM_REMOTE_COLLECTOR_KEY", "")
+    def setting(name: str, legacy_name: str, default: str = "") -> str:
+        return os.environ.get(name) or os.environ.get(legacy_name, default)
+
+    token = setting("INTEGRIX_COLLECTOR_TOKEN", "FIM_REMOTE_COLLECTOR_TOKEN")
+    certificate = setting("INTEGRIX_COLLECTOR_CERT", "FIM_REMOTE_COLLECTOR_CERT")
+    private_key = setting("INTEGRIX_COLLECTOR_KEY", "FIM_REMOTE_COLLECTOR_KEY")
     if not token or not certificate or not private_key:
         raise ValueError(
-            "FIM_REMOTE_COLLECTOR_TOKEN, FIM_REMOTE_COLLECTOR_CERT and FIM_REMOTE_COLLECTOR_KEY are required"
+            "INTEGRIX_COLLECTOR_TOKEN, INTEGRIX_COLLECTOR_CERT and INTEGRIX_COLLECTOR_KEY are required (legacy FIM_* names are also accepted)"
         )
-    database = os.environ.get(
-        "FIM_REMOTE_COLLECTOR_DB",
-        str(Path.home() / ".fim-collector" / "remote-audit.sqlite3"),
+    database = setting(
+        "INTEGRIX_COLLECTOR_DB", "FIM_REMOTE_COLLECTOR_DB",
+        str(Path.home() / ".integrix-collector" / "remote-audit.sqlite3"),
     )
-    host = os.environ.get("FIM_REMOTE_COLLECTOR_BIND", "127.0.0.1")
-    port = int(os.environ.get("FIM_REMOTE_COLLECTOR_PORT", "8765"))
-    endpoint = os.environ.get("FIM_REMOTE_COLLECTOR_PATH", "/api/audit")
+    host = setting("INTEGRIX_COLLECTOR_BIND", "FIM_REMOTE_COLLECTOR_BIND", "127.0.0.1")
+    port = int(setting("INTEGRIX_COLLECTOR_PORT", "FIM_REMOTE_COLLECTOR_PORT", "8765"))
+    endpoint = setting("INTEGRIX_COLLECTOR_PATH", "FIM_REMOTE_COLLECTOR_PATH", "/api/audit")
     collector = RemoteAuditCollector(database, token)
     # Refuse to expose a collector whose previously stored audit history is
     # already inconsistent; do not wait for the next incoming batch.
