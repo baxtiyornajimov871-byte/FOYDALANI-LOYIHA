@@ -91,7 +91,7 @@ Fon worker GUI yopilgandan keyin ham ishlashda davom etadi. Uni to'xtatish uchun
 
 ## Loyiha tuzilmasi
 
-- `src/fim_app/core` — xeshlash, skanerlash va monitoring
+- `src/fim_app/core` — xeshlash, skanerlash, monitoring, aqlli ogohlantirish va backup/tiklash
 - `src/fim_app/storage` — SQLite ma'lumotlar bazasi
 - `src/fim_app/security` — baseline, Windows huquqlari va Task Scheduler
 - `src/fim_app/background.py` — mustaqil fon worker'i
