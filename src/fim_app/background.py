@@ -138,61 +138,60 @@
 
 
     def start_background_worker(directory: str | Path) -> tuple[bool, str]:
-        """Fon worker'ini mustaqil jarayonda ishga tushiradi."""
-        if os.name != "nt":
-        try:
-                return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
-            with _worker_control_lock():
-                if not DATABASE_PATH.is_file():
-                    return False, "Etalon baza topilmadi. Avval dasturda boshlang'ich skanerlashni bajaring."
-                database = Database(DATABASE_PATH)
-                if not database.verify_baseline_integrity():
-                    return False, "Etalon baza HMAC tekshiruvidan o'tmadi. Fon monitoringi bloklandi."
-                if not database.verify_baseline_root(directory):
-                    return False, "Tanlangan katalog baseline bilan mos emas. Shu katalog uchun qayta skan qiling."
-                pid = _read_worker_pid()
-                mutex_active = _worker_mutex_is_active()
-                if mutex_active:
-                    suffix = f" (PID {pid})" if pid and _pid_is_running(pid) else ""
-                    return False, f"Fon monitoringi allaqachon ishlayapti{suffix}."
-                # PID qayta ishlatilgan bo'lishi mumkin. Worker mutexi mavjud bo'lmasa,
-                # PIDning o'zi faol worker borligini isbotlamaydi.
-                if PID_FILE.exists():
-                    PID_FILE.unlink(missing_ok=True)
-                # Start/stop amallari bir xil lock bilan ketma-ket bajariladi:
-                # stop signali Popen oldidan tasodifan o'chirib yuborilmaydi.
-                _validate_control_path(STOP_FILE)
-                STOP_FILE.unlink(missing_ok=True)
-                project_root = Path(__file__).resolve().parents[2]
-                entry = project_root / "run.py"
-                if getattr(sys, "frozen", False):
-                    command = [sys.executable, "--worker", str(Path(directory).resolve())]
-                else:
-                    python = Path(sys.executable)
-                    pythonw = python.with_name("pythonw.exe")
-                    executable = str(pythonw if pythonw.exists() else python)
-                    command = [executable, str(entry), "--worker", str(Path(directory).resolve())]
-                flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
-                try:
-                    process = subprocess.Popen(command, cwd=str(project_root), creationflags=flags,
-                                               close_fds=True)
-                    return True, f"Fon monitoringi ishga tushirildi (PID {process.pid})."
-                except OSError as exc:
-                    return False, f"Fon jarayonini ishga tushirib bo'lmadi: {exc}"
+    """Fon worker'ini mustaqil jarayonda ishga tushiradi."""
+    if os.name != "nt":
+        return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
+    try:
+        with _worker_control_lock():
+            _validate_control_path(DATABASE_PATH)
+            if not DATABASE_PATH.is_file():
+                return False, "Etalon baza topilmadi. Avval dasturda boshlang'ich skanerlashni bajaring."
+            database = Database(DATABASE_PATH)
+            if not database.verify_baseline_integrity():
+                return False, "Etalon baza HMAC tekshiruvidan o'tmadi. Fon monitoringi bloklandi."
+            if not database.verify_baseline_root(directory):
+                return False, "Tanlangan katalog baseline bilan mos emas. Shu katalog uchun qayta skan qiling."
+            pid = _read_worker_pid()
+            mutex_active = _worker_mutex_is_active()
+            if mutex_active:
+                suffix = f" (PID {pid})" if pid and _pid_is_running(pid) else ""
+                return False, f"Fon monitoringi allaqachon ishlayapti{suffix}."
+            # PID qayta ishlatilgan bo'lishi mumkin; haqiqiy worker mutex bilan aniqlanadi.
+            _validate_control_path(PID_FILE)
+            PID_FILE.unlink(missing_ok=True)
+            _validate_control_path(STOP_FILE)
+            STOP_FILE.unlink(missing_ok=True)
+            project_root = Path(__file__).resolve().parents[2]
+            entry = project_root / "run.py"
+            if getattr(sys, "frozen", False):
+                command = [sys.executable, "--worker", str(Path(directory).resolve())]
+            else:
+                python = Path(sys.executable)
+                pythonw = python.with_name("pythonw.exe")
+                executable = str(pythonw if pythonw.exists() else python)
+                command = [executable, str(entry), "--worker", str(Path(directory).resolve())]
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+            process = subprocess.Popen(
+                command, cwd=str(project_root), creationflags=flags, close_fds=True
+            )
+            return True, f"Fon monitoringi ishga tushirildi (PID {process.pid})."
+    except Exception as exc:
+        return False, f"Fon monitoringini ishga tushirib bo'lmadi: {exc}"
 
-        except Exception as exc:
-            return False, f"Fon monitoringini ishga tushirib bo'lmadi: {exc}"
 
-    def stop_background_worker() -> tuple[bool, str]:
-        """Fon worker'iga xavfsiz to'xtash signalini beradi."""
+def stop_background_worker() -> tuple[bool, str]:
+    """Fon worker'iga xavfsiz to'xtash signalini beradi."""
+    if os.name != "nt":
+        return False, "Fon rejimi hozircha faqat Windows uchun sozlangan."
+    try:
         with _worker_control_lock():
             _validate_control_path(STOP_FILE)
             STOP_FILE.write_text("stop", encoding="ascii")
             _restrict_acl(STOP_FILE)
         return True, "Fon monitoringiga to'xtash buyrug'i yuborildi."
-
     except Exception as exc:
         return False, f"Fon monitoringini to'xtatib bo'lmadi: {exc}"
+
 
 def run_background_worker(directory: str | Path) -> int:
     """Worker jarayoni; stop signali kelguncha monitoringni davom ettiradi."""
