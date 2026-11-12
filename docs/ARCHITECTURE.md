@@ -160,3 +160,8 @@ Collector qabul qilgan yozuvlar alohida lokal 32-baytli integrity key bilan ikki
 Collector HMAC zanjiri alohida imzolangan head checkpoint bilan yakunlanadi. Head event ID, sender HMAC va collector HMAC qiymatlarini tasdiqlaydi; event jadvalidan oxirgi yozuvlar o'chirilsa yoki head jadvali yo'qolsa, nomuvofiqlik aniqlanadi. Butun DB va head birgalikda eski, avvalgi to'g'ri snapshot bilan almashtirilishini faqat lokal DB/key juftligi aniqlay olmaydi; buning uchun alohida tashqi backup yoki mustaqil checkpoint saqlash kerak.
 
 Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira arxiviga kiritilmaydi. Muvaffaqiyatli full restore cursor bilan birga ushbu sidecar'ni ham o'chiradi; keyingi uzatish yangi imzolangan UUID bilan alohida collector device sifatida boshlanadi. Restore rollback bo'lsa eski identity sidecar qayta tiklanadi.
+
+
+## INTEGRIX watch-root health guard
+
+Monitoring now runs a lightweight five-second root health check in addition to Watchdog and periodic reconciliation. If the selected root disappears or its path becomes a reparse-point route, INTEGRIX records a SECURITY_ERROR and stops the observer and worker lifecycle instead of silently following a replacement directory. The user must verify the mount/path and restart monitoring. This detects a missing/replaced path, not every possible storage-controller or volume identity change.
