@@ -280,3 +280,21 @@ def test_decryption_acl_failure_removes_published_and_temporary_plaintext(tmp_pa
     assert not destination.exists()
     assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
     assert not (tmp_path / (destination.name + ".key.dpapi")).exists()
+
+
+def test_existing_decryption_key_sidecar_is_not_deleted(tmp_path):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", b"data")
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+
+    destination = tmp_path / "opened.zip"
+    sidecar = tmp_path / (destination.name + ".key.dpapi")
+    sidecar.write_bytes(b"pre-existing user data")
+    with pytest.raises(FileExistsError):
+        _materialize_backup_zip(encrypted, destination)
+    assert sidecar.read_bytes() == b"pre-existing user data"
+    assert not destination.exists()
