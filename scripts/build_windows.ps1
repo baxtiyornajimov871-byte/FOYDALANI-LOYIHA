@@ -21,16 +21,24 @@ if ($PythonVersion -ne "3.13") {
     throw "Python 3.13 is required for the supported Windows release build; found $PythonVersion."
 }
 
-Write-Host "[1/5] Installing build and test dependencies..." -ForegroundColor Cyan
-& python -m pip install --upgrade pip
+$VenvPath = Join-Path $ProjectRoot ".venv"
+$BuildPython = Join-Path $VenvPath "Scripts\python.exe"
+if (-not (Test-Path $BuildPython)) {
+    & python -m venv $VenvPath
+    if ($LASTEXITCODE -ne 0) { throw "Could not create the isolated release virtual environment." }
+    if (-not (Test-Path $BuildPython)) { throw "Release virtual environment Python was not created." }
+}
+
+Write-Host "[1/5] Installing build and test dependencies in .venv..." -ForegroundColor Cyan
+& $BuildPython -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
-& python -m pip install -e ".[dev]"
+& $BuildPython -m pip install -e ".[dev]"
 if ($LASTEXITCODE -ne 0) { throw "INTEGRIX dependencies could not be installed." }
 
 if (-not $SkipTests) {
     Write-Host "[2/5] Running the complete test suite..." -ForegroundColor Cyan
     $env:PYTHONPATH = "src"
-    & python -m pytest -q
+    & $BuildPython -m pytest -q
     if ($LASTEXITCODE -ne 0) { throw "Tests failed. No release artifact was produced." }
 } else {
     Write-Warning "Tests were explicitly skipped; release is NOT verified."
@@ -76,7 +84,7 @@ public static class INTEGRIXNativeIcon {
 [INTEGRIXNativeIcon]::DestroyIcon($IconHandle) | Out-Null
 
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
-& python -m PyInstaller --clean --noconfirm INTEGRIX.spec
+& $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
 $ExePath = Join-Path $ProjectRoot "dist\INTEGRIX.exe"
 if (-not (Test-Path $ExePath)) { throw "Expected executable was not created: $ExePath" }
