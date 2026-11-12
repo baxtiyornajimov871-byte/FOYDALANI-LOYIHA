@@ -328,8 +328,8 @@ class FIMDashboard:
             host = socket.gethostname()
         except OSError:
             host = "noma'lum"
-        user = str(user).replace("\\n", " ").replace("\\r", " ")[:128]
-        host = str(host).replace("\\n", " ").replace("\\r", " ")[:128]
+        user = str(user).replace("\n", " ").replace("\r", " ")[:128]
+        host = str(host).replace("\n", " ").replace("\r", " ")[:128]
         return f"Foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
 
     def _record_ui_action(self, event_type: str, path: str, details: str) -> None:
@@ -341,7 +341,7 @@ class FIMDashboard:
             self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
             messagebox.showwarning(
                 "Nazorat jurnaliga yozilmadi",
-                f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekşiring.\\n\\n{exc}",
+                f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekşiring.\n\n{exc}",
                 parent=self.root,
             )
 
@@ -598,11 +598,11 @@ class FIMDashboard:
             try:
                 hashes, errors = scan_directory_detailed(folder)
                 if errors:
-                    details = "\\n".join(f"{item.path}: {item.error}" for item in errors[:20])
-                    extra = f"\\n... yana {len(errors) - 20} ta xato" if len(errors) > 20 else ""
+                    details = "\n".join(f"{item.path}: {item.error}" for item in errors[:20])
+                    extra = f"\n... yana {len(errors) - 20} ta xato" if len(errors) > 20 else ""
                     raise RuntimeError(
                         f"Tekşiriş töliq bajarilmadi ({len(errors)} ta xato). "
-                        "Avvalgi etalon saqlab qolindi; çala natija yozilmadi.\\n\\n"
+                        "Avvalgi etalon saqlab qolindi; çala natija yozilmadi.\n\n"
                         + details + extra
                     )
                 records = []
@@ -741,7 +741,7 @@ class FIMDashboard:
             self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni öqib bölmadi: " + str(exc), "—"), tags=("critical",))
             return
         self._event_rows = {}
-        query = self.event_search.get().strip().lower() if hasattr(self, "event_searç") else ""
+        query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
         if query == "hodisani izlaş...":
             query = ""
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barça darajalar"
