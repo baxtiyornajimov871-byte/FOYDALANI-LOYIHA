@@ -82,14 +82,15 @@ def stop_background_worker() -> tuple[bool, str]:
 
 def run_background_worker(directory: str | Path) -> int:
     """Worker jarayoni; stop signali kelguncha monitoringni davom ettiradi."""
-    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
-    # stop signali worker ishga tushishidan oldin yuborilgan bo'lishi mumkin.
-    PID_FILE.write_text(str(os.getpid()), encoding="ascii")
-    logger = _worker_logger()
+    logger = logging.getLogger("fim.worker")
     database = Database(DATABASE_PATH)
     monitor = FileMonitor(directory, database)
     try:
+        APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
+        # stop signali worker ishga tushishidan oldin yuborilgan bo'lishi mumkin.
+        PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+        logger = _worker_logger()
         if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
             raise PermissionError("Etalon baza mavjud emas yoki HMAC tekshiruvidan o'tmadi.")
         logger.info("Fon monitoringi ishga tushmoqda: %s", directory)
