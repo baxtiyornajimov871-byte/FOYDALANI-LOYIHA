@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 APP_NAME = "FIM — Fayl yaxlitligi monitoringi"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 DEFAULT_HASH_ALGORITHM = "sha256"
 DEFAULT_SCAN_CHUNK_SIZE = 1024 * 1024
 
