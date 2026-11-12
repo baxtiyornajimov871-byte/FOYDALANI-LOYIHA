@@ -212,9 +212,12 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
             if not zipfile.is_zipfile(temporary_plaintext):
                 raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
             _restrict_acl(temporary_plaintext)
-            os.replace(temporary_plaintext, destination)
-            temporary_plaintext = None
+            # Hard-link yakuniy nomni atomik va mavjud faylni ustidan yozmasdan
+            # yaratadi. Manba va manzil bir jildda, demak bir fayl tizimida.
+            os.link(temporary_plaintext, destination)
             _restrict_acl(destination)
+            temporary_plaintext.unlink(missing_ok=True)
+            temporary_plaintext = None
             return destination
         except Exception:
             # mkstemp FDsi fdopen orqali yopilgan; ochilishdan oldin xato bo'lsa
