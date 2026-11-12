@@ -742,6 +742,9 @@ class FIMDashboard:
         self._refresh_events()
         self._update_metrics()
         event_type = str(event.get("event_type") or "UNKNOWN")
+        if event_type == "JOURNAL_INTEGRITY_ERROR":
+            self._local_monitor_failure_reported = True
+            self.metric_state.config(text="XATO", fg=self.RED)
         path = str(event.get("path") or "")
         self.status.set(f"Yangi hodisa aniqlandi: {self._event_label(event_type)} — {path}")
         alert = self.alert_manager.evaluate(event)
