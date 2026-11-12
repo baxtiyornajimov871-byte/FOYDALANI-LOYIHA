@@ -83,6 +83,8 @@ class FileMonitor:
         self._executor_shutdown = False
         self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
         self._active_jobs = 0
+        self._jobs_drained = threading.Event()
+        self._jobs_drained.set()
         self._overflow_reported = False
         self._recovery_thread: threading.Thread | None = None
         self._recovery_lock = threading.Lock()
@@ -126,6 +128,7 @@ class FileMonitor:
                 self._executor_shutdown = False
                 self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
                 self._active_jobs = 0
+                self._jobs_drained.set()
             observer = Observer()
             self._observer = observer
             try:
@@ -148,7 +151,7 @@ class FileMonitor:
         )
         self._periodic_reconcile_thread.start()
 
-    def stop(self) -> None:
+    def stop(self, *, wait_timeout: float = 10.0) -> bool:
         with self._lock:
             self._closed = True
             self._reconcile_cancel.set()
@@ -179,6 +182,9 @@ class FileMonitor:
                 executor = None
         if executor is not None:
             executor.shutdown(wait=False, cancel_futures=True)
+        # Restore kabi operatsiyalar faol event workerlari DB yozishini tugatganini
+        # tasdiqlashi kerak; wait=False ning o'zi buning kafolati emas.
+        return self._jobs_drained.wait(timeout=max(0.0, float(wait_timeout)))
 
     def _is_excluded_path(self, path: str | Path, *, is_directory: bool = False) -> bool:
         absolute = os.path.abspath(os.fspath(path))
@@ -257,12 +263,15 @@ class FileMonitor:
                     self._timers.pop(path, None)
                     return
                 self._active_jobs += 1
+                self._jobs_drained.clear()
                 cancel_event = self._process_cancel
                 future = self._executor.submit(self._process, event_type, path, cancel_event)
             future.add_done_callback(lambda _future, semaphore=slots: self._processing_finished(semaphore))
         except RuntimeError:
             with self._lock:
                 self._active_jobs = max(0, self._active_jobs - 1)
+                if self._active_jobs == 0:
+                    self._jobs_drained.set()
             slots.release()
             with self._lock:
                 self._timers.pop(path, None)
@@ -272,6 +281,8 @@ class FileMonitor:
     def _processing_finished(self, semaphore: threading.BoundedSemaphore) -> None:
         with self._lock:
             self._active_jobs = max(0, self._active_jobs - 1)
+            if self._active_jobs == 0:
+                self._jobs_drained.set()
         semaphore.release()
 
     def _reconcile_startup_state(self) -> None:
