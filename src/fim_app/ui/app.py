@@ -478,13 +478,13 @@ class FIMDashboard:
                 ("F1 — qöllanmani oçiş",
                  "Istalgan vaqtda F1 tugmasini bosing yoki yuqori öng burçakdagi «?» tugmasini tanlang."),
                 ("F2 — etalon yaratiş",
-                 "Tanlangan jild uçun fayllar etalonini qayta yaratadi. Ishonçli jild ekanini tekşirmasdan bosmang."),
+                 "Tanlangan jild uçun fayllar etalonini qayta yaratadi. Işonçli jild ekanini tekşirmasdan bosmang."),
                 ("F5 — jadvalni yangilaş",
                  "Nazorat jurnalidagi sönggi hodisalarni qayta yuklaydi."),
                 ("F6 / Shift + F6 — oyna kuzatuvi",
                  "F6 kuzatuvni boşlaydi, Shift + F6 esa oyna içidagi kuzatuvni töxtatadi."),
                 ("F7 / Shift + F7 — fon kuzatuvi",
-                 "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyrug'ini yuboradi."),
+                 "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyruğini yuboradi."),
                 ("Ctrl + F — izlaş",
                  "Hodisalarni izlaş maydoniga ötadi."),
                 ("Ctrl + E — hisobot",
@@ -662,7 +662,7 @@ class FIMDashboard:
             self.monitor = FileMonitor(folder, self.database,
                                        callback=lambda event: self.root.after(0, self._on_event, event))
             self.monitor.start()
-            self._record_ui_action("MONITOR_STARTED", folder, "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan boshlandi")
+            self._record_ui_action("MONITOR_STARTED", folder, "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan boşlandi")
             self._local_monitor_failure_reported = False
             self.metric_state.config(text="Faol", fg=self.ACCENT)
             self.status.set("Haqiqiy vaqtdagi kuzatuv faol. Bu rejim dastur oynasi oçiq turganida işlaydi.")
@@ -680,7 +680,7 @@ class FIMDashboard:
         if self.monitor:
             self.monitor.stop()
             self.monitor = None
-            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "FIM", "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan to'xtatildi")
+            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "FIM", "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan töxtatildi")
         self.metric_state.config(text="Öçiq", fg=self.TEXT)
         self.status.set("Kuzatuv töxtatildi")
 
@@ -944,7 +944,7 @@ class FIMDashboard:
             if self.monitor._closed or observer is None or not observer.is_alive():
                 self.monitor.stop()
                 self.monitor = None
-                self.metric_state.config(text="TO'XTAGAN", fg=self.RED)
+                self.metric_state.config(text="TÖXTAGAN", fg=self.RED)
                 if not self._local_monitor_failure_reported:
                     self._local_monitor_failure_reported = True
                     details = "Oyna içidagi fayl kuzatuvi kutilmaganda töxtadi. Etalon va nazorat jurnali yaxlitligini tekşiring."
@@ -1035,7 +1035,7 @@ class FIMDashboard:
         ok, message = start_background_worker(folder)
         if ok:
             self._background_stop_requested = False
-            self._record_ui_action("BACKGROUND_STARTED", folder, "Alohida fon kuzatuvi ishga tushirildi")
+            self._record_ui_action("BACKGROUND_STARTED", folder, "Alohida fon kuzatuvi işga tuşirildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
@@ -1043,7 +1043,7 @@ class FIMDashboard:
         ok, message = stop_background_worker()
         if ok:
             self._background_stop_requested = True
-            self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga to'xtash buyrug'i yuborildi")
+            self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga töxtaş buyruği yuborildi")
         self.status.set(message)
         messagebox.showinfo("Fon kuzatuvi", message)
 
@@ -1057,14 +1057,14 @@ class FIMDashboard:
             return
         ok, message = install_logon_task(folder)
         if ok:
-            self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
+            self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirişda avtomatik boşlaş vazifasi yaratildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boşlaş", message)
 
     def _remove_autostart(self) -> None:
         ok, message = remove_logon_task()
         if ok:
-            self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
+            self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boşlaş vazifasi olib taşlandi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boşlaş", message)
 
