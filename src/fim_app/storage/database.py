@@ -921,13 +921,13 @@ class Database:
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
         before = archive_path.stat()
-        expected_entries = {
+        legacy_entries = {
             "database/fim.db",
             "security/security.key.dpapi",
             "integrity/fim.db.event.guard",
             "manifest.json",
         }
-        required_files = expected_entries - {"manifest.json"}
+        current_entries = legacy_entries | {"settings/exclusions.json"}
 
         # Kalitni arxivning o'zidan olamiz: joriy kalit yo'qolgan bo'lsa ham,
         # ayni Windows foydalanuvchisi DPAPI nusxasini tekshira oladi.
@@ -936,12 +936,13 @@ class Database:
             _restrict_acl(work)
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
+            snapshot_exclusions = work / "exclusions.json"
             plain_archive = work / "verified-backup.zip"
             archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
 
             with zipfile.ZipFile(archive_to_read, "r") as archive:
                 names = archive.namelist()
-                if len(names) != len(set(names)) or set(names) != expected_entries:
+                if len(names) != len(set(names)) or set(names) not in (legacy_entries, current_entries):
                     raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilişga mos emas.")
                 manifest_info = archive.getinfo("manifest.json")
                 key_info = archive.getinfo("security/security.key.dpapi")
@@ -953,6 +954,8 @@ class Database:
                     raise ValueError("Zaxira arxivi tavsifi ruxsat etilgan hajmdan katta.")
                 if key_info.file_size > 64 * 1024 or guard_info.file_size > 1024 * 1024:
                     raise ValueError("Zaxira arxivining kalit yoki jurnal himoya fayli hajmi me'yordan katta.")
+                if "settings/exclusions.json" in names and archive.getinfo("settings/exclusions.json").file_size > 1024 * 1024:
+                    raise ValueError("Zaxira istisno sozlamalari ruxsat etilgan hajmdan katta.")
                 with archive.open("security/security.key.dpapi", "r") as source_stream, snapshot_key.open("wb") as target_stream:
                     shutil.copyfileobj(source_stream, target_stream, length=64 * 1024)
                     target_stream.flush()
@@ -964,8 +967,13 @@ class Database:
                 manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
                 payload = manifest["payload"]
                 signature = str(manifest["signature"])
-                if payload.get("format") != "FIM-SECURE-BACKUP" or payload.get("version") != 1:
+                version = payload.get("version")
+                expected_entries = legacy_entries if version == 1 else current_entries if version == 2 else None
+                if payload.get("format") != "FIM-SECURE-BACKUP" or expected_entries is None:
                     raise ValueError("Zaxira arxivi formati yoki talqini qöllab-quvvatlanmaydi.")
+                if set(names) != expected_entries:
+                    raise ValueError("Zaxira arxivi versiyasiga mos tarkibga ega emas.")
+                required_files = expected_entries - {"manifest.json"}
                 if set(payload.get("files", {})) != required_files:
                     raise ValueError("Zaxira tavsifida kerakli fayllar röyxati töliq emas.")
                 if not archived_integrity.verify_payload(payload, signature):
