@@ -1,10 +1,10 @@
-# FIM — Fayl yaxlitligini nazorat qiliş tizimi
+# INTEGRIX — Xavfsiz fayl yaxlitligi va tahdidlar monitoringi
 
 **Foydalaniş qöllanmasi:** [Dasturdan foydalaniş böyiça batafsil qöllanma](docs/FOYDALANIŞ_QOLLANMASI.md). Qöllanma dastur içida yuqori öng burçakdagi **?** tugmasi yoki **F1** orqali ham oçiladi.
 
 ## Loyiha haqida
 
-FIM — Windows tizimida tanlangan jildlardagi fayllar yaxlitligini nazorat qiliş dasturi. U fayllarning SHA-256 xeşlarini hisoblaydi, işonçli boşlanğiç holatni etalon sifatida saqlaydi va keyingi özgarişlarni aniqlaydi.
+**INTEGRIX** — Windows tizimida tanlangan jildlardagi fayllar yaxlitligini nazorat qilish va shubhali o'zgarishlarni aniqlash dasturi. U fayllarning SHA-256 xeşlarini hisoblaydi, işonçli boşlanğiç holatni etalon sifatida saqlaydi va keyingi özgarişlarni aniqlaydi.
 
 Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi almaştirilişini nazorat jurnaliga qayd etadi. Jiddiy va yuqori xavfli hodisalarda foydalanuvçini ogohlantiradi. Etalon yaratilgan paytda saqlangan zaxira nusxasini foydalanuvçi roziligi bilan tiklaş imkoniyati mavjud.
 
@@ -93,6 +93,28 @@ Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** içida joylaşadi. Bir xil maz
 - **src/fim_app/ui** — grafik boşqaruv oynasi va içki qöllanma.
 - **tests** — avtomatlaştirilgan sinovlar.
 - **docs** — arxitektura, sinov rejasi va foydalaniş qöllanmasi.
+
+## INTEGRIX nomi va ma'lumotlar mosligi
+
+Dastur oynasi, Windows vazifasi, buyruq qatori va yangi o'rnatuvchi **INTEGRIX** nomidan foydalanadi. Eski o'rnatishlardagi ma'lumotlar yo'qolmasligi uchun hozircha `%LOCALAPPDATA%\\FIM` saqlash katalogi o'z joyida qoldirilgan: event-guard imzosi DBning mutlaq yo'liga bog'langan va uni oddiy ko'chirish ishonchli tarixni buzishi mumkin. O'rnatuvchini olib tashlash foydalanuvchi audit bazasi va DPAPI kalitlarini o'chirmaydi.
+
+## Masofaviy audit collector
+
+Collector'ni alohida serverda ishga tushirish va agentga ulash bo'yicha [to'liq joylashtirish yo'riqnomasi](docs/REMOTE_AUDIT_DEPLOYMENT.md) mavjud. Collector TLS 1.2+, Bearer/HMAC autentifikatsiya, idempotent qabul, alohida at-rest HMAC zanjiri va imzolangan head checkpoint bilan ishlaydi. Serverni internetga ochishdan oldin firewall, TLS sertifikat, token secret storage, service manager va off-host backup sozlang.
+
+## Windows EXE va Setup yig'ish
+
+64-bit Windows 11'da Python 3.13 bilan:
+
+```powershell
+.\\scripts\\build_windows.ps1
+```
+
+Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va Inno Setup 6 o'rnatilgan bo'lsa `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` yaratadi. Batafsil: [Windows release packaging](installer/README.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
+
+## Ruxsatlar va UAC
+
+INTEGRIX standart holatda joriy foydalanuvchi huquqida ishga tushadi va o'zining foydalanuvchi ma'lumotlari/kalitlariga kerakli ACL'larni avtomatik o'rnatadi. Installer ham faqat joriy foydalanuvchining `%LOCALAPPDATA%\\Programs\\INTEGRIX` katalogiga o'rnatiladi. Windows UAC'ni yashirincha chetlab o'tish yoki administrator huquqini roziliksiz olish mumkin emas; Windows himoyalangan tizim kataloglarini kuzatish uchun administrator tasdig'i yoki boshqa oddiy foydalanuvchi katalogi kerak bo'lishi mumkin.
 
 ## Joriy tekşiruv holati
 
