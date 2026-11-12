@@ -167,11 +167,13 @@ Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekş
 | Shift + F6 | Oyna içidagi kuzatuvni töxtatiş |
 | F7 | Fon kuzatuvini boşlaş |
 | Shift + F7 | Fon kuzatuvini töxtatiş |
+| F8 | Etalon va nazorat jurnalining yaxlitligini tekşirish |
+| F9 | Tanlangan himoyalangan zaxira arxivini tekşirish |
 | Ctrl + F | Izlaş maydoniga ötiş |
 | Ctrl + E | Jadval hisobotini saqlaş |
 | Ctrl + R | Tanlangan hodisadagi faylni tiklaşni boşlaş |
-| Ctrl + C | Tanlangan hodisaning fayl manzilidan nusxa oliş |
-| Ctrl + Shift + C | Tanlangan hodisaning SHA-256 xeşidan nusxa oliş |
+| Ctrl + C | Hodisalar jadvali fokusda bo'lganda tanlangan fayl manzilidan nusxa oliş |
+| Ctrl + Shift + C | Hodisalar jadvali fokusda bo'lganda SHA-256 xeşidan nusxa oliş |
 | Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
 | Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlaş |
 
