@@ -27,3 +27,29 @@ def test_csv_export_includes_risk_level(tmp_path: Path) -> None:
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert rows[0]["risk_level"] == "KRITIK"
+
+
+def test_iter_events_streams_all_verified_rows_in_descending_order(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    for index in range(7):
+        database.add_event("CREATED", f"file-{index}.txt")
+    rows = list(database.iter_events(batch_size=2))
+    assert [row["path"] for row in rows] == [
+        f"file-{index}.txt" for index in reversed(range(7))
+    ]
+    assert all(row["integrity_status"] == "HMAC bilan tasdiqlangan" for row in rows)
+
+
+def test_iter_events_rejects_tampered_journal_before_yielding(tmp_path: Path) -> None:
+    import sqlite3
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "original.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+    with pytest.raises(PermissionError):
+        list(database.iter_events(batch_size=1))
