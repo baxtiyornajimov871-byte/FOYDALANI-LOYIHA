@@ -9,8 +9,8 @@ def _safe_spreadsheet_cell(value):
     """Excel/LibreOffice formula injection'ni oldini olish uchun xavfli matnni neytrallaydi."""
     if not isinstance(value, str):
         return value
-    stripped = value.lstrip(" \\t\\r\\n")
-    if stripped.startswith(("=", "+", "-", "@", "\\t", "\\r")):
+    stripped = value.lstrip(" " + chr(9) + chr(10) + chr(13))
+    if stripped.startswith(("=", "+", "-", "@", chr(9), chr(13)):
         return "'" + value
     return value
 
