@@ -54,16 +54,18 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
     try:
         return ctypes.string_at(output.pbData, output.cbData)
     finally:
-        kernel.LocalFree(ctypes.cast(output.pbData, wintypes.HLOCAL))
+        kernel.LocalFree(ctypes.cast(output.pbData, ctypes.c_void_p))
 
 
 def _restrict_acl(path: Path) -> None:
     """Kalit/imzo faylini joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
     if os.name != "nt":
         return
-    username = os.environ.get("USERDOMAIN", "") + "\\" + os.environ.get("USERNAME", "")
-    if username == "\\" or not os.environ.get("USERNAME"):
+    user = os.environ.get("USERNAME")
+    domain = os.environ.get("USERDOMAIN")
+    if not user:
         raise OSError("Windows foydalanuvchisi aniqlanmadi; ACL o'rnatilmadi")
+    username = f"{domain}\\{user}" if domain else user
     subprocess.run(
         ["icacls", str(path), "/inheritance:r", "/grant:r",
          f"{username}:(F)", "*S-1-5-18:(F)"],
