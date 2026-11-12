@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from fim_app.security.baseline import BaselineIntegrity
+from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
 
 
 class Database:
@@ -298,8 +298,13 @@ class Database:
         guard = {**payload, "signature": self.integrity.sign_payload(payload)}
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(path.suffix + ".tmp")
-        temporary.write_text(json.dumps(guard, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+        with temporary.open("w", encoding="utf-8", newline="") as stream:
+            stream.write(json.dumps(guard, sort_keys=True, separators=(",", ":")))
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temporary, path)
+        # Guard DB bilan bir katalogda turgani uchun Windows ACL ham alohida cheklanadi.
+        _restrict_acl(path)
 
     def _verify_event_guard(self) -> bool:
         import json
