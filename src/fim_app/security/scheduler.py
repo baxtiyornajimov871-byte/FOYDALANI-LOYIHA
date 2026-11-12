@@ -9,8 +9,8 @@ from pathlib import Path
 from fim_app.core.hash_engine import has_reparse_component
 from fim_app.security.windows import is_windows_admin
 
-TASK_NAME = "FIM Fon Kuzatuvi"
-LEGACY_TASK_NAME = "FIM Background Monitor"
+TASK_NAME = "INTEGRIX Fon Kuzatuvi"
+LEGACY_TASK_NAMES = ("FIM Fon Kuzatuvi", "FIM Background Monitor")
 
 
 def _validated_directory(directory: str | Path) -> Path:
@@ -23,7 +23,7 @@ def _validated_directory(directory: str | Path) -> Path:
 
 
 def install_logon_task(directory: str | Path) -> tuple[bool, str]:
-    """Joriy foydalanuvçi tizimga kirganda FIM worker'ini işga tuşiradi."""
+    """Joriy foydalanuvçi tizimga kirganda INTEGRIX worker'ini işga tuşiradi."""
     if os.name != "nt":
         return False, "Windows vazifalar rejalaştirgiçi bilan boğlaniş faqat Windows tizimida mavjud."
     try:
@@ -37,12 +37,8 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
             pythonw = python.with_name("pythonw.exe")
             executable = pythonw if pythonw.exists() else python
             action = f'"{executable}" "{entry}" --fon-kuzatuvi "{target}"'
-        # Avvalgi inglizcha nomdagi vazifa qolib ketmasligi uchun uni yangisini
-        # yaratishdan oldin imkon qadar olib tashlaymiz.
-        subprocess.run(
-            ["schtasks.exe", "/Delete", "/TN", LEGACY_TASK_NAME, "/F"],
-            capture_output=True, text=True, check=False, timeout=30,
-        )
+        # Yangi vazifa muvaffaqiyatli yaratilmaguncha eski FIM vazifasini o'chirmaymiz.
+        # Yangilash xatosi fon kuzatuvini tasodifan yo'qotmaydi.
         run_level = "HIGHEST" if is_windows_admin() else "LIMITED"
         result = subprocess.run(
             ["schtasks.exe", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
@@ -55,7 +51,12 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
         return False, f"Avtomatik boşlaşni sozlab bölmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifa yaratilmadi."
-    return True, "Windows tizimiga kirilganda FIM fon kuzatuvini boşlaydigan vazifa yaratildi."
+    for old_name in LEGACY_TASK_NAMES:
+        subprocess.run(
+            ["schtasks.exe", "/Delete", "/TN", old_name, "/F"],
+            capture_output=True, text=True, check=False, timeout=30,
+        )
+    return True, "Windows tizimiga kirilganda INTEGRIX fon kuzatuvini boshlaydigan vazifa yaratildi."
 
 
 def remove_logon_task() -> tuple[bool, str]:
@@ -63,7 +64,7 @@ def remove_logon_task() -> tuple[bool, str]:
         return False, "Windows vazifalar rejalaştirgiçi bilan boğlaniş faqat Windows tizimida mavjud."
     try:
         results = []
-        for task_name in (TASK_NAME, LEGACY_TASK_NAME):
+        for task_name in (TASK_NAME, *LEGACY_TASK_NAMES):
             results.append(subprocess.run(
                 ["schtasks.exe", "/Delete", "/TN", task_name, "/F"],
                 capture_output=True, text=True, check=False, timeout=30,
