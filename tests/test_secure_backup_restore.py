@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import os
+import json
+import zipfile
 from pathlib import Path
 
 import pytest
 
-from fim_app.storage.database import Database
+from fim_app.storage.database import Database, _encrypt_backup_file, _materialize_backup_zip
 from fim_app.security.baseline import BaselineIntegrity
 from fim_app.core.exclusions import ExclusionPolicy
 
@@ -154,3 +156,45 @@ def test_restore_recovers_signed_exclusions_even_if_current_policy_is_wrong(tmp_
     assert database.verify_baseline_exclusions(original_patterns)
     assert database.count_events() == 1
     assert payload["pre_restore_recovery"] is None
+
+
+def test_legacy_v1_archive_rebuilds_signed_exclusions_from_baseline(tmp_path):
+    database = _database(tmp_path)
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    original_patterns = ("Cache/", "*.tmp")
+    policy = ExclusionPolicy(database.exclusions_path, integrity=database.integrity)
+    policy.save(original_patterns)
+    database.replace_baseline([], root=watched, exclusions=original_patterns)
+    database.add_event("CREATED", str(watched / "old.txt"))
+
+    current_archive = database.export_secure_backup(tmp_path / "current-v2.fimbackup")
+    opened = _materialize_backup_zip(current_archive, tmp_path / "opened-v2.zip")
+    legacy_zip = tmp_path / "legacy-v1.zip"
+    with zipfile.ZipFile(opened, "r") as source, zipfile.ZipFile(legacy_zip, "w", compression=zipfile.ZIP_DEFLATED) as target:
+        for name in source.namelist():
+            if name == "settings/exclusions.json":
+                continue
+            if name == "manifest.json":
+                manifest = json.loads(source.read(name).decode("utf-8"))
+                manifest["payload"]["version"] = 1
+                manifest["payload"]["files"].pop("settings/exclusions.json")
+                manifest["signature"] = database.integrity.sign_payload(manifest["payload"])
+                target.writestr(name, json.dumps(manifest, sort_keys=True))
+            else:
+                target.writestr(name, source.read(name))
+
+    legacy_encrypted = tmp_path / "legacy-v1.fimbackup"
+    _encrypt_backup_file(
+        legacy_zip,
+        legacy_encrypted,
+        database.integrity._load_existing_key(),
+        database.integrity.key_path.read_bytes(),
+    )
+    policy.save(("Different/",))
+
+    payload = database.restore_secure_backup_bundle(legacy_encrypted)
+
+    assert payload["version"] == 1
+    assert ExclusionPolicy(database.exclusions_path, integrity=database.integrity).load() == original_patterns
+    assert database.verify_baseline_exclusions(original_patterns)
