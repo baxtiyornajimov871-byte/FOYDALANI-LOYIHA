@@ -28,7 +28,7 @@ class ExclusionPolicy:
         cleaned: list[str] = []
         seen: set[str] = set()
         for raw in patterns:
-            value = str(raw).strip().replace("\\\\", "/")
+            value = str(raw).strip().replace("\\", "/")
             if not value or value.startswith("#"):
                 continue
             directory_only = value.endswith("/")
@@ -104,13 +104,13 @@ def is_path_excluded(
     *,
     is_directory: bool = False,
 ) -> bool:
-    relative = str(relative_path).replace("\\\\", "/").strip("/")
+    relative = str(relative_path).replace("\\", "/").strip("/")
     if not relative or relative == ".":
         return False
     parts = [part for part in relative.split("/") if part]
     directory_parts = parts if is_directory else parts[:-1]
     for raw_pattern in patterns:
-        raw = str(raw_pattern).replace("\\\\", "/")
+        raw = str(raw_pattern).replace("\\", "/")
         directory_only = raw.endswith("/")
         pattern = raw.rstrip("/")
         if not pattern:
@@ -128,6 +128,10 @@ def is_path_excluded(
             continue
         if fnmatch.fnmatchcase(relative.casefold(), pattern.casefold()):
             return True
-        if pattern.endswith("/**") and relative.casefold().startswith(pattern[:-3].rstrip("/").casefold() + "/"):
-            return True
+        if pattern.endswith("/**"):
+            directory_prefix = pattern[:-3].rstrip("/").casefold()
+            if relative.casefold() == directory_prefix and is_directory:
+                return True
+            if relative.casefold().startswith(directory_prefix + "/"):
+                return True
     return False
