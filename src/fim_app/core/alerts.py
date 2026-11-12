@@ -1,4 +1,4 @@
-"""Takroriy hodisalarni cheklovchi va xavfga mos ogohlantirish mexanizmi."""
+"""Takroriy hodisalarni çeklovçi va xavfga mos ogohlantiriş mexanizmi."""
 from __future__ import annotations
 
 from collections import OrderedDict
@@ -21,13 +21,13 @@ class SecurityAlert:
 
 
 class AlertManager:
-    """Bir xil xavfsizlik hodisasiga vaqtinchalik cheklov qo'yadi va xotirani chegaralaydi."""
+    """Bir xil xavfsizlik hodisasiga vaqtinçalik çeklov qöyadi va xotirani çegaralaydi."""
 
     def __init__(self, cooldown_seconds: float = 30.0, max_entries: int = 4096) -> None:
         if cooldown_seconds < 0:
-            raise ValueError("Takroriy ogohlantirish oralig'i manfiy bo'lishi mumkin emas")
+            raise ValueError("Takroriy ogohlantiriş oraliği manfiy bölişi mumkin emas")
         if max_entries < 32:
-            raise ValueError("Saqlanadigan hodisalar soni kamida 32 bo'lishi kerak")
+            raise ValueError("Saqlanadigan hodisalar soni kamida 32 bölişi kerak")
         self.cooldown_seconds = float(cooldown_seconds)
         self.max_entries = int(max_entries)
         self._recent: OrderedDict[tuple[str, str, str], float] = OrderedDict()
@@ -69,13 +69,13 @@ class AlertManager:
 
         titles = {
             "SECURITY_ERROR": "Xavfsizlik nazorati xavfli holatni aniqladi",
-            "BASELINE_TAMPERED": "Etalon ma'lumotlari o'zgartirilgan bo'lishi mumkin",
+            "BASELINE_TAMPERED": "Etalon ma'lumotlari özgartirilgan bölişi mumkin",
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
-            "MODIFIED": "Kuzatilayotgan fayl o'zgartirildi",
-            "DELETED": "Kuzatilayotgan fayl o'chirildi",
-            "MOVED": "Kuzatilayotgan fayl joyi o'zgartirildi",
-            "DIRECTORY_DELETED": "Içki jild o'chirildi",
-            "DIRECTORY_MOVED": "Jild joyi o'zgartirildi",
+            "MODIFIED": "Kuzatilayotgan fayl özgartirildi",
+            "DELETED": "Kuzatilayotgan fayl öçirildi",
+            "MOVED": "Kuzatilayotgan fayl joyi özgartirildi",
+            "DIRECTORY_DELETED": "Içki jild öçirildi",
+            "DIRECTORY_MOVED": "Jild joyi özgartirildi",
         }
         title = titles.get(event_type, "Muhim xavfsizlik hodisasi")
         details = str(event.get("details") or "").strip()
