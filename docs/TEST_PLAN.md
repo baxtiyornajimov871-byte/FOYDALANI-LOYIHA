@@ -279,3 +279,12 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 
 | 185 | Full restore'dan keyin eski remote device UUID qolib ketishi | Device identity sidecar va cursor o'chiriladi; yangi UUID bilan collector'da yangi device stream boshlanadi |
 | 186 | Restore install bosqichida xato yuz berishi | Eski remote device identity va cursor rollback snapshotidan qaytariladi |
+
+| 187 | Kuzatilayotgan root katalog ko'chirilishi yoki yo'qolishi | 5 soniyalik root health guard SECURITY_ERROR yozadi va monitorni xavfsiz to'xtatadi |
+| 188 | Root manzil symlink/junction/reparse route bilan almashtirilishi | Monitoring yangi yo'naltirilgan manzilni kuzatmaydi; fail-closed stop va ogohlantirish |
+| 189 | Remote sender batch hajmi 1 MiB dan oshishi | Batch avtomatik kichraytiriladi; bitta hodisa ham sig'masa tafsilotlar kesilmaydi va aniq xato qayd etiladi |
+| 190 | Collector startup vaqtida oldingi jurnal/head yaxlitligi buzilgan bo'lishi | HTTPS listener ochilishidan oldin verify_integrity fail-closed to'xtaydi |
+| 191 | INTEGRIX yangi nomli Windows logon task yaratilishi | Yangi task muvaffaqiyatli bo'lmaguncha eski FIM task o'chirilmaydi |
+| 192 | Windows release build testlari xato qaytarishi | Build skripti EXE/Setup paketlashni to'xtatadi |
+| 193 | Per-user installer ishga tushirilishi | UAC/admin talab qilmaydi; foydalanuvchi ma'lumotlari uninstall vaqtida saqlanadi |
+| 194 | Yuqori DPI Windows ekranida INTEGRIX oynasi ochilishi | DPI awareness root Tk oynasi yaratilishidan oldin o'rnatiladi |
