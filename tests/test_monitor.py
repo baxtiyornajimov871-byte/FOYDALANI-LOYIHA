@@ -313,4 +313,4 @@ def test_pending_timer_capacity_is_bounded_to_prevent_thread_exhaustion(tmp_path
     monitor = FileMonitor(tmp_path)
     assert 1 <= monitor._max_pending_events <= 256
     monitor.stop()
-\n
+
