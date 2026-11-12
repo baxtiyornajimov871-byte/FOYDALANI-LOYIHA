@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fim_app.core.monitor import FileMonitor
 from fim_app.core.scanner import scan_directory_detailed
+from fim_app.core.hash_engine import calculate_sha256
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
@@ -166,9 +167,16 @@ class FIMDashboard:
                     )
                 records = []
                 for path, digest in hashes.items():
-                    stat = Path(path).stat()
+                    target = Path(path)
+                    before = target.stat()
+                    confirmed_digest = calculate_sha256(target)
+                    after = target.stat()
+                    before_state = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                    after_state = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                    if before_state != after_state or confirmed_digest != digest:
+                        raise RuntimeError(f"Fayl baseline yozilishidan oldin o'zgardi: {path}. Qayta skan qiling.")
                     records.append({"path": path, "sha256": digest,
-                                    "size": stat.st_size, "mtime_ns": stat.st_mtime_ns})
+                                    "size": after.st_size, "mtime_ns": after.st_mtime_ns})
                 self.database.replace_baseline(records, root=folder)
                 self.root.after(0, lambda: self._scan_done(len(records), len(errors)))
             except Exception as exc:
@@ -291,6 +299,9 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Papka tanlanmagan", "Avval kuzatiladigan papkani tanlang.")
+            return
+        if not self.database.verify_baseline_integrity() or not self.database.verify_baseline_root(folder):
+            messagebox.showwarning("Baseline mos emas", "Avval aynan shu katalog uchun to'liq baseline yarating.")
             return
         ok, message = install_logon_task(folder)
         self.status.set(message)
