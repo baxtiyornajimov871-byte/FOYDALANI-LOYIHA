@@ -792,3 +792,42 @@ def test_deleted_directory_includes_current_session_files_and_cancels_pending_jo
     assert not timer.is_alive()
     assert any(event["event_type"] == "DIRECTORY_DELETED" for event in events)
     monitor.stop()
+
+
+def test_reconciliation_detects_changes_to_files_created_after_baseline(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    dynamic = watched / "dynamic.txt"
+    dynamic.write_text("new contents", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    monitor._last_seen_hashes[str(dynamic)] = hashlib.sha256(b"old contents").hexdigest()
+    queued = []
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: queued.append((kind, path)))
+
+    monitor._reconcile_once()
+
+    assert queued == [("MODIFIED", os.path.normcase(os.path.abspath(dynamic)))]
+    monitor.stop()
+
+
+def test_reconciliation_detects_deletion_of_file_created_after_baseline(tmp_path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    dynamic = watched / "dynamic.txt"
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    monitor._last_seen_hashes[str(dynamic)] = hashlib.sha256(b"previous contents").hexdigest()
+
+    monitor._reconcile_once()
+
+    events = database.get_events(10)
+    assert any(
+        event["event_type"] == "DELETED" and event["path"] == str(dynamic)
+        for event in events
+    )
+    monitor.stop()
