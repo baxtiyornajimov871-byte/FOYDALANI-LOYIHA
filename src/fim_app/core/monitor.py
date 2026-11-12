@@ -14,25 +14,23 @@ EventCallback = Callable[[dict[str, str | None]], None]
 class _Handler(FileSystemEventHandler):
     def __init__(self, owner: "FileMonitor") -> None:
         self.owner = owner
-
     def on_created(self, event: FileSystemEvent) -> None:
         if not event.is_directory:
             self.owner._queue("CREATED", event.src_path)
-
     def on_modified(self, event: FileSystemEvent) -> None:
         if not event.is_directory:
             self.owner._queue("MODIFIED", event.src_path)
-
     def on_deleted(self, event: FileSystemEvent) -> None:
         if not event.is_directory:
             self.owner._record("DELETED", event.src_path, None)
-
+            self.owner._last_seen_hashes.pop(str(Path(event.src_path).resolve()), None)
     def on_moved(self, event: FileSystemEvent) -> None:
         if not event.is_directory:
             self.owner._record("MOVED", event.src_path, None, destination=event.dest_path)
+            self.owner._last_seen_hashes.pop(str(Path(event.src_path).resolve()), None)
 
 class FileMonitor:
-    """Bitta katalogni real vaqtda kuzatadi; callback hodisani UI'ga uzatishi mumkin."""
+    """Katalogni kuzatadi; fayl yozilishi tugashini kutadi va takroriy xabarni kamaytiradi."""
     def __init__(self, directory: str | Path, database: Database | None = None,
                  callback: EventCallback | None = None, debounce_seconds: float = 0.5) -> None:
         self.directory = Path(directory).expanduser().resolve()
@@ -43,6 +41,7 @@ class FileMonitor:
         self._timers: dict[str, threading.Timer] = {}
         self._lock = threading.RLock()
         self._closed = False
+        self._last_seen_hashes: dict[str, str] = {}
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -88,10 +87,9 @@ class FileMonitor:
                 return
         target = Path(path)
         try:
-            # Fayl yozilishi tugaganini hajm va mtime orqali tekshiramiz.
             previous = None
             stable_checks = 0
-            for _ in range(8):
+            for _ in range(10):
                 stat = target.stat()
                 current = (stat.st_size, stat.st_mtime_ns)
                 if current == previous:
@@ -104,12 +102,13 @@ class FileMonitor:
                 time.sleep(0.15)
             digest = calculate_sha256(target)
             baseline = self.database.get_baseline(path) if self.database else None
-            old_hash = baseline["sha256"] if baseline else None
-            if old_hash == digest:
+            trusted_hash = baseline["sha256"] if baseline else None
+            last_hash = self._last_seen_hashes.get(path, trusted_hash)
+            if last_hash == digest:
                 return
-            actual_type = "MODIFIED" if baseline else "CREATED"
-            self._record(actual_type if event_type != "CREATED" or baseline else "CREATED",
-                         path, digest, old_hash=old_hash)
+            actual_type = "MODIFIED" if last_hash is not None else "CREATED"
+            self._last_seen_hashes[path] = digest
+            self._record(actual_type, path, digest, old_hash=last_hash)
         except FileNotFoundError:
             self._record("DELETED", path, None)
         except OSError as exc:
