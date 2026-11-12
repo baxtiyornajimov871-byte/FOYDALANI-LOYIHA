@@ -99,11 +99,12 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 66 | Tahdid detektoriga ketma-ket ko'p hodisa yuborish | Xotira 4096 namunadan oshmaydi va takroriy ogohlantirish 120 soniya bilan cheklanadi |
 | 67 | Istisnolar faylini buzish yoki noto'g'ri JSON yozish | Yangi etalon va kuzatuv xavfsiz boshlanmaydi; foydalanuvchi sozlamani tuzatishi mumkin |
 | 68 | F10 tugmasini bosish | Kuzatuv istisnolarini boshqarish oynasi ochiladi |
-| 75 | Istisnolar JSON faylidagi naqshni qo'lda o'zgartirish | HMAC mos kelmagani uchun sozlama ishonchsiz deb rad etiladi va kuzatuv boshlanmaydi |
 | 70 | Istisnolar sozlamasini to'g'ri HMAC bilan saqlash | Sozlama qayta yuklanganda aynan saqlangan qoidalar tiklanadi |
 | 71 | Etalonni `Cache/` istisnosi bilan yaratib, kuzatuvni bo'sh istisnolar bilan boshlash | Kuzatuv mos kelmaslik sababli rad etiladi |
 | 72 | Ishlayotgan worker paytida etalonning imzolangan istisnolar ro'yxatini yangilash | Eski worker keyingi tekshiruvda to'xtaydi va JIDDIY xavfsizlik hodisasi yozadi |
 | 73 | Fon kuzatuvi faol paytda yangi etalon yaratishga urinish | GUI etalon yangilashni xavfsiz ravishda bloklaydi |
+| 74 | Istisnolar yangilanishini CSV hisobotiga chiqarish | EXCLUSIONS_UPDATED hodisasi o'zbekcha nom bilan, PAST darajasida ko'rsatiladi |
+| 75 | Istisnolar JSON faylidagi naqshni qo'lda o'zgartirish | HMAC mos kelmagani uchun sozlama ishonchsiz deb rad etiladi va kuzatuv boshlanmaydi |
 | 76 | Davriy solishtirish vaqtida kuzatuvni to'xtatish | Davriy oqim bekor qilinadi va yangi solishtirish boshlanmaydi |
 | 77 | Boshlang'ich, davriy va navbat tiklash solishtirishlarini bir vaqtda chaqirish | Bir vaqtda faqat bitta to'liq solishtirish bajariladi |
 | 78 | Istisnolar JSON faylidagi qoida matnini qo'lda o'zgartirish | HMAC imzosi mos kelmaydi va sozlama rad etiladi |
@@ -113,7 +114,18 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 82 | Zaxira arxivining DB baytlarini o'zgartirish | Manifest SHA-256 tekshiruvi tiklashdan oldin arxivni rad etadi; joriy baza o'zgarmaydi |
 | 83 | Tiklashdan keyingi tekshiruvni majburan xatoga uchratish | Uch faylning avvalgi holati rollback orqali qaytariladi |
 | 84 | Fon workeri faol paytda to'liq tiklashni boshlash | GUI workerga to'xtash signalini beradi; 15 soniyada to'xtamasa tiklash boshlanmaydi |
-| 74 | Istisnolar yangilanishini CSV hisobotiga chiqarish | EXCLUSIONS_UPDATED hodisasi o'zbekcha nom bilan, PAST darajasida ko'rsatiladi |
+| 85 | Yangi `.fimbackup` arxivining sarlavhasini tekshirish | Arxiv FIMENC1 identifikatori bilan boshlanadi va ZIP mazmuni AES-256-GCM bilan shifrlangan bo'ladi |
+| 86 | AES-GCM autentifikatsiya belgisini o'zgartirish | Arxiv shifrdan ochilmaydi; tiklash boshlanmaydi va joriy baza o'zgarmaydi |
+| 87 | Eski shifrlanmagan ZIP-format `.fimbackup` arxivini tekshirish | Avvalgi versiyalar bilan moslik saqlanadi; eski arxiv shifrlangan deb ko'rsatilmaydi |
+| 88 | Joriy baza va jurnal ishonchli holatda to'liq tiklashni boshlash | Tiklashdan oldin AES-256-GCM bilan shifrlangan favqulodda nusxa `%LOCALAPPDATA%\\FIM\\recovery` ichida saqlanadi |
+| 89 | Windows Security 4663 hodisasida mos fayl yo'li va yozish AccessMask'i mavjud | Jarayon nomi, PID, vaqt va audit manbasi hodisa tafsilotlariga qo'shiladi |
+| 90 | 4663 hodisasida faqat o'qish AccessMask'i mavjud | Jarayon faylni o'zgartirgan deb noto'g'ri ko'rsatilmaydi |
+| 91 | Audit File System yoki papka SACL'i sozlanmagan | Jarayon "aniqlanmadi" deb qayd etiladi; PID taxmin qilinmaydi |
+| 92 | 4663 hodisasi yo'li mos emas yoki 5 soniyadan eski | Boshqa jarayon fayl hodisasiga bog'lanmaydi |
+| 93 | Windows logon vazifasini yaratish | `schtasks.exe` haqiqiy bajariladigan fayli, `run.py` to'g'ri manzili va `--fon-kuzatuvi` CLI kaliti ishlatiladi |
+| 94 | Fon worker PID holatini Windows API bilan tekshirish | Faol jarayon WAIT_TIMEOUT, tugagan jarayon WAIT_OBJECT_0 bilan ajratiladi; Access Denied xavfsiz tomonga og'ib faol deb olinadi |
+| 95 | Ikkinchi GUI nusxasini ishga tushirish | Windows named mutex ikkinchi oynani rad etadi; birinchi oyna ishlashda davom etadi |
+| 96 | Avtomatik fon vazifasini admin va oddiy foydalanuvchi nomidan yaratish | Administrator sifatida ishga tushirilganda HIGHEST, aks holda LIMITED run level tanlanadi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
@@ -147,16 +159,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 
 **Eslatma:** uşbu reja tekşiruvlar röyxatidir. Sinov amalda bajarilib, natijasi qayd etilmagunça holatni «muvaffaqiyatli» deb belgilaş mumkin emas.
 
-| 85 | Yangi \`.fimbackup\` arxivining sarlavhasini tekshirish | Arxiv FIMENC1 identifikatori bilan boshlanadi va ZIP mazmuni AES-256-GCM bilan shifrlangan bo'ladi |
-| 86 | AES-GCM autentifikatsiya belgisini o'zgartirish | Arxiv shifrdan ochilmaydi; tiklash boshlanmaydi va joriy baza o'zgarmaydi |
-| 87 | Eski shifrlanmagan ZIP-format \`.fimbackup\` arxivini tekshirish | Avvalgi versiyalar bilan moslik saqlanadi; eski arxiv shifrlangan deb ko'rsatilmaydi |
-| 88 | Joriy baza va jurnal ishonchli holatda to'liq tiklashni boshlash | Tiklashdan oldin AES-256-GCM bilan shifrlangan favqulodda nusxa `%LOCALAPPDATA%\\FIM\\recovery` ichida saqlanadi |
 
-| 89 | Windows Security 4663 hodisasida mos fayl yo'li va yozish AccessMask'i mavjud | Jarayon nomi, PID, vaqt va audit manbasi hodisa tafsilotlariga qo'shiladi |
-| 90 | 4663 hodisasida faqat o'qish AccessMask'i mavjud | Jarayon faylni o'zgartirgan deb noto'g'ri ko'rsatilmaydi |
-| 91 | Audit File System yoki papka SACL'i sozlanmagan | Jarayon "aniqlanmadi" deb qayd etiladi; PID taxmin qilinmaydi |
-| 92 | 4663 hodisasi yo'li mos emas yoki 5 soniyadan eski | Boshqa jarayon fayl hodisasiga bog'lanmaydi |
-| 93 | Windows logon vazifasini yaratish | `schtasks.exe` haqiqiy bajariladigan fayli, `run.py` to'g'ri manzili va `--fon-kuzatuvi` CLI kaliti ishlatiladi |
-| 94 | Fon worker PID holatini Windows API bilan tekshirish | Faol jarayon WAIT_TIMEOUT, tugagan jarayon WAIT_OBJECT_0 bilan ajratiladi; Access Denied xavfsiz tomonga og'ib faol deb olinadi |
-| 95 | Ikkinchi GUI nusxasini ishga tushirish | Windows named mutex ikkinchi oynani rad etadi; birinchi oyna ishlashda davom etadi |
-| 96 | Avtomatik fon vazifasini admin va oddiy foydalanuvchi nomidan yaratish | Administrator sifatida ishga tushirilganda HIGHEST, aks holda LIMITED run level tanlanadi |
