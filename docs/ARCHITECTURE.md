@@ -1,102 +1,102 @@
 # FIM arxitekturasi
 
 ## Ma'lumotlar oqimi
-1. Foydalanuvchi kuzatiladigan jildni tanlaydi.
-2. Skaner jild va uning ichki jildlarini tekshiradi, xatolarni alohida yig'adi.
-3. Birorta fayl yoki jild o'qilmasa, chala natija etalon o'rniga yozilmaydi.
-4. Xesh hisoblash moduli faylni ochilgan fayl tutqichi orqali 1 MiB bo'laklarda SHA-256 qiladi; xeshlashdan oldingi/keyingi fayl tutqichi va yo'l identifikatorlari teng bo'lmasa natija rad etiladi.
-5. Etalon yozilishidan oldin har bir faylning mazmuni SHA-256 bo'yicha tekshirilib, SHA-256 bo'yicha nomlangan zaxira omboriga atomik saqlanadi. Zaxiralash xatosi bo'lsa etalon tranzaksiyasi boshlanmaydi.
-6. To'liq natija SQLite etalon jadvaliga yoziladi; yo'l, xesh, hajm, o'zgartirilgan vaqt va asosiy jild ma'lumoti HMAC bilan imzolanadi. Imzo shu tranzaksiyada security_metadata jadvaliga yangilanadi.
+1. Foydalanuvçi kuzatiladigan jildni tanlaydi.
+2. Skaner jild va uning içki jildlarini tekşiradi, xatolarni alohida yiğadi.
+3. Birorta fayl yoki jild öqilmasa, çala natija etalon örniga yozilmaydi.
+4. Xeş hisoblaş moduli faylni oçilgan fayl tutqiçi orqali 1 MiB bölaklarda SHA-256 qiladi; xeşlaşdan oldingi/keyingi fayl tutqiçi va yöl identifikatorlari teng bölmasa natija rad etiladi.
+5. Etalon yozilişidan oldin har bir faylning mazmuni SHA-256 böyiça tekşirilib, SHA-256 böyiça nomlangan zaxira omboriga atomik saqlanadi. Zaxiralaş xatosi bölsa etalon tranzaksiyasi boşlanmaydi.
+6. Töliq natija SQLite etalon jadvaliga yoziladi; yöl, xeş, hajm, özgartirilgan vaqt va asosiy jild ma'lumoti HMAC bilan imzolanadi. Imzo şu tranzaksiyada security_metadata jadvaliga yangilanadi.
 7. Watchdog kutubxonasi fayl tizimidagi hodisalarni qabul qiladi.
-8. Har bir hodisa qayta tekshiriladi, etalon HMAC imzosi va asosiy jild mosligi tekshiriladi, so'ng xesh bilan solishtiriladi.
-9. Yangi hodisa avvalgi HMAC bilan bog'lanib imzolanadi; imzolangan jurnal boshining tayanch imzo qiymati yangilanadi. Jurnal buzilgan bo'lsa yangi hodisa yozilmaydi.
-10. JIDDIY/YUQORI hodisalar deduplikatsiyalangan grafik ogohlantirishni chaqiradi; foydalanuvchi nazorat jadvalidan etalon zaxira nusxasini tasdiq bilan tiklashi mumkin.
-11. Fon kuzatuvi alohida jarayonda ishlaydi; xatolar worker.log fayliga yoziladi.
+8. Har bir hodisa qayta tekşiriladi, etalon HMAC imzosi va asosiy jild mosligi tekşiriladi, söng xeş bilan soliştiriladi.
+9. Yangi hodisa avvalgi HMAC bilan boğlanib imzolanadi; imzolangan jurnal boşining tayanç imzo qiymati yangilanadi. Jurnal buzilgan bölsa yangi hodisa yozilmaydi.
+10. JIDDIY/YUQORI hodisalar deduplikatsiyalangan grafik ogohlantirişni çaqiradi; foydalanuvçi nazorat jadvalidan etalon zaxira nusxasini tasdiq bilan tiklaşi mumkin.
+11. Fon kuzatuvi alohida jarayonda işlaydi; xatolar worker.log fayliga yoziladi.
 
 ## Xavfsizlik qatlamlari
-- SHA-256 fayl tarkibidagi o'zgarishni aniqlaydi.
-- Etalon HMAC-SHA256 etalon yozuvlarining yaxlitligini tekshiradi.
-- HMAC kaliti Windows DPAPI (joriy foydalanuvchi) orqali himoyalanadi.
+- SHA-256 fayl tarkibidagi özgarişni aniqlaydi.
+- Etalon HMAC-SHA256 etalon yozuvlarining yaxlitligini tekşiradi.
+- HMAC kaliti Windows DPAPI (joriy foydalanuvçi) orqali himoyalanadi.
 - Etalon imzosi va etalon yozuvlari bitta SQLite tranzaksiyasida yangilanadi.
-- Etalon imzosi fayl hajmi, o'zgartirilgan vaqt va kuzatiladigan asosiy jild manzilini ham qamrab oladi.
-- grafik boshqaruv oynasi va fon jarayoni faqat imzolangan etalonning asosiy jildi bilan mos jildni kuzata oladi.
-- Kuzatuv moduli hodisa manzilini asosiy jild ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota jildlarda ramziy havola yoki maxsus yo'naltirilgan manzil borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi. Xeshlashdan oldin va keyin tekshiruv takrorlanadi; bu poyga oynasini qisqartiradi, ammo foydalanuvchi darajasidagi Python yo'l API'lari bilan barcha ota jildlarni atomik fayl tutqichi zanjiri sifatida ochish kafolatlanmaydi.
-- Ichki jild o'chirilishi yoki ko'chirilishida etalon yo'llari `resolve()` bilan ramziy havola bo'ylab yechilmaydi; taqqoslash normallashtirilgan mutlaq yo'llar bilan bajariladi.
-- Ma'lumotlar bazasi qatlami etalon yozuvlarini ham asosiy jild ichiga cheklaydi; asosiy jilddan tashqaridagi yo'l, asosiy jildning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
-- Windows jarayonlararo qulf chaqiruvi ctypes prototiplari bilan aniq tiplangan; kuzatuv modulining umumiy qayta urinish va xesh keshlari qulf bilan himoyalangan.
-- Etalon imzosi tekshirilmasa, etalon o'qish va kuzatuv xavfsizlikni birinchi o'ringa qo'ygan holda bloklanadi.
-- Yangi hodisalar oldingi HMAC qiymatiga bog'lanib, zanjir shaklida imzolanadi.
-- Jurnal boshining HMAC tayanch imzosi qiymati metama'lumotlarda saqlanadi; jurnal oxiridan yozuvlarni o'chirish yoki tayanch imzo yo'qolishi tekshiruvni yiqitadi.
-- Mavjud jurnal yaxlitligi tekshirilmasdan yangi hodisa qo'shilmaydi.
-- Jadval faylidagi formula sifatida bajarilishi mumkin bo'lgan matn oldiga apostrof qo'yiladi.
-- Windows kirish ruxsatlari (ACL) FIM saqlash jildi va ma'lumotlar bazasi fayliga qo'llanadi.
+- Etalon imzosi fayl hajmi, özgartirilgan vaqt va kuzatiladigan asosiy jild manzilini ham qamrab oladi.
+- grafik boşqaruv oynasi va fon jarayoni faqat imzolangan etalonning asosiy jildi bilan mos jildni kuzata oladi.
+- Kuzatuv moduli hodisa manzilini asosiy jild içida ekanini tekşiradi; faylning özi bilan birga barça ota jildlarda ramziy havola yoki maxsus yönaltirilgan manzil borligini ham tekşiradi. Bunday yölning mazmuni xeşlanmaydi. Xeşlaşdan oldin va keyin tekşiruv takrorlanadi; bu poyga oynasini qisqartiradi, ammo foydalanuvçi darajasidagi Python yöl API'lari bilan barça ota jildlarni atomik fayl tutqiçi zanjiri sifatida oçiş kafolatlanmaydi.
+- Içki jild öçirilişi yoki köçirilişida etalon yöllari `resolve()` bilan ramziy havola böylab yeçilmaydi; taqqoslaş normallaştirilgan mutlaq yöllar bilan bajariladi.
+- Ma'lumotlar bazasi qatlami etalon yozuvlarini ham asosiy jild içiga çeklaydi; asosiy jilddan taşqaridagi yöl, asosiy jildning özi yoki boşqa diskdagi yöl qabul qilinmaydi.
+- Windows jarayonlararo qulf çaqiruvi ctypes prototiplari bilan aniq tiplangan; kuzatuv modulining umumiy qayta uriniş va xeş keşlari qulf bilan himoyalangan.
+- Etalon imzosi tekşirilmasa, etalon öqiş va kuzatuv xavfsizlikni birinçi öringa qöygan holda bloklanadi.
+- Yangi hodisalar oldingi HMAC qiymatiga boğlanib, zanjir şaklida imzolanadi.
+- Jurnal boşining HMAC tayanç imzosi qiymati metama'lumotlarda saqlanadi; jurnal oxiridan yozuvlarni öçiriş yoki tayanç imzo yöqolişi tekşiruvni yiqitadi.
+- Mavjud jurnal yaxlitligi tekşirilmasdan yangi hodisa qöşilmaydi.
+- Jadval faylidagi formula sifatida bajarilişi mumkin bölgan matn oldiga apostrof qöyiladi.
+- Windows kiriş ruxsatlari (ACL) FIM saqlaş jildi va ma'lumotlar bazasi fayliga qöllanadi.
 
 ## Hodisa turlari
 - CREATED — yangi fayl yaratildi.
-- MODIFIED — fayl tarkibi o'zgardi.
-- DELETED — fayl o'chirildi.
-- MOVED — fayl nomi yoki joylashuvi o'zgardi; manba va manzil bitta hodisada bog'lanadi.
-- ERROR — faylni o'qish yoki tekshirishda xatolik yuz berdi.
-- SECURITY_ERROR — etalon HMAC buzilishi yoki ramziy havola yoki maxsus yo'naltirilgan manzil orqali xavfli yo'l aniqlanishi qayd etildi.
-- RESTORED — foydalanuvchi tasdig'i bilan tekshirilgan etalon zaxira nusxasi faylga tiklandi.
+- MODIFIED — fayl tarkibi özgardi.
+- DELETED — fayl öçirildi.
+- MOVED — fayl nomi yoki joylaşuvi özgardi; manba va manzil bitta hodisada boğlanadi.
+- ERROR — faylni öqiş yoki tekşirişda xatolik yuz berdi.
+- SECURITY_ERROR — etalon HMAC buzilişi yoki ramziy havola yoki maxsus yönaltirilgan manzil orqali xavfli yöl aniqlanişi qayd etildi.
+- RESTORED — foydalanuvçi tasdiği bilan tekşirilgan etalon zaxira nusxasi faylga tiklandi.
 
-## Ishonchlilik tamoyillari
-- Fayllar xotiraga to'liq yuklanmaydi; SHA-256 bo'laklab hisoblanadi.
-- Takroriy hodisalarni birlashtirish navbati ko'pi bilan 256 ta timer bilan cheklanadi; ortiqcha hodisalar yo'qolib qolmasligi uchun navbat pasaygach etalon bilan qayta solishtirish ishga tushadi.
-- Fayl barqarorlashishini kutish 30 soniyagacha davom etadi; barqarorlashmasa chegaralangan kutish oralig'ini bosqichma-bosqich oshirish bilan uch martagacha qayta urinish amalga oshiriladi.
-- Skanerlash vaqtida o'zgargan fayl qayta xeshlanadi; Grafik boshqaruv oynasi etalon yozish oldidan xesh va statni yana tekshiradi.
-- Katalogga kirish huquqi ichki jildlar bo'yicha rekursiv tekshiriladi.
-- Ruxsat bilan bog'liq xatolar va fon jarayoni xatolari qayd etiladi.
-- Qisman tekshiruv etalonni almashtira olmaydi.
-- Fayl o'chirilganda yoki ko'chirilganda eski etalon yozuvi saqlanadi.
-- Dastur o'zgarishlarni aniqlaydi, ammo avtomatik bloklamaydi yoki tiklamaydi.
+## Işonçlilik tamoyillari
+- Fayllar xotiraga töliq yuklanmaydi; SHA-256 bölaklab hisoblanadi.
+- Takroriy hodisalarni birlaştiriş navbati köpi bilan 256 ta timer bilan çeklanadi; ortiqça hodisalar yöqolib qolmasligi uçun navbat pasaygaç etalon bilan qayta soliştiriş işga tuşadi.
+- Fayl barqarorlaşişini kutiş 30 soniyagaça davom etadi; barqarorlaşmasa çegaralangan kutiş oraliğini bosqiçma-bosqiç oşiriş bilan uç martagaça qayta uriniş amalga oşiriladi.
+- Skanerlaş vaqtida özgargan fayl qayta xeşlanadi; Grafik boşqaruv oynasi etalon yoziş oldidan xeş va statni yana tekşiradi.
+- Katalogga kiriş huquqi içki jildlar böyiça rekursiv tekşiriladi.
+- Ruxsat bilan boğliq xatolar va fon jarayoni xatolari qayd etiladi.
+- Qisman tekşiruv etalonni almaştira olmaydi.
+- Fayl öçirilganda yoki köçirilganda eski etalon yozuvi saqlanadi.
+- Dastur özgarişlarni aniqlaydi, ammo avtomatik bloklamaydi yoki tiklamaydi.
 
-## Cheklovlar
-- Eski versiyadagi hodisalar HMAC imzosiz bo'lishi mumkin; ular boshqaruv oynasida alohida belgilanadi.
-- Jurnal boshining tayanch imzosi ma'lumotlar bazasi ichida saqlanadi. Ma'lumotlar bazasi va tayanch imzo metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil tayanch imzo bo'lmagani uchun eski nusxaga qaytarish to'liq aniqlanishi kafolatlanmaydi.
-- Windows vazifalar rejalashtirgichidagi vazifa foydalanuvchi tizimga kirganda fon jarayonini ishga tushiradi; fon jarayoni Windows xizmati emas.
-
-
-### Nazorat jurnalining tashqi himoya fayliga kirish ruxsatlari
-Nazorat jurnali uchun tashqi `.event.guard` fayli atomik almashtirishdan oldin vaqtinchalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy himoya fayliga ham joriy foydalanuvchi va SYSTEM uchun cheklangan ACL qo'llanadi. Bu himoya faylini oddiy foydalanuvchi kontekstidan o'zgartirish xavfini kamaytiradi; administrator huquqiga ega hujumchi yoki Ma'lumotlar bazasi va himoya faylini birgalikda eski nusxaga qaytarish qilishga qarshi mustaqil tashqi checkpoint o'rnini bosmaydi.
+## Çeklovlar
+- Eski versiyadagi hodisalar HMAC imzosiz bölişi mumkin; ular boşqaruv oynasida alohida belgilanadi.
+- Jurnal boşining tayanç imzosi ma'lumotlar bazasi içida saqlanadi. Ma'lumotlar bazasi va tayanç imzo metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil tayanç imzo bölmagani uçun eski nusxaga qaytariş töliq aniqlanişi kafolatlanmaydi.
+- Windows vazifalar rejalaştirgiçidagi vazifa foydalanuvçi tizimga kirganda fon jarayonini işga tuşiradi; fon jarayoni Windows xizmati emas.
 
 
-### Kuzatuv hodisalarini deduplikatsiya qilish
-Ishga tushishdagi qayta taqqoslash va Watchdog bir xil o'chirish/ko'chirish amalini qayta yuborsa, kuzatuv moduli normallashtirilgan manzil va hodisa tafsilotlari bo'yicha qisqa vaqt oynasida takroriy nazorat yozuvini bostiradi. Kesh hajmi chegaralangan; bu turli vaqtda sodir bo'lgan haqiqiy o'zgarishlarni doimiy ravishda yashirmaydi.
-
-### Fon jarayonini boshlash va to'xtatishni muvofiqlashtirish
-Fon jarayonini ishga tushiruvchi qism boshlash va to'xtatish buyruqlarini `worker.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boshqa platformalarda `flock` ishlatiladi. Bu STOP_FILE ni ishga tushirish jarayoni tasodifan o'chirib yuborishi mumkin bo'lgan poyga holatini bartaraf etadi; fon jarayonining Windows nomlangan jarayonlararo qulf himoyasi qo'shimcha qatlam sifatida saqlanadi.
+### Nazorat jurnalining taşqi himoya fayliga kiriş ruxsatlari
+Nazorat jurnali uçun taşqi `.event.guard` fayli atomik almaştirişdan oldin vaqtinçalik faylga yoziladi va `fsync` qilinadi. Windows tizimida yakuniy himoya fayliga ham joriy foydalanuvçi va SYSTEM uçun çeklangan ACL qöllanadi. Bu himoya faylini oddiy foydalanuvçi kontekstidan özgartiriş xavfini kamaytiradi; administrator huquqiga ega hujumçi yoki Ma'lumotlar bazasi va himoya faylini birgalikda eski nusxaga qaytariş qilişga qarşi mustaqil taşqi çeckpoint örnini bosmaydi.
 
 
-### Ramziy havola va Windows maxsus yo'naltirilgan manzillarni filtrlash
-Rekursiv skaner standart rejimda ramziy havola fayl/jildlarni, Windows `FILE_ATTRIBUTE_REPARSE_POINT` belgisiga ega obyektlarni va mavjud bo'lsa ulanish jildi aniqlash API'si orqali ulanish jildlarini kuzatuv daraxtidan chiqaradi. Bu tashqi jild daraxtiga kutilmagan o'tishni kamaytiradi. Xesh hisoblash moduli Windows'da faylning o'zini ochishdagi maxsus yo'naltirilgan manzil poyga holatini alohida Win32 fayl tutqichi bilan hali to'liq yopmaydi; shu sababli bu filtrlash to'liq tekshirish va foydalanish orasidagi vaqt oralig'i (TOCTOU) kafolati deb talqin qilinmasligi kerak.
+### Kuzatuv hodisalarini deduplikatsiya qiliş
+Işga tuşişdagi qayta taqqoslaş va Watchdog bir xil öçiriş/köçiriş amalini qayta yuborsa, kuzatuv moduli normallaştirilgan manzil va hodisa tafsilotlari böyiça qisqa vaqt oynasida takroriy nazorat yozuvini bostiradi. Keş hajmi çegaralangan; bu turli vaqtda sodir bölgan haqiqiy özgarişlarni doimiy ravişda yaşirmaydi.
+
+### Fon jarayonini boşlaş va töxtatişni muvofiqlaştiriş
+Fon jarayonini işga tuşiruvçi qism boşlaş va töxtatiş buyruqlarini `worker.control.lock` fayli orqali jarayonlararo qulf bilan ketma-ket bajaradi. Windows'da `msvcrt` kutmasdan olinadigan qulf, boşqa platformalarda `flock` işlatiladi. Bu STOP_FILE ni işga tuşiriş jarayoni tasodifan öçirib yuborişi mumkin bölgan poyga holatini bartaraf etadi; fon jarayonining Windows nomlangan jarayonlararo qulf himoyasi qöşimça qatlam sifatida saqlanadi.
 
 
-### Ko'chirilgan fayl manzilini qayta tekshirish
-Ko'chirish hodisasida yangi manzil fayli xeshlashdan oldin va keyin yana ramziy havola yoki maxsus yo'naltirilgan manzil bo'yicha tekshiriladi. Agar xeshlash oralig'ida oddiy fayl ramziy havola yoki ulanish jildi bilan almashtirilsa, xesh natijasi qabul qilinmaydi va SECURITY_ERROR qayd etiladi. Bu tekshiruv poyga oynasini qisqartiradi, ammo Windows ota jildlar fayl tutqichlari zanjirini atomik ochish kafolatini bermaydi.
+### Ramziy havola va Windows maxsus yönaltirilgan manzillarni filtrlaş
+Rekursiv skaner standart rejimda ramziy havola fayl/jildlarni, Windows `FILE_ATTRIBUTE_REPARSE_POINT` belgisiga ega obyektlarni va mavjud bölsa ulaniş jildi aniqlaş API'si orqali ulaniş jildlarini kuzatuv daraxtidan çiqaradi. Bu taşqi jild daraxtiga kutilmagan ötişni kamaytiradi. Xeş hisoblaş moduli Windows'da faylning özini oçişdagi maxsus yönaltirilgan manzil poyga holatini alohida Win32 fayl tutqiçi bilan hali töliq yopmaydi; şu sababli bu filtrlaş töliq tekşiriş va foydalaniş orasidagi vaqt oraliği (TOCTOU) kafolati deb talqin qilinmasligi kerak.
 
 
-## Ish yukini cheklash va Windows fayl tutqichi himoyasi
-Kuzatuv hodisalari takroriy hodisalarni birlashtiruvchi taymerlardan so'ng 4 ishchi oqimdan iborat vazifalar hovuzi orqali xeshlanadi. Cheklovchi hisoblagich faol va navbatdagi xeshlash ishlarini 256 taga cheklaydi. Chegara oshganda hodisalar tashlab ketilishi mumkinligi nazorat jurnaliga yoziladi va navbat pasaygach etalon bilan to'liq qayta taqqoslash ishga tushadi. To'xtatish signali barqarorlashish kutishlarini uzadi, navbatdagi vazifalar bekor qilinadi.
-
-Windows'da xesh dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT ishlatadi va ochilgan fayl tutqichidagi FileAttributeTagInfo atributini tekshiradi. Bu yakuniy fayldagi ramziy havola yoki maxsus yo'naltirilgan manzilni ko'rsatilgan manzilga o'tmasdan aniqlaydi. Yo'lning ota komponentlari ham xeshlashdan oldin/keyin tekshiriladi; fayl aynanligi fayl tutqichi va yo'l metama'lumotlari orqali solishtiriladi. Bu foydalanuvchi darajasidagi tekshiruvlar poyga oynasini kamaytiradi, lekin barcha ota jild fayl tutqichlarini atomik zanjir qilib ochishning to'liq kafolati emas.
-
-Skaner ramziy havola/ulanish jildi bo'ylab yurishni ataylab qo'llab-quvvatlamaydi. follow_symlinks=True chaqiruvi aniq xato bilan rad etiladi, chunki kuzatiladigan asosiy jild tashqarisiga chiqish kuzatuv chegarasini buzishi mumkin.
+### Köçirilgan fayl manzilini qayta tekşiriş
+Köçiriş hodisasida yangi manzil fayli xeşlaşdan oldin va keyin yana ramziy havola yoki maxsus yönaltirilgan manzil böyiça tekşiriladi. Agar xeşlaş oraliğida oddiy fayl ramziy havola yoki ulaniş jildi bilan almaştirilsa, xeş natijasi qabul qilinmaydi va SECURITY_ERROR qayd etiladi. Bu tekşiruv poyga oynasini qisqartiradi, ammo Windows ota jildlar fayl tutqiçlari zanjirini atomik oçiş kafolatini bermaydi.
 
 
-## Saqlash va boshqaruv fayllarining himoyasi
-SQLite ulanishi yaratilishidan avval DB fayli va ota jildlari maxsus yo'naltirilgan manzil bo'yicha tekshiriladi. Windows'da ma'lumotlar jildining ACL'i birinchi DB ochilishidan oldin joriy foydalanuvchi va SYSTEM bilan cheklanadi. Fon jarayonining raqam, to'xtatish belgisi, qayd va qulf fayllari manzillari ham maxsus yo'naltirilgan manzildan himoyalanadi. CSV jadval hisobotini saqlash to'liq yozilib `fsync` qilingandan keyingina atomik almashtiriladi; Windows vazifalar rejalashtirgichi chaqiruvlari vaqt chegarasi bilan cheklangan.
+## Iş yukini çeklaş va Windows fayl tutqiçi himoyasi
+Kuzatuv hodisalari takroriy hodisalarni birlaştiruvçi taymerlardan söng 4 işçi oqimdan iborat vazifalar hovuzi orqali xeşlanadi. Çeklovçi hisoblagiç faol va navbatdagi xeşlaş işlarini 256 taga çeklaydi. Çegara oşganda hodisalar taşlab ketilişi mumkinligi nazorat jurnaliga yoziladi va navbat pasaygaç etalon bilan töliq qayta taqqoslaş işga tuşadi. Töxtatiş signali barqarorlaşiş kutişlarini uzadi, navbatdagi vazifalar bekor qilinadi.
+
+Windows'da xeş dvigateli CreateFileW bilan FILE_FLAG_OPEN_REPARSE_POINT işlatadi va oçilgan fayl tutqiçidagi FileAttributeTagInfo atributini tekşiradi. Bu yakuniy fayldagi ramziy havola yoki maxsus yönaltirilgan manzilni körsatilgan manzilga ötmasdan aniqlaydi. Yölning ota komponentlari ham xeşlaşdan oldin/keyin tekşiriladi; fayl aynanligi fayl tutqiçi va yöl metama'lumotlari orqali soliştiriladi. Bu foydalanuvçi darajasidagi tekşiruvlar poyga oynasini kamaytiradi, lekin barça ota jild fayl tutqiçlarini atomik zanjir qilib oçişning töliq kafolati emas.
+
+Skaner ramziy havola/ulaniş jildi böylab yurişni ataylab qöllab-quvvatlamaydi. follow_symlinks=True çaqiruvi aniq xato bilan rad etiladi, çunki kuzatiladigan asosiy jild taşqarisiga çiqiş kuzatuv çegarasini buzişi mumkin.
 
 
-Tashqaridan kuzatiladigan asosiy jild ichiga ko'chirilgan jild uchun jildning ichki tuzilmasi xavfsiz tekshiriladi; xatolar bo'lsa to'liq tekshiruv muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar etalon bilan solishtirish uchun kuzatuv navbatiga yuboriladi.
+## Saqlaş va boşqaruv fayllarining himoyasi
+SQLite ulanişi yaratilişidan avval DB fayli va ota jildlari maxsus yönaltirilgan manzil böyiça tekşiriladi. Windows'da ma'lumotlar jildining ACL'i birinçi DB oçilişidan oldin joriy foydalanuvçi va SYSTEM bilan çeklanadi. Fon jarayonining raqam, töxtatiş belgisi, qayd va qulf fayllari manzillari ham maxsus yönaltirilgan manzildan himoyalanadi. CSV jadval hisobotini saqlaş töliq yozilib `fsync` qilingandan keyingina atomik almaştiriladi; Windows vazifalar rejalaştirgiçi çaqiruvlari vaqt çegarasi bilan çeklangan.
 
 
-## Aqlli ogohlantirishlar
+Taşqaridan kuzatiladigan asosiy jild içiga köçirilgan jild uçun jildning içki tuzilmasi xavfsiz tekşiriladi; xatolar bölsa töliq tekşiruv muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar etalon bilan soliştiriş uçun kuzatuv navbatiga yuboriladi.
 
-`core/alerts.py` hodisa turini mavjud xavf klassifikatori orqali baholaydi. Faqat JIDDIY va YUQORI darajadagi hodisalar grafik bildirishnomani keltirib chiqaradi; O'RTA va PAST hodisalar nazorat jurnalida saqlanadi. Takroriy bildirishnomalar hodisa turi, normallashtirilgan fayl yo'li va xesh raqamli belgisi bo'yicha 30 soniya davomida cheklanadi. Yangi xesh bilan qayd etilgan o'zgarish alohida signal bo'lib qoladi. Boshqaruv oynasidagi bildirishnoma boshqa oynalarni to'sib qo'ymaydi va 8 soniyadan keyin avtomatik yopiladi; hodisaning o'zi HMAC bilan himoyalangan nazorat jurnalida saqlanishda davom etadi.
 
-## Zaxira va tiklash oqimi
+## Aqlli ogohlantirişlar
 
-`core/backups.py` fayllarni SHA-256 xeshi bo'yicha nomlangan zaxira nusxalari sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Zaxira nusxasi avval vaqtinchalik faylga yoziladi, `fsync`, xesh tekshiruvi va atomik nomini almashtirish orqali bajariladi; Windows'da zaxira jildlariga ACL qo'llanadi. Tiklash vaqtida xesh etalon yozuvidan olinadi (hodisaning vaqtinchalik oldingi xeshidan emas), zaxira nusxasi qayta xeshlanadi va faqat kuzatiladigan asosiy jild ichidagi manzilga atomik yoziladi. O'chirilgan ichki jild bo'lsa, zarur ota jildlar qayta yaratiladi va maxsus yo'naltirilgan manzil holati yana tekshiriladi. Har bir tiklash alohida RESTORED nazorat hodisasi bilan qayd etiladi.
+`core/alerts.py` hodisa turini mavjud xavf klassifikatori orqali baholaydi. Faqat JIDDIY va YUQORI darajadagi hodisalar grafik bildirişnomani keltirib çiqaradi; ÖRTA va PAST hodisalar nazorat jurnalida saqlanadi. Takroriy bildirişnomalar hodisa turi, normallaştirilgan fayl yöli va xeş raqamli belgisi böyiça 30 soniya davomida çeklanadi. Yangi xeş bilan qayd etilgan özgariş alohida signal bölib qoladi. Boşqaruv oynasidagi bildirişnoma boşqa oynalarni tösib qöymaydi va 8 soniyadan keyin avtomatik yopiladi; hodisaning özi HMAC bilan himoyalangan nazorat jurnalida saqlanişda davom etadi.
 
-Hozircha eski zaxira nusxalarini avtomatik o'chirish mexanizmi mavjud emas. Zaxira ombori mahalliy foydalanuvchi profili ichida joylashadi va alohida tashqi yoki tarmoqdan uzilgan nusxa o'rnini bosmaydi.
+## Zaxira va tiklaş oqimi
+
+`core/backups.py` fayllarni SHA-256 xeşi böyiça nomlangan zaxira nusxalari sifatida saqlaydi. Bir xil mazmunli fayllar bitta nusxadan foydalanadi. Zaxira nusxasi avval vaqtinçalik faylga yoziladi, `fsync`, xeş tekşiruvi va atomik nomini almaştiriş orqali bajariladi; Windows'da zaxira jildlariga ACL qöllanadi. Tiklaş vaqtida xeş etalon yozuvidan olinadi (hodisaning vaqtinçalik oldingi xeşidan emas), zaxira nusxasi qayta xeşlanadi va faqat kuzatiladigan asosiy jild içidagi manzilga atomik yoziladi. Öçirilgan içki jild bölsa, zarur ota jildlar qayta yaratiladi va maxsus yönaltirilgan manzil holati yana tekşiriladi. Har bir tiklaş alohida RESTORED nazorat hodisasi bilan qayd etiladi.
+
+Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxira ombori mahalliy foydalanuvçi profili içida joylaşadi va alohida taşqi yoki tarmoqdan uzilgan nusxa örnini bosmaydi.
