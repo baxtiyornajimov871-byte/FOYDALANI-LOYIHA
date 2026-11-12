@@ -138,6 +138,14 @@ Boşqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **
 
 Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Uni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. F9 tekşiruvi arxiv içidagi DPAPI kalit nusxasidan foydalanadi; şu sababli joriy dasturdagi kalit fayli yöqolgan bölsa ham, ayni Windows foydalanuvçisi arxivni tekşira oladi.
 
+Dastur oynasi açılamasa ham, arxivni PowerShell orqali tekşirish mumkin. Loyiha jildida quyidagi buyruqni bajaring:
+
+```powershell
+python .\run.py --verify-backup "D:\\Zaxiralar\\FIM-backup.fimbackup"
+```
+
+Tekşiruv muvaffaqiyatli tugasa, buyruq 0 chiqiş kodini qaytaradi. Xato topilsa, 2 chiqiş kodi va sababini ko'rsatadi. Bu buyruq joriy ma'lumotlar bazasini ochmaydi; arxivdagi DPAPI kalitidan foydalanadi.
+
 **Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. Hozirça arxivni dastur içidan avtomatik tiklaş tugmasi yöq. Qölda tiklaş tartibi:
 
 1. FIM dasturini va fon kuzatuvini töliq töxtating.
