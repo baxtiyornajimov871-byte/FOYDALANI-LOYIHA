@@ -158,3 +158,4 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 | 92 | 4663 hodisasi yo'li mos emas yoki 5 soniyadan eski | Boshqa jarayon fayl hodisasiga bog'lanmaydi |
 | 93 | Windows logon vazifasini yaratish | `schtasks.exe` haqiqiy bajariladigan fayli, `run.py` to'g'ri manzili va `--fon-kuzatuvi` CLI kaliti ishlatiladi |
 | 94 | Fon worker PID holatini Windows API bilan tekshirish | Faol jarayon WAIT_TIMEOUT, tugagan jarayon WAIT_OBJECT_0 bilan ajratiladi; Access Denied xavfsiz tomonga og'ib faol deb olinadi |
+| 95 | Ikkinchi GUI nusxasini ishga tushirish | Windows named mutex ikkinchi oynani rad etadi; birinchi oyna ishlashda davom etadi |
