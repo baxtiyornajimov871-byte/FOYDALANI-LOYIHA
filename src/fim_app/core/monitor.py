@@ -597,11 +597,13 @@ class FileMonitor:
             return
         src = os.path.abspath(os.fspath(source))
         dst = os.path.abspath(os.fspath(destination))
-        if (
-            not self._path_is_within_root(src)
-            or self._is_excluded_path(src)
-            or (self._path_is_within_root(dst) and self._is_excluded_path(dst))
-        ):
+        source_inside = self._path_is_within_root(src)
+        destination_inside = self._path_is_within_root(dst)
+        source_excluded = source_inside and self._is_excluded_path(src)
+        destination_excluded = destination_inside and self._is_excluded_path(dst)
+        if not source_inside or source_excluded:
+            if destination_inside and not destination_excluded:
+                self._queue("CREATED", dst)
             return
         with self._lock:
             self._retry_counts.pop(src, None)
@@ -618,7 +620,7 @@ class FileMonitor:
         new_hash = None
         try:
             destination = Path(dst)
-            if self._path_is_within_root(dst) and destination.is_file():
+            if destination_inside and not destination_excluded and destination.is_file():
                 if self._path_has_reparse_component(destination):
                     self._record("SECURITY_ERROR", dst, None,
                                  details="Köçirilgan fayl ramziy havola yoki maxsus yönaltirilgan manzil; mazmuni öqilmadi")
