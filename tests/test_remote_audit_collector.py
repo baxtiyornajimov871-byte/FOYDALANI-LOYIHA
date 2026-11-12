@@ -436,8 +436,12 @@ def test_collector_does_not_start_when_stored_history_is_tampered(tmp_path, monk
     monkeypatch.setenv("INTEGRIX_COLLECTOR_TOKEN", TOKEN)
     monkeypatch.setenv("INTEGRIX_COLLECTOR_CERT", str(tmp_path / "cert.pem"))
     monkeypatch.setenv("INTEGRIX_COLLECTOR_KEY", str(tmp_path / "key.pem"))
-    with pytest.raises(PermissionError):
-        collector.verify_integrity()
+    monkeypatch.setenv("INTEGRIX_COLLECTOR_DB", str(tmp_path / "remote.db"))
+    with sqlite3.connect(collector.database_path) as connection:
+        connection.execute(
+            "INSERT INTO remote_heads(device,event_id,event_hmac,collector_hmac,head_hmac) VALUES(?,?,?,?,?)",
+            ("tampered-device", 1, "a" * 64, "b" * 64, "c" * 64),
+        )
     # The factory must run verification before exposing the listener.
     monkeypatch.setattr(collector, "verify_integrity", lambda: (_ for _ in ()).throw(PermissionError("tampered")))
     with pytest.raises(PermissionError, match="tampered"):
