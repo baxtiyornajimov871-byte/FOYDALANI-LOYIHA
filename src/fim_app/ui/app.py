@@ -514,7 +514,7 @@ class FIMDashboard:
                 ("F7 / Shift + F7 — fon kuzatuvi",
                  "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyruğini yuboradi."),
                 ("F8 — yaxlitlikni tekşirish",
-                 "Etalonning HMAC imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. Muammo topilsa, yozuvlar o'zgartirilmaydi."),
+                 "Etalonning HMAC imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. Muammo topilsa, yozuvlar özgartirilmaydi."),
                 ("Ctrl + F — izlaş",
                  "Hodisalarni izlaş maydoniga ötadi."),
                 ("Ctrl + E — hisobot",
@@ -1089,7 +1089,7 @@ class FIMDashboard:
             self.status.set("Etalon va nazorat jurnali yaxlitligi tasdiqlandi")
             messagebox.showinfo(
                 "Yaxlitlik tasdiqlandi",
-                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi to'g'ri.",
+                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi töğri.",
                 parent=self.root,
             )
         else:
