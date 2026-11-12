@@ -45,7 +45,9 @@ class RemoteAuditCollector:
             raise ValueError("Collector database path must be absolute")
         self.key_path = Path(str(self.database_path) + ".hmac.key")
         self.token = token.encode("ascii")
-        self.max_body_bytes = min(1024 * 1024, max(1024, int(max_body_bytes)))
+        if type(max_body_bytes) is not int or not 1024 <= max_body_bytes <= 1024 * 1024:
+            raise ValueError("Collector max_body_bytes must be an integer between 1 KiB and 1 MiB")
+        self.max_body_bytes = max_body_bytes
         parent = self.database_path.parent
         if has_reparse_component(parent):
             raise PermissionError("Collector database directory cannot contain symlinks or reparse points")
@@ -441,7 +443,9 @@ class _BoundedThreadingHTTPServer(ThreadingHTTPServer):
     request_queue_size = 32
 
     def __init__(self, server_address, request_handler, *, max_workers: int = 16):
-        self._request_slots = threading.BoundedSemaphore(max(1, min(64, int(max_workers))))
+        if type(max_workers) is not int or not 1 <= max_workers <= 64:
+            raise ValueError("Collector max_workers must be an integer between 1 and 64")
+        self._request_slots = threading.BoundedSemaphore(max_workers)
         super().__init__(server_address, request_handler)
 
     def process_request(self, request, client_address):
