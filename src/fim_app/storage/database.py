@@ -305,8 +305,21 @@ class Database:
         if has_reparse_component(self.database_path.parent):
             raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        if has_reparse_component(self.database_path):
-            raise PermissionError("Ma'lumotlar bazasi fayli ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
+        protected_files = (
+            self.database_path,
+            Path(str(self.database_path) + "-wal"),
+            Path(str(self.database_path) + "-shm"),
+            Path(str(self.database_path) + "-journal"),
+            self.integrity.key_path,
+            self.exclusions_path,
+            self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
+            self.signature_path,
+        )
+        for protected_file in protected_files:
+            if has_reparse_component(protected_file):
+                raise PermissionError(
+                    f"FIM himoyalangan saqlash fayli symlink/junction/reparse-point bo'lishi mumkin emas: {protected_file}"
+                )
         if not self._storage_acl_ready:
             with self._acl_lock:
                 if not self._storage_acl_ready:
@@ -342,15 +355,19 @@ class Database:
             ],
             check=True, capture_output=True, text=True,
         )
-        if self.database_path.exists():
-            subprocess.run(
-                [
-                    "icacls", str(self.database_path), "/inheritance:r",
-                    "/remove:g", "*S-1-1-0", "*S-1-5-11", "*S-1-5-32-545",
-                    "/grant:r", f"{account}:(F)", "*S-1-5-18:(F)",
-                ],
-                check=True, capture_output=True, text=True,
-            )
+        protected_files = (
+            self.database_path,
+            Path(str(self.database_path) + "-wal"),
+            Path(str(self.database_path) + "-shm"),
+            Path(str(self.database_path) + "-journal"),
+            self.integrity.key_path,
+            self.exclusions_path,
+            self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
+            self.signature_path,
+        )
+        for protected_file in protected_files:
+            if protected_file.exists():
+                _restrict_acl(protected_file)
 
     def initialize(self) -> None:
         database_was_present = self.database_path.is_file()
