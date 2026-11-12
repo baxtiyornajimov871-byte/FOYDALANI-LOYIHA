@@ -38,6 +38,7 @@
 - MOVED — fayl nomi yoki joylashuvi o'zgardi; manba va manzil bitta hodisada bog'lanadi.
 - ERROR — faylni o'qish yoki tekshirishda xatolik yuz berdi.
 - SECURITY_ERROR — baseline HMAC buzilishi yoki symlink/reparse-point orqali xavfli yo'l aniqlanishi qayd etildi.
+- RESTORED — foydalanuvchi tasdig'i bilan tekshirilgan baseline snapshot faylga tiklandi.
 
 ## Ishonchlilik tamoyillari
 - Fayllar xotiraga to'liq yuklanmaydi; SHA-256 bo'laklab hisoblanadi.
