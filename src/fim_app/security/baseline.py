@@ -62,15 +62,17 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
         kernel.LocalFree(ctypes.cast(output.pbData, ctypes.c_void_p))
 
 
-def _apply_restricted_acl(path: Path, username: str, *, directory: bool) -> None:
-    """Build a fresh least-privilege DACL in one PowerShell ACL update."""
+def _apply_restricted_acl(path: Path, *, directory: bool) -> None:
+    """Build a fresh least-privilege DACL for the actual Windows token identity."""
     target = str(Path(path))
     quote = lambda value: "'" + str(value).replace("'", "''") + "'"
     script = f"""
 $ErrorActionPreference = 'Stop'
 $targetPath = {quote(target)}
-$userName = {quote(username)}
 $isDirectory = {"$true" if directory else "$false"}
+$identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+$user = $identity.User
+if ($null -eq $user) {{ throw 'Current Windows token has no user SID.' }}
 $acl = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
 $acl.SetAccessRuleProtection($true, $false)
 foreach ($existingRule in @($acl.Access)) {{
@@ -83,7 +85,6 @@ if ($isDirectory) {{
 $propagation = [System.Security.AccessControl.PropagationFlags]::None
 $rights = [System.Security.AccessControl.FileSystemRights]::FullControl
 $allow = [System.Security.AccessControl.AccessControlType]::Allow
-$user = [System.Security.Principal.NTAccount]::new($userName)
 $system = [System.Security.Principal.SecurityIdentifier]::new('S-1-5-18')
 $userRule = [System.Security.AccessControl.FileSystemAccessRule]::new($user, $rights, $inheritance, $propagation, $allow)
 $systemRule = [System.Security.AccessControl.FileSystemAccessRule]::new($system, $rights, $inheritance, $propagation, $allow)
@@ -107,28 +108,18 @@ def _restrict_acl(path: Path) -> None:
     """Kalit/imzo faylini joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
     if os.name != "nt":
         return
-    user = os.environ.get("USERNAME")
-    domain = os.environ.get("USERDOMAIN")
-    if not user:
-        raise OSError("Windows foydalanuvchisi aniqlanmadi; kiriş ruxsatlari örnatilmadi")
     if has_reparse_component(path):
         raise PermissionError(f"Himoyalanadigan fayl reparse-point bo'lishi mumkin emas: {path}")
-    username = f"{domain}\\{user}" if domain else user
-    _apply_restricted_acl(path, username, directory=False)
+    _apply_restricted_acl(path, directory=False)
 
 
 def _restrict_directory_acl(path: Path) -> None:
     """Kalit katalogini faqat joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
     if os.name != "nt":
         return
-    user = os.environ.get("USERNAME")
-    domain = os.environ.get("USERDOMAIN")
-    if not user:
-        raise OSError("Windows foydalanuvchisi aniqlanmadi; kalit katalogi ACL'i o'rnatilmadi")
     if has_reparse_component(path):
         raise PermissionError(f"Kalit katalogi reparse-point bo'lishi mumkin emas: {path}")
-    username = f"{domain}\\{user}" if domain else user
-    _apply_restricted_acl(path, username, directory=True)
+    _apply_restricted_acl(path, directory=True)
 
 
 class BaselineIntegrity:
