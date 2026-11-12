@@ -134,8 +134,16 @@ class RemoteAuditCollector:
         if not hmac.compare_digest(supplied_signature, expected_signature):
             raise PermissionError("Request body HMAC signature is invalid")
 
+        def reject_duplicate_keys(pairs):
+            document_part = {}
+            for key, value in pairs:
+                if key in document_part:
+                    raise ValueError("Duplicate JSON object key")
+                document_part[key] = value
+            return document_part
+
         try:
-            document = json.loads(body.decode("utf-8"))
+            document = json.loads(body.decode("utf-8"), object_pairs_hook=reject_duplicate_keys)
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ValueError("Request body must be valid UTF-8 JSON") from exc
         if not isinstance(document, dict) or set(document) != {
