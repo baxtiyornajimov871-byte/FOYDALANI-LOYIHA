@@ -145,3 +145,9 @@ Ixtiyoriy remote audit forwarder mahalliy HMAC zanjiri tekshirilgan hodisalarni 
 
 ### HMAC kaliti katalogining ACL himoyasi
 HMAC kaliti ma'lumotlar bazasi katalogidan alohida joyda sozlangan bo'lsa, uning ota katalogi ham kalit yaratilishidan oldin va Windows saqlash ACL'i tayyorlanayotganda alohida qattiqlashtiriladi. Bu faqat fayl ACL'iga tayanib qolmaslik va boshqa oddiy foydalanuvchi katalog orqali kalitni almashtirish xavfini kamaytirish uchun qo'shilgan. Remote audit cursor fayli ham DB katalogidagi himoyalangan fayllar ro'yxatiga kiritilgan.
+
+
+### Masofaviy audit collector qabul qiluvchi xizmati
+`fim_app.security.remote_audit_collector.RemoteAuditCollector` HTTPS sender partiyalarini Bearer token va request-body HMAC-SHA256 orqali tekshiradi. TLS server factory TLS 1.2 yoki undan yuqori versiyani talab qiladi. Collector event ID'larni device bo'yicha SQLite'da saqlaydi, `BEGIN IMMEDIATE` tranzaksiyasi va `synchronous=FULL` bilan yozadi, takroriy aynan bir xil batchni idempotent qabul qiladi, bir xil ID bilan boshqa mazmunni rad etadi va keyingi partiyalarni oldingi event HMAC zanjiriga bog'laydi. Birinchi qabul qilingan batch mavjud lokal tarixning boshlang'ich checkpointi hisoblanadi: collector senderning DPAPI/HMAC maxfiy kalitiga ega bo'lmagani uchun tarixning birinchi eventidan oldingi zanjirni mustaqil tekshira olmaydi. Birinchi checkpointdan keyingi zanjir uzluksizligi tekshiriladi.
+
+Collector serveri sender dasturidan alohida jarayon va alohida HTTPS hostda ishga tushiriladi. TLS sertifikati, maxfiy token, tarmoq firewall'i, DB backup/retention va device identifikatorlarining noyobligi administrator zimmasida.
