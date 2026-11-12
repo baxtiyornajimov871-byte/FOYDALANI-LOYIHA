@@ -1,0 +1,38 @@
+from pathlib import Path
+
+from fim_app.security.baseline import BaselineIntegrity
+from fim_app.storage.database import Database
+from fim_app.core.monitor import FileMonitor
+
+
+def test_delete_event_does_not_erase_trusted_baseline(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    target = tmp_path / "important.txt"
+    target.write_text("original", encoding="utf-8")
+    import hashlib
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    database.set_baseline(str(target.resolve()), digest)
+    monitor = FileMonitor(tmp_path, database)
+    monitor._deleted(str(target))
+    assert database.get_baseline(str(target.resolve())) is not None
+    assert database.verify_baseline_integrity()
+    assert database.get_events(1)[0]["event_type"] == "DELETED"
+
+
+def test_move_event_preserves_source_baseline(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    source = tmp_path / "source.txt"
+    destination = tmp_path / "destination.txt"
+    source.write_text("content", encoding="utf-8")
+    destination.write_text("content", encoding="utf-8")
+    import hashlib
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    database.set_baseline(str(source.resolve()), digest)
+    monitor = FileMonitor(tmp_path, database)
+    monitor._moved(str(source), str(destination))
+    assert database.get_baseline(str(source.resolve())) is not None
+    assert database.verify_baseline_integrity()
+    assert database.get_events(1)[0]["event_type"] == "MOVED"
+    monitor.stop()
