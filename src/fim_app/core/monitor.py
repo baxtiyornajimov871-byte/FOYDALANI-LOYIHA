@@ -138,6 +138,8 @@ class FileMonitor:
                 return
             self._last_seen_hashes[path] = digest
             self._record("MODIFIED" if old_hash else "CREATED", path, digest, old_hash)
+        except PermissionError:
+            self._halt_for_integrity_error(path)
         except FileNotFoundError:
             self._deleted(path)
         except OSError as exc:
@@ -178,7 +180,10 @@ class FileMonitor:
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": details}
         if self.database:
-            self.database.add_event(event_type, path, old_hash, new_hash, details)
+            try:
+                self.database.add_event(event_type, path, old_hash, new_hash, details)
+            except Exception as exc:
+                payload["details"] = f"{details or ''} | Jurnalga yozish xatosi: {exc}".strip()
         if self.callback:
             try:
                 self.callback(payload)
