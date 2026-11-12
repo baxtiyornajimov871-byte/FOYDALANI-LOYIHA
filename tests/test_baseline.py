@@ -222,3 +222,40 @@ def test_deleting_both_database_anchor_rows_is_detected_by_guard_file(tmp_path: 
         assert connection.execute(
             "SELECT COUNT(*) FROM security_metadata WHERE key='event_anchor'"
         ).fetchone()[0] == 0
+
+
+
+def test_baseline_rejects_paths_outside_signed_root(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    root = tmp_path / "protected"
+    root.mkdir()
+    outside = tmp_path / "outside.txt"
+    database.replace_baseline([], root=root)
+    try:
+        database.set_baseline(str(outside), "a" * 64)
+        assert False, "Paths outside the signed root must be rejected"
+    except ValueError:
+        pass
+    try:
+        database.replace_baseline(
+            [{"path": str(outside), "sha256": "b" * 64}]
+        )
+        assert False, "Bulk baseline updates must reject paths outside the signed root"
+    except ValueError:
+        pass
+    assert database.get_all_baseline() == []
+    assert database.verify_baseline_integrity()
+
+
+def test_baseline_rejects_root_directory_as_file(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    root = tmp_path / "protected"
+    root.mkdir()
+    database.replace_baseline([], root=root)
+    try:
+        database.set_baseline(str(root), "a" * 64)
+        assert False, "The monitored root itself cannot be a baseline file"
+    except ValueError:
+        pass
