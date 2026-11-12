@@ -335,14 +335,20 @@ class Database:
             raise PermissionError("Windows foydalanuvçisi aniqlanmadi; ma'lumotlar bazasiga kiriş ruxsatlari örnatilmadi.")
         account = f"{domain}\\{user}" if domain else user
         subprocess.run(
-            ["icacls", str(self.database_path.parent), "/inheritance:r", "/grant:r",
-             f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)"],
+            [
+                "icacls", str(self.database_path.parent), "/inheritance:r",
+                "/remove:g", "*S-1-1-0", "*S-1-5-11", "*S-1-5-32-545",
+                "/grant:r", f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)",
+            ],
             check=True, capture_output=True, text=True,
         )
         if self.database_path.exists():
             subprocess.run(
-                ["icacls", str(self.database_path), "/inheritance:r", "/grant:r",
-                 f"{account}:(F)", "*S-1-5-18:(F)"],
+                [
+                    "icacls", str(self.database_path), "/inheritance:r",
+                    "/remove:g", "*S-1-1-0", "*S-1-5-11", "*S-1-5-32-545",
+                    "/grant:r", f"{account}:(F)", "*S-1-5-18:(F)",
+                ],
                 check=True, capture_output=True, text=True,
             )
 
