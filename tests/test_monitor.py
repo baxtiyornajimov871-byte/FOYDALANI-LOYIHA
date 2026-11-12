@@ -117,3 +117,34 @@ def test_directory_move_records_moved_baseline_descendants(tmp_path: Path) -> No
     events = database.get_events(10)
     assert any(e["event_type"] == "MOVED" and e["path"] == str(source_file.resolve()) for e in events)
     assert database.get_baseline(str(source_file.resolve())) is not None
+
+
+
+def test_duplicate_delete_events_are_recorded_once_within_dedupe_window(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    target = tmp_path / "important.txt"
+    target.write_text("original", encoding="utf-8")
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    database.set_baseline(str(target.resolve()), digest)
+    monitor = FileMonitor(tmp_path, database)
+    monitor._deleted(str(target))
+    monitor._deleted(str(target))
+    events = database.get_events(10)
+    assert len([event for event in events if event["event_type"] == "DELETED"]) == 1
+
+
+def test_duplicate_directory_child_move_is_recorded_once(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    source = tmp_path / "old.txt"
+    destination = tmp_path / "new.txt"
+    source.write_text("same content", encoding="utf-8")
+    destination.write_text("same content", encoding="utf-8")
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    database.set_baseline(str(source.resolve()), digest)
+    monitor = FileMonitor(tmp_path, database)
+    monitor._moved(str(source), str(destination))
+    monitor._moved(str(source), str(destination))
+    events = database.get_events(10)
+    assert len([event for event in events if event["event_type"] == "MOVED"]) == 1
