@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 from typing import Callable
@@ -10,7 +11,7 @@ from typing import Callable
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
-from fim_app.core.hash_engine import calculate_sha256
+from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
 from fim_app.storage.database import Database
 
 EventCallback = Callable[[dict[str, str | None]], None]
@@ -45,7 +46,7 @@ class FileMonitor:
     """Fayl hodisalarini qayd etadi; etalon xeshlarni avtomatik o'zgartirmaydi."""
     def __init__(self, directory: str | Path, database: Database | None = None,
                  callback: EventCallback | None = None, debounce_seconds: float = 0.5) -> None:
-        self.directory = Path(directory).expanduser().resolve()
+        self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         self.database, self.callback = database, callback
         self.debounce_seconds = max(0.1, debounce_seconds)
         self._observer: Observer | None = None
@@ -61,6 +62,10 @@ class FileMonitor:
         self._reconcile_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
         self._max_pending_events = 256
+        # Watchdog timer'lari faqat debounce qiladi; xeshlash cheklangan worker hovuzida.
+        self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
+        self._executor_shutdown = False
+        self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
         self._overflow_reported = False
         self._recovery_thread: threading.Thread | None = None
         self._recovery_lock = threading.Lock()
@@ -68,6 +73,10 @@ class FileMonitor:
     def start(self) -> None:
         if not self.directory.is_dir():
             raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {self.directory}")
+        if has_reparse_component(self.directory):
+            raise PermissionError(
+                f"Kuzatiladigan root yoki uning ota yo'li symlink/reparse-point: {self.directory}"
+            )
         if self.database and not self.database.verify_baseline_integrity():
             raise PermissionError("Baseline HMAC tekshiruvidan o'tmadi. Monitoring ishga tushirilmadi.")
         if self.database and not self.database.verify_baseline_root(self.directory):
@@ -76,6 +85,10 @@ class FileMonitor:
             if self._observer and self._observer.is_alive():
                 return
             self._closed = False
+            if self._executor_shutdown:
+                self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
+                self._executor_shutdown = False
+                self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
             self._observer = Observer()
             self._observer.schedule(_Handler(self), str(self.directory), recursive=True)
             self._observer.start()
@@ -103,6 +116,14 @@ class FileMonitor:
             reconcile_thread.join(timeout=5)
         if recovery_thread and recovery_thread.is_alive() and recovery_thread is not threading.current_thread():
             recovery_thread.join(timeout=5)
+        with self._lock:
+            if not self._executor_shutdown:
+                self._executor_shutdown = True
+                executor = self._executor
+            else:
+                executor = None
+        if executor is not None:
+            executor.shutdown(wait=False, cancel_futures=True)
 
     def _path_is_within_root(self, path: str | Path) -> bool:
         """Symlinklarni yechmasdan, hodisa yo'li kuzatiladigan root ichida ekanini tekshiradi."""
@@ -157,10 +178,44 @@ class FileMonitor:
                     self._record("ERROR", str(self.directory), None, details=f"Monitoring navbati {self._max_pending_events} ta hodisa chegarasiga yetdi; navbat bo'shagach avtomatik qayta solishtirish boshlanadi")
                     self._schedule_overflow_recovery()
                 return
-            timer = threading.Timer(self.debounce_seconds if delay is None else max(0.1, delay), self._process, args=(event_type, key))
+            timer = threading.Timer(
+                self.debounce_seconds if delay is None else max(0.1, delay),
+                self._dispatch_process,
+                args=(event_type, key),
+            )
             timer.daemon = True
             self._timers[key] = timer
             timer.start()
+
+    def _dispatch_process(self, event_type: str, path: str) -> None:
+        """Hodisalarni cheklangan worker hovuziga uzatadi; thread bo'roniga yo'l qo'ymaydi."""
+        with self._lock:
+            if self._closed:
+                self._timers.pop(path, None)
+                return
+        if not self._processing_slots.acquire(blocking=False):
+            with self._lock:
+                self._overflow_reported = True
+            self._record(
+                "ERROR", path, None,
+                details="Xeshlash worker navbati to'ldi; navbat bo'shagach to'liq qayta solishtirish bajariladi",
+            )
+            self._schedule_overflow_recovery()
+            return
+        try:
+            with self._lock:
+                if self._closed or self._executor_shutdown:
+                    self._processing_slots.release()
+                    self._timers.pop(path, None)
+                    return
+                future = self._executor.submit(self._process, event_type, path)
+            future.add_done_callback(lambda _future: self._processing_slots.release())
+        except RuntimeError:
+            self._processing_slots.release()
+            with self._lock:
+                self._timers.pop(path, None)
+                self._overflow_reported = True
+            self._schedule_overflow_recovery()
 
     def _reconcile_startup_state(self) -> None:
         if not self.database or not self._trusted(str(self.directory)):
