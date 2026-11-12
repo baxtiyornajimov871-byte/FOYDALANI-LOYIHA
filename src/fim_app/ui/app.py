@@ -48,96 +48,192 @@ class FIMDashboard:
         style.theme_use("clam")
         style.configure(".", font=("Segoe UI", 10), background=self.BG, foreground=self.TEXT)
         style.configure("Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-                        foreground=self.TEXT, rowheight=30, borderwidth=0)
+                        foreground=self.TEXT, rowheight=36, borderwidth=0,
+                        font=("Segoe UI", 9))
         style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground=self.MUTED,
-                        font=("Segoe UI Semibold", 9), relief="flat")
-        style.map("Treeview", background=[("selected", "#24476a")])
-        style.configure("TButton", padding=(13, 9), background=self.PANEL_ALT,
-                        foreground=self.TEXT, borderwidth=0)
-        style.map("TButton", background=[("active", "#263b58")])
+                        font=("Segoe UI Semibold", 9), relief="flat", padding=(12, 11))
+        style.map("Treeview", background=[("selected", "#24476a")],
+                  foreground=[("selected", "#ffffff")])
+        style.configure("TButton", padding=(14, 10), background=self.PANEL_ALT,
+                        foreground=self.TEXT, borderwidth=0, focusthickness=0,
+                        font=("Segoe UI Semibold", 9))
+        style.map("TButton", background=[("active", "#263b58"), ("disabled", "#172235")],
+                  foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background=self.ACCENT, foreground="#071711",
-                        font=("Segoe UI Semibold", 10))
+                        font=("Segoe UI Semibold", 9), padding=(16, 10))
         style.map("Accent.TButton", background=[("active", "#55d9b5")])
+        style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
+                        font=("Segoe UI Semibold", 9), padding=(14, 10))
+        style.map("Danger.TButton", background=[("active", "#5a2b3e")])
         style.configure("TEntry", fieldbackground=self.PANEL_ALT, foreground=self.TEXT,
-                        insertcolor=self.TEXT, padding=9)
+                        insertcolor=self.TEXT, padding=10, borderwidth=0)
+        style.configure("Vertical.TScrollbar", background=self.PANEL_ALT,
+                        troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
+        style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT,
+                        troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
 
     def _build_layout(self) -> None:
-        header = tk.Frame(self.root, bg=self.BG)
-        header.pack(fill="x", padx=28, pady=(24, 18))
-        tk.Label(header, text="FIM", bg=self.BG, fg=self.ACCENT,
-                 font=("Segoe UI Semibold", 25)).pack(side="left")
-        tk.Label(header, text="  FILE INTEGRITY MONITOR", bg=self.BG, fg=self.MUTED,
-                 font=("Segoe UI Semibold", 10)).pack(side="left", pady=(9, 0))
-        tk.Label(header, text="WINDOWS 11  •  SHA-256", bg=self.BG, fg=self.MUTED,
-                 font=("Segoe UI", 9)).pack(side="right", pady=(12, 0))
+        # Main shell
+        shell = tk.Frame(self.root, bg=self.BG)
+        shell.pack(fill="both", expand=True, padx=26, pady=22)
 
-        cards = tk.Frame(self.root, bg=self.BG)
-        cards.pack(fill="x", padx=28)
-        self.metric_files = self._metric(cards, "ETALON FAYLLAR", "0")
-        self.metric_events = self._metric(cards, "HODISALAR", "0")
-        self.metric_integrity = self._metric(cards, "BAZA YAXLITLIGI", "Tekshirilmagan")
-        self.metric_state = self._metric(cards, "MONITORING", "O'chiq")
+        # Brand / top bar
+        header = tk.Frame(shell, bg=self.BG)
+        header.pack(fill="x", pady=(0, 20))
+        brand = tk.Frame(header, bg=self.BG)
+        brand.pack(side="left", fill="y")
+        mark = tk.Frame(brand, bg="#123b38", width=48, height=48)
+        mark.pack(side="left", padx=(0, 13))
+        mark.pack_propagate(False)
+        tk.Label(mark, text="F", bg="#123b38", fg=self.ACCENT,
+                 font=("Segoe UI Semibold", 25)).pack(expand=True)
+        name_block = tk.Frame(brand, bg=self.BG)
+        name_block.pack(side="left", anchor="w")
+        tk.Label(name_block, text="FIM CONTROL CENTER", bg=self.BG, fg=self.TEXT,
+                 font=("Segoe UI Semibold", 17)).pack(anchor="w")
+        tk.Label(name_block, text="Fayl yaxlitligi monitoringi  /  SHA-256",
+                 bg=self.BG, fg=self.MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(3, 0))
+        top_right = tk.Frame(header, bg=self.BG)
+        top_right.pack(side="right", anchor="center")
+        tk.Label(top_right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
+                 font=("Segoe UI Semibold", 9)).pack(side="right", padx=(12, 0))
+        tk.Label(top_right, text="LOCAL SECURITY", bg=self.PANEL_ALT, fg=self.MUTED,
+                 padx=12, pady=7, font=("Segoe UI Semibold", 8)).pack(side="right")
 
-        controls = tk.Frame(self.root, bg=self.PANEL, highlightbackground=self.BORDER,
+        # Metric cards
+        cards = tk.Frame(shell, bg=self.BG)
+        cards.pack(fill="x", pady=(0, 18))
+        for column in range(4):
+            cards.grid_columnconfigure(column, weight=1, uniform="metric")
+        self.metric_files = self._metric(cards, "ETALON FAYLLAR", "0", "BASELINE", self.ACCENT, 0)
+        self.metric_events = self._metric(cards, "JAMI HODISALAR", "0", "AUDIT LOG", "#75a7ff", 1)
+        self.metric_integrity = self._metric(cards, "BAZA YAXLITLIGI", "Tekshirilmagan", "HMAC-SHA256", "#e8bd62", 2)
+        self.metric_state = self._metric(cards, "MONITORING HOLATI", "O'chiq", "REAL-TIME", "#b69cff", 3)
+
+        # Folder and action panel
+        controls = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
                             highlightthickness=1)
-        controls.pack(fill="x", padx=28, pady=18)
-        tk.Label(controls, text="MONITORING MANZILI", bg=self.PANEL, fg=self.MUTED,
-                 font=("Segoe UI Semibold", 9)).pack(anchor="w", padx=16, pady=(13, 6))
-        line = tk.Frame(controls, bg=self.PANEL)
-        line.pack(fill="x", padx=16, pady=(0, 14))
-        ttk.Entry(line, textvariable=self.folder).pack(side="left", fill="x", expand=True)
-        ttk.Button(line, text="Papka tanlash", command=self._choose_folder).pack(side="left", padx=8)
-        ttk.Button(line, text="Boshlang'ich xeshlarni saqlash", style="Accent.TButton",
-                   command=self._scan_baseline).pack(side="left", padx=4)
-        ttk.Button(line, text="Monitoringni yoqish", command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(line, text="To'xtatish", command=self._stop_monitor).pack(side="left", padx=4)
-        background_line = tk.Frame(controls, bg=self.PANEL)
-        background_line.pack(fill="x", padx=16, pady=(0, 12))
-        ttk.Button(background_line, text="Fon monitoringini yoqish", command=self._start_background).pack(side="left", padx=(0, 8))
-        ttk.Button(background_line, text="Fon monitoringini to'xtatish", command=self._stop_background).pack(side="left", padx=8)
-        ttk.Button(background_line, text="Windows bilan avtomatik ishga tushirish", command=self._install_autostart).pack(side="left", padx=8)
-        ttk.Button(background_line, text="Avtomatik ishga tushishni o'chirish", command=self._remove_autostart).pack(side="left", padx=8)
-        ttk.Button(background_line, text="Fon logini ochish", command=self._open_worker_log).pack(side="left", padx=8)
+        controls.pack(fill="x", pady=(0, 18))
+        control_head = tk.Frame(controls, bg=self.PANEL)
+        control_head.pack(fill="x", padx=18, pady=(16, 10))
+        tk.Label(control_head, text="MONITORINGNI BOSHQARISH", bg=self.PANEL, fg=self.TEXT,
+                 font=("Segoe UI Semibold", 10)).pack(side="left")
+        tk.Label(control_head, text="1. PAPKA TANLANG   2. BASELINE YARATING   3. KUZATISHNI BOSHLANG",
+                 bg=self.PANEL, fg=self.MUTED,
+                 font=("Segoe UI", 8)).pack(side="right")
+        path_row = tk.Frame(controls, bg=self.PANEL)
+        path_row.pack(fill="x", padx=18, pady=(0, 12))
+        tk.Label(path_row, text="KATALOG", bg=self.PANEL, fg=self.MUTED,
+                 font=("Segoe UI Semibold", 8)).pack(side="left", padx=(0, 12))
+        ttk.Entry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
+        ttk.Button(path_row, text="Papka tanlash  ↗", command=self._choose_folder).pack(side="left", padx=(9, 0))
 
-        section = tk.Frame(self.root, bg=self.BG)
-        section.pack(fill="both", expand=True, padx=28, pady=(0, 10))
-        top = tk.Frame(section, bg=self.BG)
-        top.pack(fill="x", pady=(0, 9))
-        tk.Label(top, text="OXIRGI HODISALAR", bg=self.BG, fg=self.TEXT,
-                 font=("Segoe UI Semibold", 11)).pack(side="left")
-        ttk.Button(top, text="CSV hisobot", command=self._export).pack(side="right")
-        self.table = ttk.Treeview(section, columns=("time", "type", "risk", "path", "hash"), show="headings")
-        for col, title, width in [
-            ("time", "VAQT", 145), ("type", "HODISA", 115),
-            ("risk", "XAVF", 90), ("path", "FAYL MANZILI", 520),
-            ("hash", "YANGI SHA-256", 240)
-        ]:
-            self.table.heading(col, text=title)
-            self.table.column(col, width=width, anchor="w")
-        self.table.pack(fill="both", expand=True)
-        self.table.tag_configure("critical", foreground="#ff4d6d")
-        self.table.tag_configure("high", foreground="#ff8a5b")
+        actions = tk.Frame(controls, bg=self.PANEL)
+        actions.pack(fill="x", padx=18, pady=(0, 14))
+        ttk.Button(actions, text="①  Baseline yaratish", style="Accent.TButton",
+                   command=self._scan_baseline).pack(side="left", padx=(0, 8))
+        ttk.Button(actions, text="▶  Monitoringni yoqish",
+                   command=self._start_monitor).pack(side="left", padx=4)
+        ttk.Button(actions, text="■  To'xtatish", style="Danger.TButton",
+                   command=self._stop_monitor).pack(side="left", padx=4)
+        ttk.Separator(controls, orient="horizontal").pack(fill="x", padx=18, pady=(0, 12))
+        background_head = tk.Frame(controls, bg=self.PANEL)
+        background_head.pack(fill="x", padx=18, pady=(0, 8))
+        tk.Label(background_head, text="FON REJIMI VA AVTOMATLASHTIRISH",
+                 bg=self.PANEL, fg=self.MUTED,
+                 font=("Segoe UI Semibold", 8)).pack(side="left")
+        background_line = tk.Frame(controls, bg=self.PANEL)
+        background_line.pack(fill="x", padx=18, pady=(0, 16))
+        ttk.Button(background_line, text="Fon monitoringini yoqish",
+                   command=self._start_background).pack(side="left", padx=(0, 7))
+        ttk.Button(background_line, text="Fon monitoringini to'xtatish",
+                   style="Danger.TButton", command=self._stop_background).pack(side="left", padx=7)
+        ttk.Button(background_line, text="Windows autostart +",
+                   command=self._install_autostart).pack(side="left", padx=7)
+        ttk.Button(background_line, text="Autostartni o'chirish",
+                   command=self._remove_autostart).pack(side="left", padx=7)
+        ttk.Button(background_line, text="Fon logi ↗",
+                   command=self._open_worker_log).pack(side="right")
+
+        # Audit log panel
+        section = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
+                           highlightthickness=1)
+        section.pack(fill="both", expand=True)
+        log_header = tk.Frame(section, bg=self.PANEL)
+        log_header.pack(fill="x", padx=17, pady=(15, 12))
+        title_group = tk.Frame(log_header, bg=self.PANEL)
+        title_group.pack(side="left")
+        tk.Label(title_group, text="XAVFSIZLIK HODISALARI", bg=self.PANEL, fg=self.TEXT,
+                 font=("Segoe UI Semibold", 11)).pack(anchor="w")
+        tk.Label(title_group, text="Tizimda aniqlangan oxirgi o'zgarishlar",
+                 bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8)).pack(anchor="w", pady=(3, 0))
+        tools = tk.Frame(log_header, bg=self.PANEL)
+        tools.pack(side="right")
+        self.event_search = tk.StringVar(value="")
+        search = ttk.Entry(tools, textvariable=self.event_search, width=27)
+        search.pack(side="left", padx=(0, 8))
+        search.insert(0, "Hodisani qidirish...")
+        search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
+                    if search.get() == "Hodisani qidirish..." else None)
+        search.bind("<KeyRelease>", lambda _event: self._refresh_events())
+        ttk.Button(tools, text="Yangilash", command=self._refresh_events).pack(side="left", padx=(0, 7))
+        ttk.Button(tools, text="CSV eksport", command=self._export).pack(side="left")
+
+        table_wrap = tk.Frame(section, bg=self.PANEL)
+        table_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        columns = ("time", "type", "risk", "path", "hash")
+        self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
+                                  selectmode="browse")
+        headings = [
+            ("time", "VAQT", 150), ("type", "HODISA", 145),
+            ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
+            ("hash", "SHA-256", 260)
+        ]
+        for column, title, width in headings:
+            self.table.heading(column, text=title)
+            self.table.column(column, width=width, minwidth=85 if column != "path" else 180,
+                              anchor="w", stretch=column == "path")
+        y_scroll = ttk.Scrollbar(table_wrap, orient="vertical", command=self.table.yview)
+        x_scroll = ttk.Scrollbar(table_wrap, orient="horizontal", command=self.table.xview)
+        self.table.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
+        self.table.grid(row=0, column=0, sticky="nsew")
+        y_scroll.grid(row=0, column=1, sticky="ns")
+        x_scroll.grid(row=1, column=0, sticky="ew")
+        table_wrap.grid_rowconfigure(0, weight=1)
+        table_wrap.grid_columnconfigure(0, weight=1)
+        self.table.tag_configure("critical", foreground="#ff7188", background="#281b2a")
+        self.table.tag_configure("high", foreground="#ff9b72")
         self.table.tag_configure("medium", foreground="#e8bd62")
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
 
-        footer = tk.Frame(self.root, bg=self.BG)
-        footer.pack(fill="x", padx=28, pady=(0, 17))
+        # Bottom status strip
+        footer = tk.Frame(shell, bg=self.BG)
+        footer.pack(fill="x", pady=(12, 0))
+        self.status_dot = tk.Label(footer, text="●", bg=self.BG, fg=self.ACCENT,
+                                   font=("Segoe UI", 9))
+        self.status_dot.pack(side="left", padx=(1, 7))
         tk.Label(footer, textvariable=self.status, bg=self.BG, fg=self.MUTED,
                  font=("Segoe UI", 9)).pack(side="left")
-        tk.Label(footer, text="FIM • Mahalliy monitoring", bg=self.BG, fg=self.MUTED,
-                 font=("Segoe UI", 9)).pack(side="right")
+        tk.Label(footer, text="FOYDALANISH LOYIHA  •  FIM",
+                 bg=self.BG, fg="#5d718d", font=("Segoe UI Semibold", 8)).pack(side="right")
         self._update_metrics()
 
-    def _metric(self, parent: tk.Widget, title: str, value: str) -> tk.Label:
+    def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
+                accent: str, column: int) -> tk.Label:
         card = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
                         highlightthickness=1)
-        card.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        card.grid(row=0, column=column, sticky="nsew",
+                  padx=(0 if column == 0 else 7, 7 if column < 3 else 0))
+        stripe = tk.Frame(card, bg=accent, height=3)
+        stripe.pack(fill="x")
         tk.Label(card, text=title, bg=self.PANEL, fg=self.MUTED,
-                 font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=15, pady=(13, 4))
+                 font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=15, pady=(12, 5))
         label = tk.Label(card, text=value, bg=self.PANEL, fg=self.TEXT,
                          font=("Segoe UI Semibold", 18))
-        label.pack(anchor="w", padx=15, pady=(0, 13))
+        label.pack(anchor="w", padx=15)
+        tk.Label(card, text=subtitle, bg=self.PANEL, fg="#657b98",
+                 font=("Segoe UI", 8)).pack(anchor="w", padx=15, pady=(4, 12))
         return label
 
     def _choose_folder(self) -> None:
