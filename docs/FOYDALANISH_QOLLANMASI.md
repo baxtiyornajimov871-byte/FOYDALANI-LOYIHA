@@ -1,6 +1,6 @@
 # FIM — FOYDALANIŞ QÖLLANMASI
 
-**Dastur:** FIM — Fayl yaxlitligini nazorat qiliş tizimi  
+**Dastur:** INTEGRIX — Xavfsiz fayl yaxlitligi nazorati tizimi  
 **Muhit:** Windows 11  
 **Vazifasi:** tanlangan jildlardagi fayllar özgarişini aniqlaş, qayd etiş, ogohlantiriş va zarur bölsa işonçli nusxasini tiklaş.
 
@@ -356,3 +356,12 @@ Collector SQLite bazasida qabul qilingan har bir yozuv alohida collector HMAC za
 Collector head checkpointi event jadvalidan oxirgi yozuvlar o'chirilishini aniqlaydi. Lekin hujumchi butun collector DB'ni va unga tegishli head'ni birgalikda eski haqiqiy nusxaga qaytarsa, lokal tekshiruv buni mustaqil aniqlay olmaydi. Shu sababli collector DB va .hmac.key faylini alohida, o'zgartirishdan himoyalangan backup joyiga muntazam nusxalang; backup retention va restore sinovini alohida tashkil qiling.
 
 Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira arxiviga kiritilmaydi. Muvaffaqiyatli full restore cursor bilan birga ushbu sidecar'ni ham o'chiradi; keyingi uzatish yangi imzolangan UUID bilan alohida collector device sifatida boshlanadi. Restore rollback bo'lsa eski identity sidecar qayta tiklanadi.
+
+
+## INTEGRIX nomi, saqlash va o'rnatish
+
+Grafik dastur, Windows avtomatik ishga tushirish vazifasi va yangi Setup **INTEGRIX** nomidan foydalanadi. Eski ma'lumotlar bazasi yo'qolmasligi uchun ichki saqlash manzili hozircha `%LOCALAPPDATA%\\FIM` bo'lib qoladi. Uni qo'lda ko'chirmang: event-guard imzosi DB manziliga bog'langan.
+
+INTEGRIX standart holatda joriy foydalanuvchi huquqida ishlaydi. O'z ma'lumotlar katalogi va kalitlari uchun himoyalangan ACL'larni avtomatik o'rnatadi. UAC'ni yashirincha chetlab o'tmaydi va o'ziga administrator huquqini bermaydi. Windows himoyalangan tizim kataloglariga kirish uchun administrator tasdig'i kerak bo'lishi mumkin; oddiy foydalanuvchi jildini tanlash orqali bunday ruxsat so'rovlarining oldini olish mumkin.
+
+Masofaviy audit serverini sozlash uchun `docs/REMOTE_AUDIT_DEPLOYMENT.md` yo'riqnomasiga qarang. Windows EXE/Setup yig'ish bo'yicha `installer/README.md` mavjud.
