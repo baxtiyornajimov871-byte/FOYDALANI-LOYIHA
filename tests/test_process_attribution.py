@@ -119,7 +119,7 @@ def test_resolver_does_not_match_different_path(monkeypatch):
         lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=xml, stderr=""),
     )
     resolver = attribution.WindowsAuditProcessResolver()
-    assert resolver.resolve(r"C:\watched\other.txt) is None
+    assert resolver.resolve(r"C:\watched\other.txt") is None
 
 
 def test_resolver_fails_closed_when_security_log_query_fails(monkeypatch):
@@ -130,7 +130,7 @@ def test_resolver_fails_closed_when_security_log_query_fails(monkeypatch):
         raise PermissionError("access denied")
     monkeypatch.setattr(attribution.subprocess, "run", denied)
     resolver = attribution.WindowsAuditProcessResolver()
-    assert resolver.resolve(r"C:\watched\report.txt) is None
+    assert resolver.resolve(r"C:\watched\report.txt") is None
     assert "access denied" in (resolver.last_error or "")
 
 
