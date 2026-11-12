@@ -20,6 +20,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - Bir xil xavfli hodisalar uçun takroriy ogohlantirişlarni çeklaş.
 - Etalon yaratilganda fayllarning tekşirilgan zaxira nusxalarini tayyorlaş.
 - SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli alohida `.fimbackup` arxiviga saqlaş.
+- F9 yoki `python run.py --zaxirani-tekshir` buyrug'i bilan himoyalangan zaxira arxivini tekshirish; tekshiruv arxivdagi DPAPI kalitidan foydalanadi.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
 - Kuzatuvçi foydalanuvçi, kompyuter va jarayon raqamini qayd etiş; faylni özgartirgan taşqi dastur yoki şaxsni Windows auditisiz tasdiqlamaslik.
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
