@@ -878,6 +878,25 @@ class Database:
     def remote_audit_cursor_path(self) -> Path:
         return self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor")
 
+    def get_event_hmac(self, event_id: int) -> str | None:
+        """Bitta event ID uchun HMAC qiymatini qaytaradi; to'liq tekshiruv uzatishdan oldin bajariladi."""
+        if event_id < 1:
+            return None
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT event_hmac FROM events WHERE id=?",
+                (int(event_id),),
+            ).fetchone()
+            return str(row["event_hmac"]) if row and row["event_hmac"] else None
+
+    def get_event_head(self) -> tuple[int, str]:
+        """Oxirgi event ID/HMAC juftligini kichik so'rov bilan qaytaradi."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT id, event_hmac FROM events ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            return (int(row["id"]), str(row["event_hmac"] or "")) if row else (0, "GENESIS")
+
     def iter_events_after(self, event_id: int, *, limit: int = 50) -> list[dict[str, Any]]:
         """Remote uzatish uchun jurnal yaxlitligini tekshirib, keyingi kichik partiyani qaytaradi."""
         if event_id < 0 or not 1 <= limit <= 100:
