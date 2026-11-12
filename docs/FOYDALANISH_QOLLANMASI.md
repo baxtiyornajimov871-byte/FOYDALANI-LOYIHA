@@ -238,11 +238,21 @@ Etalon yoki nazorat jurnali yaxlitligi buzilgan bölişi mumkin. Faylni tiklaşg
 | CSV | Elektron jadval dasturlarida oçiladigan matnli jadval fayli |
 | Administrator | Windows'da kengaytirilgan boşqaruv ruxsatiga ega foydalanuvçi |
 
-## 11. Hodisa muallifini aniqlaş çegarasi
+## 11. Faylni o'zgartirgan jarayonni aniqlash
 
-Nazorat jurnalida kuzatuvni bajargan Windows foydalanuvçisi, kompyuter nomi va jarayon raqami (PID) ham qayd etiladi. Bu ma'lumot hodisani qaysi dastur jarayoni kuzatganini körsatadi.
+Jurnal doimo FIM kuzatuv jarayonining o'z PID raqami, Windows foydalanuvchisi va kompyuter nomini qayd etadi. Bu PID faylni o'zgartirgan tashqi dastur PID'i degani emas.
 
-Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa qayd etilgan jarayon raqamini saqlaşi mumkin, ammo oddiy fayl tizimi hodisasi faylni aynan qaysi dastur yoki foydalanuvçi özgartirganini işonçli körsatmaydi. Buning uçun Windows xavfsizlik auditi, tegişli audit siyosati va jildga kiriş nazorat yozuvlarini alohida sozlaş talab qilinadi.
+Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan mos fayl yo'liga yozish yoki o'chirish huquqi bilan murojaat qilgan jarayon nomi va PID'ini hodisa tafsilotlariga qo'shishi mumkin. Bu imkoniyat ixtiyoriy: audit siyosati va kuzatiladigan jildning SACL auditi oldindan sozlangan bo'lishi kerak. Dastur Windows audit siyosati yoki ruxsatlarini o'zi o'zgartirmaydi.
+
+**Windows auditini sozlash:**
+
+1. Administrator huquqi bilan \`secpol.msc\` oynasini oching. Windows Home nashrida Local Security Policy mavjud bo'lmasligi mumkin; bunday holatda \`auditpol.exe\` orqali \`File System\` audit kategoriyasini yoqish talab qilinadi.
+2. **Advanced Audit Policy Configuration → System Audit Policies → Object Access → Audit File System** bo'limida Success auditini yoqing. Zarur bo'lsa Failure auditini ham yoqing.
+3. Kuzatiladigan papka ustida **Properties → Security → Advanced → Auditing → Add** bo'limiga o'ting.
+4. Kerakli foydalanuvchi yoki guruhni tanlang; Success auditini va kerakli Write data, Append data, Delete ruxsatlarini belgilang. Qoida ichki fayl va papkalarga ham tatbiq etilishini tekshiring.
+5. Sozlamalarni saqlang va FIM kuzatuvini qayta boshlang. Security jurnaliga 4663 hodisalari yozilayotganini tekshiring.
+
+**Chegaralar:** jarayon faqat Security jurnalida yaqinda yozilgan 4663 hodisasi topilsa, fayl yo'li aniq mos kelsa va AccessMask yozish/o'chirish huquqini ko'rsatsa qayd etiladi. Audit/SACL yoqilmagan, jurnalga kirish taqiqlangan, hodisa kechikkan yoki Windows boshqa yo'l ko'rinishini qaytargan bo'lsa, dastur «aniqlanmadi» deb yozadi. Bu usul barcha fayl amallarini kafolatli aniqlamaydi va jarayonni bloklamaydi.
 
 ## 12. Xavfsizlik böyiça muhim eslatmalar
 
