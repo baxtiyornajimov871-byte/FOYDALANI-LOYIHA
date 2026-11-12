@@ -1419,12 +1419,12 @@ class FIMDashboard:
             self._update_metrics()
             self._record_ui_action(
                 "BACKUP_RESTORED", source,
-                "Foydalanuvchi tasdig'i bilan tekshirilgan zaxiradan baza, DPAPI kaliti va jurnal himoyasi tiklandi",
+                "Foydalanuvchi tasdig'i bilan tekshirilgan zaxiradan baza, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari tiklandi",
             )
             self.status.set("To'liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan")
             messagebox.showinfo(
                 "Tiklash yakunlandi",
-                "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoyasi muvaffaqiyatli tiklandi.\n\n"
+                "Ma'lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari muvaffaqiyatli tiklandi.\n\n"
                 f"Zaxira yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n"
                 + (
                     f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\n\n"
