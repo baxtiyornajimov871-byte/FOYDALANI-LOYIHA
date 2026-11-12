@@ -788,6 +788,8 @@ class Database:
                 check = backup.execute("PRAGMA integrity_check").fetchone()
                 if not check or str(check[0]).lower() != "ok":
                     raise sqlite3.DatabaseError("Zaxira ma'lumotlar bazasi SQLite yaxlitlik tekşiruvidan ötmadi.")
+                if snapshot_db.stat().st_size > 8 * 1024 * 1024 * 1024:
+                    raise ValueError("Ma'lumotlar bazasi 8 GiB xavfsizlik chegarasidan katta; zaxira yaratilmadi.")
             finally:
                 backup.close()
                 source.close()
