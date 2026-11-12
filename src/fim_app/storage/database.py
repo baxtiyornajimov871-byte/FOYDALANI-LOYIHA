@@ -27,10 +27,10 @@ class Database:
     def _connect(self) -> sqlite3.Connection:
         # DB fayli yoki uning ota kataloglari link bo'lsa SQLite targetga ergashmasin.
         if has_reparse_component(self.database_path.parent):
-            raise PermissionError("Ma'lumotlar bazasi katalogi symlink/reparse-point bo'lishi mumkin emas.")
+            raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.database_path):
-            raise PermissionError("Ma'lumotlar bazasi fayli symlink/reparse-point bo'lishi mumkin emas.")
+            raise PermissionError("Ma'lumotlar bazasi fayli ramziy havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
         if not self._storage_acl_ready:
             with self._acl_lock:
                 if not self._storage_acl_ready:
@@ -56,7 +56,7 @@ class Database:
         user = os.environ.get("USERNAME")
         domain = os.environ.get("USERDOMAIN")
         if not user:
-            raise PermissionError("Windows foydalanuvchisi aniqlanmadi; DB ACL o'rnatilmadi.")
+            raise PermissionError("Windows foydalanuvchisi aniqlanmadi; ma'lumotlar bazasiga kirish ruxsatlari o'rnatilmadi.")
         account = f"{domain}\\{user}" if domain else user
         subprocess.run(
             ["icacls", str(self.database_path.parent), "/inheritance:r", "/grant:r",
@@ -126,10 +126,10 @@ class Database:
     def _normalize_root(directory: str | Path) -> str:
         raw_root = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         if has_reparse_component(raw_root):
-            raise ValueError("Baseline root symlink yoki Windows reparse-point bo'lishi mumkin emas")
+            raise ValueError("Etalonning asosiy jildi ramziy havola yoki Windows maxsus yo'naltirilgan manzili bo'lishi mumkin emas")
         root = raw_root.resolve(strict=False)
         if not root.is_dir():
-            raise ValueError("Baseline root mavjud katalog bo'lishi kerak")
+            raise ValueError("Etalonning asosiy jildi mavjud jild bo'lishi kerak")
         return os.path.normcase(str(root))
 
     @staticmethod
@@ -140,13 +140,13 @@ class Database:
         candidate = Path(os.path.abspath(os.path.expanduser(os.fspath(path))))
         normalized_root = Path(os.path.abspath(os.fspath(root)))
         if has_reparse_component(candidate):
-            raise ValueError(f"Baseline fayli symlink/reparse-point yo'lida joylashgan: {candidate}")
+            raise ValueError(f"Etalon fayli ramziy havola yoki maxsus yo'naltirilgan manzil ichida joylashgan: {candidate}")
         try:
             common = Path(os.path.commonpath((str(normalized_root), str(candidate))))
         except ValueError as exc:
-            raise ValueError("Baseline fayli root katalogidan tashqarida") from exc
+            raise ValueError("Etalon fayli asosiy jilddan tashqarida") from exc
         if os.path.normcase(str(common)) != os.path.normcase(str(normalized_root)) or candidate == normalized_root:
-            raise ValueError(f"Baseline fayli root katalogi ichida bo'lishi kerak: {candidate}")
+            raise ValueError(f"Etalon fayli asosiy jild ichida bo'lishi kerak: {candidate}")
         return os.path.normcase(str(candidate))
 
     def verify_baseline_root(self, directory: str | Path) -> bool:
@@ -185,7 +185,7 @@ class Database:
     @staticmethod
     def _validate_digest(sha256: str) -> str:
         if len(sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha256):
-            raise ValueError("SHA-256 qiymati 64 ta hexadecimal belgidan iborat bo'lishi kerak")
+            raise ValueError("SHA-256 qiymati 64 ta o'n oltilik sanoq belgidan iborat bo'lishi kerak")
         return sha256.lower()
 
     def _write_signature(self, connection: sqlite3.Connection) -> None:
@@ -204,7 +204,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
-                raise PermissionError("Etalon baza ishonchli emas; almashtirish bloklandi.")
+                raise PermissionError("Etalon bazasi ishonchli emas; almashtirish taqiqlandi.")
             current_root = self._baseline_root(connection)
             effective_root = self._normalize_root(root) if root is not None else current_root
             for item in records:
@@ -213,7 +213,7 @@ class Database:
                 size = int(item.get("size", 0))
                 mtime_ns = int(item.get("mtime_ns", 0))
                 if size < 0 or mtime_ns < 0:
-                    raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
+                    raise ValueError("Fayl hajmi va o'zgartirilgan vaqt qiymati manfiy bo'lishi mumkin emas")
                 normalized.append((path, digest, size, mtime_ns))
             if root is not None:
                 connection.execute(
@@ -232,11 +232,11 @@ class Database:
     def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
         digest = self._validate_digest(sha256)
         if size < 0 or mtime_ns < 0:
-            raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
+            raise ValueError("Fayl hajmi va o'zgartirilgan vaqt qiymati manfiy bo'lishi mumkin emas")
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
-                raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
+                raise PermissionError("Etalon bazasi ishonchli emas; o'zgartirish taqiqlandi.")
             path = self._normalize_baseline_path(path, self._baseline_root(connection))
             connection.execute("""
                 INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
@@ -266,7 +266,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
-                raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
+                raise PermissionError("Etalon bazasi ishonchli emas; o'zgartirish taqiqlandi.")
             path = self._normalize_baseline_path(path, self._baseline_root(connection))
             connection.execute("DELETE FROM baseline WHERE path=?", (path,))
             self._write_signature(connection)
@@ -283,7 +283,7 @@ class Database:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Hodisalar jurnali yoki uning tashqi guard fayli buzilgan; yangi yozuv qo'shish bloklandi.")
+                raise PermissionError("Nazorat jurnali yoki uning alohida himoya belgisi buzilgan; yangi yozuv qo'shish taqiqlandi.")
             previous = connection.execute(
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
@@ -380,10 +380,10 @@ class Database:
                     signature = row.get("event_hmac")
                     if not signature:
                         if saw_signed_event:
-                            raise ValueError("Signed journal contains an unsigned gap")
+                            raise ValueError("Imzolangan nazorat jurnalida imzosiz uzilish mavjud")
                         continue
                     if row.get("previous_hmac") != previous:
-                        raise ValueError("Journal HMAC chain link is invalid")
+                        raise ValueError("Nazorat jurnalidagi HMAC zanjiri bog'lanishi noto'g'ri")
                     previous = str(signature)
                     last_signed = previous
                     saw_signed_event = True
@@ -451,10 +451,10 @@ class Database:
                         signature = row.get("event_hmac")
                         if not signature:
                             if saw_signed:
-                                raise ValueError("Signed journal contains an unsigned gap")
+                                raise ValueError("Imzolangan nazorat jurnalida imzosiz uzilish mavjud")
                             continue
                         if row.get("previous_hmac") != previous:
-                            raise ValueError("Journal HMAC chain link is invalid")
+                            raise ValueError("Nazorat jurnalidagi HMAC zanjiri bog'lanishi noto'g'ri")
                         previous = str(signature)
                         last_signed = previous
                         saw_signed = True
@@ -480,14 +480,14 @@ class Database:
     def iter_events(self, limit: int | None = None, batch_size: int = 512):
         """Jurnalni yaxlitligini tekshirgach, kichik partiyalarda o'qiydi."""
         if limit is not None and limit < 1:
-            raise ValueError("limit kamida 1 bo'lishi kerak")
+            raise ValueError("Ko'rsatish chegarasi kamida 1 bo'lishi kerak")
         if batch_size < 1:
-            raise ValueError("batch_size kamida 1 bo'lishi kerak")
+            raise ValueError("O'qish bo'lagi hajmi kamida 1 bo'lishi kerak")
         with self._connect() as connection:
             # Bir xil SQLite read snapshot ichida tekshiruv va o'qish bajariladi.
             connection.execute("BEGIN")
             if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Hodisalar jurnali HMAC zanjiri buzilgan. Jurnal ko'rsatilishi bloklandi.")
+                raise PermissionError("Nazorat jurnalining HMAC zanjiri buzilgan. Jurnalni ko'rsatish taqiqlandi.")
             sql = "SELECT * FROM events ORDER BY id DESC"
             params: tuple[Any, ...] = ()
             if limit is not None:
@@ -508,7 +508,7 @@ class Database:
         with self._connect() as connection:
             connection.execute("BEGIN")
             if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Hodisalar jurnali yaxlitligi tasdiqlanmadi.")
+                raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi.")
             row = connection.execute("SELECT COUNT(*) AS total FROM events").fetchone()
             return int(row["total"])
 
