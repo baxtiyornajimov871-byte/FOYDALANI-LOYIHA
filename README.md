@@ -110,7 +110,7 @@ Collector'ni alohida serverda ishga tushirish va agentga ulash bo'yicha [to'liq 
 .\\scripts\\build_windows.ps1
 ```
 
-Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va Inno Setup 6 o'rnatilgan bo'lsa `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` yaratadi. Batafsil: [Windows release packaging](installer/README.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
+Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va Inno Setup 6 o'rnatilgan bo'lsa `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` yaratadi. Batafsil: [Windows release packaging](installer/README.md) va [yakuniy release checklist](docs/RELEASE_CHECKLIST.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
 
 ## GitHub va mahalliy build tartibi
 
