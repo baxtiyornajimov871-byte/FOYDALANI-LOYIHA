@@ -51,3 +51,13 @@ def test_parser_rejects_incomplete_or_invalid_process_fields():
         '<Data Name="ProcessId">not-a-pid</Data>',
     )
     assert parse_security_4663_events(xml) == []
+
+
+def test_parser_orders_same_path_events_newest_first():
+    older = _event_xml(seconds_ago=4).replace("notepad.exe", "older.exe")
+    newer = _event_xml(seconds_ago=1).replace("notepad.exe", "newer.exe")
+    events = parse_security_4663_events(older + newer, max_age_seconds=5)
+    assert [event["process_name"] for event in events] == [
+        r"C:\Windows\System32\newer.exe",
+        r"C:\Windows\System32\older.exe",
+    ]
