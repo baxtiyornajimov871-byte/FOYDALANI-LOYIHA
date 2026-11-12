@@ -92,10 +92,10 @@ class FileMonitor:
 
     def start(self) -> None:
         if not self.directory.is_dir():
-            raise NotADirectoryError(f"Kuzatiladigan katalog topilmadi: {self.directory}")
+            raise NotADirectoryError(f"Kuzatiladigan jild topilmadi: {self.directory}")
         if has_reparse_component(self.directory):
             raise PermissionError(
-                f"Kuzatiladigan root yoki uning ota yöli symlink/reparse-point: {self.directory}"
+                f"Kuzatiladigan asosiy jild yoki uning ota jildi ramziy havola yoki maxsus yo'naltirilgan manzil orqali o'tadi: {self.directory}"
             )
         if self.database and not self.database.verify_baseline_integrity():
             raise PermissionError("Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv işga tuşirilmadi.")
