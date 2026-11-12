@@ -29,4 +29,4 @@
 - Skaner o'qilmaydigan faylni xato sifatida qaytarishi tekshiriladi.
 
 ## Muhim
-GitHub Actions workflow'lari mavjud, lekin oxirgi ishga tushirishlar muvaffaqiyatsiz yakunlangan. Loglar olinmagani sababli testlar muvaffaqiyatli o'tdi deb xulosa qilinmaydi. Windows 11 qurilmasida DPAPI, ACL, Task Scheduler, worker restart va GUI smoke-testlari qo'lda bajarilishi kerak.
+GitHub Actions workflow'lari mavjud, lekin oxirgi urinishlarda runner ajratilmagan (runner_id=0, steps=[]). Demak, bu urinishlar testlarning o'tganini ham, kod sababli yiqilganini ham isbotlamaydi. GitHub Actions runner/billing sozlamasini tekshirish va testlarni Windows 11 qurilmasida mahalliy bajarish kerak. Windows 11 qurilmasida DPAPI, ACL, Task Scheduler, worker restart va GUI smoke-testlari qo'lda bajarilishi kerak.
