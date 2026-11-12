@@ -48,11 +48,13 @@ class ExclusionPolicy:
         return tuple(cleaned)
 
     def load(self) -> tuple[str, ...]:
+        if has_reparse_component(self.path.parent) or has_reparse_component(self.path):
+            raise PermissionError("Istisnolar fayli oddiy, havolasiz fayl bölişi kerak.")
         if not self.path.exists():
             self._patterns = ()
             return self._patterns
-        if has_reparse_component(self.path.parent) or has_reparse_component(self.path) or not self.path.is_file():
-            raise PermissionError("Istisnolar fayli oddiy, havolasiz fayl bölişi kerak.")
+        if not self.path.is_file():
+            raise PermissionError("Istisnolar manzili oddiy fayl bo'lishi kerak.")
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(data, dict) or data.get("version") != 1:
