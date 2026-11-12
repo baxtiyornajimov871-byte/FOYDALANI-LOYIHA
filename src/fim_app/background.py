@@ -247,7 +247,7 @@ def run_background_worker(directory: str | Path) -> int:
             host = "noma'lum"
         database.add_event(
             "BACKGROUND_STARTED", str(directory),
-            details=f"Fon kuzatuvi ishga tushdi; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}",
+            details=f"Fon kuzatuvi işga tuşdi; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}",
         )
         while True:
             _validate_control_path(STOP_FILE)
