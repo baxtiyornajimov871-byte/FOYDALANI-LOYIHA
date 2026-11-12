@@ -16,18 +16,31 @@ from fim_app.core.hash_engine import has_reparse_component
 class Database:
     def __init__(self, database_path: str | Path = "data/fim.db",
                  integrity: BaselineIntegrity | None = None) -> None:
-        self.database_path = Path(database_path)
+        self.database_path = Path(os.path.abspath(os.path.expanduser(os.fspath(database_path))))
         self.integrity = integrity or BaselineIntegrity()
+        self._storage_acl_ready = os.name != "nt"
+        self._acl_lock = threading.Lock()
         # Eski versiyadagi tashqi imzo faylini migratsiya uchun saqlab qolamiz.
         self.signature_path = self.database_path.with_suffix(self.database_path.suffix + ".baseline.sig")
         self._lock = threading.RLock()
 
     def _connect(self) -> sqlite3.Connection:
+        # DB fayli yoki uning ota kataloglari link bo'lsa SQLite targetga ergashmasin.
+        if has_reparse_component(self.database_path.parent):
+            raise PermissionError("Ma'lumotlar bazasi katalogi symlink/reparse-point bo'lishi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(self.database_path):
+            raise PermissionError("Ma'lumotlar bazasi fayli symlink/reparse-point bo'lishi mumkin emas.")
+        if not self._storage_acl_ready:
+            with self._acl_lock:
+                if not self._storage_acl_ready:
+                    self._secure_storage_acl()
+                    self._storage_acl_ready = True
         connection = sqlite3.connect(self.database_path, timeout=15)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 15000")
+        connection.execute("PRAGMA trusted_schema = OFF")
         return connection
 
     @staticmethod
