@@ -1,6 +1,10 @@
-"""Dastur komponentlarini ishga tushirish."""
+"""FIM ilovasining ishga tushirish nuqtasi."""
+from fim_app.config.settings import DATABASE_PATH
+from fim_app.storage.database import Database
+from fim_app.ui.app import FIMDashboard
 
 
 def main() -> None:
-    # Keyingi bosqichda dashboard va monitoring xizmatlari shu yerda ulanadi.
-    print("FIM: loyiha skeleti tayyor. Grafik interfeys keyingi bosqichda qo‘shiladi.")
+    database = Database(DATABASE_PATH)
+    database.initialize()
+    FIMDashboard(database).run()
