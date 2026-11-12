@@ -90,7 +90,7 @@ class RemoteAuditForwarder:
                 raise PermissionError("Remote audit device UUID is not canonical")
             if not self.database.integrity.verify_payload(payload, str(raw["signature"])):
                 raise PermissionError("Remote audit device identity HMAC verification failed")
-            hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:100]
+            hostname = socket.gethostname().replace("\n", " ").replace("\r", " ")[:95]
             return f"{hostname}:{parsed_uuid.hex}"
 
         path.parent.mkdir(parents=True, exist_ok=True)
