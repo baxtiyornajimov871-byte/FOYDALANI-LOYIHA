@@ -223,3 +223,5 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 
 | 141 | Fon worker boshqaruv qulf fayli worker.control.lock yaratilishi yoki ochilishi | Windows'da fayl ACL'i darhol qattiqlashtiriladi; boshqa oddiy foydalanuvchi grantlari olib tashlanadi |
 | 142 | Tizim ishga tushgandan keyingi dastlabki 30 soniyada NT device path mapping so'rovi | Bo'sh xarita keshlanib qolmaydi; drive xaritasi birinchi so'rovdayoq olinadi |
+
+| 143 | Standart exclusions.json manzili yoki foydalanuvchi bergan exclusions yo'li symlink/junction bo'lishi | Yo'l resolve bilan yashirilmaydi; SQLite ulanishidan oldin reparse-point sifatida rad etiladi |
