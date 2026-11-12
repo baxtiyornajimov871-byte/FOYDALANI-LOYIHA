@@ -66,7 +66,7 @@ def _signature(body):
 
 def test_collector_accepts_authenticated_batch_and_is_idempotent(tmp_path):
     events = _sender_events(tmp_path)
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     body = _body(events)
 
     assert collector.accept_batch(body, TOKEN, _signature(body)) == {
@@ -81,7 +81,7 @@ def test_collector_accepts_authenticated_batch_and_is_idempotent(tmp_path):
 
 def test_collector_rejects_wrong_bearer_token_and_body_signature(tmp_path):
     events = _sender_events(tmp_path)
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     body = _body(events)
 
     with pytest.raises(PermissionError, match="Bearer"):
@@ -93,7 +93,7 @@ def test_collector_rejects_wrong_bearer_token_and_body_signature(tmp_path):
 
 def test_collector_rejects_event_id_replay_with_changed_content(tmp_path):
     events = _sender_events(tmp_path)
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     body = _body(events[:1])
     collector.accept_batch(body, TOKEN, _signature(body))
 
@@ -106,7 +106,7 @@ def test_collector_rejects_event_id_replay_with_changed_content(tmp_path):
 
 def test_collector_checks_chain_continuity_across_batches(tmp_path):
     events = _sender_events(tmp_path)
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     first = _body(events[:1])
     collector.accept_batch(first, TOKEN, _signature(first))
 
@@ -123,14 +123,14 @@ def test_collector_rejects_discontinuous_chain_inside_batch(tmp_path):
     broken = [dict(events[0]), dict(events[1])]
     broken[1]["previous_hmac"] = "f" * 64
     body = _body(broken)
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     with pytest.raises(ValueError, match="discontinuous"):
         collector.accept_batch(body, TOKEN, _signature(body))
 
 
 def test_collector_persists_events_across_instances(tmp_path):
     events = _sender_events(tmp_path)
-    database_path = tmp_path / "collector.db"
+    database_path = tmp_path / "collector" / "collector.db"
     first = RemoteAuditCollector(database_path, TOKEN)
     body = _body(events)
     first.accept_batch(body, TOKEN, _signature(body))
@@ -141,7 +141,7 @@ def test_collector_persists_events_across_instances(tmp_path):
 
 
 def test_collector_rejects_oversized_or_invalid_batch(tmp_path):
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN, max_body_bytes=1024)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN, max_body_bytes=1024)
     with pytest.raises(ValueError, match="exceeds"):
         collector.accept_batch(b"x" * 2048, TOKEN, _signature(b"x" * 2048))
     with pytest.raises(ValueError, match="UTF-8 JSON"):
@@ -151,13 +151,13 @@ def test_collector_rejects_oversized_or_invalid_batch(tmp_path):
 
 def test_collector_requires_strong_token(tmp_path):
     with pytest.raises(ValueError, match="32"):
-        RemoteAuditCollector(tmp_path / "collector.db", "short")
+        RemoteAuditCollector(tmp_path / "collector" / "collector.db", "short")
 
 
 def test_tls_http_collector_accepts_authenticated_post(tmp_path):
     events = _sender_events(tmp_path)
     token = TOKEN
-    collector = RemoteAuditCollector(tmp_path / "collector.db", token)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", token)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
     certificate = (
@@ -212,7 +212,7 @@ def test_tls_http_collector_accepts_authenticated_post(tmp_path):
 
 
 def test_collector_rejects_duplicate_json_object_keys(tmp_path):
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     body = b'{"schema":"fim.remote-audit.v1","schema":"fim.remote-audit.v1"}'
     with pytest.raises(ValueError, match="Duplicate JSON"):
         collector.accept_batch(body, TOKEN, _signature(body))
@@ -316,7 +316,8 @@ def test_collector_refuses_database_symlink(tmp_path):
 def test_collector_refuses_sqlite_sidecar_symlink(tmp_path):
     outside = tmp_path / "outside-wal"
     outside.write_bytes(b"not a sqlite WAL")
-    database_path = tmp_path / "collector.db"
+    database_path = tmp_path / "collector" / "collector.db"
+    database_path.parent.mkdir()
     try:
         Path(str(database_path) + "-wal").symlink_to(outside)
     except (OSError, NotImplementedError):
@@ -328,7 +329,7 @@ def test_collector_refuses_sqlite_sidecar_symlink(tmp_path):
 
 def test_collector_detects_at_rest_event_tampering(tmp_path):
     events = _sender_events(tmp_path)
-    database_path = tmp_path / "collector.db"
+    database_path = tmp_path / "collector" / "collector.db"
     collector = RemoteAuditCollector(database_path, TOKEN)
     body = _body(events)
     collector.accept_batch(body, TOKEN, _signature(body))
@@ -341,7 +342,7 @@ def test_collector_detects_at_rest_event_tampering(tmp_path):
 
 
 def test_collector_fails_closed_if_integrity_key_changes_at_runtime(tmp_path):
-    collector = RemoteAuditCollector(tmp_path / "collector.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "collector.db", TOKEN)
     collector.key_path.write_bytes(b"x" * 32)
 
     with pytest.raises(PermissionError, match="integrity key changed"):
@@ -350,7 +351,7 @@ def test_collector_fails_closed_if_integrity_key_changes_at_runtime(tmp_path):
 
 def test_collector_signed_head_detects_tail_event_deletion(tmp_path):
     events = _sender_events(tmp_path)
-    database_path = tmp_path / "collector.db"
+    database_path = tmp_path / "collector" / "collector.db"
     collector = RemoteAuditCollector(database_path, TOKEN)
     body = _body(events)
     collector.accept_batch(body, TOKEN, _signature(body))
@@ -367,7 +368,7 @@ def test_collector_signed_head_detects_tail_event_deletion(tmp_path):
 
 def test_collector_signed_head_detects_event_table_truncation(tmp_path):
     events = _sender_events(tmp_path)
-    database_path = tmp_path / "collector.db"
+    database_path = tmp_path / "collector" / "collector.db"
     collector = RemoteAuditCollector(database_path, TOKEN)
     body = _body(events)
     collector.accept_batch(body, TOKEN, _signature(body))
@@ -381,7 +382,7 @@ def test_collector_signed_head_detects_event_table_truncation(tmp_path):
 
 def test_collector_refuses_to_regenerate_missing_key_for_existing_history(tmp_path):
     events = _sender_events(tmp_path)
-    database_path = tmp_path / "collector.db"
+    database_path = tmp_path / "collector" / "collector.db"
     collector = RemoteAuditCollector(database_path, TOKEN)
     body = _body(events)
     collector.accept_batch(body, TOKEN, _signature(body))
@@ -412,7 +413,7 @@ def test_collector_reads_integrx_environment_and_verifies_before_listen(tmp_path
         "INTEGRIX_COLLECTOR_TOKEN": TOKEN,
         "INTEGRIX_COLLECTOR_CERT": str(tmp_path / "cert.pem"),
         "INTEGRIX_COLLECTOR_KEY": str(tmp_path / "key.pem"),
-        "INTEGRIX_COLLECTOR_DB": str(tmp_path / "remote.db"),
+        "INTEGRIX_COLLECTOR_DB": str(tmp_path / "collector" / "remote.db"),
         "INTEGRIX_COLLECTOR_BIND": "127.0.0.1",
         "INTEGRIX_COLLECTOR_PORT": "9443",
         "INTEGRIX_COLLECTOR_PATH": "/audit",
@@ -421,7 +422,7 @@ def test_collector_reads_integrx_environment_and_verifies_before_listen(tmp_path
         monkeypatch.setenv(key, value)
     server = module.create_collector_from_environment()
     assert captured["token"] == TOKEN
-    assert captured["database"] == str(tmp_path / "remote.db")
+    assert captured["database"] == str(tmp_path / "collector" / "remote.db")
     assert captured["verified"] is True
     assert server[1]["host"] == "127.0.0.1"
     assert server[1]["port"] == 9443
@@ -431,13 +432,13 @@ def test_collector_reads_integrx_environment_and_verifies_before_listen(tmp_path
 def test_collector_does_not_start_when_stored_history_is_tampered(tmp_path, monkeypatch):
     import fim_app.security.remote_audit_collector as module
 
-    collector = RemoteAuditCollector(tmp_path / "remote.db", TOKEN)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "remote.db", TOKEN)
     monkeypatch.setattr(module, "RemoteAuditCollector", lambda *args: collector)
     monkeypatch.setattr(module, "create_tls_collector_server", lambda *args, **kwargs: pytest.fail("listener must not start"))
     monkeypatch.setenv("INTEGRIX_COLLECTOR_TOKEN", TOKEN)
     monkeypatch.setenv("INTEGRIX_COLLECTOR_CERT", str(tmp_path / "cert.pem"))
     monkeypatch.setenv("INTEGRIX_COLLECTOR_KEY", str(tmp_path / "key.pem"))
-    monkeypatch.setenv("INTEGRIX_COLLECTOR_DB", str(tmp_path / "remote.db"))
+    monkeypatch.setenv("INTEGRIX_COLLECTOR_DB", str(tmp_path / "collector" / "remote.db"))
     with sqlite3.connect(collector.database_path) as connection:
         connection.execute(
             "INSERT INTO remote_heads(device,event_id,event_hmac,collector_hmac,head_hmac) VALUES(?,?,?,?,?)",
