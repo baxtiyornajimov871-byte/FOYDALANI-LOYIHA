@@ -455,6 +455,19 @@ class _BoundedThreadingHTTPServer(ThreadingHTTPServer):
         self._request_slots = threading.BoundedSemaphore(max_workers)
         super().__init__(server_address, request_handler)
 
+    def get_request(self):
+        # Defer TLS handshake until after accept so an unauthenticated peer
+        # cannot hold the accept loop indefinitely during ClientHello.
+        request, client_address = super().get_request()
+        if isinstance(request, ssl.SSLSocket):
+            try:
+                request.settimeout(10.0)
+                request.do_handshake()
+            except Exception:
+                self.shutdown_request(request)
+                raise
+        return request, client_address
+
     def process_request(self, request, client_address):
         if not self._request_slots.acquire(blocking=False):
             try:
@@ -587,7 +600,7 @@ def create_tls_collector_server(
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(certfile=str(certificate_path), keyfile=str(private_key_path))
-        server.socket = context.wrap_socket(server.socket, server_side=True)
+        server.socket = context.wrap_socket(\n            server.socket, server_side=True, do_handshake_on_connect=False\n        )
         return server
     except Exception:
         server.server_close()
