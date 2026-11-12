@@ -62,16 +62,16 @@ class BackupStore:
 
     def _prepare_directory(self, directory: Path) -> None:
         if has_reparse_component(self.directory):
-            raise PermissionError(f"Zaxira katalogi yoki ota yo'li maxsus yo'naltirilgan manzil: {self.directory}")
+            raise PermissionError(f"Zaxira jildi yoki ota yo'li maxsus yo'naltirilgan manzil: {self.directory}")
         self.directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.directory):
-            raise PermissionError(f"Zaxira katalogi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {self.directory}")
+            raise PermissionError(f"Zaxira jildi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {self.directory}")
         _restrict_acl(self.directory)
         if has_reparse_component(directory.parent):
-            raise PermissionError(f"Zaxira katalogining ota yo'li maxsus yo'naltirilgan manzil: {directory.parent}")
+            raise PermissionError(f"Zaxira jildining ota yo'li maxsus yo'naltirilgan manzil: {directory.parent}")
         directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(directory):
-            raise PermissionError(f"Zaxira katalogi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {directory}")
+            raise PermissionError(f"Zaxira jildi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {directory}")
         _restrict_acl(directory)
 
     def _snapshot_path(self, digest: str) -> Path:
@@ -117,7 +117,7 @@ class BackupStore:
                 raise OSError(f"Manba zaxiralash vaqtida o'zgardi yoki xesh mos emas: {source_path}")
             _restrict_acl(temporary)
             if has_reparse_component(target.parent):
-                raise PermissionError("Zaxira katalogi yozish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
+                raise PermissionError("Zaxira jildi yozish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
             if target.exists():
                 if has_reparse_component(target) or _hash_file(target) != expected:
                     raise OSError("Zaxira nusxasi bilan nomlangan SHA-256 mos kelmadi")
@@ -135,7 +135,7 @@ class BackupStore:
         expected_digest: str,
         monitored_root: str | Path,
     ) -> Path:
-        """Faqat baseline root ichiga, tasdiqlangan SHA-256 nusxasini atomik tiklaydi."""
+        """Faqat etalon asosiy jildi ichiga, tasdiqlangan SHA-256 nusxasini atomik tiklaydi."""
         expected = _valid_digest(expected_digest)
         root = Path(os.path.abspath(os.fspath(monitored_root)))
         target = Path(os.path.abspath(os.fspath(destination)))
@@ -144,14 +144,14 @@ class BackupStore:
         try:
             common = os.path.normcase(os.path.commonpath((str(root), str(target))))
         except ValueError as exc:
-            raise ValueError("Tiklash manzili kuzatiladigan katalogdan tashqarida") from exc
+            raise ValueError("Tiklash manzili kuzatiladigan jilddan tashqarida") from exc
         if common != os.path.normcase(str(root)) or os.path.normcase(str(target)) == os.path.normcase(str(root)):
-            raise ValueError("Tiklash manzili kuzatiladigan katalog ichida bo'lishi kerak")
+            raise ValueError("Tiklash manzili kuzatiladigan jild ichida bo'lishi kerak")
         if has_reparse_component(target.parent) or has_reparse_component(target):
             raise PermissionError("Tiklash manzili symlink/junction/maxsus yo'naltirilgan manzil orqali o'tadi")
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
-            raise PermissionError("Tiklash katalogi yaratish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
+            raise PermissionError("Tiklash jildi yaratish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
 
         snapshot = self._snapshot_path(expected)
         if has_reparse_component(snapshot) or not snapshot.is_file():
@@ -179,5 +179,5 @@ class BackupStore:
 
 
 def _hash_file(path: Path) -> str:
-    """Snapshot faylini hash engine'ning NOFOLLOW va identity tekshiruvi bilan tekshiradi."""
+    """Zaxira faylini xesh hisoblash modulining havolani kuzatmasdan ochish va fayl aynanligini tekshirish bilan tekshiradi."""
     return calculate_sha256(path)
