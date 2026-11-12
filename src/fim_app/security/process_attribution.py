@@ -225,7 +225,10 @@ class WindowsAuditProcessResolver:
                 self._cache.clear()
                 for event in events:
                     key = self._normalize_path(event["object_name"])
-                    self._cache[key] = (scanned_at, event)
+                    # Parser eng yangi hodisalarni birinchi qaytaradi; bir yo'l
+                    # uchun eski jarayon yangi hodisa ustidan yozib yubormasin.
+                    if key not in self._cache:
+                        self._cache[key] = (scanned_at, event)
                     self._cache.move_to_end(key)
                 while len(self._cache) > 512:
                     self._cache.popitem(last=False)
