@@ -28,3 +28,9 @@ def test_read_worker_pid_handles_missing_file(tmp_path: Path, monkeypatch) -> No
 def test_non_windows_worker_mutex_probe_is_false(monkeypatch) -> None:
     monkeypatch.setattr(background.os, "name", "posix")
     assert background._worker_mutex_is_active() is False
+
+
+
+def test_background_worker_status_is_inactive_off_windows(monkeypatch) -> None:
+    monkeypatch.setattr(background.os, "name", "posix")
+    assert background.background_worker_status() == (False, None)
