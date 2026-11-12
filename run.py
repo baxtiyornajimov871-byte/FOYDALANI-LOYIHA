@@ -10,8 +10,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligi monitoringi")
-    parser.add_argument("--worker", metavar="DIRECTORY", help="GUI'siz fon monitoringini ishga tushirish")
+    parser = argparse.ArgumentParser(description="FIM — Fayl yaxlitligini nazorat qilish")
+    parser.add_argument("--worker", metavar="JILD_MANZILI", help="Grafik oynasiz fon kuzatuvini boshlash")
     args = parser.parse_args()
     if args.worker:
         from fim_app.background import run_background_worker
