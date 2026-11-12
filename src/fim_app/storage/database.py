@@ -1296,6 +1296,11 @@ class Database:
             recovery_dir.mkdir(parents=True, exist_ok=True)
             if has_reparse_component(recovery_dir):
                 raise PermissionError("Favqulodda zaxira jildi yaratilgandan keyin yo'naltirilgan manzilga aylandi.")
+            # Zaxira shifrlangan bo'lsa ham, katalogning o'zini ACL bilan cheklaymiz:
+            # faylni o'chirish yoki almashtirish huquqi ham himoyalangan bo'lishi kerak.
+            _restrict_directory_acl(recovery_dir)
+            if has_reparse_component(recovery_dir):
+                raise PermissionError("Favqulodda zaxira jildi ACL o'rnatilayotganda o'zgardi.")
             recovery_name = datetime.now(timezone.utc).strftime("fim-pre-restore-%Y%m%dT%H%M%S%fZ.fimbackup")
             recovery_archive = recovery_dir / recovery_name
             # Joriy holat ishonchli bo'lsa-yu, favqulodda nusxa yaratilmasa, tiklashni boshlamaymiz.
@@ -1539,6 +1544,11 @@ class Database:
                         if has_reparse_component(recovery_root):
                             raise RuntimeError(
                                 "Rollback to'liq bajarilmadi va favqulodda nusxa jildi yo'naltirilgan manzilga aylandi."
+                            ) from restore_error
+                        _restrict_directory_acl(recovery_root)
+                        if has_reparse_component(recovery_root):
+                            raise RuntimeError(
+                                "Rollback favqulodda nusxasi ACL o'rnatilayotganda katalog o'zgardi."
                             ) from restore_error
                         recovery_dir = Path(tempfile.mkdtemp(
                             prefix="fim-rollback-failure-", dir=recovery_root
