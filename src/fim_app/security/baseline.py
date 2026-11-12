@@ -105,6 +105,22 @@ class BaselineIntegrity:
         except FileNotFoundError:
             return self._create_key()
 
+    @staticmethod
+    def _canonical_payload(payload: Mapping[str, Any]) -> bytes:
+        return json.dumps(dict(payload), ensure_ascii=False, sort_keys=True,
+                          separators=(",", ":"), default=str).encode("utf-8")
+
+    def sign_payload(self, payload: Mapping[str, Any]) -> str:
+        return hmac.new(self._key_for_signing(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
+
+    def verify_payload(self, payload: Mapping[str, Any], signature: str) -> bool:
+        try:
+            key = self._load_existing_key()
+        except (OSError, ValueError):
+            return False
+        actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(signature, actual)
+
     def sign_value(self, records: Iterable[Mapping[str, Any]]) -> str:
         return hmac.new(self._key_for_signing(), self._canonical(records), hashlib.sha256).hexdigest()
 
