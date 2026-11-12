@@ -43,7 +43,7 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
             capture_output=True, text=True, check=False, timeout=30,
         )
         result = subprocess.run(
-            ["sçtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
+            ["schtasks.exe", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
              "/TR", action, "/RL", "LIMITED", "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
@@ -63,7 +63,7 @@ def remove_logon_task() -> tuple[bool, str]:
         results = []
         for task_name in (TASK_NAME, LEGACY_TASK_NAME):
             results.append(subprocess.run(
-                ["sçtasks", "/Delete", "/TN", task_name, "/F"],
+                ["schtasks.exe", "/Delete", "/TN", task_name, "/F"],
                 capture_output=True, text=True, check=False, timeout=30,
             ))
     except subprocess.TimeoutExpired:
