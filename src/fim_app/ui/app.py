@@ -1431,7 +1431,9 @@ class FIMDashboard:
         except Exception as exc:
             self._show_error(
                 "To'liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\n\n"
-                f"Sabab: {exc}"
+                f"Sabab: {exc}\n\n"
+                "Agar kuzatuv to'xtatilgan bo'lsa, xavfsizlik uchun u qayta yoqilmadi. "
+                "Ma'lumotlar holatini tekshirib, kuzatuvni qo'lda boshlang."
             )
 
     def _export_secure_backup(self) -> None:
