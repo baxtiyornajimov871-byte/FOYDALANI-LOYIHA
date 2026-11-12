@@ -107,7 +107,7 @@ Collector'ni alohida serverda ishga tushirish va agentga ulash bo'yicha [to'liq 
 64-bit Windows 11'da Python 3.13 bilan:
 
 ```powershell
-.\\scripts\\build_windows.ps1
+.\scripts\build_windows.ps1
 ```
 
 Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va Inno Setup 6 o'rnatilgan bo'lsa `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` yaratadi. Batafsil: [Windows release packaging](installer/README.md) va [yakuniy release checklist](docs/RELEASE_CHECKLIST.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
@@ -120,7 +120,7 @@ Windows'dagi asosiy tekshiruv va release build foydalanuvchining kompyuterida, V
 
 ```powershell
 git pull origin feature/advanced-threat-detection
-.\\scripts\\build_windows.ps1
+.\scripts\build_windows.ps1
 ```
 
 Skript Python 3.13 uchun alohida `.venv` yaratadi, `.[dev]` bog'liqliklarini o'rnatadi, testlarni bajaradi va testlar muvaffaqiyatli bo'lsagina EXE hamda (Inno Setup 6 mavjud bo'lsa) Setup yaratadi. Build natijalari `dist\\INTEGRIX.exe` va `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` ichida bo'ladi. GitHub Actions runner yoki billing limiti release build uchun shart emas.
