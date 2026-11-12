@@ -69,6 +69,19 @@ def _worker_mutex_is_active() -> bool:
     return already_exists
 
 
+def background_worker_status() -> tuple[bool, int | None]:
+    """Fon jarayoni haqiqatan ishlayotganini nomlangan qulf orqali tekshiradi."""
+    if os.name != "nt":
+        return False, None
+    active = _worker_mutex_is_active()
+    if not active:
+        return False, None
+    pid = _read_worker_pid()
+    if pid is not None and not _pid_is_running(pid):
+        return False, None
+    return True, pid
+
+
 def _read_worker_pid() -> int | None:
     """Jarayon raqami faylini xavfsiz öqiydi."""
     try:
