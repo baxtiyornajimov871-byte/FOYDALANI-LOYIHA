@@ -1,0 +1,65 @@
+"""Windows logon task command construction tests."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+import fim_app.security.scheduler as scheduler
+
+
+def _mock_windows(monkeypatch, calls):
+    monkeypatch.setattr(
+        scheduler, "os",
+        SimpleNamespace(name="nt", path=os.path, fspath=os.fspath),
+    )
+
+    def fake_run(args, **kwargs):
+        calls.append((args, kwargs))
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
+
+    monkeypatch.setattr(scheduler.subprocess, "run", fake_run)
+
+
+def test_install_logon_task_uses_valid_command_entry_and_cli_switch(tmp_path, monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+    monkeypatch.setattr(scheduler.sys, "frozen", False, raising=False)
+
+    success, _message = scheduler.install_logon_task(tmp_path)
+
+    assert success
+    assert calls[0][0][0] == "schtasks.exe"
+    assert calls[0][0][1] == "/Delete"
+    create_args = calls[1][0]
+    assert create_args[0] == "schtasks.exe"
+    assert create_args[1] == "/Create"
+    action = create_args[create_args.index("/TR") + 1]
+    expected_entry = Path(scheduler.__file__).resolve().parents[3] / "run.py"
+    assert str(expected_entry) in action
+    assert "--fon-kuzatuvi" in action
+    assert "--worker" not in action
+
+
+def test_frozen_logon_task_uses_same_background_cli_switch(tmp_path, monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+    monkeypatch.setattr(scheduler.sys, "frozen", True, raising=False)
+
+    success, _message = scheduler.install_logon_task(tmp_path)
+
+    assert success
+    action = calls[1][0][calls[1][0].index("/TR") + 1]
+    assert "--fon-kuzatuvi" in action
+    assert "--worker" not in action
+
+
+def test_remove_logon_task_uses_real_schtasks_executable(monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+
+    success, _message = scheduler.remove_logon_task()
+
+    assert success
+    assert len(calls) == 2
+    assert all(call[0][0] == "schtasks.exe" for call in calls)
