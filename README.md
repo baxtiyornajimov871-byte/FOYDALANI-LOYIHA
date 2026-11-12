@@ -6,13 +6,13 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 
 ## Amalga oshirilgan modullar
 
-- SHA-256 fayllarni 1 MiB bo'laklarda o'qiydi; katta fayllar RAM'ga to'liq yuklanmaydi.
+- SHA-256 fayllarni 1 MiB bo'laklarda, ochilgan fayl deskriptori orqali o'qiydi; xeshlashdan oldingi/keyingi fayl identifikatori va yo'l holati solishtiriladi, almashtirish yoki o'zgarish aniqlansa natija qabul qilinmaydi. Katta fayllar RAM'ga to'liq yuklanmaydi.
 - Rekursiv skaner symlink kataloglarni standart holatda kuzatmaydi, xeshlash davomida o'zgargan faylni qayta tekshiradi va o'qish xatolarini alohida qaytara oladi.
 - SQLite baseline va hodisalar jadvallarini saqlaydi.
 - Baseline HMAC-SHA256 bilan imzolanadi; fayl yo'llari, SHA-256, hajm, o'zgartirish vaqti va kuzatiladigan root katalog bitta imzo doirasiga kiritiladi; imzo SQLite security_metadata jadvalida baseline bilan bir tranzaksiyada saqlanadi.
 - Baseline HMAC buzilgan yoki kalit yo'q bo'lsa, baseline o'qish va monitoring fail-closed tamoyili bilan bloklanadi; tekshiruv yangi kalit yaratmaydi.
 - Yangi hodisalar HMAC zanjiri bilan himoyalanadi; imzolangan jurnal head-anchor'i SQLite'da, uning bir martalik imzolangan guard belgisi esa alohida .event.guard faylida saqlanadi. DB anchor yoki markerlari yo'qolsa, dastur ularni jim qayta yaratmaydi; jurnalga yangi yozuv kiritish bloklanadi. Guard fayli ham DB bilan bir xil kompyuter va foydalanuvchi profilida bo'lgani uchun bu masofaviy yoki administratorga qarshi mustaqil isbot emas. Avvalgi versiyadan qolgan imzosiz yozuvlar dashboardda alohida belgilanadi.
-- Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit, ma'lumotlar bazasi va FIM saqlash katalogiga ACL cheklovi qo'llanadi.
+- Windows'da HMAC kaliti DPAPI (joriy foydalanuvchi konteksti) bilan himoyalanadi; kalit, ma'lumotlar bazasi va FIM saqlash katalogiga ACL cheklovi qo'llanadi. Fon worker mutex API chaqiruvida Windows ctypes argument va qaytish turlari aniq ko'rsatilgan.
 - Watchdog monitoringida debounce, fayl yozilishi tugashini kutish, barqarorlashmagan fayllar uchun chegaralangan qayta urinishlar, fayl va katalog create/modify/delete/move hodisalari mavjud. Monitoring ishga tushgach, kuzatuvchi avval faollashadi va keyin boshlang'ich holat baseline bilan solishtiriladi.
 - Fayl o'chirilganda yoki ko'chirilganda eski baseline yozuvi saqlanadi; hodisa etalonni o'chirib yubormaydi.
 - O'zbekcha dark desktop dashboard, boshlang'ich skanerlash, monitoring boshqaruvi va CSV eksporti mavjud.
@@ -20,14 +20,14 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 - Alohida fon worker jarayoni baseline HMAC tekshiruvisiz ishga tushmaydi; Windows named mutex parallel worker'larning bir vaqtda faol bo'lishiga yo'l qo'ymaydi; worker xatolari LOCALAPPDATA\\FIM\\worker.log fayliga yoziladi.
 - Dashboard'da Task Scheduler vazifasini o'rnatish/o'chirish va worker logini ochish boshqaruvlari mavjud.
 - Qisman skanerlash xatosi aniqlansa, mavjud baseline almashtirilmaydi; to'liq skan talab qilinadi.
-- Baseline aynan skan qilingan katalog yo'li bilan HMAC orqali bog'lanadi; boshqa katalogni kuzatish yoki fon worker'ini boshqa katalog bilan ishga tushirish rad etiladi.
+- Baseline aynan skan qilingan katalog yo'li bilan HMAC orqali bog'lanadi; DB qatlamining o'zi ham har bir baseline yo'lini shu root ichida ekanini tekshiradi va tashqaridagi yo'lni rad etadi. Boshqa katalogni kuzatish yoki fon worker'ini boshqa katalog bilan ishga tushirish rad etiladi.
 - Ichki kataloglarga kirish huquqlari ham rekursiv tekshiriladi.
 - CSV eksportida formula sifatida talqin qilinishi mumkin bo'lgan matn kataklari neytrallanadi.
 - Ma'lumotlar bazasi va xavfsizlik fayllari Windows foydalanuvchi profilidagi LOCALAPPDATA ichida saqlanadi.
 
 ## Hozirgi tekshiruv holati
 
-Kod va regression testlar GitHub'ga joylangan. Oxirgi GitHub Actions urinishlari runner ajratilmasdan juda tez muvaffaqiyatsiz yakunlandi (job'da steps yo'q); shu sababli Python testlari umuman bajarilmagan va test natijasi noma'lum. DPAPI, ACL, Task Scheduler, named mutex, fon jarayoni va GUI Windows 11 / Python 3.13 da muvaffaqiyatli sinovdan o'tdi deb hisoblanmaydi. EXE hali yakuniy yig'ilmagan. DPAPI, ACL, Task Scheduler, fon jarayoni va GUI Windows 11 / Python 3.13 da muvaffaqiyatli sinovdan o'tdi deb hisoblanmaydi. EXE hali yakuniy yig'ilmagan.
+Kod va regression testlar GitHub'ga joylangan. Oxirgi GitHub Actions urinishlari runner ajratilmasdan juda tez muvaffaqiyatsiz yakunlandi (job'da steps yo'q); shu sababli Python testlari umuman bajarilmagan va test natijasi noma'lum. DPAPI, ACL, Task Scheduler, named mutex, fon jarayoni va GUI Windows 11 / Python 3.13 da muvaffaqiyatli sinovdan o'tdi deb hisoblanmaydi. EXE hali yakuniy yig'ilmagan.
 
 ## Xavfsizlik chegaralari
 
