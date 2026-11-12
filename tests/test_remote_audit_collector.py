@@ -698,3 +698,31 @@ def test_tls_collector_rejects_incomplete_request_body(tmp_path):
     response = _raw_tls_collector_response(tmp_path, request)
     assert b"400 Bad Request" in response.split(b"\r\n", 1)[0]
 
+def test_collector_bounds_tls_handshake_and_closes_failed_peer(monkeypatch):
+    from http.server import HTTPServer
+    import fim_app.security.remote_audit_collector as collector_module
+
+    class FakeTLS:
+        def __init__(self):
+            self.timeout = None
+            self.closed = False
+
+        def settimeout(self, value):
+            self.timeout = value
+
+        def do_handshake(self):
+            raise TimeoutError("handshake timeout")
+
+    peer = FakeTLS()
+    server = object.__new__(collector_module._BoundedThreadingHTTPServer)
+    closed = []
+    server.shutdown_request = lambda request: closed.append(request)
+    monkeypatch.setattr(HTTPServer, "get_request", lambda _self: (peer, ("127.0.0.1", 1)))
+    monkeypatch.setattr(collector_module.ssl, "SSLSocket", FakeTLS)
+
+    with pytest.raises(TimeoutError, match="handshake timeout"):
+        server.get_request()
+
+    assert peer.timeout == 10.0
+    assert closed == [peer]
+
