@@ -66,7 +66,7 @@ def _restrict_acl(path: Path) -> None:
     user = os.environ.get("USERNAME")
     domain = os.environ.get("USERDOMAIN")
     if not user:
-        raise OSError("Windows foydalanuvchisi aniqlanmadi; ACL o'rnatilmadi")
+        raise OSError("Windows foydalanuvchisi aniqlanmadi; kirish ruxsatlari o'rnatilmadi")
     username = f"{domain}\\{user}" if domain else user
     subprocess.run(
         ["icacls", str(path), "/inheritance:r", "/grant:r",
@@ -122,7 +122,7 @@ class BaselineIntegrity:
                     return self._load_existing_key()
                 except (FileNotFoundError, ValueError, PermissionError):
                     time.sleep(0.05 * (attempt + 1))
-            raise OSError("Parallel kalit yaratish yakunlanmadi; mavjud kalitni o'qib bo'lmadi")
+            raise OSError("Bir vaqtdagi kalit yaratish yakunlanmadi; mavjud kalitni o'qib bo'lmadi")
 
     @staticmethod
     def _canonical_payload(payload: Mapping[str, Any]) -> bytes:
