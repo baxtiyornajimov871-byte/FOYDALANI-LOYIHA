@@ -44,16 +44,35 @@ class RemoteAuditCollector:
         self.key_path = Path(str(self.database_path) + ".hmac.key")
         self.token = token.encode("ascii")
         self.max_body_bytes = min(1024 * 1024, max(1024, int(max_body_bytes)))
-        if has_reparse_component(self.database_path.parent):
+        parent = self.database_path.parent
+        if has_reparse_component(parent):
             raise PermissionError("Collector database directory cannot contain symlinks or reparse points")
-        self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        if any(has_reparse_component(path) for path in (self.database_path.parent, self.database_path, self.key_path)):
+        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if any(has_reparse_component(path) for path in (parent, self.database_path, self.key_path)):
             raise PermissionError("Collector database and integrity-key paths cannot contain symlinks or reparse points")
+        if parent == Path(parent.anchor) or parent.is_mount():
+            raise PermissionError("Collector storage must use a dedicated private directory, not a filesystem root or mount root")
+        allowed_names = {
+            self.database_path.name,
+            self.key_path.name,
+            self.database_path.name + "-wal",
+            self.database_path.name + "-shm",
+            self.database_path.name + "-journal",
+        }
+        unexpected = [entry.name for entry in parent.iterdir() if entry.name not in allowed_names]
+        if unexpected:
+            raise PermissionError(
+                "Collector storage directory is not dedicated; move unrelated files elsewhere: "
+                + ", ".join(sorted(unexpected)[:8])
+            )
         if os.name == "nt":
-            _restrict_directory_acl(self.database_path.parent)
+            _restrict_directory_acl(parent)
         else:
             try:
-                os.chmod(self.database_path.parent, 0o700)
+                directory_stat = parent.stat()
+                if hasattr(os, "getuid") and directory_stat.st_uid != os.getuid():
+                    raise PermissionError("Collector storage directory must be owned by the service user")
+                os.chmod(parent, 0o700)
             except OSError as exc:
                 raise PermissionError("Collector data directory permissions could not be restricted to 0700") from exc
         self._integrity_key = self._load_or_create_integrity_key()
