@@ -187,10 +187,27 @@ class WindowsAuditProcessResolver:
         max_events: int = 128,
         timeout_seconds: float = 1.5,
     ) -> None:
-        self.refresh_interval = max(0.25, float(refresh_interval))
-        self.max_age_seconds = min(30.0, max(1.0, float(max_age_seconds)))
-        self.max_events = max(16, min(512, int(max_events)))
-        self.timeout_seconds = min(10.0, max(0.25, float(timeout_seconds)))
+        try:
+            refresh_interval = float(refresh_interval)
+            max_age_seconds = float(max_age_seconds)
+            timeout_seconds = float(timeout_seconds)
+            max_events = int(max_events)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Windows audit resolver sozlamalari noto'g'ri.") from exc
+        if not all(math.isfinite(value) for value in (refresh_interval, max_age_seconds, timeout_seconds)):
+            raise ValueError("Windows audit resolver vaqt chegaralari chekli son bo'lishi kerak.")
+        if not 0.0 < refresh_interval <= 300.0:
+            raise ValueError("Audit yangilanish oralig'i 0–300 soniya chegarasida bo'lishi kerak.")
+        if not 0.0 < max_age_seconds <= 300.0:
+            raise ValueError("Audit hodisasi yoshi 0–300 soniya chegarasida bo'lishi kerak.")
+        if not 0.0 < timeout_seconds <= 30.0:
+            raise ValueError("Audit so'rovi timeout'i 0–30 soniya chegarasida bo'lishi kerak.")
+        if not 1 <= max_events <= 4096:
+            raise ValueError("Audit hodisalari soni 1–4096 oralig'ida bo'lishi kerak.")
+        self.refresh_interval = max(0.25, refresh_interval)
+        self.max_age_seconds = min(30.0, max(1.0, max_age_seconds))
+        self.max_events = max(16, min(512, max_events))
+        self.timeout_seconds = min(10.0, max(0.25, timeout_seconds))
         self._lock = threading.Lock()
         self._scan_lock = threading.Lock()
         self._last_scan = 0.0
