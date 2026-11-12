@@ -668,3 +668,14 @@ def test_reconcile_startup_reports_when_another_reconcile_owns_lock(tmp_path):
     finally:
         monitor._reconcile_lock.release()
     monitor.stop()
+
+
+def test_stop_cancels_and_joins_remote_audit_thread(tmp_path):
+    monitor = FileMonitor(tmp_path)
+    remote_thread = threading.Thread(target=monitor._remote_audit_cancel.wait, daemon=True)
+    monitor._remote_audit_thread = remote_thread
+    remote_thread.start()
+    assert remote_thread.is_alive()
+    assert monitor.stop(wait_timeout=1.0) is True
+    assert not remote_thread.is_alive()
+    assert monitor._remote_audit_thread is None
