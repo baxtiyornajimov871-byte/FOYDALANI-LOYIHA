@@ -40,7 +40,7 @@ $env:PYTHONPATH = "src"
 python -m fim_app.security.remote_audit_collector
 ```
 
-Standart bind faqat `127.0.0.1`; bu collector'ni internetga ochmaydi. Tashqi agentlardan ulanish kerak bo'lsa, uni faqat ishonchli tarmoq interfeysiga bind qiling (`INTEGRIX_COLLECTOR_BIND=0.0.0.0` faqat firewall orqali kirish manzillarini cheklaganingizdan keyin). Ishlab chiqarish muhitida reverse proxy yoki service manager, TLS sertifikat yangilanishi, firewall, monitoring va off-host backup sozlang. Collector autentifikatsiya, TLS va audit HMAC'ini bajaradi, lekin o'zi Windows Service/systemd unit, rate limiter yoki avtomatik backup/retention yaratmaydi.
+Standart bind faqat `127.0.0.1`; bu collector'ni internetga ochmaydi. Tashqi agentlardan ulanish kerak bo'lsa, uni faqat ishonchli tarmoq interfeysiga bind qiling (`INTEGRIX_COLLECTOR_BIND=0.0.0.0` faqat firewall orqali kirish manzillarini cheklaganingizdan keyin). Ishlab chiqarish muhitida reverse proxy yoki service manager, TLS sertifikat yangilanishi, firewall, monitoring va off-host backup sozlang. Collector autentifikatsiya, TLS va audit HMAC'ini bajaradi; faol request workerlar 16 ta, navbat 32 ta va har ulanish timeout bilan cheklangan. Bu to'liq rate limiter yoki DDoS himoyasi emas. Xizmat manager, reverse-proxy rate limit va avtomatik backup/retention alohida sozlanadi.
 
 Collector ishga tushishdan oldin avvalgi audit zanjiri va imzolangan head checkpointni tekshiradi. Mavjud tarix buzilgan yoki integrity key yo'qolgan bo'lsa, xizmat fail-closed ishga tushmaydi.
 
