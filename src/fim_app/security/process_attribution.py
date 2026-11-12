@@ -29,26 +29,29 @@ def _windows_device_path_to_dos(path: str) -> str:
     if os.name != "nt" or not path.startswith("\\Device\\"):
         return path
     now = time.monotonic()
-    with _DEVICE_MAP_LOCK:
-        cached_at, mappings = _DEVICE_MAP_CACHE
-        if now - cached_at > 30.0:
-            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-            query = kernel32.QueryDosDeviceW
-            query.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
-            query.restype = wintypes.DWORD
-            found: list[tuple[str, str]] = []
-            for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-                buffer = ctypes.create_unicode_buffer(32768)
-                if query(f"{letter}:", buffer, len(buffer)):
-                    device = buffer.value.rstrip("\\")
-                    if device:
-                        found.append((device.casefold(), f"{letter}:"))
-            mappings = tuple(sorted(found, key=lambda item: len(item[0]), reverse=True))
-            _DEVICE_MAP_CACHE = (now, mappings)
-        folded = path.casefold()
-        for device, drive in mappings:
-            if folded == device or folded.startswith(device + "\\"):
-                return drive + path[len(device):]
+    try:
+        with _DEVICE_MAP_LOCK:
+            cached_at, mappings = _DEVICE_MAP_CACHE
+            if now - cached_at > 30.0:
+                kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+                query = kernel32.QueryDosDeviceW
+                query.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+                query.restype = wintypes.DWORD
+                found: list[tuple[str, str]] = []
+                for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+                    buffer = ctypes.create_unicode_buffer(32768)
+                    if query(f"{letter}:", buffer, len(buffer)):
+                        device = buffer.value.rstrip("\\")
+                        if device:
+                            found.append((device.casefold(), f"{letter}:"))
+                mappings = tuple(sorted(found, key=lambda item: len(item[0]), reverse=True))
+                _DEVICE_MAP_CACHE = (now, mappings)
+            folded = path.casefold()
+            for device, drive in mappings:
+                if folded == device or folded.startswith(device + "\\"):
+                    return drive + path[len(device):]
+    except (AttributeError, OSError, TypeError, ValueError):
+        return path
     return path
 _WRITE_ACCESS_MASK = (
     0x00000002  # FILE_WRITE_DATA / FILE_ADD_FILE
