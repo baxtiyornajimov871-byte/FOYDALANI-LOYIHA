@@ -171,6 +171,7 @@ class Database:
     def verify_baseline_integrity(self) -> bool:
         try:
             with self._connect() as connection:
+                connection.execute("BEGIN")
                 signature = self._signature(connection)
                 if not signature:
                     return False
@@ -179,6 +180,20 @@ class Database:
                 return self.integrity.verify_value(self._records(connection), signature, context=context)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
+
+    def count_baseline(self) -> int:
+        """Etalon imzosini ayni SQLite snapshot ichida tekshirib, fayllar sonini qaytaradi."""
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            signature = self._signature(connection)
+            if not signature:
+                raise PermissionError("Etalon imzosi mavjud emas; fayllar sonini ishonchli aniqlab bo'lmaydi.")
+            root = self._baseline_root(connection)
+            context = {"root": root} if root else None
+            if not self.integrity.verify_value(self._records(connection), signature, context=context):
+                raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; fayllar soni ko'rsatilmaydi.")
+            row = connection.execute("SELECT COUNT(*) AS total FROM baseline").fetchone()
+            return int(row["total"])
 
     def _require_trusted_baseline(self) -> None:
         if not self.verify_baseline_integrity():
@@ -478,6 +493,7 @@ class Database:
             if not self._verify_event_guard():
                 return False
             with self._connect() as connection:
+                connection.execute("BEGIN")
                 return self._verify_event_integrity_connection(connection)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
