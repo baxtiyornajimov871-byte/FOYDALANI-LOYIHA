@@ -134,9 +134,9 @@ class WindowsAuditProcessResolver:
         timeout_seconds: float = 1.5,
     ) -> None:
         self.refresh_interval = max(0.25, float(refresh_interval))
-        self.max_age_seconds = max(1.0, float(max_age_seconds))
+        self.max_age_seconds = min(30.0, max(1.0, float(max_age_seconds)))
         self.max_events = max(16, min(512, int(max_events)))
-        self.timeout_seconds = max(0.25, float(timeout_seconds))
+        self.timeout_seconds = min(10.0, max(0.25, float(timeout_seconds)))
         self._lock = threading.Lock()
         self._scan_lock = threading.Lock()
         self._last_scan = 0.0
@@ -162,7 +162,7 @@ class WindowsAuditProcessResolver:
             return []
         query = (
             "*[System[(EventID=4663) and "
-            "TimeCreated[timediff(@SystemTime) <= 5000]]]"
+            f"TimeCreated[timediff(@SystemTime) <= {int(self.max_age_seconds * 1000)}]]]"
         )
         command = [
             "wevtutil.exe", "qe", "Security",
