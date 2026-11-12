@@ -63,3 +63,30 @@ def test_event_chain_links_records_in_order(tmp_path: Path) -> None:
     database.add_event("MODIFIED", "one.txt")
     assert database.verify_event_integrity()
     assert len(database.get_events(10)) == 2
+
+
+def test_missing_key_does_not_re_sign_existing_database(tmp_path: Path) -> None:
+    database_path = tmp_path / "existing.db"
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("CREATE TABLE baseline (path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, size INTEGER NOT NULL DEFAULT 0, mtime_ns INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+        connection.execute("CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL, path TEXT NOT NULL, old_sha256 TEXT, new_sha256 TEXT, details TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+    key_path = tmp_path / "missing.key"
+    database = Database(database_path, BaselineIntegrity(key_path))
+    database.initialize()
+    assert not database.verify_baseline_integrity()
+    assert not key_path.exists()
+
+
+def test_lost_key_blocks_baseline_updates_without_recreating_key(tmp_path: Path) -> None:
+    key_path = tmp_path / "secret.key"
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(key_path))
+    database.initialize()
+    database.set_baseline("sample.txt", "a" * 64)
+    key_path.unlink()
+    assert not database.verify_baseline_integrity()
+    try:
+        database.set_baseline("sample.txt", "b" * 64)
+        assert False, "Missing HMAC key must block baseline updates"
+    except PermissionError:
+        pass
+    assert not key_path.exists()
