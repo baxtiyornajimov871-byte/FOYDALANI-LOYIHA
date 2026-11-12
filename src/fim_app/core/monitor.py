@@ -71,7 +71,7 @@ class FileMonitor:
             self._observer.start()
         # Observer avval ishga tushadi, so'ng baseline bilan solishtiriladi:
         # skanerlash va kuzatuv orasidagi vaqt oralig'idagi o'zgarishlar ham topiladi.
-        self._reconcile_startup_state()
+        threading.Thread(target=self._reconcile_startup_state, name="fim-startup-reconcile", daemon=True).start()
 
     def stop(self) -> None:
         with self._lock:
