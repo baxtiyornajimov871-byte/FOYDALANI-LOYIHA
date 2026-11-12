@@ -149,8 +149,16 @@ class BaselineIntegrity:
         actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
         if hmac.compare_digest(signature, actual):
             return True
-        # Old baseline format compatibility: legacy signatures covered only path + SHA-256.
         if context is None:
+            # Transitional format: wrapped HMAC covered path + SHA-256 only.
+            transitional_payload = {
+                "records": json.loads(self._canonical(records)),
+                "context": {},
+            }
+            transitional = hmac.new(key, self._canonical_payload(transitional_payload), hashlib.sha256).hexdigest()
+            if hmac.compare_digest(signature, transitional):
+                return True
+            # Oldest format: direct HMAC covered path + SHA-256 only.
             legacy = hmac.new(key, self._canonical(records), hashlib.sha256).hexdigest()
             return hmac.compare_digest(signature, legacy)
         return False
