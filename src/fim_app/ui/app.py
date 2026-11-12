@@ -32,8 +32,8 @@ class FIMDashboard:
         self.database = database
         self.root = tk.Tk()
         self.root.title("FIM | Fayl yaxlitligi monitoringi")
-        self.root.geometry("1180x760")
-        self.root.minsize(940, 620)
+        self.root.geometry("1380x900")
+        self.root.minsize(1080, 720)
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun papka tanlang")
@@ -335,19 +335,27 @@ class FIMDashboard:
         except Exception as exc:
             self.table.insert("", "end", values=("", "JURNAL XATOSI", "KRITIK", str(exc), "—"), tags=("critical",))
             return
+        query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
+        if query == "hodisani qidirish...":
+            query = ""
         for event in events:
             digest = event.get("new_sha256") or "—"
             event_type = event.get("event_type", "")
             risk = classify_event_risk(event_type)
             if event.get("integrity_status") == "Eski yozuv — imzosiz":
                 event_type += " [ESKI, IMZOSIZ]"
+            path = event.get("path", "")
+            created_at = event.get("created_at", "")
+            searchable = " ".join((str(created_at), str(event_type), str(risk),
+                                   str(path), str(digest))).lower()
+            if query and query not in searchable:
+                continue
             risk_tag = {
                 "KRITIK": "critical", "YUQORI": "high",
                 "O'RTA": "medium", "PAST": "low",
             }.get(risk, "unknown")
             self.table.insert("", "end", values=(
-                event.get("created_at", ""), event_type, risk,
-                event.get("path", ""), digest
+                created_at, event_type, risk, path, digest
             ), tags=(risk_tag,))
 
     def _update_metrics(self) -> None:
