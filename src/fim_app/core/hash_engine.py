@@ -61,7 +61,7 @@ def _open_file_descriptor(path: Path, flags: int) -> int:
         0x00200000 | 0x08000000, None,
     )
     handle_value = int(handle) if isinstance(handle, int) else handle.value
-    if handle_value in (None, ctypes.c_void_p(-1).value):
+    if handle_value in (None, -1, ctypes.c_void_p(-1).value):
         raise OSError(ctypes.get_last_error(), "Windows fayl handle'ini ochib bo'lmadi", str(path))
     transferred = False
     try:
