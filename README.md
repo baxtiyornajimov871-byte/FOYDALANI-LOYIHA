@@ -96,3 +96,12 @@ Fon worker GUI yopilgandan keyin ham ishlashda davom etadi. Uni to'xtatish uchun
 
 ### Interfeys dizayni
 Desktop dashboard qoramtir professional ranglar, aniq vizual ierarxiya va moslashuvchan boshqaruv panellari bilan yangilandi. Yuqori qismda baseline fayllari, hodisalar soni, HMAC yaxlitligi va monitoring holati alohida KPI kartalarida ko'rsatiladi. Monitoring katalogi va asosiy amallar bitta boshqaruv panelida jamlangan; fon worker va Windows autostart amallari ikkinchi qatorda joylashgan. Audit jadvalida xavf darajasi rang bilan ajratiladi, qidiruv maydoni, gorizontal/vertikal scroll va CSV eksport mavjud. Interfeys 1380×900 boshlang'ich o'lchamga, kamida 1080×720 oynaga moslangan. Hodisalar jadvalida xavf darajasi bo'yicha filtr, matnli qidiruv, ikki marta bosib hodisa tafsilotlarini ochish va F5 / Ctrl+F / Ctrl+E / Esc tezkor tugmalari ham mavjud.
+
+
+## Monitoring yuklamasi va xavfsizlik chegaralari
+
+- Fayl hodisalari uchun kutilayotgan timer/navbat soni 10 000 ta bilan chegaralangan. Chegara oshsa, dastur jim turib davom etmaydi: audit jurnaliga ERROR yozadi va navbat to'lib ketganini bildiradi. Bu holatda foydalanuvchi monitoring holatini tekshirishi va katalogni qayta skanerlashi kerak.
+- Startup reconciliation alohida daemon oqimida bajariladi; stop() bekor qilish signalini yuboradi, timerlarni bekor qiladi va solishtirish oqimini kutadi. Katta katalogni skanerlashning o'zi darhol to'xtamasligi mumkin.
+- Hozirgi jurnal tekshiruvi HMAC zanjirining to'liq ketma-ketligini tekshiradi. Bu xavfsizlikni saqlaydi, lekin jurnal kattalashgan sari tekshiruv xarajati ham oshadi. Tekshiruvni xavfsiz tezlashtirish uchun ishonchli tashqi checkpoint (masalan, boshqa qurilmadagi imzolangan checkpoint xizmati) kerak; faqat lokal keshga tayanish rollback/tamper aniqlashni susaytiradi.
+- DPAPI kaliti Windows current-user doirasida himoyalanadi va ACL qo'llanadi. .event.guard hamda SQLite bazasi bir qurilmada qoladi; lokal administrator ikkalasini birgalikda almashtirishi yoki eski nusxaga qaytarishi mumkin. Buni to'liq bartaraf etish uchun mustaqil masofaviy jurnal/checkpoint kerak.
+- DPAPI, ACL, named mutex va Task Scheduler xatti-harakatlarini yakuniy tasdiqlash haqiqiy Windows 11 muhitida alohida integratsion sinovdan o'tkazilishi shart.
