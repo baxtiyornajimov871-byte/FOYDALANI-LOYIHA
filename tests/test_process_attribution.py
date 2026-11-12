@@ -243,7 +243,5 @@ def test_nt_device_path_prefix_is_case_insensitive(monkeypatch):
     ],
 )
 def test_resolver_rejects_non_finite_timing_settings(settings):
-    import pytest
-
     with pytest.raises(ValueError, match="chekli son"):
         attribution.WindowsAuditProcessResolver(**settings)
