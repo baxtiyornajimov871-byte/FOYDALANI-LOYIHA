@@ -502,3 +502,23 @@ def test_move_from_excluded_to_monitored_path_is_seen_as_created(tmp_path: Path)
     monitor._moved(str(source), str(destination))
     assert os.path.abspath(str(destination)) in monitor._timers
     monitor.stop()
+
+
+def test_reconciliation_detects_a_change_missed_by_filesystem_notifications(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    target = watched / "important.txt"
+    target.write_text("current content", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline(
+        [{"path": str(target.resolve()), "sha256": hashlib.sha256(b"old content").hexdigest(),
+          "size": 11, "mtime_ns": 1}],
+        root=watched,
+    )
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    queued = []
+    monkeypatch.setattr(monitor, "_queue", lambda event_type, path, delay=None: queued.append((event_type, path)))
+    monitor._reconcile_startup_state()
+    assert queued == [("MODIFIED", str(target.resolve()))]
+    monitor.stop()
