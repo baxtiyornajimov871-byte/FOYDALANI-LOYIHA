@@ -796,6 +796,9 @@ class FileMonitor:
             return
         with self._lock:
             self._retry_counts.pop(src, None)
+            pending_timer = self._timers.pop(src, None)
+            if pending_timer:
+                pending_timer.cancel()
             old = self._last_seen_hashes.pop(src, None)
         if not self._trusted(src):
             return
