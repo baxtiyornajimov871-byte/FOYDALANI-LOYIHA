@@ -115,14 +115,30 @@ class FileMonitor:
 
     @staticmethod
     def _is_reparse_or_symlink(path: Path) -> bool:
-        try:
-            info = path.lstat()
-        except FileNotFoundError:
-            raise
+        info = path.lstat()
         if path.is_symlink():
             return True
         attributes = getattr(info, "st_file_attributes", 0)
         return bool(attributes & getattr(os, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+    def _path_has_reparse_component(self, path: str | Path) -> bool:
+        """Faylning o'zi va root ichidagi barcha ota kataloglar reparse emasligini tekshiradi."""
+        candidate = Path(os.path.abspath(os.fspath(path)))
+        root = Path(os.path.abspath(str(self.directory)))
+        if not self._path_is_within_root(candidate):
+            return True
+        current = candidate
+        while current != root:
+            try:
+                if self._is_reparse_or_symlink(current):
+                    return True
+            except FileNotFoundError:
+                return False
+            parent = current.parent
+            if parent == current:
+                return True
+            current = parent
+        return False
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))
@@ -246,7 +262,7 @@ class FileMonitor:
             return
         target = Path(path)
         try:
-            if self._is_reparse_or_symlink(target):
+            if self._path_has_reparse_component(target):
                 self._record("SECURITY_ERROR", path, None,
                              details="Symlink yoki Windows reparse point aniqlandi; fayl mazmuni o'qilmadi")
                 return
@@ -342,13 +358,15 @@ class FileMonitor:
     def _paths_under(self, directory: str) -> list[str]:
         if not self.database:
             return []
-        root = os.path.normcase(str(Path(directory).resolve()))
+        root = os.path.normcase(os.path.abspath(os.fspath(directory)))
         matches = []
         for row in self.database.get_all_baseline():
-            candidate = os.path.normcase(str(Path(row["path"]).resolve()))
+            stored_path = os.path.abspath(os.fspath(row["path"]))
+            candidate = os.path.normcase(stored_path)
             try:
-                if os.path.commonpath((root, candidate)) == root and candidate != root:
-                    matches.append(str(Path(row["path"]).resolve()))
+                common = os.path.normcase(os.path.commonpath((root, candidate)))
+                if common == root and candidate != root:
+                    matches.append(stored_path)
             except ValueError:
                 continue
         return sorted(matches)
@@ -399,7 +417,7 @@ class FileMonitor:
         try:
             destination = Path(dst)
             if self._path_is_within_root(dst) and destination.is_file():
-                if self._is_reparse_or_symlink(destination):
+                if self._path_has_reparse_component(destination):
                     self._record("SECURITY_ERROR", dst, None,
                                  details="Ko'chirilgan fayl symlink yoki reparse point; mazmuni o'qilmadi")
                     return
