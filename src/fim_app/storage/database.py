@@ -688,7 +688,7 @@ class Database:
     def verify_secure_backup_bundle(self, source: str | Path) -> dict[str, Any]:
         """Tashqi zaxira arxivining imzosi, tarkibi, DPAPI kaliti va ichki bazasini tekshiradi."""
         if os.name != "nt":
-            raise OSError("Himoyalangan zaxirani tekshirish Windows DPAPI bilan ishlaydigan tizimda bajariladi.")
+            raise OSError("Himoyalangan zaxirani tekşiriş Windows DPAPI bilan işlaydigan tizimda bajariladi.")
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
@@ -712,7 +712,7 @@ class Database:
             with zipfile.ZipFile(archive_path, "r") as archive:
                 names = archive.namelist()
                 if len(names) != len(set(names)) or set(names) != expected_entries:
-                    raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilishga mos emas.")
+                    raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilişga mos emas.")
                 manifest_info = archive.getinfo("manifest.json")
                 if manifest_info.file_size > 1024 * 1024:
                     raise ValueError("Zaxira arxivi tavsifi ruxsat etilgan hajmdan katta.")
@@ -728,11 +728,11 @@ class Database:
                 payload = manifest["payload"]
                 signature = str(manifest["signature"])
                 if payload.get("format") != "FIM-SECURE-BACKUP" or payload.get("version") != 1:
-                    raise ValueError("Zaxira arxivi formati yoki talqini qo'llab-quvvatlanmaydi.")
+                    raise ValueError("Zaxira arxivi formati yoki talqini qöllab-quvvatlanmaydi.")
                 if set(payload.get("files", {})) != required_files:
-                    raise ValueError("Zaxira tavsifida kerakli fayllar ro'yxati to'liq emas.")
+                    raise ValueError("Zaxira tavsifida kerakli fayllar röyxati töliq emas.")
                 if not archived_integrity.verify_payload(payload, signature):
-                    raise PermissionError("Zaxira arxivining HMAC imzosi noto'g'ri yoki boshqa kalit bilan yaratilgan.")
+                    raise PermissionError("Zaxira arxivining HMAC imzosi notöğri yoki boşqa kalit bilan yaratilgan.")
 
                 for entry_name, expected_digest in payload["files"].items():
                     digest = hashlib.sha256()
@@ -743,7 +743,7 @@ class Database:
                                 break
                             digest.update(chunk)
                     if digest.hexdigest() != str(expected_digest):
-                        raise PermissionError(f"Zaxira arxividagi fayl xeshi mos emas: {entry_name}")
+                        raise PermissionError(f"Zaxira arxividagi fayl xeşi mos emas: {entry_name}")
 
                 guard = json.loads(archive.read("integrity/fim.db.event.guard").decode("utf-8"))
                 guard_payload = {
@@ -755,7 +755,7 @@ class Database:
                 if guard_payload["database"] != str(payload["original_database_path"]):
                     raise PermissionError("Zaxira jurnali himoya belgisi asl ma'lumotlar bazasi manziliga mos emas.")
                 if not archived_integrity.verify_payload(guard_payload, str(guard["signature"])):
-                    raise PermissionError("Zaxira jurnalining alohida himoya belgisi noto'g'ri.")
+                    raise PermissionError("Zaxira jurnalining alohida himoya belgisi notöğri.")
 
                 with archive.open("database/fim.db", "r") as source_stream, snapshot_db.open("wb") as target_stream:
                     shutil.copyfileobj(source_stream, target_stream, length=1024 * 1024)
@@ -773,5 +773,5 @@ class Database:
         before_state = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
         after_state = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
         if before_state != after_state:
-            raise OSError("Tekshirish vaqtida zaxira arxivi o'zgardi yoki almashtirildi.")
+            raise OSError("Tekşiriş vaqtida zaxira arxivi özgardi yoki almaştirildi.")
         return payload
