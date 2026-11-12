@@ -1,4 +1,4 @@
-"""SHA-256 bo'yicha nomlangan zaxira nusxalari va foydalanuvchi roziligi bilan tiklash."""
+"""SHA-256 böyiça nomlangan zaxira nusxalari va foydalanuvçi roziligi bilan tiklaş."""
 from __future__ import annotations
 
 import hashlib
@@ -15,12 +15,12 @@ from fim_app.security.baseline import _restrict_acl
 def _valid_digest(value: str) -> str:
     digest = str(value or "").strip().lower()
     if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
-        raise ValueError("Zaxira uchun SHA-256 qiymati noto'g'ri")
+        raise ValueError("Zaxira uçun SHA-256 qiymati notöğri")
     return digest
 
 
 def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 1024) -> str:
-    """Manba faylni NOFOLLOW handle orqali nusxalaydi va descriptor identifikatorini tekshiradi."""
+    """Manba faylni NOFOLLOW handle orqali nusxalaydi va descriptor identifikatorini tekşiradi."""
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
@@ -28,7 +28,7 @@ def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 10
     try:
         before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode) or has_reparse_component(source):
-            raise OSError(f"Zaxira manbasi oddiy va maxsus yo'naltirilmagan fayl bo'lishi kerak: {source}")
+            raise OSError(f"Zaxira manbasi oddiy va maxsus yönaltirilmagan fayl bölişi kerak: {source}")
         digest = hashlib.sha256()
         with os.fdopen(fd, "rb", closefd=False) as stream:
             while True:
@@ -44,16 +44,16 @@ def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 10
             item.st_mtime_ns, item.st_ctime_ns,
         )
         if identity(before) != identity(after) or identity(after) != identity(current):
-            raise OSError(f"Fayl zaxiralash vaqtida o'zgardi yoki almashtirildi: {source}")
+            raise OSError(f"Fayl zaxiralaş vaqtida özgardi yoki almaştirildi: {source}")
         if has_reparse_component(source):
-            raise OSError(f"Zaxiralash vaqtida manba maxsus yo'naltirilgan manzil bilan almashtirildi: {source}")
+            raise OSError(f"Zaxiralaş vaqtida manba maxsus yönaltirilgan manzil bilan almaştirildi: {source}")
         return digest.hexdigest()
     finally:
         os.close(fd)
 
 
 class BackupStore:
-    """Fayllarni SHA-256 nomi bilan saqlaydi; tiklashdan oldin nusxani qayta tekshiradi."""
+    """Fayllarni SHA-256 nomi bilan saqlaydi; tiklaşdan oldin nusxani qayta tekşiradi."""
 
     def __init__(self, directory: str | Path | None = None) -> None:
         self.directory = Path(os.path.abspath(os.fspath(
@@ -62,16 +62,16 @@ class BackupStore:
 
     def _prepare_directory(self, directory: Path) -> None:
         if has_reparse_component(self.directory):
-            raise PermissionError(f"Zaxira jildi yoki ota yo'li maxsus yo'naltirilgan manzil: {self.directory}")
+            raise PermissionError(f"Zaxira jildi yoki ota yöli maxsus yönaltirilgan manzil: {self.directory}")
         self.directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.directory):
-            raise PermissionError(f"Zaxira jildi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {self.directory}")
+            raise PermissionError(f"Zaxira jildi maxsus yönaltirilgan manzil bölişi mumkin emas: {self.directory}")
         _restrict_acl(self.directory)
         if has_reparse_component(directory.parent):
-            raise PermissionError(f"Zaxira jildining ota yo'li maxsus yo'naltirilgan manzil: {directory.parent}")
+            raise PermissionError(f"Zaxira jildining ota yöli maxsus yönaltirilgan manzil: {directory.parent}")
         directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(directory):
-            raise PermissionError(f"Zaxira jildi maxsus yo'naltirilgan manzil bo'lishi mumkin emas: {directory}")
+            raise PermissionError(f"Zaxira jildi maxsus yönaltirilgan manzil bölişi mumkin emas: {directory}")
         _restrict_acl(directory)
 
     def _snapshot_path(self, digest: str) -> Path:
@@ -90,17 +90,17 @@ class BackupStore:
             return False
 
     def store_file(self, source: str | Path, expected_digest: str) -> Path:
-        """Manba faylning tekshirilgan mazmunini o'zgarmas, atomik nusxa sifatida saqlaydi."""
+        """Manba faylning tekşirilgan mazmunini özgarmas, atomik nusxa sifatida saqlaydi."""
         expected = _valid_digest(expected_digest)
         source_path = Path(os.path.abspath(os.fspath(source)))
         if has_reparse_component(source_path) or not source_path.is_file():
-            raise OSError(f"Zaxiralanadigan manba oddiy, xavfsiz fayl bo'lishi kerak: {source_path}")
+            raise OSError(f"Zaxiralanadigan manba oddiy, xavfsiz fayl bölişi kerak: {source_path}")
         target = self._snapshot_path(expected)
         self._prepare_directory(target.parent)
 
         if target.exists():
             if has_reparse_component(target) or _hash_file(target) != expected:
-                raise OSError(f"Mavjud zaxira nusxasi buzilgan; ustidan yozish rad etildi: {target}")
+                raise OSError(f"Mavjud zaxira nusxasi buzilgan; ustidan yoziş rad etildi: {target}")
             _restrict_acl(target)
             return target
 
@@ -114,10 +114,10 @@ class BackupStore:
                 output.flush()
                 os.fsync(output.fileno())
             if actual != expected or has_reparse_component(source_path):
-                raise OSError(f"Manba zaxiralash vaqtida o'zgardi yoki xesh mos emas: {source_path}")
+                raise OSError(f"Manba zaxiralaş vaqtida özgardi yoki xeş mos emas: {source_path}")
             _restrict_acl(temporary)
             if has_reparse_component(target.parent):
-                raise PermissionError("Zaxira jildi yozish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
+                raise PermissionError("Zaxira jildi yoziş vaqtida maxsus yönaltirilgan manzil bilan almaştirildi")
             if target.exists():
                 if has_reparse_component(target) or _hash_file(target) != expected:
                     raise OSError("Zaxira nusxasi bilan nomlangan SHA-256 mos kelmadi")
@@ -135,7 +135,7 @@ class BackupStore:
         expected_digest: str,
         monitored_root: str | Path,
     ) -> Path:
-        """Faqat etalon asosiy jildi ichiga, tasdiqlangan SHA-256 nusxasini atomik tiklaydi."""
+        """Faqat etalon asosiy jildi içiga, tasdiqlangan SHA-256 nusxasini atomik tiklaydi."""
         expected = _valid_digest(expected_digest)
         root = Path(os.path.abspath(os.fspath(monitored_root)))
         target = Path(os.path.abspath(os.fspath(destination)))
@@ -144,20 +144,20 @@ class BackupStore:
         try:
             common = os.path.normcase(os.path.commonpath((str(root), str(target))))
         except ValueError as exc:
-            raise ValueError("Tiklash manzili kuzatiladigan jilddan tashqarida") from exc
+            raise ValueError("Tiklaş manzili kuzatiladigan jilddan taşqarida") from exc
         if common != os.path.normcase(str(root)) or os.path.normcase(str(target)) == os.path.normcase(str(root)):
-            raise ValueError("Tiklash manzili kuzatiladigan jild ichida bo'lishi kerak")
+            raise ValueError("Tiklaş manzili kuzatiladigan jild içida bölişi kerak")
         if has_reparse_component(target.parent) or has_reparse_component(target):
-            raise PermissionError("Tiklash manzili ramziy havola, ulanish jildi yoki maxsus yo'naltirilgan manzil orqali o'tadi")
+            raise PermissionError("Tiklaş manzili ramziy havola, ulaniş jildi yoki maxsus yönaltirilgan manzil orqali ötadi")
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
-            raise PermissionError("Tiklash jildi yaratish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
+            raise PermissionError("Tiklaş jildi yaratiş vaqtida maxsus yönaltirilgan manzil bilan almaştirildi")
 
         snapshot = self._snapshot_path(expected)
         if has_reparse_component(snapshot) or not snapshot.is_file():
-            raise FileNotFoundError(f"SHA-256 uchun zaxira nusxasi topilmadi: {expected}")
+            raise FileNotFoundError(f"SHA-256 uçun zaxira nusxasi topilmadi: {expected}")
         if _hash_file(snapshot) != expected:
-            raise OSError("Zaxira nusxasi SHA-256 tekshiruvidan o'tmadi; tiklash rad etildi")
+            raise OSError("Zaxira nusxasi SHA-256 tekşiruvidan ötmadi; tiklaş rad etildi")
 
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.fim-restore-", suffix=".tmp", dir=target.parent
@@ -169,9 +169,9 @@ class BackupStore:
                 output.flush()
                 os.fsync(output.fileno())
             if restored_digest != expected:
-                raise OSError("Tiklash vaqtida zaxira nusxasi o'zgardi")
+                raise OSError("Tiklaş vaqtida zaxira nusxasi özgardi")
             if has_reparse_component(target.parent) or has_reparse_component(target):
-                raise PermissionError("Tiklashdan oldin manzil maxsus yo'naltirilgan manzil bilan almashtirildi")
+                raise PermissionError("Tiklaşdan oldin manzil maxsus yönaltirilgan manzil bilan almaştirildi")
             os.replace(temporary, target)
             return target
         finally:
@@ -179,5 +179,5 @@ class BackupStore:
 
 
 def _hash_file(path: Path) -> str:
-    """Zaxira faylini xesh hisoblash modulining havolani kuzatmasdan ochish va fayl aynanligini tekshirish bilan tekshiradi."""
+    """Zaxira faylini xeş hisoblaş modulining havolani kuzatmasdan oçiş va fayl aynanligini tekşiriş bilan tekşiradi."""
     return calculate_sha256(path)
