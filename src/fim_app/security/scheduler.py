@@ -9,6 +9,7 @@ from pathlib import Path
 from fim_app.core.hash_engine import has_reparse_component
 
 TASK_NAME = "FIM Fon Kuzatuvi"
+LEGACY_TASK_NAME = "FIM Background Monitor"
 
 
 def _validated_directory(directory: str | Path) -> Path:
@@ -35,6 +36,12 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
             pythonw = python.with_name("pythonw.exe")
             executable = pythonw if pythonw.exists() else python
             action = f'"{executable}" "{entry}" --worker "{target}"'
+        # Avvalgi inglizcha nomdagi vazifa qolib ketmasligi uchun uni yangisini
+        # yaratishdan oldin imkon qadar olib tashlaymiz.
+        subprocess.run(
+            ["schtasks", "/Delete", "/TN", LEGACY_TASK_NAME, "/F"],
+            capture_output=True, text=True, check=False, timeout=30,
+        )
         result = subprocess.run(
             ["schtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
              "/TR", action, "/RL", "LIMITED", "/F"],
@@ -53,14 +60,16 @@ def remove_logon_task() -> tuple[bool, str]:
     if os.name != "nt":
         return False, "Windows vazifalar rejalashtirgichi bilan bog'lanish faqat Windows tizimida mavjud."
     try:
-        result = subprocess.run(
-            ["schtasks", "/Delete", "/TN", TASK_NAME, "/F"],
-            capture_output=True, text=True, check=False, timeout=30,
-        )
+        results = []
+        for task_name in (TASK_NAME, LEGACY_TASK_NAME):
+            results.append(subprocess.run(
+                ["schtasks", "/Delete", "/TN", task_name, "/F"],
+                capture_output=True, text=True, check=False, timeout=30,
+            ))
     except subprocess.TimeoutExpired:
         return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except OSError as exc:
         return False, f"Avtomatik boshlash vazifasini o'chirib bo'lmadi: {exc}"
-    if result.returncode:
-        return False, result.stderr.strip() or result.stdout.strip() or "Vazifani o'chirib bo'lmadi."
+    if all(result.returncode for result in results):
+        return False, "Avtomatik boshlash vazifasi topilmadi yoki o'chirilmadi."
     return True, "Avtomatik boshlash vazifasi o'chirildi."
