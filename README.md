@@ -26,6 +26,7 @@ Dastur yangi fayl yaratilişi, fayl özgartirilişi, öçirilişi yoki joyi alma
 - SQLite ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini HMAC imzoli, AES-256-GCM bilan shifrlangan alohida `.fimbackup` arxiviga saqlaş; shifrlash kaliti DPAPI bilan joriy Windows foydalanuvçisiga boğlanadi.
 - F9 yoki `python run.py --zaxirani-tekşir` buyruği bilan himoyalangan zaxira arxivini tekşiriş; tekşiruv arxivdagi DPAPI kalitidan foydalanadi.
 - Boşqaruv oynasidagi **Zaxiradan to'liq tiklash** amali bilan tekşirilgan arxivdan SQLite bazasi, DPAPI kaliti va jurnal himoya faylini birgalikda qaytariş; xatoda avvalgi fayllarni rollback qilişga urinish.
+- Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin `%LOCALAPPDATA%\\FIM\\recovery` ichida alohida AES-256-GCM favqulodda arxiv yaratish.
 - Fon va oyna kuzatuvi kutilmaganda töxtaşini aniqlaş, boşqaruv amallarini nazorat jurnaliga yoziş.
 - Kuzatuvçi foydalanuvçi, kompyuter va jarayon raqamini qayd etiş; faylni özgartirgan taşqi dastur yoki şaxsni Windows auditisiz tasdiqlamaslik.
 - Foydalanuvçi roziligi bilan faylni etalondagi holatiga qaytariş.
