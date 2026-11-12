@@ -161,6 +161,8 @@ Fon kuzatuvi dastur oynasi yopilgandan keyin ham işlaşda davom etişi mumkin.
 
 Fon kuzatuvini töxtatiş uçun dasturni qayta oçing va **«Fon kuzatuvini töxtatiş»** tugmasini bosing.
 
+**Eslatma:** grafik boshqaruv oynasining faqat bitta nusxasi ishga tushadi. Ikkinchi marta ochishga uringanda dastur mavjud oynani bildiradi va yangi nusxani ishga tushirmaydi. Fon workerining alohida jarayon bo'lib ishlashi bunga ta'sir qilmaydi.
+
 Boşqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yaşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining soğligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi. Fon kuzatuvini boşlaş buyruğidan keyin 10 soniya içida faol holat tasdiqlanmasa, dastur işga tuşiriş muvaffaqiyatsiz bölişi mumkinligi haqida ogohlantiradi.
 
 Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekşiring va **«Windows bilan avtomatik boşlaş»** tugmasini bosing. Bu vazifa foydalanuvçi Windows tizimiga kirganida işga tuşadi. Vazifani bekor qiliş uçun **«Avtomatik boşlaşni öçiriş»** tugmasidan foydalaning.
