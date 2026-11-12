@@ -37,9 +37,11 @@ def test_secure_backup_contains_signed_database_key_and_event_guard(tmp_path) ->
         assert "database/fim.db" in names
         assert "security/security.key.dpapi" in names
         assert "integrity/fim.db.event.guard" in names
+        assert "settings/exclusions.json" in names
         manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
 
         payload = manifest["payload"]
+        assert payload["version"] == 2
         assert payload["original_database_path"] == str(database_path)
         assert payload["original_key_path"] == str(key_path)
         assert payload["key_protection"].startswith("Windows DPAPI")
