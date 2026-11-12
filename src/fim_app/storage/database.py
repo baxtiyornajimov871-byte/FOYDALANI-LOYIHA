@@ -1,9 +1,13 @@
 """SQLite saqlash qatlami va HMAC bilan baseline yaxlitligini nazorat qilish."""
 from __future__ import annotations
+import os
 import sqlite3
+import tempfile
+import threading
 from pathlib import Path
 from typing import Any
 from fim_app.security.baseline import BaselineIntegrity
+
 
 class Database:
     def __init__(self, database_path: str | Path = "data/fim.db",
@@ -11,6 +15,7 @@ class Database:
         self.database_path = Path(database_path)
         self.integrity = integrity or BaselineIntegrity()
         self.signature_path = self.database_path.with_suffix(self.database_path.suffix + ".baseline.sig")
+        self._lock = threading.RLock()
 
     def _connect(self) -> sqlite3.Connection:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -37,8 +42,6 @@ class Database:
                 CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at);
                 CREATE INDEX IF NOT EXISTS idx_events_path ON events(path);
             """)
-        # Birinchi ishga tushishda bo'sh baseline imzolanadi. Imzo yo'qolgan
-        # yoki buzilgan mavjud baseline avtomatik qayta imzolanmaydi.
         if not self.signature_path.exists() and not self.get_all_baseline():
             self._sign_baseline()
 
@@ -48,17 +51,33 @@ class Database:
     def verify_baseline_integrity(self) -> bool:
         if not self.signature_path.is_file():
             return False
-        return self.integrity.verify(self.get_all_baseline(), self.signature_path)
+        try:
+            return self.integrity.verify(self.get_all_baseline(), self.signature_path)
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+
+    def _require_trusted_baseline(self) -> None:
+        if not self.verify_baseline_integrity():
+            raise PermissionError(
+                "Etalon baza imzosi noto'g'ri yoki mavjud emas. "
+                "Ma'lumotlarni avtomatik qayta imzolash xavfsizlik sababli bloklandi."
+            )
 
     def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
-        with self._connect() as connection:
-            connection.execute("""
-                INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
-                VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-                ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,
-                size=excluded.size, mtime_ns=excluded.mtime_ns, updated_at=CURRENT_TIMESTAMP
-            """, (path, sha256, size, mtime_ns))
-        self._sign_baseline()
+        if len(sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha256):
+            raise ValueError("SHA-256 qiymati 64 ta hexadecimal belgidan iborat bo'lishi kerak")
+        if size < 0 or mtime_ns < 0:
+            raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
+        with self._lock:
+            self._require_trusted_baseline()
+            with self._connect() as connection:
+                connection.execute("""
+                    INSERT INTO baseline(path, sha256, size, mtime_ns, updated_at)
+                    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+                    ON CONFLICT(path) DO UPDATE SET sha256=excluded.sha256,
+                    size=excluded.size, mtime_ns=excluded.mtime_ns, updated_at=CURRENT_TIMESTAMP
+                """, (path, sha256.lower(), size, mtime_ns))
+            self._sign_baseline()
 
     def get_baseline(self, path: str) -> dict[str, Any] | None:
         with self._connect() as connection:
@@ -75,9 +94,11 @@ class Database:
             ).fetchall()]
 
     def remove_baseline(self, path: str) -> None:
-        with self._connect() as connection:
-            connection.execute("DELETE FROM baseline WHERE path=?", (path,))
-        self._sign_baseline()
+        with self._lock:
+            self._require_trusted_baseline()
+            with self._connect() as connection:
+                connection.execute("DELETE FROM baseline WHERE path=?", (path,))
+            self._sign_baseline()
 
     def add_event(self, event_type: str, path: str, old_sha256: str | None = None,
                   new_sha256: str | None = None, details: str | None = None) -> int:
