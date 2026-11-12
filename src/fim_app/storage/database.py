@@ -293,6 +293,7 @@ class Database:
             self.integrity.key_path.resolve(),
             self.database_path.with_suffix(self.database_path.suffix + ".event.guard").resolve(),
             self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor").resolve(),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.device").resolve(),
             self.exclusions_path.resolve(),
         )
         if len(set(protected_paths)) != len(protected_paths):
@@ -317,6 +318,7 @@ class Database:
             self.exclusions_path,
             self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
             self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor"),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.device"),
             self.signature_path,
         )
         for protected_file in protected_files:
@@ -877,6 +879,10 @@ class Database:
     def remote_audit_cursor_path(self) -> Path:
         return self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor")
 
+    @property
+    def remote_audit_device_path(self) -> Path:
+        return self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.device")
+
     def get_event_hmac(self, event_id: int) -> str | None:
         """Bitta event ID uchun HMAC qiymatini qaytaradi; to'liq tekshiruv uzatishdan oldin bajariladi."""
         if event_id < 1:
@@ -932,7 +938,7 @@ class Database:
             raise IsADirectoryError(f"Zaxira manzili jild bölişi mumkin emas: {target}")
         if has_reparse_component(target) or has_reparse_component(target.parent):
             raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yönaltirilgan jild orqali ötmasligi kerak.")
-        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.exclusions_path)
+        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.remote_audit_device_path, self.exclusions_path)
         normalized_target = os.path.normcase(os.path.abspath(str(target)))
         for protected in protected_files:
             normalized_protected = os.path.normcase(os.path.abspath(str(protected)))
@@ -1257,7 +1263,7 @@ class Database:
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
-        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.exclusions_path):
+        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.remote_audit_device_path, self.exclusions_path):
             if os.path.normcase(str(archive_path)) == os.path.normcase(str(protected)):
                 raise ValueError("Zaxira arxivini tiklash manbasi himoyalangan faol fayllardan biri bo'lishi mumkin emas.")
             if protected.exists():
@@ -1306,7 +1312,8 @@ class Database:
         guard_target = self._event_guard_path
         exclusions_target = self.exclusions_path
         remote_cursor_target = self.remote_audit_cursor_path
-        for target in (database_target, key_target, guard_target, exclusions_target, remote_cursor_target):
+        remote_device_target = self.remote_audit_device_path
+        for target in (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
             if has_reparse_component(target) or has_reparse_component(target.parent):
                 raise PermissionError(f"Tiklash manzili havola yoki maxsus yo'naltirilgan jild ichida: {target}")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -1461,7 +1468,7 @@ class Database:
                 # O'zgarishdan oldingi holatni rollback uchun saqlaymiz.
                 rollback_dir = db_work / "rollback"
                 rollback_dir.mkdir()
-                old_paths = (database_target, key_target, guard_target, exclusions_target, remote_cursor_target)
+                old_paths = (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target)
                 old_snapshots: dict[Path, Path | None] = {}
                 for index, old_path in enumerate(old_paths):
                     if old_path.exists():
@@ -1485,6 +1492,7 @@ class Database:
                     # Cursor eski bazaning event ID'lariga bog'langan. Tiklashdan so'ng
                     # uni olib tashlaymiz: remote collector eski hodisalarni idempotent qabul qiladi.
                     remote_cursor_target.unlink(missing_ok=True)
+                    remote_device_target.unlink(missing_ok=True)
                     self._storage_acl_ready = False
                     self._secure_storage_acl()
                     self._storage_acl_ready = True
@@ -1512,7 +1520,7 @@ class Database:
                                 rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
                                 rollback_temp.unlink(missing_ok=True)
                                 _copy_file_durable(snapshot, rollback_temp)
-                                if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target):
+                                if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
                                     _restrict_acl(rollback_temp)
                                 os.replace(rollback_temp, old_path)
                         except Exception as rollback_error:
@@ -1521,7 +1529,7 @@ class Database:
                         self._storage_acl_ready = False
                         self._secure_storage_acl()
                         self._storage_acl_ready = True
-                        for protected_path in (key_target, guard_target, exclusions_target, remote_cursor_target):
+                        for protected_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
                             if protected_path.exists():
                                 _restrict_acl(protected_path)
                     except Exception as acl_error:
