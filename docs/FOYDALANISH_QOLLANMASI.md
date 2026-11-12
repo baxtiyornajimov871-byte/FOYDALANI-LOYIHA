@@ -307,7 +307,7 @@ Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilan
 
 ## Windows jarayonini aniqlash uchun audit sozlamasi
 
-Jarayon nomi va PID faqat Windows Security jurnalidagi mos 4663 yozuvidan olinadi. Dastur audit siyosati yoki SACL ruxsatlarini o'zi o'zgartirmaydi.
+Jarayon nomi va PID faqat Windows Security jurnalidagi mos 4663 yozuvidan olinadi. Dastur faqat fayl mazmunini yozish, qo'shish, o'chirish yoki umumiy yozish huquqlarini hisobga oladi; faqat atribut yoki ACL o'zgarishi fayl mazmuni o'zgardi deb talqin qilinmaydi. Hodisa tafsilotida Windows audit yozuvi identifikatori ham saqlanadi. Dastur audit siyosati yoki SACL ruxsatlarini o'zi o'zgartirmaydi.
 
 1. secpol.msc oynasida Advanced Audit Policy Configuration → System Audit Policies → Object Access → Audit File System bo'limiga o'ting.
 2. Success auditini yoqing. Buni faqat administrator huquqi bilan bajaring.
