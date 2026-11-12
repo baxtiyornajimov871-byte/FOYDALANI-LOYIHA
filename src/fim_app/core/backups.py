@@ -1,4 +1,4 @@
-"""Content-addressed zaxira nusxalari va foydalanuvchi tasdiqlaydigan tiklash."""
+"""SHA-256 bo'yicha nomlangan zaxira nusxalari va foydalanuvchi roziligi bilan tiklash."""
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +28,7 @@ def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 10
     try:
         before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode) or has_reparse_component(source):
-            raise OSError(f"Zaxira manbasi oddiy va reparse bo'lmagan fayl bo'lishi kerak: {source}")
+            raise OSError(f"Zaxira manbasi oddiy va maxsus yo'naltirilmagan fayl bo'lishi kerak: {source}")
         digest = hashlib.sha256()
         with os.fdopen(fd, "rb", closefd=False) as stream:
             while True:
@@ -148,7 +148,7 @@ class BackupStore:
         if common != os.path.normcase(str(root)) or os.path.normcase(str(target)) == os.path.normcase(str(root)):
             raise ValueError("Tiklash manzili kuzatiladigan jild ichida bo'lishi kerak")
         if has_reparse_component(target.parent) or has_reparse_component(target):
-            raise PermissionError("Tiklash manzili symlink/junction/maxsus yo'naltirilgan manzil orqali o'tadi")
+            raise PermissionError("Tiklash manzili ramziy havola, ulanish jildi yoki maxsus yo'naltirilgan manzil orqali o'tadi")
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
             raise PermissionError("Tiklash jildi yaratish vaqtida maxsus yo'naltirilgan manzil bilan almashtirildi")
