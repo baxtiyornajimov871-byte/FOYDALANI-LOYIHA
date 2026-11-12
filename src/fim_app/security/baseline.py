@@ -91,6 +91,25 @@ $systemRule = [System.Security.AccessControl.FileSystemAccessRule]::new($system,
 [void]$acl.AddAccessRule($userRule)
 [void]$acl.AddAccessRule($systemRule)
 Set-Acl -LiteralPath $targetPath -AclObject $acl -ErrorAction Stop
+
+# ACL qayta o'qilib tekshiriladi: Set-Acl muvaffaqiyatli qaytgani bilan
+# kutilmagan qo'shimcha ACE yoki meros ruxsatlari qolib ketmasin.
+$verified = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
+if (-not $verified.AreAccessRulesProtected) {{
+    throw 'Protected DACL verification failed.'
+}}
+$rules = @($verified.Access)
+if ($rules.Count -ne 2) {{
+    throw 'Protected DACL contains unexpected access rules.'
+}}
+$allowedSids = @($user.Value, $system.Value)
+foreach ($rule in $rules) {{
+    $sid = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+    if ($sid -notin $allowedSids -or $rule.AccessControlType -ne $allow -or
+        (($rule.FileSystemRights -band $rights) -ne $rights)) {{
+        throw 'Protected DACL contains an unexpected identity or permission.'
+    }}
+}}
 """
     encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
