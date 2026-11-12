@@ -121,6 +121,8 @@ class FileMonitor:
         with self._lock:
             if self._observer and self._observer.is_alive():
                 return
+            if self._executor_shutdown and not self._jobs_drained.is_set():
+                raise RuntimeError("Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas.")
             self._closed = False
             self._process_cancel = threading.Event()
             if self._executor_shutdown:
