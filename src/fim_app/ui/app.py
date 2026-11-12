@@ -209,6 +209,10 @@ class FIMDashboard:
             backup_line, text="Yaxlitlikni tekşirish",
             command=self._verify_integrity,
         ).pack(side="right")
+        ttk.Button(
+            backup_line, text="Zaxira arxivini tekşirish",
+            command=self._verify_secure_backup,
+        ).pack(side="right", padx=(0, 8))
         tk.Label(
             backup_line,
             text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoya belgisi",
@@ -284,6 +288,7 @@ class FIMDashboard:
         self.root.bind("<F7>", lambda _event: self._start_background())
         self.root.bind("<Shift-F7>", lambda _event: self._stop_background())
         self.root.bind("<F8>", lambda _event: self._verify_integrity())
+        self.root.bind("<F9>", lambda _event: self._verify_secure_backup())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
         self.root.bind("<Control-e>", lambda _event: self._export())
         self.root.bind("<Control-r>", lambda _event: self._restore_selected_event())
@@ -321,6 +326,7 @@ class FIMDashboard:
             "DIRECTORY_MOVED": "Jild joyi özgartirildi",
             "RESTORED": "Fayl qayta tiklandi",
             "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
+            "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
             "BASELINE_CREATED": "Etalon yaratildi",
             "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
             "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
@@ -515,6 +521,8 @@ class FIMDashboard:
                  "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyruğini yuboradi."),
                 ("F8 — yaxlitlikni tekşirish",
                  "Etalonning HMAC imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. Muammo topilsa, yozuvlar özgartirilmaydi."),
+                ("F9 — zaxira arxivini tekşirish",
+                 "Tanlangan .fimbackup arxivining HMAC imzosini, fayl xeshlarini, DPAPI kalitini va ichidagi ma'lumotlar bazasini tekshiradi. Arxiv ichidagi fayllarni tiklamaydi yoki o'zgartirmaydi."),
                 ("Ctrl + F — izlaş",
                  "Hodisalarni izlaş maydoniga ötadi."),
                 ("Ctrl + E — hisobot",
@@ -1105,6 +1113,30 @@ class FIMDashboard:
                 "Etalon yoki nazorat jurnalining himoyasi tekşiruvdan ötmadi. Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin muammoni tekşiring.",
                 parent=self.root,
             )
+
+    def _verify_secure_backup(self) -> None:
+        source = filedialog.askopenfilename(
+            title="Tekşiriladigan himoyalangan zaxira arxivini tanlang",
+            filetypes=[("FIM himoyalangan zaxirasi", "*.fimbackup")],
+        )
+        if not source:
+            return
+        try:
+            payload = self.database.verify_secure_backup_bundle(source)
+            self._record_ui_action(
+                "BACKUP_VERIFIED", source,
+                "Himoyalangan zaxira arxivining imzosi, xeshlari, DPAPI kaliti va ma'lumotlar bazasi tekshirildi",
+            )
+            messagebox.showinfo(
+                "Zaxira arxivi ishonçli",
+                f"Arxivning barcha tekshiruvlari muvaffaqiyatli o'tdi.\n\n"
+                f"Yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n"
+                f"Arxiv fayllari: {len(payload.get('files', {}))} ta\n"
+                f"Asl ma'lumotlar bazasi: {payload.get('original_database_path', 'Ko'rsatilmagan')}",
+                parent=self.root,
+            )
+        except Exception as exc:
+            self._show_error(f"Zaxira arxivi ishonçli emas yoki tekşirib bölmadi: {exc}")
 
     def _export_secure_backup(self) -> None:
         destination = filedialog.asksaveasfilename(
