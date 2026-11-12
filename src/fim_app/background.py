@@ -93,6 +93,8 @@ def run_background_worker(directory: str | Path) -> int:
         logger = _worker_logger()
         if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
             raise PermissionError("Etalon baza mavjud emas yoki HMAC tekshiruvidan o'tmadi.")
+        if not database.verify_baseline_root(directory):
+            raise PermissionError("Fon worker katalogi baseline bilan mos emas.")
         logger.info("Fon monitoringi ishga tushmoqda: %s", directory)
         monitor.start()
         while not STOP_FILE.exists():
