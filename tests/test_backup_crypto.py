@@ -193,6 +193,40 @@ def test_aes_256_key_derivation_rejects_invalid_key_or_salt():
         _derive_backup_key(os.urandom(32), b"short")
 
 
+def test_aes_256_key_derivation_returns_exactly_32_bytes():
+    from fim_app.storage.database import _derive_backup_key
+
+    derived = _derive_backup_key(os.urandom(32), os.urandom(16))
+    assert len(derived) == 32
+
+
+@pytest.mark.parametrize("mutation", ["truncated-header", "truncated-tag", "oversized-key-blob"])
+def test_malformed_encrypted_backup_is_rejected_without_plaintext(tmp_path, mutation):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("private.txt", b"must-not-be-published")
+
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "valid.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+    damaged = bytearray(encrypted.read_bytes())
+    if mutation == "truncated-header":
+        damaged = damaged[:20]
+    elif mutation == "truncated-tag":
+        damaged = damaged[:-8]
+    else:
+        damaged[36:40] = (65537).to_bytes(4, "big")
+    tampered = tmp_path / f"{mutation}.fimbackup"
+    tampered.write_bytes(damaged)
+
+    destination = tmp_path / f"{mutation}.opened.zip"
+    with pytest.raises((ValueError, PermissionError, OSError)):
+        _materialize_backup_zip(tampered, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+
+
 def test_wrong_backup_key_cannot_decrypt_and_plaintext_is_not_stored(tmp_path):
     source = tmp_path / "source.zip"
     secret = b"PRIVATE-FIM-BACKUP-CONTENT"
