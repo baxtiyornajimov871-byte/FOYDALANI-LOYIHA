@@ -679,3 +679,35 @@ def test_stop_cancels_and_joins_remote_audit_thread(tmp_path):
     assert monitor.stop(wait_timeout=1.0) is True
     assert not remote_thread.is_alive()
     assert monitor._remote_audit_thread is None
+
+
+def test_new_directory_partial_scan_still_queues_readable_files(tmp_path, monkeypatch):
+    from fim_app.core.scanner import ScanError
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    new_dir = watched / "incoming"
+    new_dir.mkdir()
+    child = new_dir / "visible.txt"
+    child.write_text("visible", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monkeypatch.setattr(
+        "fim_app.core.scanner.scan_directory_detailed",
+        lambda *_args, **_kwargs: (
+            {os.path.abspath(child): "a" * 64},
+            [ScanError(str(new_dir / "locked.txt"), "access denied")],
+        ),
+    )
+    queued = []
+    monitor = FileMonitor(watched, database)
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: queued.append((kind, path)))
+
+    monitor._created_directory(str(new_dir))
+
+    assert queued == [("CREATED", os.path.abspath(child))]
+    types = {event["event_type"] for event in database.get_events(10)}
+    assert "DIRECTORY_CREATED" in types
+    assert "ERROR" in types
+    monitor.stop()
