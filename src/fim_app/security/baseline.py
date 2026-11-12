@@ -145,7 +145,13 @@ class BaselineIntegrity:
             return False
         payload = {"records": json.loads(self._canonical(records)), "context": dict(context or {})}
         actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
-        return hmac.compare_digest(signature, actual)
+        if hmac.compare_digest(signature, actual):
+            return True
+        # Old baseline format compatibility: legacy signatures covered records only.
+        if context is None:
+            legacy = hmac.new(key, self._canonical(records), hashlib.sha256).hexdigest()
+            return hmac.compare_digest(signature, legacy)
+        return False
 
     @staticmethod
     def _canonical(records: Iterable[Mapping[str, Any]]) -> bytes:
