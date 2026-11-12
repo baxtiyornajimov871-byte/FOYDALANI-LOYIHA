@@ -236,3 +236,7 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 151 | Yangi katalog ichida istisno qilingan yo'l yoki symlink/reparse-point bo'lishi | Istisnolar kuzatuvdan chiqariladi; link ortidagi mazmun o'qilmaydi |
 | 152 | Overflow recovery boshqa reconciliation lock band paytida boshlanishi | Recovery ishni o'tkazib yubormaydi; qulf bo'shashguncha kutib qayta urinadi |
 | 153 | Custom HMAC key boshqa katalogda saqlanishi | Kalit katalogi ham foydalanuvchi va SYSTEM ACL bilan cheklanadi |
+
+| 154 | To'liq zaxira tiklangandan keyin eski remote cursor joriy event zanjiriga mos kelmasligi | Restore cursorni o'chiradi; keyingi uzatish qayta boshlanadi va collector takroriy event ID'larni idempotent qabul qiladi |
+| 155 | Remote cursor ID'si bazadagi mavjud event ID'dan oldinga o'tib ketishi | Cursor imzosi to'g'ri bo'lsa ham joriy event zanjiri bilan solishtiriladi va mos kelmasa uzatish fail-closed to'xtaydi |
+| 156 | O'zgarmagan remote audit jurnali 15 soniyalik pollingda tekshirilishi | Event head/cursor mosligi kichik so'rov bilan tekshiriladi; to'liq HMAC zanjiri faqat yangi partiya uzatishdan oldin qayta tekshiriladi |
