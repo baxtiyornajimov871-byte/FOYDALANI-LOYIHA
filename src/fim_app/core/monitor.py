@@ -365,6 +365,25 @@ class FileMonitor:
                     return
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
 
+    def _halt_for_exclusion_policy_mismatch(self, path: str) -> None:
+        """Etalon istisno siyosati o'zgarsa, eski qoidalar bilan kuzatuvni davom ettirmaydi."""
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            self._process_cancel.set()
+            self._reconcile_cancel.set()
+            timers, self._timers = list(self._timers.values()), {}
+            observer = self._observer
+        for timer in timers:
+            timer.cancel()
+        if observer:
+            observer.stop()
+        self._record(
+            "SECURITY_ERROR", path, None,
+            details="Etalon bilan bog'langan istisno siyosati o'zgargan. Eski kuzatuv xavfsizlik sababli to'xtatildi; yangi etalon yarating.",
+        )
+
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni töxtatadi; buzilgan etalondan foydalanmaydi."""
         with self._lock:
@@ -400,6 +419,9 @@ class FileMonitor:
     def _trusted(self, path: str) -> bool:
         if self.database and not self.database.verify_baseline_integrity():
             self._halt_for_integrity_error(path)
+            return False
+        if self.database and not self.database.verify_baseline_exclusions(self.exclude_patterns):
+            self._halt_for_exclusion_policy_mismatch(path)
             return False
         return True
 
