@@ -6,9 +6,9 @@ import hmac
 import json
 import os
 import re
-import socket
 import sqlite3
 import ssl
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,8 +47,20 @@ class RemoteAuditCollector:
         connection.execute("PRAGMA synchronous=FULL")
         return connection
 
+    @contextmanager
+    def _connection(self):
+        connection = self._connect()
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
     def _initialize(self) -> None:
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS remote_events (
@@ -63,10 +75,12 @@ class RemoteAuditCollector:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_remote_events_received ON remote_events(received_at)"
             )
-        try:
-            os.chmod(self.database_path, 0o600)
-        except OSError:
-            pass
+        if os.name != "nt":
+            try:
+                os.chmod(self.database_path.parent, 0o700)
+                os.chmod(self.database_path, 0o600)
+            except OSError:
+                pass
 
     @staticmethod
     def _validate_event(event: Any) -> dict[str, Any]:
@@ -146,7 +160,7 @@ class RemoteAuditCollector:
             for event in events
         ]
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
             head = connection.execute(
                 "SELECT event_id, event_hmac FROM remote_events WHERE device=? ORDER BY event_id DESC LIMIT 1",
@@ -178,7 +192,7 @@ class RemoteAuditCollector:
         return {"accepted_through": ids[-1]}
 
     def count_events(self, device: str | None = None) -> int:
-        with self._connect() as connection:
+        with self._connection() as connection:
             if device is None:
                 row = connection.execute("SELECT COUNT(*) AS total FROM remote_events").fetchone()
             else:
@@ -221,6 +235,9 @@ def create_tls_collector_server(
         def do_POST(self) -> None:
             if self.path != endpoint_path:
                 self._reply(404, {"error": "not_found"})
+                return
+            if self.headers.get_content_type() != "application/json":
+                self._reply(415, {"error": "application_json_required"})
                 return
             try:
                 length = int(self.headers.get("Content-Length", ""))
