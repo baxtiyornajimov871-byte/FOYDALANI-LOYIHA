@@ -8,6 +8,7 @@ import pytest
 
 from fim_app.security import baseline
 from fim_app.storage.database import Database
+from fim_app.storage import database as database_module
 
 
 def test_hmac_key_read_rejects_symlink(tmp_path: Path):
@@ -63,7 +64,7 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
         SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
     )
     monkeypatch.setattr(
-        "fim_app.storage.database.subprocess.run",
+        "fim_app.database_module.subprocess.run",
         lambda command, **kwargs: calls.append(command),
     )
     database = object.__new__(Database)
@@ -172,18 +173,16 @@ def test_database_refuses_reparse_remote_audit_cursor(tmp_path: Path):
 
 
 def test_database_secures_custom_key_directory(monkeypatch, tmp_path):
-    from fim_app import storage
-
     calls = []
     database_dir = tmp_path / "database"
     key_dir = tmp_path / "separate-keys"
     database_dir.mkdir()
     monkeypatch.setattr(
-        storage.database, "os",
+        database_module, "os",
         SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
     )
     monkeypatch.setattr(storage.database.subprocess, "run", lambda command, **kwargs: calls.append(command))
-    monkeypatch.setattr(storage.database, "_restrict_directory_acl", lambda path: calls.append(["KEY_DIR", str(path)]))
+    monkeypatch.setattr(database_module, "_restrict_directory_acl", lambda path: calls.append(["KEY_DIR", str(path)]))
     database = object.__new__(Database)
     database.database_path = database_dir / "fim.db"
     database.integrity = baseline.BaselineIntegrity(key_dir / "security.key")
