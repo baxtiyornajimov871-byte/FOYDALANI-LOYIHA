@@ -320,3 +320,16 @@ def test_incomplete_rollback_preserves_all_snapshots_for_manual_recovery(tmp_pat
     assert database.count_events() == before_count
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
+
+def test_windows_dpapi_key_round_trip_and_tamper_rejection(tmp_path):
+    from fim_app.security.baseline import _dpapi
+
+    raw_key = os.urandom(32)
+    protected = _dpapi(raw_key, protect=True)
+    assert protected != raw_key
+    assert _dpapi(protected, protect=False) == raw_key
+
+    damaged = bytearray(protected)
+    damaged[-1] ^= 0x01
+    with pytest.raises(OSError):
+        _dpapi(bytes(damaged), protect=False)
