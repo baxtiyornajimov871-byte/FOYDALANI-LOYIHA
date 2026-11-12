@@ -4,6 +4,7 @@ import pytest
 
 from fim_app.core.exclusions import ExclusionPolicy, is_path_excluded
 from fim_app.security.baseline import BaselineIntegrity
+from fim_app.security.baseline import BaselineIntegrity
 from fim_app.core.scanner import scan_directory_detailed
 
 
@@ -19,7 +20,9 @@ def test_exclusion_policy_validates_and_deduplicates_patterns(tmp_path: Path):
 @pytest.mark.parametrize("pattern", ["../outside", "/absolute/path", "C:/outside", "a/../../b"])
 def test_exclusion_policy_rejects_paths_outside_root(tmp_path: Path, pattern: str):
     with pytest.raises(ValueError):
-        ExclusionPolicy(tmp_path / "exclusions.json").save([pattern])
+        ExclusionPolicy(
+            tmp_path / "exclusions.json", BaselineIntegrity(tmp_path / "security.key")
+        ).save([pattern])
 
 
 def test_exclusion_matching_supports_names_directories_and_relative_paths():
@@ -65,3 +68,16 @@ def test_exclusion_policy_rejects_tampered_settings(tmp_path: Path):
     path.write_text(data, encoding="utf-8")
     with pytest.raises(ValueError, match="HMAC"):
         policy.load()
+
+
+def test_exclusion_policy_detects_tampered_settings(tmp_path: Path):
+    policy_path = tmp_path / "exclusions.json"
+    integrity = BaselineIntegrity(tmp_path / "security.key")
+    policy = ExclusionPolicy(policy_path, integrity)
+    policy.save(["*.tmp"])
+    import json
+    data = json.loads(policy_path.read_text(encoding="utf-8"))
+    data["patterns"] = ["*"]
+    policy_path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(PermissionError, match="HMAC"):
+        ExclusionPolicy(policy_path, integrity).load()
