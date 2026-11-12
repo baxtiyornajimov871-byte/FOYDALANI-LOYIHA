@@ -12,10 +12,7 @@ class ScanError(NamedTuple):
 
 def _is_link_or_reparse(path: Path) -> bool:
     """Symlink va Windows junction/reparse-point obyektlarini kuzatuv daraxtidan chiqaradi."""
-    try:
-        info = path.lstat()
-    except OSError:
-        return True
+    info = path.lstat()
     if path.is_symlink():
         return True
     if getattr(info, "st_file_attributes", 0) & 0x400:  # FILE_ATTRIBUTE_REPARSE_POINT
@@ -61,10 +58,15 @@ def scan_directory_detailed(directory: str | Path, *, follow_symlinks: bool = Fa
     def on_walk_error(error: OSError) -> None:
         errors.append(ScanError(str(error.filename or root), str(error)))
     for current, dirs, names in os.walk(root, topdown=True, onerror=on_walk_error, followlinks=follow_symlinks):
-        dirs[:] = sorted(
-            name for name in dirs
-            if follow_symlinks or not _is_link_or_reparse(Path(current) / name)
-        )
+        safe_dirs = []
+        for name in sorted(dirs):
+            candidate = Path(current) / name
+            try:
+                if follow_symlinks or not _is_link_or_reparse(candidate):
+                    safe_dirs.append(name)
+            except OSError as exc:
+                errors.append(ScanError(str(candidate), str(exc)))
+        dirs[:] = safe_dirs
         for name in sorted(names):
             path = Path(current) / name
             try:
