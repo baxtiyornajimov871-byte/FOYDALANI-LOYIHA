@@ -1,4 +1,4 @@
-# FIM — SINOV REJASI
+# INTEGRIX — SINOV REJASI
 
 Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarni belgilaydi. Jadvaldagi holatlar sinov ötkazilişi kerak bölgan tekşiruvlardir; ular bajarilganini anglatmaydi.
 
