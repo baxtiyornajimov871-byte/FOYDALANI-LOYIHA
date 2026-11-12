@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import getpass
 import socket
+from collections import OrderedDict
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -59,7 +60,7 @@ class FileMonitor:
         self._retry_counts: dict[str, int] = {}
         # Startup reconciliation va Watchdog bir hodisani parallel yuborishi mumkin.
         # Qisqa deduplikatsiya oynasi aynan bir xil audit hodisasini takror yozishni to'xtatadi.
-        self._recent_events: dict[tuple[str, str, str | None], float] = {}
+        self._recent_events: OrderedDict[tuple[str, str, str | None], float] = OrderedDict()
         self._event_dedupe_window = max(1.0, self.debounce_seconds * 2)
         self._reconcile_cancel = threading.Event()
         self._process_cancel = threading.Event()
@@ -600,14 +601,18 @@ class FileMonitor:
             with self._lock:
                 previous = self._recent_events.get(key)
                 if previous is not None and now - previous < self._event_dedupe_window:
+                    self._recent_events.move_to_end(key)
                     return
                 self._recent_events[key] = now
+                self._recent_events.move_to_end(key)
+                while len(self._recent_events) > 2048:
+                    self._recent_events.popitem(last=False)
                 cutoff = now - self._event_dedupe_window
-                if len(self._recent_events) > 2048:
-                    self._recent_events = {
-                        item: seen for item, seen in self._recent_events.items()
-                        if seen >= cutoff
-                    }
+                while self._recent_events:
+                    _old_key, seen = next(iter(self._recent_events.items()))
+                    if seen >= cutoff:
+                        break
+                    self._recent_events.popitem(last=False)
         # Bu maydon hodisani kuzatgan dastur jarayonini qayd etadi; faylni o'zgartirgan
         # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
         try:
