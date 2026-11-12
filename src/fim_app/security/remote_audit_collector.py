@@ -40,7 +40,9 @@ class RemoteAuditCollector:
     def __init__(self, database_path: str | Path, token: str, *, max_body_bytes: int = 1024 * 1024) -> None:
         if len(token) < 32 or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
             raise ValueError("Collector token must contain at least 32 printable ASCII characters")
-        self.database_path = Path(database_path)
+        self.database_path = Path(database_path).expanduser()
+        if not self.database_path.is_absolute():
+            raise ValueError("Collector database path must be absolute")
         self.key_path = Path(str(self.database_path) + ".hmac.key")
         self.token = token.encode("ascii")
         self.max_body_bytes = min(1024 * 1024, max(1024, int(max_body_bytes)))
