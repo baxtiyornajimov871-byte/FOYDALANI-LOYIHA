@@ -1,9 +1,14 @@
 """Windows administrator huquqi va himoyalangan kataloglarni tekshirish."""
 from __future__ import annotations
+
 import ctypes
 import os
 import platform
+import stat
 from pathlib import Path
+
+from fim_app.core.hash_engine import has_reparse_component
+
 
 def is_windows_admin() -> bool:
     if platform.system() != "Windows":
@@ -12,6 +17,7 @@ def is_windows_admin() -> bool:
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
     except (AttributeError, OSError):
         return False
+
 
 def is_protected_path(directory: str | Path) -> bool:
     if platform.system() != "Windows":
@@ -30,13 +36,20 @@ def is_protected_path(directory: str | Path) -> bool:
             continue
     return False
 
+
 def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
-    path = Path(directory).expanduser()
+    path = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not path.exists():
         return False, f"Katalog topilmadi: {path}"
     if not path.is_dir():
         return False, f"Ko'rsatilgan yo'l katalog emas: {path}"
-    # Barcha ichki kataloglar tekshiriladi; symlink orqali tashqi daraxtga kirmaymiz.
+    if has_reparse_component(path):
+        return False, (
+            "Katalog yoki uning ota yo'llaridan biri symlink/junction/reparse-point. "
+            "Xavfsiz monitoring uchun oddiy katalog tanlang."
+        )
+
+    # Link/junction ichiga kirmaymiz; kirish xatosi bo'lsa qisman ruxsat bermaymiz.
     stack = [path]
     while stack:
         current = stack.pop()
@@ -44,15 +57,24 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
             with os.scandir(current) as entries:
                 for entry in entries:
                     try:
-                        if entry.is_dir(follow_symlinks=False):
+                        info = entry.stat(follow_symlinks=False)
+                        if stat.S_ISLNK(info.st_mode) or (
+                            getattr(info, "st_file_attributes", 0) & 0x400
+                        ):
+                            continue
+                        if stat.S_ISDIR(info.st_mode):
                             stack.append(Path(entry.path))
                     except OSError as exc:
-                        return False, f"Ichki katalog ruxsatini tekshirishda xatolik ({entry.path}): {exc}"
+                        return False, (
+                            f"Ichki obyekt ruxsatini tekshirishda xatolik "
+                            f"({entry.path}): {exc}"
+                        )
         except PermissionError:
             return False, f"Ichki katalogga ruxsat yetarli emas: {current}"
         except OSError as exc:
             return False, f"Katalogni o'qishda xatolik ({current}): {exc}"
     return True, None
+
 
 def protected_path_warning(directory: str | Path) -> str | None:
     if is_protected_path(directory) and not is_windows_admin():
