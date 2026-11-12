@@ -76,7 +76,7 @@ def _worker_control_lock():
             acquired = False
             for _ in range(200):
                 try:
-                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
                     acquired = True
                     break
                 except OSError:
