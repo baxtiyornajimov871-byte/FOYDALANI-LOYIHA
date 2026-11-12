@@ -44,7 +44,7 @@ class ExclusionPolicy:
                 seen.add(key)
                 cleaned.append(normalized)
         if len(cleaned) > 256:
-            raise ValueError("Bir vaqtda eng ko'pi bilan 256 ta istisno qoidasini saqlash mumkin.")
+            raise ValueError("Bir vaqtda eng köpi bilan 256 ta istisno qoidasini saqlash mumkin.")
         return tuple(cleaned)
 
     def load(self) -> tuple[str, ...]:
@@ -63,11 +63,11 @@ class ExclusionPolicy:
                 raise ValueError("Istisno qoidalari ro'yxati nötöğri.")
             signed_payload = {"version": 1, "patterns": values}
             if not isinstance(signature, str) or not self.integrity.verify_payload(signed_payload, signature):
-                raise PermissionError("Istisnolar HMAC imzosi tasdiqlanmadi; sozlamalar o'zgartirilgan bo'lishi mumkin.")
+                raise PermissionError("Istisnolar HMAC imzosi tasdiqlanmadi; sozlamalar özgartirilgan bölişi mumkin.")
             signature = data.get("hmac_sha256")
             signed_payload = {"version": 1, "patterns": values}
             if not isinstance(signature, str) or not self.integrity.verify_payload(signed_payload, signature):
-                raise PermissionError("Istisnolar sozlamasining HMAC imzosi noto'g'ri yoki mavjud emas.")
+                raise PermissionError("Istisnolar sozlamasining HMAC imzosi nötöğri yoki mavjud emas.")
             self._patterns = self.validate(values)
             return self._patterns
         except PermissionError:
