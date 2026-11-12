@@ -247,7 +247,7 @@ class FIMDashboard:
         ).pack(side="right", padx=(0, 8))
         tk.Label(
             backup_line,
-            text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoya belgisi",
+            text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoyasi + istisnolar",
             bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8),
         ).pack(side="left", padx=(12, 0))
 
@@ -1386,7 +1386,7 @@ class FIMDashboard:
             return
         confirmed = messagebox.askyesno(
             "To'liq tiklashni tasdiqlang",
-            "Tanlangan arxivdagi ma'lumotlar bazasi, DPAPI kaliti va jurnal himoyasi "
+            "Tanlangan arxivdagi ma'lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari "
             "joriy holat bilan almashtiriladi.\n\n"
             "Tiklashdan oldin arxiv to'liq tekshiriladi. Davom etasizmi?",
             icon="warning", parent=self.root,
@@ -1394,6 +1394,7 @@ class FIMDashboard:
         if not confirmed:
             return
 
+        restore_completed = False
         try:
             # Noto'g'ri arxiv sababli kuzatuvni behuda to'xtatmaslik uchun avval tekshiramiz.
             # Backend tiklashdan oldin yana tekshiradi: bu ikki bosqich orasidagi almashtirishni aniqlaydi.
@@ -1415,6 +1416,7 @@ class FIMDashboard:
                     raise TimeoutError("Fon kuzatuvi 15 soniyada to'xtamadi. Ma'lumotlar bazasiga tegilmadi.")
 
             payload = self.database.restore_secure_backup_bundle(source)
+            restore_completed = True
             # Restore kalit va imzolangan istisno faylini almashtirdi; GUI keshini
             # eski siyosat bilan qoldirmasdan yangi, tekshirilgan holatni qayta yuklaymiz.
             self.exclusion_patterns = self.exclusion_policy.load()
@@ -1440,12 +1442,20 @@ class FIMDashboard:
                 parent=self.root,
             )
         except Exception as exc:
-            self._show_error(
-                "To'liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\n\n"
-                f"Sabab: {exc}\n\n"
-                "Agar kuzatuv to'xtatilgan bo'lsa, xavfsizlik uchun u qayta yoqilmadi. "
-                "Ma'lumotlar holatini tekshirib, kuzatuvni qo'lda boshlang."
-            )
+            if restore_completed:
+                self._show_error(
+                    "Zaxira tiklash amali bazada muvaffaqiyatli yakunlandi, ammo dastur oynasini "
+                    "yangilashda xato yuz berdi. Tiklangan ma'lumotlar avtomatik rollback qilinmadi.\n\n"
+                    f"Sabab: {exc}\n\n"
+                    "Dastur oynasini yoping va qayta oching. Kuzatuv xavfsizlik uchun qayta yoqilmadi."
+                )
+            else:
+                self._show_error(
+                    "To'liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\n\n"
+                    f"Sabab: {exc}\n\n"
+                    "Agar kuzatuv to'xtatilgan bo'lsa, xavfsizlik uchun u qayta yoqilmadi. "
+                    "Ma'lumotlar holatini tekshirib, kuzatuvni qo'lda boshlang."
+                )
 
     def _export_secure_backup(self) -> None:
         destination = filedialog.asksaveasfilename(
