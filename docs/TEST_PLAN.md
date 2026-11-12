@@ -90,7 +90,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 57 | F8 yoki «Yaxlitlikni tekşirish» tugmasini bosiş | Etalon HMAC imzosi va nazorat jurnalining HMAC zanjiri bitta tekşiruv amali bilan tasdiqlanadi |
 | 58 | F9 orqali .fimbackup arxivini tekşirish | Arxiv imzosi, har bir fayl xeshi, DPAPI kaliti va SQLite ma'lumotlar bazasi tekşiriladi; özgartirilgan arxiv rad etiladi |
 | 59 | Joriy kalit fayli yöqolgan holatda `python run.py --zaxirani-tekşir` buyruğini bajarish | Arxivdagi DPAPI kaliti ayni Windows foydalanuvchisida tekşiruvni bajaradi; joriy baza kaliti talab qilinmaydi |
-| 60 | Fon kuzatuvini boşlaş va 10 soniya davomida jarayon qulfini tekshirish | Fon jarayoni ishga tuşmasa, boshqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
+| 60 | Fon kuzatuvini boşlaş va 10 soniya davomida jarayon qulfini tekşiriş | Fon jarayoni ishga tuşmasa, boşqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
