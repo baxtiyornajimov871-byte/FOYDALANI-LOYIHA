@@ -86,3 +86,8 @@ SQLite ulanishi yaratilishidan avval DB fayli va ota kataloglari reparse-point b
 
 
 Tashqaridan kuzatiladigan root ichiga ko'chirilgan katalog uchun subtree xavfsiz skan qilinadi; xatolar bo'lsa to'liq skan muvaffaqiyatli deb belgilanmaydi. Topilgan fayllar baseline bilan solishtirish uchun monitoring navbatiga yuboriladi.
+
+
+## Aqlli ogohlantirishlar
+
+`core/alerts.py` hodisa turini mavjud xavf klassifikatori orqali baholaydi. Faqat KRITIK va YUQORI darajadagi hodisalar GUI bildirishnomasini keltirib chiqaradi; O'RTA va PAST hodisalar audit jurnalida saqlanadi. Takroriy bildirishnomalar hodisa turi, normallashtirilgan fayl yo'li va xesh fingerprint'i bo'yicha 30 soniya davomida cheklanadi. Yangi xesh bilan qayd etilgan o'zgarish alohida signal bo'lib qoladi. Dashboard bildirishnomasi modal emas va 8 soniyadan keyin avtomatik yopiladi; hodisaning o'zi HMAC bilan himoyalangan audit jurnalida saqlanishda davom etadi.
