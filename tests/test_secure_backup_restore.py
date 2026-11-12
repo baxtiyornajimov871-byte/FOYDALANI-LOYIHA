@@ -322,7 +322,7 @@ def test_incomplete_rollback_preserves_all_snapshots_for_manual_recovery(tmp_pat
     recovery_dir = recovery_dirs[0]
     manifest = json.loads((recovery_dir / "recovery.json").read_text(encoding="utf-8"))
     assert manifest["format"] == "FIM-ROLLBACK-RECOVERY"
-    assert len(manifest["files"]) == 4
+    assert len(manifest["files"]) == 6
     assert len(list(recovery_dir.glob("old-*.bin"))) == 4
     for entry in manifest["files"].values():
         if entry["existed_before_restore"]:
