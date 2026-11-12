@@ -85,7 +85,7 @@ class ReportExporter:
                         "id": row.get("id"),
                         "created_at": row.get("created_at"),
                         "event_type": event_labels.get(event_type, event_type),
-                        "risk_level": {"KRITIK": "JIDDIY", "ÖRTA": "ÖRTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
+                        "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "ÖRTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
                         "path": row.get("path"),
                         "old_sha256": row.get("old_sha256"),
                         "new_sha256": row.get("new_sha256"),
