@@ -1184,7 +1184,8 @@ class Database:
 
         wal_path = Path(str(database_target) + "-wal")
         shm_path = Path(str(database_target) + "-shm")
-        for sidecar in (wal_path, shm_path):
+        rollback_journal_path = Path(str(database_target) + "-journal")
+        for sidecar in (wal_path, shm_path, rollback_journal_path):
             if has_reparse_component(sidecar):
                 raise PermissionError(f"SQLite yordamchi fayli ramziy havola yoki maxsus yo'naltirilgan manzil: {sidecar}")
         with self._lock:
@@ -1205,8 +1206,12 @@ class Database:
                             raise RuntimeError("SQLite WAL checkpoint band: boshqa ulanishlar hali bazadan foydalanmoqda.")
                 finally:
                     connection.close()
-            elif wal_path.exists() or shm_path.exists():
-                raise RuntimeError("Ma'lumotlar bazasi yo'q, ammo SQLite yordamchi fayllari qolgan; tiklash bekor qilindi.")
+            elif wal_path.exists() or shm_path.exists() or rollback_journal_path.exists():
+                raise RuntimeError("Ma'lumotlar bazasi yo'q, ammo SQLite WAL/SHM yoki rollback jurnal fayli qolgan; tiklash bekor qilindi.")
+            if rollback_journal_path.exists():
+                # Eski rollback journal yangi tiklangan DB bilan birga qolsa,
+                # SQLite keyingi ochilishda undagi eski sahifalarni qayta qo'llashi mumkin.
+                raise RuntimeError("SQLite rollback journal fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi.")
 
             # Har bir maqsad jildida staging ishlatiladi: os.replace bir disk ichida atomik.
             with tempfile.TemporaryDirectory(prefix=".fim-restore-db-", dir=database_target.parent) as db_work_name, \
