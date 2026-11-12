@@ -754,7 +754,7 @@ class Database:
             raise IsADirectoryError(f"Zaxira manzili jild bölişi mumkin emas: {target}")
         if has_reparse_component(target) or has_reparse_component(target.parent):
             raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yönaltirilgan jild orqali ötmasligi kerak.")
-        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path)
+        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path, self.exclusions_path)
         normalized_target = os.path.normcase(os.path.abspath(str(target)))
         for protected in protected_files:
             normalized_protected = os.path.normcase(os.path.abspath(str(protected)))
@@ -777,6 +777,10 @@ class Database:
         key_blob = self.integrity.key_path.read_bytes()
         if has_reparse_component(self._event_guard_path) or not self._event_guard_path.is_file():
             raise PermissionError("Nazorat jurnalining alohida himoya belgisi topilmadi.")
+        exclusion_policy = ExclusionPolicy(self.exclusions_path, integrity=self.integrity)
+        exclusion_patterns = exclusion_policy.load()
+        if not self.verify_baseline_exclusions(exclusion_patterns):
+            raise PermissionError("Zaxira paytida istisno siyosati etalon bilan mos emas.")
 
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
@@ -788,6 +792,7 @@ class Database:
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
             snapshot_guard = work / "fim.db.event.guard"
+            snapshot_exclusions = work / "exclusions.json"
 
             # SQLite online backup WAL ichidagi tasdiqlangan tranzaksiyalarni ham oladi.
             source = self._connect()
@@ -804,12 +809,17 @@ class Database:
                 source.close()
 
             _restrict_acl(snapshot_db)
-            snapshot_database = Database(snapshot_db, integrity=self.integrity)
+            ExclusionPolicy(snapshot_exclusions, integrity=self.integrity).save(exclusion_patterns)
+            snapshot_database = Database(
+                snapshot_db, integrity=self.integrity, exclusions_path=snapshot_exclusions
+            )
             snapshot_database._write_event_guard()
             if not snapshot_database.verify_baseline_integrity():
                 raise PermissionError("Zaxira nusxasidagi etalon imzosi tasdiqlanmadi.")
             if not snapshot_database.verify_event_integrity():
                 raise PermissionError("Zaxira nusxasidagi nazorat jurnali tasdiqlanmadi.")
+            if not snapshot_database.verify_baseline_exclusions(exclusion_patterns):
+                raise PermissionError("Zaxira nusxasidagi istisno siyosati etalon bilan mos emas.")
 
             shutil.copyfile(self.integrity.key_path, snapshot_key)
             shutil.copyfile(self._event_guard_path, snapshot_guard)
@@ -826,6 +836,7 @@ class Database:
                 "database/fim.db": snapshot_db,
                 "security/security.key.dpapi": snapshot_key,
                 "integrity/fim.db.event.guard": snapshot_guard,
+                "settings/exclusions.json": snapshot_exclusions,
             }
             file_hashes = {
                 archive_name: _sha256_file(file_path)
@@ -833,7 +844,7 @@ class Database:
             }
             payload = {
                 "format": "FIM-SECURE-BACKUP",
-                "version": 1,
+                "version": 2,
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "original_database_path": str(self.database_path.resolve()),
                 "original_key_path": str(self.integrity.key_path.resolve()),
