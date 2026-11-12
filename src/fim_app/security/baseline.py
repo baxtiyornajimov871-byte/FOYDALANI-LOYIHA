@@ -92,7 +92,7 @@ def _restrict_directory_acl(path: Path) -> None:
         raise OSError("Windows foydalanuvchisi aniqlanmadi; kalit katalogi ACL'i o'rnatilmadi")
     if has_reparse_component(path):
         raise PermissionError(f"Kalit katalogi reparse-point bo'lishi mumkin emas: {path}")
-    username = f"{domain}\\\\{user}" if domain else user
+    username = f"{domain}{chr(92)}{user}" if domain else user
     subprocess.run(
         [
             "icacls", str(path), "/inheritance:r",
