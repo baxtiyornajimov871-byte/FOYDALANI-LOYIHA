@@ -511,7 +511,7 @@ def create_tls_collector_server(
 
 
 def create_collector_from_environment() -> ThreadingHTTPServer:
-    """Build a TLS receiver from FIM_REMOTE_COLLECTOR_* environment variables."""
+    """Build a TLS receiver from INTEGRIX_COLLECTOR_* (legacy FIM_*) environment variables."""
     def setting(name: str, legacy_name: str, default: str = "") -> str:
         return os.environ.get(name) or os.environ.get(legacy_name, default)
 
