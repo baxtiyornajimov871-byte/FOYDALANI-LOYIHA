@@ -164,7 +164,7 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 
 ## INTEGRIX watch-root health guard
 
-Monitoring now runs a lightweight five-second root health check in addition to Watchdog and periodic reconciliation. If the selected root disappears or its path becomes a reparse-point route, INTEGRIX records a SECURITY_ERROR and stops the observer and worker lifecycle instead of silently following a replacement directory. The user must verify the mount/path and restart monitoring. This detects a missing/replaced path, not every possible storage-controller or volume identity change.
+Monitoring now runs a lightweight five-second root health check in addition to Watchdog and periodic reconciliation. If the selected root disappears, its path becomes a reparse-point route, or the OS-visible volume/file identity changes at the same path, INTEGRIX records a SECURITY_ERROR and stops the observer and worker lifecycle instead of silently following a replacement directory. The user must verify the mount/path and restart monitoring. This detects a missing/replaced path, not every possible storage-controller or volume identity change.
 
 
 ### Collector concurrency boundary
