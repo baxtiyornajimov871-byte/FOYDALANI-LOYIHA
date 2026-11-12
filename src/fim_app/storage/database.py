@@ -323,9 +323,13 @@ class Database:
         import json
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            if connection.execute(
+            initialized = connection.execute(
                 "SELECT 1 FROM security_metadata WHERE key='event_anchor_initialized'"
-            ).fetchone():
+            ).fetchone()
+            existing_anchor = connection.execute(
+                "SELECT 1 FROM security_metadata WHERE key='event_anchor'"
+            ).fetchone()
+            if initialized or existing_anchor:
                 return
             rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
             previous = "GENESIS"
