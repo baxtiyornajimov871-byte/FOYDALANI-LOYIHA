@@ -199,3 +199,8 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 117 | Rollback muvaffaqiyatsiz bo'lganda saqlangan eski nusxa | Har bir nusxaning SHA-256 xeshi va hajmi recovery.json ichida yoziladi; nusxa yetishmasa recovery to'liq deb ko'rsatilmaydi |
 | 118 | AES-256-GCM arxiv sarlavhasi kesilgan, tag qisqartirilgan yoki DPAPI blok hajmi me'yordan katta | Arxiv rad etiladi; yakuniy ochiq ZIP fayli yoki vaqtinchalik ochiq qoldiq qolmaydi |
 | 119 | HKDF orqali AES kalit hosil qilish | Natija aynan 32 bayt bo'ladi; noto'g'ri asosiy kalit yoki salt rad etiladi |
+
+| 120 | Security 4663 faqat FILE_WRITE_DATA, FILE_APPEND_DATA, DELETE yoki umumiy yozish ruxsatini bildirishi | Jarayon yozuvi faqat mazmunni o'zgartirish/o'chirishga mos access mask bo'lsa bog'lanadi; faqat atribut yoki ACL o'zgarishi yozish deb ko'rsatilmaydi |
+| 121 | Security jurnalida boshqa fayl yo'liga oid 4663 hodisasi mavjud | Jarayon boshqa yo'lga bog'lanmaydi; yo'l to'liq mos kelishi shart |
+| 122 | Security jurnalini o'qish ruxsati yo'q yoki wevtutil xato qaytaradi | Jarayon aniqlanmadi deb qoladi; xato tafsiloti qayd etiladi va taxminiy PID ko'rsatilmaydi |
+| 123 | Jarayon auditining vaqt oralig'i va so'rov timeout qiymatini haddan tashqari katta berish | Vaqt oralig'i 30 soniya, timeout 10 soniya bilan cheklanadi |
