@@ -636,3 +636,35 @@ def test_timed_out_reconcile_thread_is_retained_and_blocks_restart(tmp_path):
     stuck.alive = False
     assert monitor.stop(wait_timeout=0.01) is True
     assert monitor._reconcile_thread is None
+
+
+def test_new_directory_is_logged_and_existing_children_are_queued(tmp_path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    new_dir = watched / "incoming"
+    new_dir.mkdir()
+    child = new_dir / "already-there.txt"
+    child.write_text("arrived with directory", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._queue = lambda event_type, path, delay=None: queued.append((event_type, path))
+    queued = []
+
+    monitor._created_directory(str(new_dir))
+
+    assert queued == [("CREATED", os.path.abspath(child))]
+    events = database.get_events(10)
+    assert any(event["event_type"] == "DIRECTORY_CREATED" for event in events)
+    monitor.stop()
+
+
+def test_reconcile_startup_reports_when_another_reconcile_owns_lock(tmp_path):
+    monitor = FileMonitor(tmp_path)
+    assert monitor._reconcile_lock.acquire(blocking=False)
+    try:
+        assert monitor._reconcile_startup_state() is False
+    finally:
+        monitor._reconcile_lock.release()
+    monitor.stop()
