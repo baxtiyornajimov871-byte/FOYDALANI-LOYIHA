@@ -625,14 +625,11 @@ class FIMDashboard:
         if not accessible:
             messagebox.showwarning("Jildga kiriş imkoni yöq", access_error or "Jildni öqib bölmadi.")
             return
-        if not self.database.verify_baseline_integrity():
-            messagebox.showerror("Etalon ishonçsiz", "Etalon yaxlitligi tasdiqlanmadi. Yangi etalon yaratish taqiqlandi.")
-            return
         if not self.database.verify_event_integrity():
             messagebox.showerror("Nazorat jurnali ishonçsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
             return
         try:
-            existing_count = len(self.database.get_all_baseline())
+            existing_count = self.database.count_baseline()
             has_existing_root = self.database.verify_baseline_root(folder)
         except Exception as exc:
             self._show_error(f"Etalon holatini tekşirib bölmadi: {exc}")
