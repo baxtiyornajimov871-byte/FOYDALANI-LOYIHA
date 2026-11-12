@@ -29,7 +29,9 @@ class _Handler(FileSystemEventHandler):
         self.owner = owner
 
     def on_created(self, event: FileSystemEvent) -> None:
-        if not event.is_directory:
+        if event.is_directory:
+            self.owner._created_directory(event.src_path)
+        else:
             self.owner._queue("CREATED", event.src_path)
 
     def on_modified(self, event: FileSystemEvent) -> None:
@@ -369,12 +371,13 @@ class FileMonitor:
                 self._jobs_drained.set()
         semaphore.release()
 
-    def _reconcile_startup_state(self) -> None:
+    def _reconcile_startup_state(self) -> bool:
         """Bir vaqtda faqat bitta töliq soliştiriş bajarilishiga ruxsat beradi."""
         if not self._reconcile_lock.acquire(blocking=False):
-            return
+            return False
         try:
             self._reconcile_once()
+            return True
         finally:
             self._reconcile_lock.release()
 
@@ -460,10 +463,14 @@ class FileMonitor:
                 self._overflow_reported = False
             self._record("INFO", str(self.directory), None,
                          details="Navbatdagi yuk kamaydi; ötkazib yuborilgan bölişi mumkin bölgan hodisalarni aniqlaş uçun qayta taqqoslaş boşlandi")
-            self._reconcile_startup_state()
+            reconciled = self._reconcile_startup_state()
             with self._lock:
                 if self._closed:
                     return
+                if reconciled is False:
+                    self._overflow_reported = True
+                    self._reconcile_cancel.wait(0.5)
+                    continue
                 if not self._overflow_reported:
                     return
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
@@ -627,6 +634,40 @@ class FileMonitor:
                 with self._lock:
                     self._retry_counts.pop(path, None)
                 self._record("ERROR", path, None, details=str(exc))
+
+    def _created_directory(self, directory: str) -> None:
+        """Yangi katalogni alohida qayd etadi va ichidagi mavjud fayllarni navbatga qo'shadi."""
+        normalized = os.path.abspath(os.fspath(directory))
+        if not self._path_is_within_root(normalized) or self._is_excluded_path(normalized, is_directory=True):
+            return
+        if not self._trusted(normalized):
+            return
+        target = Path(normalized)
+        if self._path_has_reparse_component(target):
+            self._record(
+                "SECURITY_ERROR", normalized, None,
+                details="Yangi katalog ramziy havola yoki Windows reparse-point; ichki fayllar skanerlanmadi",
+            )
+            return
+        try:
+            from fim_app.core.scanner import scan_directory_detailed
+            current, errors = scan_directory_detailed(
+                target, excluded_patterns=self.exclude_patterns
+            )
+            if errors:
+                self._record(
+                    "ERROR", normalized, None,
+                    details=f"Yangi katalog ichini to'liq tekshirib bo'lmadi: {len(errors)} ta xato",
+                )
+                return
+            for path in current:
+                self._queue("CREATED", path)
+            self._record(
+                "DIRECTORY_CREATED", normalized, None,
+                details=f"Yangi katalog aniqlandi; {len(current)} ta mavjud fayl tekshiruv navbatiga qo'shildi",
+            )
+        except (OSError, ValueError) as exc:
+            self._record("ERROR", normalized, None, details=f"Yangi katalogni tekshirishda xato: {exc}")
 
     def _deleted(self, path: str) -> None:
         resolved = os.path.abspath(os.fspath(path))
