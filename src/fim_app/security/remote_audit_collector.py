@@ -52,6 +52,16 @@ class RemoteAuditCollector:
         parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if any(has_reparse_component(path) for path in (parent, self.database_path, self.key_path)):
             raise PermissionError("Collector database and integrity-key paths cannot contain symlinks or reparse points")
+        for protected_file in (self.database_path, self.key_path):
+            if protected_file.exists() and not protected_file.is_file():
+                raise PermissionError(f"Collector protected path must be a regular file: {protected_file}")
+        for sidecar in (
+            Path(str(self.database_path) + "-wal"),
+            Path(str(self.database_path) + "-shm"),
+            Path(str(self.database_path) + "-journal"),
+        ):
+            if sidecar.exists() and not sidecar.is_file():
+                raise PermissionError(f"Collector SQLite sidecar must be a regular file: {sidecar}")
         if parent == Path(parent.anchor) or parent.is_mount():
             raise PermissionError("Collector storage must use a dedicated private directory, not a filesystem root or mount root")
         allowed_names = {
