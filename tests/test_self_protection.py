@@ -181,7 +181,7 @@ def test_database_secures_custom_key_directory(monkeypatch, tmp_path):
         database_module, "os",
         SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
     )
-    monkeypatch.setattr(storage.database.subprocess, "run", lambda command, **kwargs: calls.append(command))
+    monkeypatch.setattr(database_module.subprocess, "run", lambda command, **kwargs: calls.append(command))
     monkeypatch.setattr(database_module, "_restrict_directory_acl", lambda path: calls.append(["KEY_DIR", str(path)]))
     database = object.__new__(Database)
     database.database_path = database_dir / "fim.db"
