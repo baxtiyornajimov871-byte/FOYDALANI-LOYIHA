@@ -194,3 +194,8 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 113 | Ochilgan ZIP uchun mavjud fayl nomini ko'rsatish | Mavjud fayl ustidan yozilmaydi; FileExistsError qaytariladi |
 | 114 | AES-256 kalit uzunligi yoki salt uzunligi noto'g'ri bo'lishi | HKDF kalit hosil qilishdan oldin noto'g'ri parametrni rad etadi |
 | 115 | Shifrlash manbasi va natija bir xil fayl bo'lishi | Shifrlash rad etiladi; manba baytlari o'zgarmaydi |
+
+| 116 | Rollback uchun saqlanadigan eski fayl nusxasini diskka yozish | Nusxa fsync bilan diskka chiqariladi; tiklash vaqtinchalik nusxadan amalga oshadi |
+| 117 | Rollback muvaffaqiyatsiz bo'lganda saqlangan eski nusxa | Har bir nusxaning SHA-256 xeshi va hajmi recovery.json ichida yoziladi; nusxa yetishmasa recovery to'liq deb ko'rsatilmaydi |
+| 118 | AES-256-GCM arxiv sarlavhasi kesilgan, tag qisqartirilgan yoki DPAPI blok hajmi me'yordan katta | Arxiv rad etiladi; yakuniy ochiq ZIP fayli yoki vaqtinchalik ochiq qoldiq qolmaydi |
+| 119 | HKDF orqali AES kalit hosil qilish | Natija aynan 32 bayt bo'ladi; noto'g'ri asosiy kalit yoki salt rad etiladi |
