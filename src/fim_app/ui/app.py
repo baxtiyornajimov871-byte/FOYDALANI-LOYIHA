@@ -1,6 +1,7 @@
 """Zamonaviy, o'zbekcha FIM boshqaruv paneli — Tkinter/ttk."""
 from __future__ import annotations
 
+import os
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -11,8 +12,8 @@ from fim_app.core.scanner import scan_directory_detailed
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
-from fim_app.background import start_background_worker, stop_background_worker
-from fim_app.security.scheduler import install_logon_task
+from fim_app.background import start_background_worker, stop_background_worker, WORKER_LOG
+from fim_app.security.scheduler import install_logon_task, remove_logon_task
 
 
 class FIMDashboard:
@@ -93,6 +94,8 @@ class FIMDashboard:
         ttk.Button(background_line, text="Fon monitoringini yoqish", command=self._start_background).pack(side="left", padx=(0, 8))
         ttk.Button(background_line, text="Fon monitoringini to'xtatish", command=self._stop_background).pack(side="left", padx=8)
         ttk.Button(background_line, text="Windows bilan avtomatik ishga tushirish", command=self._install_autostart).pack(side="left", padx=8)
+        ttk.Button(background_line, text="Avtomatik ishga tushishni o'chirish", command=self._remove_autostart).pack(side="left", padx=8)
+        ttk.Button(background_line, text="Fon logini ochish", command=self._open_worker_log).pack(side="left", padx=8)
 
         section = tk.Frame(self.root, bg=self.BG)
         section.pack(fill="both", expand=True, padx=28, pady=(0, 10))
@@ -153,6 +156,14 @@ class FIMDashboard:
         def worker() -> None:
             try:
                 hashes, errors = scan_directory_detailed(folder)
+                if errors:
+                    details = "\\n".join(f"{item.path}: {item.error}" for item in errors[:20])
+                    extra = f"\\n... yana {len(errors) - 20} ta xato" if len(errors) > 20 else ""
+                    raise RuntimeError(
+                        f"Skanerlash to'liq bajarilmadi ({len(errors)} ta xato). "
+                        "Eski baseline saqlab qolindi; qisman natija yozilmadi.\\n\\n"
+                        + details + extra
+                    )
                 records = []
                 for path, digest in hashes.items():
                     stat = Path(path).stat()
@@ -165,11 +176,11 @@ class FIMDashboard:
         threading.Thread(target=worker, daemon=True).start()
 
     def _scan_done(self, count: int, errors: int) -> None:
-        self.status.set(f"Skanerlash tugadi: {count} ta fayl, {errors} ta xato")
+        self.status.set(f"Skanerlash tugadi: {count} ta fayl; xatolar yo'q")
         self._update_metrics()
         self._refresh_events()
         messagebox.showinfo("Skanerlash yakunlandi",
-                            f"{count} ta fayl etalon bazaga yozildi. Xatolar: {errors}.")
+                            f"{count} ta fayl etalon bazaga xavfsiz yozildi. Xatolar: 0.")
 
     def _start_monitor(self) -> None:
         folder = self.folder.get().strip()
@@ -218,9 +229,13 @@ class FIMDashboard:
             ), tags=("danger" if event.get("event_type") in {"MODIFIED", "DELETED", "ERROR"} else "normal",))
 
     def _update_metrics(self) -> None:
-        self.metric_files.config(text=str(len(self.database.get_all_baseline())))
-        self.metric_events.config(text=str(len(self.database.get_events(100000))))
         valid = self.database.verify_baseline_integrity()
+        try:
+            count = len(self.database.get_all_baseline()) if valid else "—"
+        except Exception:
+            count, valid = "—", False
+        self.metric_files.config(text=str(count))
+        self.metric_events.config(text=str(len(self.database.get_events(100000))))
         self.metric_integrity.config(text="Ishonchli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
 
@@ -269,6 +284,20 @@ class FIMDashboard:
         ok, message = install_logon_task(folder)
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik ishga tushirish", message)
+
+    def _remove_autostart(self) -> None:
+        ok, message = remove_logon_task()
+        self.status.set(message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik ishga tushirish", message)
+
+    def _open_worker_log(self) -> None:
+        if not WORKER_LOG.is_file():
+            messagebox.showinfo("Fon logi", "Hozircha fon monitoringi log fayli yaratilmagan.")
+            return
+        try:
+            os.startfile(str(WORKER_LOG))
+        except OSError as exc:
+            self._show_error(f"Fon logini ochib bo'lmadi: {exc}")
 
     def _on_close(self) -> None:
         self._stop_monitor()
