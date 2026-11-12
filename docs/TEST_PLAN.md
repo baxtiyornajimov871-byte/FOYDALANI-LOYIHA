@@ -80,7 +80,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 47 | F1 tugmasini bosiş | Özbekça qöllanma oçiladi |
 | 48 | Qöllanmaning barça bölimlarini köriş | Har bir bölim öqiladi, uzun matnlar aylantiriş paneli bilan körinadi |
 | 49 | 1080×720 ölçamdagi asosiy oyna | Boşqaruv elementlari körinadi va foydalaniş mumkin böladi |
-| 50 | Ctrl + Shift + B orqali himoyalangan zaxira yaratiş | Arxivda ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va imzolangan tavsif mavjud |
+| 50 | Ctrl + Shift + B orqali himoyalangan zaxira yaratiş | Arxiv AES-256-GCM bilan shifrlangan; ichida ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va imzolangan tavsif mavjud |
 | 51 | Zaxira arxividagi fayl baytlarini özgartiriş | Arxiv xeşi yoki tavsif imzosi tekşiruvdan ötmaydi; notöğri arxiv qabul qilinmaydi |
 | 52 | Arxivni boşqa Windows foydalanuvçisida oçiş | DPAPI kaliti oçilmaydi; boşqa foydalanuvçida tiklaş kafolatlanmaydi |
 | 53 | F2 bilan mavjud etalonni yangilaş | Avvalgi etalon almaştirilişidan oldin foydalanuvçidan rozilik söraladi |
@@ -88,7 +88,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 55 | Ctrl + Shift + S va Ctrl + Shift + B | Etalon yaratiş va himoyalangan zaxira oynalari oçiladi |
 | 56 | Fon yoki oyna kuzatuvini majburan töxtatiş | Boşqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
 | 57 | F8 yoki «Yaxlitlikni tekşirish» tugmasini bosiş | Etalon HMAC imzosi va nazorat jurnalining HMAC zanjiri bitta tekşiruv amali bilan tasdiqlanadi |
-| 58 | F9 orqali .fimbackup arxivini tekşirish | Arxiv imzosi, har bir fayl xeshi, DPAPI kaliti va SQLite ma'lumotlar bazasi tekşiriladi; özgartirilgan arxiv rad etiladi |
+| 58 | F9 orqali .fimbackup arxivini tekşirish | AES-GCM autentifikatsiyasi, arxiv imzosi, har bir fayl xeshi, DPAPI kaliti va SQLite ma'lumotlar bazasi tekşiriladi; özgartirilgan arxiv rad etiladi |
 | 59 | Joriy kalit fayli yöqolgan holatda `python run.py --zaxirani-tekşir` buyruğini bajarish | Arxivdagi DPAPI kaliti ayni Windows foydalanuvchisida tekşiruvni bajaradi; joriy baza kaliti talab qilinmaydi |
 | 60 | Fon kuzatuvini boşlaş va 10 soniya davomida jarayon qulfini tekşiriş | Fon jarayoni ishga tuşmasa, boşqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
 | 61 | Istisno qoidalariga mutlaq yo'l, disk harfi, `..` va 257-qoidani kiritish | Xavfli yoki me'yordan ortiq qoidalar rad etiladi |
@@ -146,3 +146,7 @@ Yakuniy tasdiqlaş uçun quyidagilar Windows 11 qurilmasida bajarilişi kerak:
 6. Faylni zaxiralaş, özgartiriş va qayta tiklaşni amalda tekşiriş.
 
 **Eslatma:** uşbu reja tekşiruvlar röyxatidir. Sinov amalda bajarilib, natijasi qayd etilmagunça holatni «muvaffaqiyatli» deb belgilaş mumkin emas.
+
+| 85 | Yangi \`.fimbackup\` arxivining sarlavhasini tekshirish | Arxiv FIMENC1 identifikatori bilan boshlanadi va ZIP mazmuni AES-256-GCM bilan shifrlangan bo'ladi |
+| 86 | AES-GCM autentifikatsiya belgisini o'zgartirish | Arxiv shifrdan ochilmaydi; tiklash boshlanmaydi va joriy baza o'zgarmaydi |
+| 87 | Eski shifrlanmagan ZIP-format \`.fimbackup\` arxivini tekshirish | Avvalgi versiyalar bilan moslik saqlanadi; eski arxiv shifrlangan deb ko'rsatilmaydi |
