@@ -287,3 +287,34 @@ def test_remote_audit_rejects_invalid_sender_limits(tmp_path, kwargs):
         RemoteAuditForwarder(
             db, "https://collector.example/audit", "x" * 40, **kwargs
         )
+
+@pytest.mark.parametrize("batch_size", [True, False, 0, 101, 1.5, "10", None])
+def test_forwarder_rejects_non_integer_batch_size(tmp_path, batch_size):
+    database = Database(
+        tmp_path / "sender.db",
+        BaselineIntegrity(tmp_path / "sender.key"),
+    )
+    database.initialize()
+    with pytest.raises(ValueError, match="butun son"):
+        RemoteAuditForwarder(
+            database,
+            "https://collector.example/api/audit",
+            "collector-shared-secret-" + "x" * 32,
+            batch_size=batch_size,
+        )
+
+
+@pytest.mark.parametrize("timeout_seconds", [True, False])
+def test_forwarder_rejects_boolean_timeout(tmp_path, timeout_seconds):
+    database = Database(
+        tmp_path / "sender.db",
+        BaselineIntegrity(tmp_path / "sender.key"),
+    )
+    database.initialize()
+    with pytest.raises(ValueError, match="timeout"):
+        RemoteAuditForwarder(
+            database,
+            "https://collector.example/api/audit",
+            "collector-shared-secret-" + "x" * 32,
+            timeout_seconds=timeout_seconds,
+        )
