@@ -1409,8 +1409,13 @@ class FIMDashboard:
             messagebox.showinfo(
                 "Tiklash yakunlandi",
                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoyasi muvaffaqiyatli tiklandi.\n\n"
-                f"Zaxira yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n\n"
-                "Xavfsizlik uchun kuzatuv avtomatik qayta yoqilmadi. Etalon jildi va istisnolarni "
+                f"Zaxira yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n"
+                + (
+                    f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\n\n"
+                    if payload.get("pre_restore_recovery")
+                    else "Joriy baza ishonchli bo'lmagani uchun favqulodda arxiv yaratilmadi; tiklash xatolarida vaqtinchalik rollback nusxalari ishlatildi.\n\n"
+                )
+                + "Xavfsizlik uchun kuzatuv avtomatik qayta yoqilmadi. Etalon jildi va istisnolarni "
                 "tekshirib, kerak bo'lsa kuzatuvni qo'lda boshlang.",
                 parent=self.root,
             )
