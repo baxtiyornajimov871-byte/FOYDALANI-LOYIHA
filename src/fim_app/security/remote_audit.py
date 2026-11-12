@@ -50,12 +50,18 @@ class RemoteAuditForwarder:
 
     @classmethod
     def from_environment(cls, database: Database) -> "RemoteAuditForwarder | None":
-        endpoint = os.environ.get("FIM_REMOTE_AUDIT_URL", "").strip()
-        token = os.environ.get("FIM_REMOTE_AUDIT_TOKEN", "")
+        endpoint = (
+            os.environ.get("INTEGRIX_REMOTE_AUDIT_URL")
+            or os.environ.get("FIM_REMOTE_AUDIT_URL", "")
+        ).strip()
+        token = (
+            os.environ.get("INTEGRIX_REMOTE_AUDIT_TOKEN")
+            or os.environ.get("FIM_REMOTE_AUDIT_TOKEN", "")
+        )
         if not endpoint and not token:
             return None
         if not endpoint or not token:
-            raise ValueError("Masofaviy audit uchun FIM_REMOTE_AUDIT_URL va FIM_REMOTE_AUDIT_TOKEN ikkalasi ham kerak")
+            raise ValueError("Masofaviy audit uchun INTEGRIX_REMOTE_AUDIT_URL/INTEGRIX_REMOTE_AUDIT_TOKEN (legacy FIM_REMOTE_AUDIT_URL/FIM_REMOTE_AUDIT_TOKEN ham qabul qilinadi) ikkalasi ham kerak")
         return cls(database, endpoint, token)
 
     def _device_id(self) -> str:
