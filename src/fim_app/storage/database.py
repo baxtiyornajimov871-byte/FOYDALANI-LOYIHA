@@ -42,7 +42,7 @@ class Database:
         domain = os.environ.get("USERDOMAIN")
         if not user:
             raise PermissionError("Windows foydalanuvchisi aniqlanmadi; DB ACL o'rnatilmadi.")
-        account = f"{domain}\\\\{user}" if domain else user
+        account = f"{domain}\\{user}" if domain else user
         subprocess.run(
             ["icacls", str(self.database_path.parent), "/inheritance:r", "/grant:r",
              f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)"],
@@ -99,6 +99,25 @@ class Database:
                     (signature,),
                 )
         self._secure_storage_acl()
+        self._ensure_event_anchor()
+
+    def _baseline_root(self, connection: sqlite3.Connection) -> str | None:
+        row = connection.execute(
+            "SELECT value FROM security_metadata WHERE key='baseline_root'"
+        ).fetchone()
+        return str(row["value"]) if row and row["value"] else None
+
+    @staticmethod
+    def _normalize_root(directory: str | Path) -> str:
+        return os.path.normcase(str(Path(directory).expanduser().resolve()))
+
+    def verify_baseline_root(self, directory: str | Path) -> bool:
+        try:
+            with self._connect() as connection:
+                stored = self._baseline_root(connection)
+                return bool(stored) and stored == self._normalize_root(directory)
+        except (OSError, sqlite3.Error, ValueError):
+            return False
 
     def _signature(self, connection: sqlite3.Connection) -> str | None:
         row = connection.execute(
@@ -112,7 +131,9 @@ class Database:
                 signature = self._signature(connection)
                 if not signature:
                     return False
-                return self.integrity.verify_value(self._records(connection), signature)
+                root = self._baseline_root(connection)
+                context = {"root": root} if root else None
+                return self.integrity.verify_value(self._records(connection), signature, context=context)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
@@ -130,14 +151,16 @@ class Database:
         return sha256.lower()
 
     def _write_signature(self, connection: sqlite3.Connection) -> None:
-        signature = self.integrity.sign_value(self._records(connection))
+        root = self._baseline_root(connection)
+        context = {"root": root} if root else None
+        signature = self.integrity.sign_value(self._records(connection), context=context)
         connection.execute(
             """INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)
                ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
             (signature,),
         )
 
-    def replace_baseline(self, records: Iterable[Mapping[str, Any]]) -> int:
+    def replace_baseline(self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None) -> int:
         """Faqat to'liq skan natijasini bitta atomik tranzaksiyada almashtirish uchun."""
         normalized = []
         for item in records:
@@ -152,6 +175,12 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; almashtirish bloklandi.")
+            if root is not None:
+                connection.execute(
+                    "INSERT INTO security_metadata(key,value) VALUES('baseline_root',?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (self._normalize_root(root),),
+                )
             connection.execute("DELETE FROM baseline")
             connection.executemany("""
                 INSERT INTO baseline(path, sha256, size, mtime_ns)
@@ -211,6 +240,8 @@ class Database:
                   new_sha256: str | None = None, details: str | None = None) -> int:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            if not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Hodisalar jurnali buzilgan; yangi yozuv qo'shish bloklandi.")
             previous = connection.execute(
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
@@ -224,28 +255,96 @@ class Database:
             row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
             signature = self.integrity.sign_payload(self._event_payload(dict(row)))
             connection.execute("UPDATE events SET event_hmac=? WHERE id=?", (signature, event_id))
+            self._write_event_anchor(connection, event_id, signature)
             return event_id
+
+    @staticmethod
+    def _anchor_payload(last_id: int, last_hmac: str) -> dict[str, Any]:
+        return {"last_id": int(last_id), "last_hmac": str(last_hmac)}
+
+    def _write_event_anchor(self, connection: sqlite3.Connection, last_id: int, last_hmac: str) -> None:
+        payload = self._anchor_payload(last_id, last_hmac)
+        anchor = {**payload, "signature": self.integrity.sign_payload(payload)}
+        import json
+        connection.execute(
+            "INSERT INTO security_metadata(key,value) VALUES('event_anchor',?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (json.dumps(anchor, sort_keys=True, separators=(",", ":")),),
+        )
+
+    def _verify_event_integrity_connection(self, connection: sqlite3.Connection) -> bool:
+        import json
+        rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
+        previous = "GENESIS"
+        saw_signed_event = False
+        signatures: list[tuple[dict[str, Any], str]] = []
+        last_signed = "GENESIS"
+        for raw in rows:
+            row = dict(raw)
+            signature = row.get("event_hmac")
+            if not signature:
+                if saw_signed_event:
+                    return False
+                continue
+            if row.get("previous_hmac") != previous:
+                return False
+            signatures.append((self._event_payload(row), str(signature)))
+            previous = str(signature)
+            last_signed = str(signature)
+            saw_signed_event = True
+        if not self.integrity.verify_payloads(signatures):
+            return False
+        anchor_row = connection.execute(
+            "SELECT value FROM security_metadata WHERE key='event_anchor'"
+        ).fetchone()
+        if not anchor_row:
+            return False
+        try:
+            anchor = json.loads(str(anchor_row["value"]))
+            payload = self._anchor_payload(int(anchor["last_id"]), str(anchor["last_hmac"]))
+            if not self.integrity.verify_payload(payload, str(anchor["signature"])):
+                return False
+        except (ValueError, KeyError, TypeError):
+            return False
+        current_last_id = int(rows[-1]["id"]) if rows else 0
+        return payload["last_id"] == current_last_id and payload["last_hmac"] == last_signed
+
+    def _ensure_event_anchor(self) -> None:
+        """Mavjud, to'g'ri zanjir uchun bir martalik anchor yaratadi; keyingi qisqartirish aniqlanadi."""
+        import json
+        with self._lock, self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute(
+                "SELECT 1 FROM security_metadata WHERE key='event_anchor'"
+            ).fetchone():
+                return
+            rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
+            previous = "GENESIS"
+            last_signed = "GENESIS"
+            saw_signed = False
+            signatures: list[tuple[dict[str, Any], str]] = []
+            for raw in rows:
+                row = dict(raw)
+                signature = row.get("event_hmac")
+                if not signature:
+                    if saw_signed:
+                        return
+                    continue
+                if row.get("previous_hmac") != previous:
+                    return
+                signatures.append((self._event_payload(row), str(signature)))
+                previous = str(signature)
+                last_signed = str(signature)
+                saw_signed = True
+            if not self.integrity.verify_payloads(signatures):
+                return
+            last_id = int(rows[-1]["id"]) if rows else 0
+            self._write_event_anchor(connection, last_id, last_signed)
 
     def verify_event_integrity(self) -> bool:
         try:
             with self._connect() as connection:
-                rows = connection.execute("SELECT * FROM events ORDER BY id ASC").fetchall()
-                previous = "GENESIS"
-                saw_signed_event = False
-                signatures: list[tuple[dict[str, Any], str]] = []
-                for raw in rows:
-                    row = dict(raw)
-                    signature = row.get("event_hmac")
-                    if not signature:
-                        if saw_signed_event:
-                            return False
-                        continue  # Faqat yangi zanjirdan oldingi eski yozuvlar imzosiz bo'lishi mumkin.
-                    if row.get("previous_hmac") != previous:
-                        return False
-                    signatures.append((self._event_payload(row), str(signature)))
-                    previous = str(signature)
-                    saw_signed_event = True
-                return self.integrity.verify_payloads(signatures)
+                return self._verify_event_integrity_connection(connection)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
