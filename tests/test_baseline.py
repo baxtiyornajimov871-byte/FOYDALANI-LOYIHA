@@ -99,7 +99,7 @@ def test_baseline_and_signature_rollback_together_on_signing_error(tmp_path: Pat
     database.set_baseline("old.txt", "a" * 64)
     old_records = database.get_all_baseline()
 
-    def fail_signing(records):
+    def fail_signing(records, context=None):
         raise OSError("simulated signature write failure")
 
     monkeypatch.setattr(integrity, "sign_value", fail_signing)
