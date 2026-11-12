@@ -204,3 +204,9 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 121 | Security jurnalida boshqa fayl yo'liga oid 4663 hodisasi mavjud | Jarayon boshqa yo'lga bog'lanmaydi; yo'l to'liq mos kelishi shart |
 | 122 | Security jurnalini o'qish ruxsati yo'q yoki wevtutil xato qaytaradi | Jarayon aniqlanmadi deb qoladi; xato tafsiloti qayd etiladi va taxminiy PID ko'rsatilmaydi |
 | 123 | Jarayon auditining vaqt oralig'i va so'rov timeout qiymatini haddan tashqari katta berish | Vaqt oralig'i 30 soniya, timeout 10 soniya bilan cheklanadi |
+
+| 124 | AES-GCM ochilgan faylni yakuniy manzilga qo'ygandan keyin ACL qo'llashni xatoga uchratish | Yakuniy fayl o'chiriladi; vaqtinchalik ochiq ZIP va DPAPI yon fayli qolmaydi |
+| 125 | Ochish uchun ajratilgan DPAPI yon fayli nomi oldindan mavjud bo'lishi | Ochish to'xtaydi; avvaldan mavjud foydalanuvchi fayli o'chirilmaydi yoki almashtirilmaydi |
+| 126 | 4663 hodisasida faqat FILE_WRITE_EA, FILE_WRITE_ATTRIBUTES yoki ACL huquqlari bo'lishi | Jarayon fayl mazmunini yozgan deb ko'rsatilmaydi |
+| 127 | Windows yo'li harf registri farqli bo'lishi | NTFS yo'l taqqoslashida harf registri normallashtiriladi, boshqa yo'l bilan aralashtirilmaydi |
+| 128 | Audit so'rovi vaqt oralig'i yoki timeout qiymati haddan tashqari katta bo'lishi | So'rov 30 soniya va 10 soniya yuqori chegaralari bilan cheklanadi |
