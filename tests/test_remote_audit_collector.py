@@ -289,3 +289,29 @@ def test_sender_and_tls_collector_complete_end_to_end_delivery(tmp_path):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_collector_refuses_database_symlink(tmp_path):
+    real_database = tmp_path / "real.db"
+    real_database.write_bytes(b"not a database")
+    linked_database = tmp_path / "linked.db"
+    try:
+        linked_database.symlink_to(real_database)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    with pytest.raises(PermissionError, match="symlinks"):
+        RemoteAuditCollector(linked_database, TOKEN)
+    assert real_database.read_bytes() == b"not a database"
+
+
+def test_collector_refuses_sqlite_sidecar_symlink(tmp_path):
+    outside = tmp_path / "outside-wal"
+    outside.write_bytes(b"not a sqlite WAL")
+    database_path = tmp_path / "collector.db"
+    try:
+        Path(str(database_path) + "-wal").symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    with pytest.raises(PermissionError, match="sidecar"):
+        RemoteAuditCollector(database_path, TOKEN)
+    assert outside.read_bytes() == b"not a sqlite WAL"
