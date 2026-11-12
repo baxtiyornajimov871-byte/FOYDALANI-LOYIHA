@@ -179,7 +179,7 @@ class FIMDashboard:
         search.bind("<KeyRelease>", lambda _event: self._refresh_events())
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=14,
-            values=("Barcha xavflar", "KRITIK", "YUQORI", "O'RTA", "PAST", "UNKNOWN")
+            values=("Barcha xavflar", "KRITIK", "YUQORI", "O'RTA", "PAST", "NOMA'LUM")
         )
         risk_select.pack(side="left", padx=(0, 7))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
