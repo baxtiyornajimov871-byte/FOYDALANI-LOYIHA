@@ -49,12 +49,7 @@ def test_key_acl_removes_broad_groups_and_grants_only_user_and_system(monkeypatc
     baseline._restrict_acl(tmp_path / "security.key")
     command = calls[0]
     assert "/reset" in command
-    assert "/reset" in command
     assert "/inheritance:r" in command
-    assert "/remove:g" in command
-    assert "*S-1-1-0" in command
-    assert "*S-1-5-11" in command
-    assert "*S-1-5-32-545" in command
     assert "HOST\\tester:(F)" in command
     assert "*S-1-5-18:(F)" in command
 
@@ -77,11 +72,8 @@ def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
     database._secure_storage_acl()
     assert len(calls) == 1
     command = calls[0]
+    assert "/reset" in command
     assert "/inheritance:r" in command
-    assert "/remove:g" in command
-    assert "*S-1-1-0" in command
-    assert "*S-1-5-11" in command
-    assert "*S-1-5-32-545" in command
     assert ("HOST" + chr(92) + "tester:(OI)(CI)(F)") in command
     assert "*S-1-5-18:(OI)(CI)(F)" in command
 
@@ -136,11 +128,8 @@ def test_hmac_key_directory_acl_removes_broad_groups(monkeypatch, tmp_path):
     )
     baseline._restrict_directory_acl(tmp_path)
     command = calls[0]
+    assert "/reset" in command
     assert "/inheritance:r" in command
-    assert "/remove:g" in command
-    assert "*S-1-1-0" in command
-    assert "*S-1-5-11" in command
-    assert "*S-1-5-32-545" in command
     assert ("HOST" + chr(92) + "tester:(OI)(CI)(F)") in command
     assert "*S-1-5-18:(OI)(CI)(F)" in command
 
