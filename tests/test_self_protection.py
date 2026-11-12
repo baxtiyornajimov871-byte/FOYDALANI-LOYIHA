@@ -49,6 +49,7 @@ def test_key_acl_removes_broad_groups_and_grants_only_user_and_system(monkeypatc
     baseline._restrict_acl(tmp_path / "security.key")
     command = calls[0]
     assert "/reset" in command
+    assert "/reset" in command
     assert "/inheritance:r" in command
     assert "/remove:g" in command
     assert "*S-1-1-0" in command
