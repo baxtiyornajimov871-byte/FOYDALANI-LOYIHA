@@ -588,3 +588,28 @@ def test_collector_rejects_ambiguous_worker_limit(max_workers):
             BaseHTTPRequestHandler,
             max_workers=max_workers,
         )
+
+@pytest.mark.parametrize(
+    "timestamp",
+    ["not-a-date", "2026-11-12T12:00:00", "2026-99-99T12:00:00+00:00"],
+)
+def test_collector_rejects_invalid_or_timezone_free_event_timestamp(tmp_path, timestamp):
+    events = _sender_events(tmp_path, count=1)
+    altered = [dict(events[0])]
+    altered[0]["created_at"] = timestamp
+    body = _body(altered)
+    collector = RemoteAuditCollector(tmp_path / "collector" / "remote.db", TOKEN)
+
+    with pytest.raises(ValueError, match="created_at"):
+        collector.accept_batch(body, TOKEN, _signature(body))
+
+
+def test_tls_collector_rejects_control_characters_in_bind_host(tmp_path):
+    collector = RemoteAuditCollector(tmp_path / "collector" / "remote.db", TOKEN)
+    with pytest.raises(ValueError, match="host, port or endpoint"):
+        create_tls_collector_server(
+            collector,
+            host="127.0.0.1\\nX-Injected",
+            certificate=tmp_path / "missing-cert.pem",
+            private_key=tmp_path / "missing-key.pem",
+        )
