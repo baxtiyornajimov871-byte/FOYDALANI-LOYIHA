@@ -831,3 +831,26 @@ def test_reconciliation_detects_deletion_of_file_created_after_baseline(tmp_path
         for event in events
     )
     monitor.stop()
+
+
+def test_watch_root_disappearance_stops_monitor_and_records_security_event(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    monitor.start()
+    watched.rmdir()
+
+    root_thread = monitor._root_health_thread
+    assert root_thread is not None
+    root_thread.join(timeout=8)
+    assert not root_thread.is_alive()
+    assert monitor._closed
+    events = database.get_events(20)
+    assert any(
+        event["event_type"] == "SECURITY_ERROR"
+        and "asosiy jild" in (event["details"] or "")
+        for event in events
+    )
