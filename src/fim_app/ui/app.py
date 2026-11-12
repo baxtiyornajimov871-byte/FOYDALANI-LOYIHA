@@ -358,6 +358,7 @@ class FIMDashboard:
             "MODIFIED": "Fayl özgartirildi",
             "DELETED": "Fayl öçirildi",
             "MOVED": "Fayl joyi özgartirildi",
+            "DIRECTORY_CREATED": "Yangi ichki jild yaratildi",
             "DIRECTORY_DELETED": "Içki jild öçirildi",
             "DIRECTORY_MOVED": "Jild joyi özgartirildi",
             "RESTORED": "Fayl qayta tiklandi",
