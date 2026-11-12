@@ -87,7 +87,7 @@ class FileMonitor:
             if self._observer and self._observer.is_alive():
                 return
             self._closed = False
-            self._process_cancel.clear()
+            self._process_cancel = threading.Event()
             if self._executor_shutdown:
                 self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
                 self._executor_shutdown = False
@@ -216,7 +216,8 @@ class FileMonitor:
                     self._timers.pop(path, None)
                     return
                 self._active_jobs += 1
-                future = self._executor.submit(self._process, event_type, path)
+                cancel_event = self._process_cancel
+                future = self._executor.submit(self._process, event_type, path, cancel_event)
             future.add_done_callback(lambda _future, semaphore=slots: self._processing_finished(semaphore))
         except RuntimeError:
             with self._lock:
@@ -324,7 +325,13 @@ class FileMonitor:
             return False
         return True
 
-    def _process(self, event_type: str, path: str) -> None:
+    def _process(
+        self, event_type: str, path: str,
+        cancel_event: threading.Event | None = None,
+    ) -> None:
+        cancel_event = cancel_event or self._process_cancel
+        if cancel_event.is_set():
+            return
         with self._lock:
             self._timers.pop(path, None)
             if self._closed:
@@ -348,7 +355,7 @@ class FileMonitor:
                     is_stable = True
                     break
                 previous = current
-                if self._process_cancel.wait(0.25):
+                if cancel_event.wait(0.25):
                     return
             if not is_stable:
                 with self._lock:
@@ -479,6 +486,9 @@ class FileMonitor:
                      details=f"Yangi katalog manzili: {dst_root}")
 
     def _moved(self, source: str, destination: str) -> None:
+        cancel_event = self._process_cancel
+        if cancel_event.is_set():
+            return
         src = os.path.abspath(os.fspath(source))
         dst = os.path.abspath(os.fspath(destination))
         if not self._path_is_within_root(src):
@@ -512,7 +522,7 @@ class FileMonitor:
                         stable = True
                         break
                     previous_state = state
-                    if self._process_cancel.wait(0.25):
+                    if cancel_event.wait(0.25):
                         return
                 if not stable:
                     self._queue("CREATED", dst, delay=2)
