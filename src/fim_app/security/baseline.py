@@ -8,6 +8,8 @@ import json
 import os
 import secrets
 import subprocess
+import tempfile
+import time
 from ctypes import wintypes
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -87,22 +89,40 @@ class BaselineIntegrity:
         return key
 
     def _create_key(self) -> bytes:
+        """Kalitni faqat bir marta yaratadi; ACL xatosida himoyasiz faylni qoldirmaydi."""
         self.key_path.parent.mkdir(parents=True, exist_ok=True)
         key = secrets.token_bytes(32)
         stored = _dpapi(key, protect=True) if os.name == "nt" else key
         fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(stored)
-            stream.flush()
-            os.fsync(stream.fileno())
-        _restrict_acl(self.key_path)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(stored)
+                stream.flush()
+                os.fsync(stream.fileno())
+            _restrict_acl(self.key_path)
+        except Exception:
+            self.key_path.unlink(missing_ok=True)
+            raise
         return key
 
     def _key_for_signing(self) -> bytes:
+        """Parallel birinchi ishga tushishlarda bitta kalit yaratilishini ta'minlaydi."""
         try:
             return self._load_existing_key()
         except FileNotFoundError:
+            pass
+
+        try:
             return self._create_key()
+        except FileExistsError:
+            # Boshqa jarayon O_EXCL bilan kalit faylini yaratgan bo'lishi mumkin.
+            # Yozish/ACL o'rnatish tugashini qisqa muddat kutamiz; boshqa kalit yaratmaymiz.
+            for attempt in range(20):
+                try:
+                    return self._load_existing_key()
+                except (FileNotFoundError, ValueError, PermissionError):
+                    time.sleep(0.05 * (attempt + 1))
+            raise OSError("Parallel kalit yaratish yakunlanmadi; mavjud kalitni o'qib bo'lmadi")
 
     @staticmethod
     def _canonical_payload(payload: Mapping[str, Any]) -> bytes:
@@ -184,18 +204,23 @@ class BaselineIntegrity:
                           separators=(",", ":")).encode("utf-8")
 
     def sign(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> str:
+        """Imzoni shu katalogdagi noyob vaqtinchalik fayldan atomik almashtiradi."""
         self.ensure_key()
         signature = self.sign_value(records)
         target = Path(signature_path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        temp = target.with_suffix(target.suffix + ".tmp")
+        fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+        temp = Path(temp_name)
         try:
-            temp.write_text(signature + "\n", encoding="ascii")
+            with os.fdopen(fd, "w", encoding="ascii", newline="\n") as stream:
+                stream.write(signature + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            _restrict_acl(temp)
             os.replace(temp, target)
             _restrict_acl(target)
         finally:
-            if temp.exists():
-                temp.unlink()
+            temp.unlink(missing_ok=True)
         return signature
 
     def verify(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> bool:
