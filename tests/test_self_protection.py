@@ -118,3 +118,35 @@ def test_database_refuses_symlinked_exclusions_before_open(tmp_path: Path):
     with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
         database._connect()
     assert outside.read_text(encoding="utf-8") == "{}"
+
+
+def test_hmac_key_directory_acl_removes_broad_groups(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(
+        baseline, "os",
+        SimpleNamespace(name="nt", environ={"USERNAME": "tester", "USERDOMAIN": "HOST"}),
+    )
+    monkeypatch.setattr(baseline, "has_reparse_component", lambda _path: False)
+    monkeypatch.setattr(
+        baseline.subprocess, "run",
+        lambda command, **kwargs: calls.append(command),
+    )
+    baseline._restrict_directory_acl(tmp_path)
+    command = calls[0]
+    assert "/inheritance:r" in command
+    assert "/remove:g" in command
+    assert "*S-1-1-0" in command
+    assert "*S-1-5-11" in command
+    assert "*S-1-5-32-545" in command
+    assert "HOST\\\\tester:(OI)(CI)(F)" in command
+    assert "*S-1-5-18:(OI)(CI)(F)" in command
+
+
+def test_key_creation_restricts_parent_before_writing(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(baseline, "_restrict_directory_acl", lambda path: calls.append(("directory", Path(path))))
+    monkeypatch.setattr(baseline, "_restrict_acl", lambda path: calls.append(("file", Path(path))))
+    key_path = tmp_path / "security.key"
+    baseline.BaselineIntegrity(key_path)._create_key()
+    assert calls == [("directory", tmp_path), ("file", key_path)]
+    assert len(key_path.read_bytes()) == 32
