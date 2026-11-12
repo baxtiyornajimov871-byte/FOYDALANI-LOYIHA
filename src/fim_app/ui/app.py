@@ -63,7 +63,7 @@ class FIMDashboard:
             self.exclusion_load_error = str(exc)
         _enable_windows_dpi_awareness()
         self.root = tk.Tk()
-        self.root.title(f"INTEGRIX | {APP_NAME}  ·  v{APP_VERSION}")
+        self.root.title(f"{APP_NAME}  ·  v{APP_VERSION}")
         self.root.geometry("1380x900")
         self.root.minsize(1080, 720)
         self.root.configure(bg=self.BG)
