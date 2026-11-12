@@ -172,6 +172,7 @@ class FileMonitor:
 
     def _deleted(self, path: str) -> None:
         resolved = str(Path(path).resolve())
+        self._retry_counts.pop(resolved, None)
         if not self._trusted(resolved):
             return
         old = self._last_seen_hashes.pop(resolved, None)
@@ -188,6 +189,7 @@ class FileMonitor:
     def _moved(self, source: str, destination: str) -> None:
         src = str(Path(source).resolve())
         dst = str(Path(destination).resolve())
+        self._retry_counts.pop(src, None)
         if not self._trusted(src):
             return
         old = self._last_seen_hashes.pop(src, None)
