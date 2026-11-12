@@ -119,7 +119,7 @@ def test_resolver_does_not_match_different_path(monkeypatch):
         lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=xml, stderr=""),
     )
     resolver = attribution.WindowsAuditProcessResolver()
-    assert resolver.resolve(r"C:\\watched\\other.txt") is None
+    assert resolver.resolve(r"C:\watched\other.txt) is None
 
 
 def test_resolver_fails_closed_when_security_log_query_fails(monkeypatch):
@@ -130,7 +130,7 @@ def test_resolver_fails_closed_when_security_log_query_fails(monkeypatch):
         raise PermissionError("access denied")
     monkeypatch.setattr(attribution.subprocess, "run", denied)
     resolver = attribution.WindowsAuditProcessResolver()
-    assert resolver.resolve(r"C:\\watched\\report.txt") is None
+    assert resolver.resolve(r"C:\watched\report.txt) is None
     assert "access denied" in (resolver.last_error or "")
 
 
@@ -155,3 +155,27 @@ def test_resolver_caps_age_window_and_timeout():
     )
     assert resolver.max_age_seconds == 30
     assert resolver.timeout_seconds == 10
+
+
+def test_resolver_matches_case_insensitive_windows_path(monkeypatch):
+    xml = _event_xml()
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    monkeypatch.setattr(
+        attribution.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=xml, stderr=""),
+    )
+    resolver = attribution.WindowsAuditProcessResolver()
+    assert resolver.resolve(r"c:\WATCHED\REPORT.TXT") is not None
+
+
+def test_parser_accepts_decimal_process_id():
+    xml = _event_xml().replace(
+        '<Data Name="ProcessId">0x1A4</Data>',
+        '<Data Name="ProcessId">420</Data>',
+    )
+    events = parse_security_4663_events(xml)
+    assert len(events) == 1
+    assert events[0]["process_id"] == 420
