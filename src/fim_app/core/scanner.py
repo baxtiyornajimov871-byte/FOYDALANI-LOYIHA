@@ -29,8 +29,12 @@ def _is_link_or_reparse(path: Path) -> bool:
 
 
 def scan_directory(directory: str | Path, *, follow_symlinks: bool = False) -> dict[str, str]:
-    """O'qiladigan fayllar uchun {absolyut_yo'l: SHA-256} qaytaradi."""
-    results, _ = scan_directory_detailed(directory, follow_symlinks=follow_symlinks)
+    """Faqat to'liq skan muvaffaqiyatli bo'lsa {absolyut_yo'l: SHA-256} qaytaradi."""
+    results, errors = scan_directory_detailed(directory, follow_symlinks=follow_symlinks)
+    if errors:
+        preview = "; ".join(f"{item.path}: {item.error}" for item in errors[:5])
+        suffix = f"; yana {len(errors) - 5} ta xato" if len(errors) > 5 else ""
+        raise OSError(f"Katalogni to'liq skanerlash bajarilmadi: {preview}{suffix}")
     return results
 
 
