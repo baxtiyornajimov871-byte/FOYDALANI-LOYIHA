@@ -177,3 +177,21 @@ def test_stop_cancels_startup_reconciliation(tmp_path: Path) -> None:
     monitor.stop()
     assert monitor._reconcile_cancel.is_set()
     assert monitor._closed
+
+
+def test_overflow_recovery_waits_for_pending_queue_to_drain(tmp_path: Path, monkeypatch) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    monitor = FileMonitor(tmp_path, database)
+    monitor._max_pending_events = 1
+    called = threading.Event()
+    import threading
+
+    def fake_reconcile():
+        called.set()
+
+    monkeypatch.setattr(monitor, "_reconcile_startup_state", fake_reconcile)
+    monitor._queue("CREATED", str(tmp_path / "first.txt"), delay=0.1)
+    monitor._queue("CREATED", str(tmp_path / "second.txt"), delay=0.1)
+    assert called.wait(3)
+    monitor.stop()
