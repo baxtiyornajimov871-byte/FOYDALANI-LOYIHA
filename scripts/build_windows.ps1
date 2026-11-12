@@ -40,36 +40,24 @@ Write-Host "[3/5] Creating the INTEGRIX application icon..." -ForegroundColor Cy
 $BuildDir = Join-Path $ProjectRoot "build"
 New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
 Add-Type -AssemblyName System.Drawing
-$Bitmap = New-Object System.Drawing.Bitmap 256, 256
+$Bitmap = [System.Drawing.Bitmap]::new(256, 256)
 $Graphics = [System.Drawing.Graphics]::FromImage($Bitmap)
 $Graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $Graphics.Clear([System.Drawing.Color]::FromArgb(11, 18, 32))
-$Rectangle = New-Object System.Drawing.Rectangle 12, 12, 232, 232
-$Brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(18, 59, 56))
-$Rounded = New-Object System.Drawing.Drawing2D.GraphicsPath
-$Diameter = 44
-$Arc = New-Object System.Drawing.Rectangle 12, 12, $Diameter, $Diameter
-$Rounded.AddArc($Arc, 180, 90)
-$Arc.X = 200; $Arc.Y = 12
-$Rounded.AddArc($Arc, 270, 90)
-$Arc.X = 200; $Arc.Y = 200
-$Rounded.AddArc($Arc, 0, 90)
-$Arc.X = 12; $Arc.Y = 200
-$Rounded.AddArc($Arc, 90, 90)
-$Rounded.CloseFigure()
-$Graphics.FillPath($Brush, $Rounded)
-$Font = New-Object System.Drawing.Font "Segoe UI", 142, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-$TextBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(54, 199, 160))
-$Format = New-Object System.Drawing.StringFormat
+$Circle = [System.Drawing.Rectangle]::new(12, 12, 232, 232)
+$Brush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(18, 59, 56))
+$Graphics.FillEllipse($Brush, $Circle)
+$Font = [System.Drawing.Font]::new("Segoe UI", 142, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+$TextBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(54, 199, 160))
+$Format = [System.Drawing.StringFormat]::new()
 $Format.Alignment = [System.Drawing.StringAlignment]::Center
 $Format.LineAlignment = [System.Drawing.StringAlignment]::Center
-$Graphics.DrawString("I", $Font, $TextBrush, (New-Object System.Drawing.RectangleF 0, -4, 256, 256), $Format)
+$Graphics.DrawString("I", $Font, $TextBrush, [System.Drawing.RectangleF]::new(0, -4, 256, 256), $Format)
 $IconHandle = $Bitmap.GetHicon()
 $Icon = [System.Drawing.Icon]::FromHandle($IconHandle)
 $IconPath = Join-Path $BuildDir "INTEGRIX.ico"
 $IconStream = [System.IO.File]::Create($IconPath)
-$Icon.Save($IconStream)
-$IconStream.Dispose()
+try { $Icon.Save($IconStream) } finally { $IconStream.Dispose() }
 $Icon.Dispose()
 $Graphics.Dispose()
 $Bitmap.Dispose()
@@ -77,7 +65,15 @@ $Brush.Dispose()
 $Font.Dispose()
 $TextBrush.Dispose()
 $Format.Dispose()
-$Rounded.Dispose()
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class INTEGRIXNativeIcon {
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool DestroyIcon(IntPtr hIcon);
+}
+"@
+[INTEGRIXNativeIcon]::DestroyIcon($IconHandle) | Out-Null
 
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
 & python -m PyInstaller --clean --noconfirm INTEGRIX.spec
