@@ -10,6 +10,7 @@ from fim_app.core.monitor import FileMonitor
 from fim_app.core.scanner import scan_directory_detailed
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
+from fim_app.security.windows import check_directory_access, protected_path_warning
 
 
 class FIMDashboard:
@@ -133,6 +134,14 @@ class FIMDashboard:
         if not folder:
             messagebox.showinfo("Papka tanlanmagan", "Avval kuzatiladigan papkani tanlang.")
             return
+        warning = protected_path_warning(folder)
+        if warning:
+            messagebox.showwarning("Administrator huquqi kerak", warning)
+            return
+        accessible, access_error = check_directory_access(folder)
+        if not accessible:
+            messagebox.showwarning("Katalogga kirish imkoni yo'q", access_error or "Katalogni o'qib bo'lmadi.")
+            return
         self.status.set("Skanerlash bajarilmoqda…")
         def worker() -> None:
             try:
@@ -159,6 +168,14 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Papka tanlanmagan", "Avval kuzatiladigan papkani tanlang.")
+            return
+        warning = protected_path_warning(folder)
+        if warning:
+            messagebox.showwarning("Administrator huquqi kerak", warning)
+            return
+        accessible, access_error = check_directory_access(folder)
+        if not accessible:
+            messagebox.showwarning("Katalogga kirish imkoni yo'q", access_error or "Katalogni o'qib bo'lmadi.")
             return
         try:
             if self.monitor:
