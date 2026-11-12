@@ -112,6 +112,19 @@ Collector'ni alohida serverda ishga tushirish va agentga ulash bo'yicha [to'liq 
 
 Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va Inno Setup 6 o'rnatilgan bo'lsa `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` yaratadi. Batafsil: [Windows release packaging](installer/README.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
 
+## GitHub va mahalliy build tartibi
+
+GitHub repozitoriyasi kodni saqlash, ko'rib chiqish va versiyalarni boshqarish uchun ishlatiladi. GitHub Actions avtomatik push/PR paytida ishga tushmaydi; ixtiyoriy test faqat qo'lda chaqiriladi va Windows EXE/Setup yaratmaydi.
+
+Windows'dagi asosiy tekshiruv va release build foydalanuvchining kompyuterida, VS Code terminalidagi PowerShell orqali bajariladi:
+
+```powershell
+git pull origin feature/advanced-threat-detection
+.\\scripts\\build_windows.ps1
+```
+
+Skript Python 3.13 uchun alohida `.venv` yaratadi, `.[dev]` bog'liqliklarini o'rnatadi, testlarni bajaradi va testlar muvaffaqiyatli bo'lsagina EXE hamda (Inno Setup 6 mavjud bo'lsa) Setup yaratadi. Build natijalari `dist\\INTEGRIX.exe` va `dist\\installer\\INTEGRIX-Setup-0.6.0.exe` ichida bo'ladi. GitHub Actions runner yoki billing limiti release build uchun shart emas.
+
 ## Ruxsatlar va UAC
 
 INTEGRIX standart holatda joriy foydalanuvchi huquqida ishga tushadi va o'zining foydalanuvchi ma'lumotlari/kalitlariga kerakli ACL'larni avtomatik o'rnatadi. Installer ham faqat joriy foydalanuvchining `%LOCALAPPDATA%\\Programs\\INTEGRIX` katalogiga o'rnatiladi. Windows UAC'ni yashirincha chetlab o'tish yoki administrator huquqini roziliksiz olish mumkin emas; Windows himoyalangan tizim kataloglarini kuzatish uchun administrator tasdig'i yoki boshqa oddiy foydalanuvchi katalogi kerak bo'lishi mumkin.
