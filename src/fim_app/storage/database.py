@@ -1,11 +1,16 @@
 """SQLite saqlash qatlami; baseline imzosi DB tranzaksiyasi bilan atomik saqlanadi."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import tempfile
 import threading
+import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -514,3 +519,121 @@ class Database:
 
     def get_events(self, limit: int = 500) -> list[dict[str, Any]]:
         return list(self.iter_events(limit=limit))
+
+
+    def export_secure_backup(self, destination: str | Path) -> Path:
+        """Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini imzolangan arxivga saqlaydi."""
+        if os.name != "nt":
+            raise OSError("Himoyalangan zaxira arxivi Windows DPAPI bilan ishlaydigan tizimda yaratiladi.")
+        target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
+        if target.exists() and target.is_dir():
+            raise IsADirectoryError(f"Zaxira manzili jild bo'lishi mumkin emas: {target}")
+        if target.is_symlink() or has_reparse_component(target.parent):
+            raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yo'naltirilgan jild orqali o'tmasligi kerak.")
+        protected_paths = {
+            os.path.normcase(str(self.database_path)),
+            os.path.normcase(str(self.integrity.key_path)),
+            os.path.normcase(str(self._event_guard_path)),
+        }
+        if os.path.normcase(str(target)) in protected_paths:
+            raise ValueError("Zaxira arxivini dastur ma'lumotlari fayli ustiga yozib bo'lmaydi.")
+        if not self.verify_baseline_integrity():
+            raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; zaxira yaratish rad etildi.")
+        if not self.verify_event_integrity():
+            raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi; zaxira yaratish rad etildi.")
+        if has_reparse_component(self.integrity.key_path) or not self.integrity.key_path.is_file():
+            raise PermissionError("DPAPI kalit fayli topilmadi yoki xavfsiz manzilda emas.")
+        # Kalitni ochib ko'rish uning joriy Windows foydalanuvchisida ishlashini tekshiradi.
+        self.integrity._load_existing_key()
+        if has_reparse_component(self._event_guard_path) or not self._event_guard_path.is_file():
+            raise PermissionError("Nazorat jurnalining alohida himoya belgisi topilmadi.")
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(target.parent):
+            raise PermissionError("Zaxira saqlanadigan jild maxsus yo'naltirilgan manzilga almashtirildi.")
+
+        with tempfile.TemporaryDirectory(prefix=".fim-secure-backup-", dir=target.parent) as work_name:
+            work = Path(work_name)
+            _restrict_acl(work)
+            snapshot_db = work / "fim.db"
+            snapshot_key = work / "security.key.dpapi"
+            snapshot_guard = work / "fim.db.event.guard"
+
+            # SQLite online backup WAL ichidagi tasdiqlangan tranzaksiyalarni ham oladi.
+            with self._connect() as source, sqlite3.connect(snapshot_db) as backup:
+                source.backup(backup)
+                check = backup.execute("PRAGMA integrity_check").fetchone()
+                if not check or str(check[0]).lower() != "ok":
+                    raise sqlite3.DatabaseError("Zaxira ma'lumotlar bazasi SQLite yaxlitlik tekshiruvidan o'tmadi.")
+
+            _restrict_acl(snapshot_db)
+            snapshot_database = Database(snapshot_db, integrity=self.integrity)
+            snapshot_database._write_event_guard()
+            if not snapshot_database.verify_baseline_integrity():
+                raise PermissionError("Zaxira nusxasidagi etalon imzosi tasdiqlanmadi.")
+            if not snapshot_database.verify_event_integrity():
+                raise PermissionError("Zaxira nusxasidagi nazorat jurnali tasdiqlanmadi.")
+
+            shutil.copyfile(self.integrity.key_path, snapshot_key)
+            shutil.copyfile(self._event_guard_path, snapshot_guard)
+            _restrict_acl(snapshot_key)
+            _restrict_acl(snapshot_guard)
+
+            entries = {
+                "database/fim.db": snapshot_db,
+                "security/security.key.dpapi": snapshot_key,
+                "integrity/fim.db.event.guard": snapshot_guard,
+            }
+            file_hashes = {
+                archive_name: hashlib.sha256(file_path.read_bytes()).hexdigest()
+                for archive_name, file_path in entries.items()
+            }
+            payload = {
+                "format": "FIM-SECURE-BACKUP",
+                "version": 1,
+                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "original_database_path": str(self.database_path),
+                "original_key_path": str(self.integrity.key_path),
+                "key_protection": "Windows DPAPI — joriy foydalanuvchi",
+                "files": file_hashes,
+            }
+            manifest = {
+                "payload": payload,
+                "signature": self.integrity.sign_payload(payload),
+            }
+
+            fd, temporary_name = tempfile.mkstemp(
+                prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+            )
+            os.close(fd)
+            temporary_archive = Path(temporary_name)
+            try:
+                with zipfile.ZipFile(
+                    temporary_archive, "w",
+                    compression=zipfile.ZIP_DEFLATED,
+                    compresslevel=6,
+                ) as archive:
+                    for archive_name, file_path in entries.items():
+                        archive.write(file_path, arcname=archive_name)
+                    archive.writestr(
+                        "manifest.json",
+                        json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2),
+                    )
+
+                # Arxivni yakuniy manzilga o'tkazishdan oldin imzo va har bir fayl xeshini qayta tekshiramiz.
+                with zipfile.ZipFile(temporary_archive, "r") as archive:
+                    loaded = json.loads(archive.read("manifest.json").decode("utf-8"))
+                    loaded_payload = loaded["payload"]
+                    if not self.integrity.verify_payload(loaded_payload, str(loaded["signature"])):
+                        raise PermissionError("Zaxira arxivining manifest imzosi noto'g'ri.")
+                    for archive_name, expected_hash in loaded_payload["files"].items():
+                        actual_hash = hashlib.sha256(archive.read(archive_name)).hexdigest()
+                        if actual_hash != expected_hash:
+                            raise OSError(f"Zaxira arxivida fayl xeshi mos emas: {archive_name}")
+
+                _restrict_acl(temporary_archive)
+                os.replace(temporary_archive, target)
+                _restrict_acl(target)
+                return target
+            finally:
+                temporary_archive.unlink(missing_ok=True)
