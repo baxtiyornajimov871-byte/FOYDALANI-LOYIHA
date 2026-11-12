@@ -2,11 +2,16 @@
 from __future__ import annotations
 
 import os
+import stat
 import zipfile
 
 import pytest
 
-from fim_app.storage.database import _encrypt_backup_file, _materialize_backup_zip
+from fim_app.storage.database import (
+    _encrypt_backup_file,
+    _materialize_backup_zip,
+    _validate_backup_zip_members,
+)
 from fim_app.security.baseline import _dpapi
 
 
@@ -55,3 +60,37 @@ def test_legacy_plain_zip_is_read_without_claiming_encryption(tmp_path):
         archive.writestr("old.txt", "legacy")
     result = _materialize_backup_zip(legacy, tmp_path / "unused.zip")
     assert result == legacy
+
+
+
+def test_backup_zip_rejects_extreme_compression_ratio(tmp_path):
+    archive_path = tmp_path / "zip-bomb.zip"
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        archive.writestr("payload.bin", b"0" * (2 * 1024 * 1024))
+
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        with pytest.raises(ValueError, match="haddan tashqari siqilgan"):
+            _validate_backup_zip_members(archive)
+
+
+def test_backup_zip_rejects_symlink_entries(tmp_path):
+    archive_path = tmp_path / "symlink.zip"
+    link = zipfile.ZipInfo("security/key.dpapi")
+    link.create_system = 3
+    link.external_attr = (stat.S_IFLNK | 0o777) << 16
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr(link, b"../../outside")
+
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        with pytest.raises(ValueError, match="oddiy fayl bo'lmagan"):
+            _validate_backup_zip_members(archive)
+
+
+def test_backup_zip_rejects_path_traversal(tmp_path):
+    archive_path = tmp_path / "traversal.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("../outside.txt", b"unsafe")
+
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
+            _validate_backup_zip_members(archive)
