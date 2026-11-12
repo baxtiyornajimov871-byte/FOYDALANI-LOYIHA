@@ -65,3 +65,15 @@ def test_csv_export_uses_new_uzbek_alphabet_for_medium_risk(tmp_path: Path) -> N
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert rows[0]["risk_level"] == "ÖRTA"
+
+
+
+def test_csv_export_does_not_expose_untranslated_event_codes(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("UNRECOGNIZED_INTERNAL_EVENT", "C:/files/sample.txt")
+    destination = tmp_path / "unknown-event.csv"
+    ReportExporter(database).export_csv(destination)
+    with destination.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows[0]["Hodisa turi"] == "BOSHQA HODISA"
