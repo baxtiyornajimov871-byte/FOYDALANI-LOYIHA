@@ -18,7 +18,7 @@
 - Baseline imzosi va baseline yozuvlari bitta SQLite tranzaksiyasida yangilanadi.
 - Baseline imzosi fayl hajmi, mtime va kuzatiladigan katalog root qiymatini ham qamrab oladi.
 - GUI va fon worker faqat imzolangan baseline root bilan mos katalogni kuzata oladi.
-- Monitor hodisa yo'lini root ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota kataloglarda symlink/reparse-point borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi.
+- Monitor hodisa yo'lini root ichida ekanini tekshiradi; faylning o'zi bilan birga barcha ota kataloglarda symlink/reparse-point borligini ham tekshiradi. Bunday yo'lning mazmuni xeshlanmaydi. Xeshlashdan oldin va keyin tekshiruv takrorlanadi; bu poyga oynasini qisqartiradi, ammo foydalanuvchi darajasidagi Python yo'l API'lari bilan barcha ota kataloglarni atomik handle zanjiri sifatida ochish kafolatlanmaydi.
 - Ichki katalog o'chirilishi yoki ko'chirilishida baseline yo'llari `resolve()` bilan symlink bo'ylab yechilmaydi; taqqoslash normallashtirilgan mutlaq yo'llar bilan bajariladi.
 - DB qatlami baseline yozuvlarini ham root ichiga cheklaydi; root tashqarisidagi yo'l, root katalogning o'zi yoki boshqa diskdagi yo'l qabul qilinmaydi.
 - Windows worker mutex chaqiruvi ctypes prototiplari bilan aniq tiplangan; monitorning umumiy retry/hash keshlari lock bilan himoyalangan.
