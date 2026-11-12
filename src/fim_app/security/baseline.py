@@ -42,8 +42,8 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
         wintypes.DWORD, ctypes.POINTER(DATA_BLOB)
     ]
     crypt.CryptUnprotectData.restype = wintypes.BOOL
-    kernel.LocalFree.argtypes = [wintypes.HLOCAL]
-    kernel.LocalFree.restype = wintypes.HLOCAL
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    kernel.LocalFree.restype = ctypes.c_void_p
 
     if protect:
         ok = crypt.CryptProtectData(ctypes.byref(source), "FIM HMAC key", None, None, None, 0, ctypes.byref(output))
@@ -94,6 +94,7 @@ class BaselineIntegrity:
                 key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
             raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bo'lishi kerak")
+        _restrict_acl(self.key_path)
         return key
 
     @staticmethod
