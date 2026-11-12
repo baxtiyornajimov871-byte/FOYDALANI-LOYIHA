@@ -114,8 +114,6 @@ class RemoteAuditForwarder:
                 return self._device_id()
             try:
                 _restrict_acl(path)
-                if self._device_id() != expected_device_id:
-                    raise PermissionError("Remote audit device identity changed before cursor commit")
             except Exception:
                 path.unlink(missing_ok=True)
                 raise
