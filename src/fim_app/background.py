@@ -125,8 +125,9 @@ def _pid_is_running(pid: int) -> bool:
         kernel32.CloseHandle.restype = wintypes.BOOL
         handle = kernel32.OpenProcess(0x00100000, False, int(pid))  # SYNCHRONIZE
         if not handle:
-            # ERROR_ACCESS_DENIED: PID mavjud bo'lishi mumkin, shuning uchun fail closed.
-            return ctypes.get_last_error() == 5
+            # Faqat ERROR_INVALID_PARAMETER PID mavjud emasligini bildiradi.
+            # Access denied va boshqa noma'lum xatolar xavfsiz tomonga og'ib faol deb olinadi.
+            return ctypes.get_last_error() != 87
         try:
             wait_result = kernel32.WaitForSingleObject(handle, 0)
             if wait_result == 0x00000000:  # WAIT_OBJECT_0: jarayon tugagan
