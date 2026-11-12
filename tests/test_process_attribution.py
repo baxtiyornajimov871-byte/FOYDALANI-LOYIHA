@@ -132,3 +132,26 @@ def test_resolver_fails_closed_when_security_log_query_fails(monkeypatch):
     resolver = attribution.WindowsAuditProcessResolver()
     assert resolver.resolve(r"C:\\watched\\report.txt") is None
     assert "access denied" in (resolver.last_error or "")
+
+
+def test_resolver_uses_configured_age_window_in_wevtutil_query(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(
+        attribution, "os", SimpleNamespace(name="nt", fspath=os.fspath)
+    )
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    monkeypatch.setattr(attribution.subprocess, "run", fake_run)
+    resolver = attribution.WindowsAuditProcessResolver(max_age_seconds=12)
+    assert resolver._query_recent_events() == []
+    query = next(part for part in captured["command"] if part.startswith("/q:"))
+    assert "12000" in query
+
+
+def test_resolver_caps_age_window_and_timeout():
+    resolver = attribution.WindowsAuditProcessResolver(
+        max_age_seconds=999, timeout_seconds=999
+    )
+    assert resolver.max_age_seconds == 30
+    assert resolver.timeout_seconds == 10
