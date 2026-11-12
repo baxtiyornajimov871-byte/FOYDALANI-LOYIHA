@@ -7,6 +7,7 @@ import zipfile
 import pytest
 
 from fim_app.storage.database import _encrypt_backup_file, _materialize_backup_zip
+from fim_app.security.baseline import _dpapi
 
 
 def test_backup_encryption_round_trip_and_authenticated_header(tmp_path):
@@ -17,7 +18,7 @@ def test_backup_encryption_round_trip_and_authenticated_header(tmp_path):
     key_material = os.urandom(32)
     # Windows'da bu qiymat DPAPI blob bo'ladi; testda BaselineIntegrity uni
     # platformaga mos ravishda ochishi uchun joriy platforma kalit baytlarini beramiz.
-    key_blob = key_material
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
     encrypted = tmp_path / "encrypted.fimbackup"
     _encrypt_backup_file(source, encrypted, key_material, key_blob)
 
@@ -34,7 +35,8 @@ def test_tampered_gcm_tag_is_rejected_and_plaintext_removed(tmp_path):
 
     key_material = os.urandom(32)
     encrypted = tmp_path / "encrypted.fimbackup"
-    _encrypt_backup_file(source, encrypted, key_material, key_material)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
 
     damaged = bytearray(encrypted.read_bytes())
     damaged[-1] ^= 0x80
