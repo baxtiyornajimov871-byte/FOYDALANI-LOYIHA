@@ -99,6 +99,7 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 66 | Tahdid detektoriga ketma-ket ko'p hodisa yuborish | Xotira 4096 namunadan oshmaydi va takroriy ogohlantirish 120 soniya bilan cheklanadi |
 | 67 | Istisnolar faylini buzish yoki noto'g'ri JSON yozish | Yangi etalon va kuzatuv xavfsiz boshlanmaydi; foydalanuvchi sozlamani tuzatishi mumkin |
 | 68 | F10 tugmasini bosish | Kuzatuv istisnolarini boshqarish oynasi ochiladi |
+| 69 | Istisnolar naqshida mutlaq yoki `..` orqali root tashqarisiga chiqishga urinish | Xavfli yo'l rad etiladi; amaldagi istisno siyosati o'zgarmaydi |
 | 70 | Istisnolar sozlamasini to'g'ri HMAC bilan saqlash | Sozlama qayta yuklanganda aynan saqlangan qoidalar tiklanadi |
 | 71 | Etalonni `Cache/` istisnosi bilan yaratib, kuzatuvni bo'sh istisnolar bilan boshlash | Kuzatuv mos kelmaslik sababli rad etiladi |
 | 72 | Ishlayotgan worker paytida etalonning imzolangan istisnolar ro'yxatini yangilash | Eski worker keyingi tekshiruvda to'xtaydi va JIDDIY xavfsizlik hodisasi yozadi |
