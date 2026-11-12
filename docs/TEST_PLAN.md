@@ -91,6 +91,14 @@ Uşbu hujjat dastur imkoniyatlarini tekşiriş tartibi va kutiladigan natijalarn
 | 58 | F9 orqali .fimbackup arxivini tekşirish | Arxiv imzosi, har bir fayl xeshi, DPAPI kaliti va SQLite ma'lumotlar bazasi tekşiriladi; özgartirilgan arxiv rad etiladi |
 | 59 | Joriy kalit fayli yöqolgan holatda `python run.py --zaxirani-tekşir` buyruğini bajarish | Arxivdagi DPAPI kaliti ayni Windows foydalanuvchisida tekşiruvni bajaradi; joriy baza kaliti talab qilinmaydi |
 | 60 | Fon kuzatuvini boşlaş va 10 soniya davomida jarayon qulfini tekşiriş | Fon jarayoni ishga tuşmasa, boşqaruv oynasi nosozlikni aniqlaydi, jurnalga yozadi va ogohlantiradi |
+| 61 | Istisno qoidalariga mutlaq yo'l, disk harfi, `..` va 257-qoidani kiritish | Xavfli yoki me'yordan ortiq qoidalar rad etiladi |
+| 62 | `*.tmp`, `Cache/` va `build/**` istisnolarini skanerda tekshirish | Mos fayl va ichki jildlar etalon natijasiga kiritilmaydi |
+| 63 | Oyna va fon kuzatuvida istisno qilingan faylni o'zgartirish | Istisno qilingan yo'l bo'yicha hodisa yozilmaydi |
+| 64 | 20 soniya ichida 25 hodisa va 15 turli manzil hosil qilish | JIDDIY `RANSOMWARE_SUSPECTED` hodisasi va ogohlantirish yaratiladi |
+| 65 | Hodisalar soni yoki turli manzillar chegarasiga yetmaslik | To'lov dasturi alomati noto'g'ri yaratilmaydi |
+| 66 | Tahdid detektoriga ketma-ket ko'p hodisa yuborish | Xotira 4096 namunadan oshmaydi va takroriy ogohlantirish 120 soniya bilan cheklanadi |
+| 67 | Istisnolar faylini buzish yoki noto'g'ri JSON yozish | Yangi etalon va kuzatuv xavfsiz boshlanmaydi; foydalanuvchi sozlamani tuzatishi mumkin |
+| 68 | F10 tugmasini bosish | Kuzatuv istisnolarini boshqarish oynasi ochiladi |
 
 ## 7. Hozirgi avtomatlaştirilgan sinovlar qamrovi
 
