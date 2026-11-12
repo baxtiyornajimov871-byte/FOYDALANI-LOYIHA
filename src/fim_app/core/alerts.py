@@ -56,19 +56,19 @@ class AlertManager:
 
         titles = {
             "SECURITY_ERROR": "Xavfsizlik nazorati xavfli holatni aniqladi",
-            "BASELINE_TAMPERED": "Etalon baza o'zgartirilgan bo'lishi mumkin",
-            "JOURNAL_INTEGRITY_ERROR": "Audit jurnali yaxlitligi buzilgan",
+            "BASELINE_TAMPERED": "Etalon ma'lumotlari o'zgartirilgan bo'lishi mumkin",
+            "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
             "MODIFIED": "Kuzatilayotgan fayl o'zgartirildi",
             "DELETED": "Kuzatilayotgan fayl o'chirildi",
-            "MOVED": "Kuzatilayotgan fayl ko'chirildi",
-            "DIRECTORY_DELETED": "Ichki katalog o'chirildi",
-            "DIRECTORY_MOVED": "Katalog ko'chirildi",
+            "MOVED": "Kuzatilayotgan fayl joyi o'zgartirildi",
+            "DIRECTORY_DELETED": "Ichki jild o'chirildi",
+            "DIRECTORY_MOVED": "Jild joyi o'zgartirildi",
         }
         title = titles.get(event_type, "Muhim xavfsizlik hodisasi")
         details = str(event.get("details") or "").strip()
-        message = f"Fayl yoki katalog: {path}"
+        message = f"Fayl yoki jild: {path}"
         if details:
-            message += f"\n\nTafsilot: {details[:700]}"
+            message += f"\n\nIzoh: {details[:700]}"
         return SecurityAlert(
             title=title,
             message=message,
