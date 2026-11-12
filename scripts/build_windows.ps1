@@ -81,7 +81,8 @@ $Brush.Dispose()
 $Font.Dispose()
 $TextBrush.Dispose()
 $Format.Dispose()
-Add-Type -TypeDefinition @"
+if (-not ("INTEGRIXNativeIcon" -as [type])) {
+    Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 public static class INTEGRIXNativeIcon {
@@ -89,6 +90,7 @@ public static class INTEGRIXNativeIcon {
     public static extern bool DestroyIcon(IntPtr hIcon);
 }
 "@
+}
 [INTEGRIXNativeIcon]::DestroyIcon($IconHandle) | Out-Null
 
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
