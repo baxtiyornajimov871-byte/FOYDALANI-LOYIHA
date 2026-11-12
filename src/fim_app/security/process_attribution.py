@@ -5,6 +5,7 @@ import ctypes
 import ntpath
 import os
 import re
+import math
 import subprocess
 import threading
 import time
@@ -92,8 +93,18 @@ def parse_security_4663_events(
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
+    try:
+        max_age_seconds = float(max_age_seconds)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Audit hodisasi uchun vaqt oralig'i son bo'lishi kerak.") from exc
+    if not math.isfinite(max_age_seconds) or not 0.0 <= max_age_seconds <= 300.0:
+        raise ValueError("Audit hodisasi vaqt oralig'i 0–300 soniya chegarasida bo'lishi kerak.")
+    # Security log javobi chegaralanmagan matn sifatida xotirani egallamasin.
+    xml_text = xml_text or ""
+    if len(xml_text) > 4 * 1024 * 1024:
+        xml_text = xml_text[:4 * 1024 * 1024]
     results: list[dict[str, Any]] = []
-    for raw_event in _EVENT_XML.findall(xml_text or ""):
+    for raw_event in _EVENT_XML.findall(xml_text)[:512]:
         try:
             root = ET.fromstring(raw_event)
         except ET.ParseError:
@@ -139,6 +150,10 @@ def parse_security_4663_events(
         process_id = _parse_process_id(data.get("ProcessId", ""))
         access_mask = _parse_access_mask(data.get("AccessMask", ""))
         if not object_name or not process_name or process_id is None or process_id <= 0 or access_mask is None:
+            continue
+        # Faqat aniq Windows fayl/manzil yo'llari qabul qilinadi; nisbiy yoki
+        # buzilgan qiymatni kuzatilayotgan fayl bilan bog'lamaymiz.
+        if not ntpath.isabs(object_name) or not ntpath.isabs(process_name):
             continue
         if not (access_mask & _WRITE_ACCESS_MASK):
             continue
