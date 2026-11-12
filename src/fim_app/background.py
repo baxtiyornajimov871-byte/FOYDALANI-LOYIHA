@@ -226,7 +226,7 @@ def run_background_worker(directory: str | Path) -> int:
             logger.info("Ikkinçi fon jarayonining işga tuşişi töxtatildi; boşqa jarayon allaqaçon faol.")
             return 0
         owns_worker = True
-        # To'xtash belgisi ishga tushirishdan oldin yuborilgan bo'lishi mumkin.
+        # Töxtatish belgisi işga tuşirişdan oldin yuborilgan bölişi mumkin.
         _validate_control_path(PID_FILE)
         PID_FILE.write_text(str(os.getpid()), encoding="ascii")
         _restrict_acl(PID_FILE)
