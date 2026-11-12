@@ -295,3 +295,19 @@ def create_collector_from_environment() -> ThreadingHTTPServer:
         collector, host=host, port=port, certificate=certificate,
         private_key=private_key, endpoint_path=endpoint,
     )
+
+
+def main() -> None:
+    """Run the standalone TLS collector until the service is stopped."""
+    server = create_collector_from_environment()
+    try:
+        server.serve_forever(poll_interval=0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
