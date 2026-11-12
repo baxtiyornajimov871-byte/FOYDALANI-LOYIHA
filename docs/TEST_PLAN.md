@@ -274,3 +274,5 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 182 | Collector event jadvalidan oxirgi yozuvlar o'chirilishi | Alohida imzolangan head checkpoint bilan mismatch aniqlanadi |
 | 183 | Collector event jadvali butunlay bo'shatilishi, head qolishi | verify_integrity missing event rows sababli fail-closed bo'ladi |
 | 184 | Collector DB va head birgalikda oldingi haqiqiy snapshotga qaytarilishi | Lokal HMAC tekshiruvi buni aniqlay olmasligi hujjatlashtiriladi; tashqi backup/checkpoint zarur |
+
+Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira arxiviga kiritilmaydi. Muvaffaqiyatli full restore cursor bilan birga ushbu sidecar'ni ham o'chiradi; keyingi uzatish yangi imzolangan UUID bilan alohida collector device sifatida boshlanadi. Restore rollback bo'lsa eski identity sidecar qayta tiklanadi.
