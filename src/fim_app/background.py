@@ -107,11 +107,13 @@ def run_background_worker(directory: str | Path) -> int:
     logger = logging.getLogger("fim.worker")
     database = Database(DATABASE_PATH)
     monitor = FileMonitor(directory, database)
+    owns_worker = False
     try:
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
         if not _acquire_worker_mutex():
             logger.info("Ikkinchi worker ishga tushishi bloklandi; faol worker mavjud.")
             return 0
+        owns_worker = True
         # STOP_FILE launcher tomonidan tozalanadi. Bu yerda o'chirilmaydi:
         # stop signali worker ishga tushishidan oldin yuborilgan bo'lishi mumkin.
         PID_FILE.write_text(str(os.getpid()), encoding="ascii")
@@ -135,5 +137,7 @@ def run_background_worker(directory: str | Path) -> int:
         return 1
     finally:
         monitor.stop()
-        PID_FILE.unlink(missing_ok=True)
-        STOP_FILE.unlink(missing_ok=True)
+        # Mutex egasi bo'lmagan ikkinchi jarayon faol worker fayllarini o'chirmasligi kerak.
+        if owns_worker:
+            PID_FILE.unlink(missing_ok=True)
+            STOP_FILE.unlink(missing_ok=True)
