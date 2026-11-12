@@ -56,7 +56,8 @@ def test_key_acl_removes_broad_groups_and_grants_only_user_and_system(monkeypatc
     assert "$isDirectory = $false" in script
     assert "FullControl" in script
     assert "S-1-5-18" in script
-    assert "HOST\\tester" in script
+    assert "WindowsIdentity]::GetCurrent()" in script
+    assert "$user = $identity.User" in script
 
 
 def test_database_acl_removes_broad_groups(monkeypatch, tmp_path):
@@ -136,6 +137,8 @@ def test_hmac_key_directory_acl_removes_broad_groups(monkeypatch, tmp_path):
     assert "$isDirectory = $true" in script
     assert "ContainerInherit" in script
     assert "ObjectInherit" in script
+    assert "WindowsIdentity]::GetCurrent()" in script
+    assert "$user = $identity.User" in script
     assert "S-1-5-18" in script
 
 
