@@ -725,7 +725,7 @@ class FileMonitor:
         # Bu maydon hodisani kuzatgan dastur jarayonini qayd etadi; faylni o'zgartirgan
         # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
         audit_details = (f"{details}\n" if details else "") + self._observer_context
-        if os.name == "nt" and event_type in {"CREATED", "MODIFIED", "DELETED", "MOVED"}:
+        if event_type in {"CREATED", "MODIFIED", "DELETED", "MOVED"}:
             process_info = self._process_attribution.resolve(path)
             if process_info:
                 audit_details += (
@@ -734,7 +734,7 @@ class FileMonitor:
                     f"AccessMask={process_info['access_mask']}; "
                     f"manba={process_info['source']}; vaqt={process_info['event_time']}"
                 )
-            else:
+            elif os.name == "nt":
                 audit_details += (
                     "\nFaylni o'zgartirgan jarayon: aniqlanmadi "
                     "(Windows Security 4663 hodisasi topilmadi yoki Audit File System/SACL sozlanmagan)."
