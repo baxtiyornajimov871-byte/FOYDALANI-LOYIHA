@@ -69,6 +69,10 @@ python run.py
 
 Agar PowerShell virtual muhit skriptini ishga tushirishni bloklasa, joriy oynada `Set-ExecutionPolicy -Scope Process Bypass` buyrug'idan foydalanish mumkin.
 
+## Yangilashdan keyingi muhim qadam
+
+Yangi versiyada baseline kuzatiladigan katalog yo'li bilan ham imzolanadi. Avvalgi versiyada yaratilgan baseline katalogga bog'lanmagan bo'lishi mumkin; shu sababli yangilagandan keyin dashboard'da kerakli papkani tanlab, **Boshlang'ich xeshlarni saqlash** amalini qayta bajaring. Shundan keyingina monitoring va fon worker'ini yoqing. Bu amalda fayllar o'zgartirilmaydi, faqat yangi etalon yozuvlari yaratiladi.
+
 ## Fon monitoringi
 
 Dashboard'da kuzatiladigan papkani tanlagandan keyin:
