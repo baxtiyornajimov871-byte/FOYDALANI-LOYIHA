@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 APP_NAME = "FIM — Fayl yaxlitligini nazorat qiliş"
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.4.0"
 DEFAULT_HASH_ALGORITHM = "sha256"
 DEFAULT_SCAN_CHUNK_SIZE = 1024 * 1024
 
