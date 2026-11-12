@@ -928,13 +928,20 @@ class FIMDashboard:
             self.metric_state.config(text="XATO", fg=self.RED)
             self._show_error(str(exc))
 
-    def _stop_monitor(self) -> None:
+    def _stop_monitor(self, *, require_drained: bool = False) -> bool:
         if self.monitor:
-            self.monitor.stop()
+            drained = self.monitor.stop(wait_timeout=15.0)
+            if not drained:
+                self.metric_state.config(text="KUTISH", fg=self.YELLOW)
+                self.status.set("Faol fayl hodisalari yakunlanmoqda; ma'lumotlar bazasi xavfsizligi uchun kutilyapti")
+                if require_drained:
+                    raise RuntimeError("Mahalliy monitoring workerlarining barchasi 15 soniyada tugamadi; tiklash xavfsizlik uchun bekor qilindi.")
+                return False
             self.monitor = None
             self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "FIM", "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan töxtatildi")
         self.metric_state.config(text="Öçiq", fg=self.TEXT)
         self.status.set("Kuzatuv töxtatildi")
+        return True
 
     def _on_event(self, event: dict[str, str | None]) -> None:
         self._refresh_events()
@@ -1391,8 +1398,8 @@ class FIMDashboard:
             # Noto'g'ri arxiv sababli kuzatuvni behuda to'xtatmaslik uchun avval tekshiramiz.
             # Backend tiklashdan oldin yana tekshiradi: bu ikki bosqich orasidagi almashtirishni aniqlaydi.
             self.database.verify_secure_backup_bundle(source)
-            # Mahalliy watcher to'xtatiladi va fon workeriga aniq stop signali yuboriladi.
-            self._stop_monitor()
+            # Mahalliy watcher va uning barcha faol event workerlarini tugatamiz.
+            self._stop_monitor(require_drained=True)
             active, _pid = background_worker_status()
             if active:
                 stopped, message = stop_background_worker()
