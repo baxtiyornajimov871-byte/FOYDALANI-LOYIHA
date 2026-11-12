@@ -13,7 +13,7 @@ def main() -> None:
             ctypes.windll.user32.MessageBoxW(
                 None,
                 "INTEGRIX grafik oynasi allaqaçon işlayapti. Yangi oyna oçilmadi.",
-                "INTEGRIX — Xavfsiz fayl yaxlitligi nazorati",
+                f"{APP_NAME}  ·  v0.6.0",
                 0x40,
             )
         except Exception:
