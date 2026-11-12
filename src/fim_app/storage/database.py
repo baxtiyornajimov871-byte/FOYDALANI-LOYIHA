@@ -147,6 +147,7 @@ class Database:
                 raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
             normalized.append((path, digest, size, mtime_ns))
         with self._lock, self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; almashtirish bloklandi.")
             connection.execute("DELETE FROM baseline")
@@ -162,6 +163,7 @@ class Database:
         if size < 0 or mtime_ns < 0:
             raise ValueError("Fayl hajmi va mtime manfiy bo'lishi mumkin emas")
         with self._lock, self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
             connection.execute("""
@@ -190,6 +192,7 @@ class Database:
 
     def remove_baseline(self, path: str) -> None:
         with self._lock, self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon baza ishonchli emas; o'zgartirish bloklandi.")
             connection.execute("DELETE FROM baseline WHERE path=?", (path,))
