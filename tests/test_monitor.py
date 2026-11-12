@@ -279,3 +279,30 @@ def test_process_logs_security_event_for_symlink_without_hashing(tmp_path: Path,
     monitor._process("CREATED", str(link))
     assert any(item["event_type"] == "SECURITY_ERROR" for item in recorded)
     monitor.stop()
+
+
+def test_monitor_rejects_file_inside_symlinked_parent_without_hashing(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    outside = tmp_path / "outside"
+    watched.mkdir()
+    outside.mkdir()
+    external_file = outside / "secret.txt"
+    external_file.write_text("private", encoding="utf-8")
+    linked_directory = watched / "linked-directory"
+    try:
+        linked_directory.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are not available on this platform")
+    target = linked_directory / "secret.txt"
+    recorded = []
+    monitor = FileMonitor(watched, callback=recorded.append)
+
+    def forbidden_hash(_path):
+        raise AssertionError("A file under a symlinked parent must never be hashed")
+
+    monkeypatch.setattr("fim_app.core.monitor.calculate_sha256", forbidden_hash)
+    assert monitor._path_has_reparse_component(target)
+    monitor._process("CREATED", str(target))
+    assert any(item["event_type"] == "SECURITY_ERROR" for item in recorded)
+    monitor.stop()
+
