@@ -46,6 +46,10 @@ def test_secure_backup_contains_signed_database_key_and_event_guard(tmp_path) ->
         for name, expected_digest in payload["files"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == expected_digest
 
+    # Tekshiruv arxivdagi DPAPI kalitiga tayanadi, joriy kalit fayliga emas.
+    key_path.unlink()
+    assert database.verify_secure_backup_bundle(destination)["format"] == "FIM-SECURE-BACKUP"
+
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Secure backup bundle requires Windows DPAPI")
