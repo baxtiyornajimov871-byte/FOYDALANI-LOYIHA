@@ -7,7 +7,7 @@ FIM — tanlangan kataloglardagi fayl o'zgarishlarini SHA-256 orqali aniqlash, h
 ## Amalga oshirilgan modullar
 
 - SHA-256 fayllarni 1 MiB bo'laklarda, ochilgan fayl deskriptori orqali o'qiydi; xeshlashdan oldingi/keyingi fayl identifikatori va yo'l holati solishtiriladi, almashtirish yoki o'zgarish aniqlansa natija qabul qilinmaydi. Katta fayllar RAM'ga to'liq yuklanmaydi.
-- Rekursiv skaner symlink kataloglarni standart holatda kuzatmaydi, xeshlash davomida o'zgargan faylni qayta tekshiradi va o'qish xatolarini alohida qaytara oladi.
+- Rekursiv skaner symlink, Windows junction va reparse-point katalog/fayllarni standart holatda kuzatmaydi, xeshlash davomida o'zgargan faylni qayta tekshiradi va o'qish xatolarini alohida qaytara oladi.
 - SQLite baseline va hodisalar jadvallarini saqlaydi.
 - Baseline HMAC-SHA256 bilan imzolanadi; fayl yo'llari, SHA-256, hajm, o'zgartirish vaqti va kuzatiladigan root katalog bitta imzo doirasiga kiritiladi; imzo SQLite security_metadata jadvalida baseline bilan bir tranzaksiyada saqlanadi.
 - Baseline HMAC buzilgan yoki kalit yo'q bo'lsa, baseline o'qish va monitoring fail-closed tamoyili bilan bloklanadi; tekshiruv yangi kalit yaratmaydi.
