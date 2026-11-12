@@ -139,7 +139,7 @@ Fon kuzatuvi dastur oynasi yopilgandan keyin ham işlaşda davom etişi mumkin.
 
 Fon kuzatuvini töxtatiş uçun dasturni qayta oçing va **«Fon kuzatuvini töxtatiş»** tugmasini bosing.
 
-Boshqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yeşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining sog'ligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi.
+Boşqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yeşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining soğligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi.
 
 Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekşiring va **«Windows bilan avtomatik boşlaş»** tugmasini bosing. Bu vazifa foydalanuvçi Windows tizimiga kirganida işga tuşadi. Vazifani bekor qiliş uçun **«Avtomatik boşlaşni öçiriş»** tugmasidan foydalaning.
 
@@ -208,9 +208,11 @@ Etalon yoki nazorat jurnali yaxlitligi buzilgan bölişi mumkin. Faylni tiklaşg
 | CSV | Elektron jadval dasturlarida oçiladigan matnli jadval fayli |
 | Administrator | Windows'da kengaytirilgan boşqaruv ruxsatiga ega foydalanuvçi |
 
-## 11. Hodisa muallifini aniqlash çegarasi
+## 11. Hodisa muallifini aniqlaş çegarasi
 
-Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa qayd etilgan jarayon raqamini saqlaşi mumkin, ammo oddiy fayl tizimi hodisasi faylni aynan qaysi dastur yoki foydalanuvçi özgartirganini işonçli körsatmaydi. Buning uçun Windows xavfsizlik auditi, tegishli audit siyosati va jildga kirish nazorat yozuvlarini alohida sozlaş talab qilinadi.
+Nazorat jurnalida kuzatuvni bajargan Windows foydalanuvçisi, kompyuter nomi va jarayon raqami (PID) ham qayd etiladi. Bu ma'lumot hodisani qaysi dastur jarayoni kuzatganini ko'rsatadi.
+
+Dastur kuzatuvni qaysi Windows foydalanuvçisi nomidan bajarayotganini va hodisa qayd etilgan jarayon raqamini saqlaşi mumkin, ammo oddiy fayl tizimi hodisasi faylni aynan qaysi dastur yoki foydalanuvçi özgartirganini işonçli körsatmaydi. Buning uçun Windows xavfsizlik auditi, tegişli audit siyosati va jildga kiriş nazorat yozuvlarini alohida sozlaş talab qilinadi.
 
 ## 12. Xavfsizlik böyiça muhim eslatmalar
 
