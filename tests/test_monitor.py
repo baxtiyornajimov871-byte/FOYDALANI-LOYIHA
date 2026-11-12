@@ -765,3 +765,30 @@ def test_moved_file_process_attribution_uses_destination_path(tmp_path, monkeypa
 
     assert resolved_paths == [str(destination)]
     monitor.stop()
+
+
+def test_deleted_directory_includes_current_session_files_and_cancels_pending_jobs(tmp_path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    removed_dir = watched / "removed"
+    removed_dir.mkdir()
+    observed = removed_dir / "created-after-baseline.txt"
+    pending = removed_dir / "still-pending.txt"
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._last_seen_hashes[str(observed)] = "a" * 64
+    timer = threading.Timer(60, lambda: None)
+    timer.start()
+    monitor._timers[str(pending)] = timer
+
+    monitor._deleted_directory(str(removed_dir))
+
+    events = database.get_events(10)
+    deleted_paths = {event["path"] for event in events if event["event_type"] == "DELETED"}
+    assert str(observed) in deleted_paths
+    assert str(pending) in deleted_paths
+    assert not timer.is_alive()
+    assert any(event["event_type"] == "DIRECTORY_DELETED" for event in events)
+    monitor.stop()
