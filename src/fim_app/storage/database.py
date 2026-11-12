@@ -52,7 +52,6 @@ def _copy_file_durable(source: Path, destination: Path) -> str:
             digest.update(chunk)
         output_stream.flush()
         os.fsync(output_stream.fileno())
-    shutil.copystat(source, destination, follow_symlinks=False)
     return digest.hexdigest()
 
 
