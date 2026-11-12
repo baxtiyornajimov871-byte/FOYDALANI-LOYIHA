@@ -15,6 +15,8 @@ from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
+from fim_app.core.exclusions import is_path_excluded
+from fim_app.core.threat_detection import RansomwareDetector
 from fim_app.storage.database import Database
 
 EventCallback = Callable[[dict[str, str | None]], None]
@@ -48,9 +50,12 @@ class _Handler(FileSystemEventHandler):
 class FileMonitor:
     """Fayl hodisalarini qayd etadi; etalon xeşlarni avtomatik özgartirmaydi."""
     def __init__(self, directory: str | Path, database: Database | None = None,
-                 callback: EventCallback | None = None, debounce_seconds: float = 0.5) -> None:
+                 callback: EventCallback | None = None, debounce_seconds: float = 0.5,
+                 exclude_patterns: tuple[str, ...] = ()) -> None:
         self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         self.database, self.callback = database, callback
+        self.exclude_patterns = tuple(exclude_patterns)
+        self._threat_detector = RansomwareDetector()
         self.debounce_seconds = max(0.1, debounce_seconds)
         self._observer: Observer | None = None
         self._timers: dict[str, threading.Timer] = {}
@@ -157,6 +162,13 @@ class FileMonitor:
         if executor is not None:
             executor.shutdown(wait=False, cancel_futures=True)
 
+    def _is_excluded_path(self, path: str | Path, *, is_directory: bool = False) -> bool:
+        try:
+            relative = Path(os.path.abspath(os.fspath(path))).relative_to(self.directory).as_posix()
+        except ValueError:
+            return True
+        return is_path_excluded(relative, self.exclude_patterns, is_directory=is_directory)
+
     def _path_is_within_root(self, path: str | Path) -> bool:
         """Symlinklarni yeçmasdan, hodisa yöli kuzatiladigan root içida ekanini tekşiradi."""
         candidate = os.path.abspath(os.fspath(path))
@@ -176,7 +188,7 @@ class FileMonitor:
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))
-        if not self._path_is_within_root(key):
+        if not self._path_is_within_root(key) or self._is_excluded_path(key):
             return
         with self._lock:
             if self._closed:
@@ -246,7 +258,9 @@ class FileMonitor:
         try:
             from fim_app.core.scanner import scan_directory_detailed
             baseline_rows = self.database.get_all_baseline()
-            current, errors = scan_directory_detailed(self.directory)
+            current, errors = scan_directory_detailed(
+                self.directory, excluded_patterns=self.exclude_patterns
+            )
             if errors:
                 self._record("ERROR", str(self.directory), None,
                              details=f"Boşlanğiç taqqoslaş töliq bajarilmadi: {len(errors)} ta skan xatosi")
@@ -451,7 +465,7 @@ class FileMonitor:
 
     def _deleted(self, path: str) -> None:
         resolved = os.path.abspath(os.fspath(path))
-        if not self._path_is_within_root(resolved):
+        if not self._path_is_within_root(resolved) or self._is_excluded_path(resolved):
             return
         with self._lock:
             self._retry_counts.pop(resolved, None)
@@ -478,7 +492,7 @@ class FileMonitor:
             candidate = os.path.normcase(stored_path)
             try:
                 common = os.path.normcase(os.path.commonpath((root, candidate)))
-                if common == root and candidate != root:
+                if common == root and candidate != root and not self._is_excluded_path(stored_path):
                     matches.append(stored_path)
             except ValueError:
                 continue
@@ -510,7 +524,9 @@ class FileMonitor:
                                  details="Asosiy jild içiga köçirilgan jild ramziy havola yoki maxsus yönaltirilgan manzil; tekşiriş rad etildi")
                     return
                 from fim_app.core.scanner import scan_directory_detailed
-                current, errors = scan_directory_detailed(dst_root)
+                current, errors = scan_directory_detailed(
+                    dst_root, excluded_patterns=self.exclude_patterns
+                )
                 if errors:
                     self._record("ERROR", str(dst_root), None,
                                  details=f"Köçirilgan jildni töliq tekşirib bölmadi: {len(errors)} ta xato")
@@ -543,7 +559,7 @@ class FileMonitor:
             return
         src = os.path.abspath(os.fspath(source))
         dst = os.path.abspath(os.fspath(destination))
-        if not self._path_is_within_root(src):
+        if not self._path_is_within_root(src) or self._is_excluded_path(src) or self._is_excluded_path(dst):
             return
         with self._lock:
             self._retry_counts.pop(src, None)
@@ -656,3 +672,18 @@ class FileMonitor:
                 self.callback(payload)
             except Exception:
                 pass
+        if event_type in RansomwareDetector.WATCHED_EVENTS:
+            signal = self._threat_detector.observe(event_type, path)
+            if signal is not None:
+                extension_text = ", ".join(signal.changed_extensions[:12]) or "aniqlanmadi"
+                self._record(
+                    "RANSOMWARE_SUSPECTED", str(self.directory), None, None,
+                    details=(
+                        f"Qisqa vaqt ichida {signal.event_count} ta fayl hodisasi, "
+                        f"{signal.unique_paths} ta alohida manzil aniqlandi. "
+                        f"Vaqt oralig'i: {signal.window_seconds:g} soniya. "
+                        f"Kengaytmalar: {extension_text}. "
+                        "Bu to'lov dasturi alomati bo'lishi mumkin; avtomatik bloklash bajarilmadi. "
+                        "Tarmoqdan uzish va muhim ma'lumotlarni tekshirishni ko'rib chiqing."
+                    ),
+                )
