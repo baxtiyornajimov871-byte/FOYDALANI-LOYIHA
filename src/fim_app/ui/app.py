@@ -169,7 +169,7 @@ class FIMDashboard:
                     stat = Path(path).stat()
                     records.append({"path": path, "sha256": digest,
                                     "size": stat.st_size, "mtime_ns": stat.st_mtime_ns})
-                self.database.replace_baseline(records)
+                self.database.replace_baseline(records, root=folder)
                 self.root.after(0, lambda: self._scan_done(len(records), len(errors)))
             except Exception as exc:
                 self.root.after(0, lambda error=str(exc): self._show_error(error))
