@@ -672,3 +672,94 @@ class Database:
                 return target
             finally:
                 temporary_archive.unlink(missing_ok=True)
+
+
+    def verify_secure_backup_bundle(self, source: str | Path) -> dict[str, Any]:
+        """Tashqi zaxira arxivining imzosi, tarkibi, DPAPI kaliti va ichki bazasini tekshiradi."""
+        if os.name != "nt":
+            raise OSError("Himoyalangan zaxirani tekshirish Windows DPAPI bilan ishlaydigan tizimda bajariladi.")
+        archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
+        if has_reparse_component(archive_path) or not archive_path.is_file():
+            raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
+        before = archive_path.stat()
+        expected_entries = {
+            "database/fim.db",
+            "security/security.key.dpapi",
+            "integrity/fim.db.event.guard",
+            "manifest.json",
+        }
+        required_files = expected_entries - {"manifest.json"}
+
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)) or set(names) != expected_entries:
+                raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilishga mos emas.")
+            manifest_info = archive.getinfo("manifest.json")
+            if manifest_info.file_size > 1024 * 1024:
+                raise ValueError("Zaxira arxivi tavsifi ruxsat etilgan hajmdan katta.")
+            manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+            payload = manifest["payload"]
+            signature = str(manifest["signature"])
+            if payload.get("format") != "FIM-SECURE-BACKUP" or payload.get("version") != 1:
+                raise ValueError("Zaxira arxivi formati yoki talqini qo'llab-quvvatlanmaydi.")
+            if set(payload.get("files", {})) != required_files:
+                raise ValueError("Zaxira tavsifida kerakli fayllar ro'yxati to'liq emas.")
+            if not self.integrity.verify_payload(payload, signature):
+                raise PermissionError("Zaxira arxivining HMAC imzosi noto'g'ri yoki boshqa kalit bilan yaratilgan.")
+
+            for entry_name, expected_digest in payload["files"].items():
+                digest = hashlib.sha256()
+                with archive.open(entry_name, "r") as stream:
+                    while True:
+                        chunk = stream.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        digest.update(chunk)
+                if digest.hexdigest() != str(expected_digest):
+                    raise PermissionError(f"Zaxira arxividagi fayl xeshi mos emas: {entry_name}")
+
+            guard = json.loads(archive.read("integrity/fim.db.event.guard").decode("utf-8"))
+            guard_payload = {
+                "version": int(guard["version"]),
+                "database": str(guard["database"]),
+            }
+            if guard_payload["version"] != 1:
+                raise ValueError("Zaxira jurnalining himoya belgisi talqini noma'lum.")
+            if guard_payload["database"] != str(payload["original_database_path"]):
+                raise PermissionError("Zaxira jurnali himoya belgisi asl ma'lumotlar bazasi manziliga mos emas.")
+            if not self.integrity.verify_payload(guard_payload, str(guard["signature"])):
+                raise PermissionError("Zaxira jurnalining alohida himoya belgisi noto'g'ri.")
+
+            with tempfile.TemporaryDirectory(
+                prefix=".fim-verify-backup-", dir=self.database_path.parent
+            ) as work_name:
+                work = Path(work_name)
+                _restrict_acl(work)
+                snapshot_db = work / "fim.db"
+                snapshot_key = work / "security.key.dpapi"
+                with archive.open("database/fim.db", "r") as source_stream, snapshot_db.open("wb") as target_stream:
+                    shutil.copyfileobj(source_stream, target_stream, length=1024 * 1024)
+                    target_stream.flush()
+                    os.fsync(target_stream.fileno())
+                with archive.open("security/security.key.dpapi", "r") as source_stream, snapshot_key.open("wb") as target_stream:
+                    shutil.copyfileobj(source_stream, target_stream, length=64 * 1024)
+                    target_stream.flush()
+                    os.fsync(target_stream.fileno())
+                _restrict_acl(snapshot_db)
+                _restrict_acl(snapshot_key)
+                archived_integrity = BaselineIntegrity(snapshot_key)
+                if archived_integrity._load_existing_key() != self.integrity._load_existing_key():
+                    raise PermissionError("Arxivdagi DPAPI kaliti joriy Windows foydalanuvchisining kalitiga mos emas.")
+                snapshot_database = Database(snapshot_db, integrity=archived_integrity)
+                snapshot_database._write_event_guard()
+                if not snapshot_database.verify_baseline_integrity():
+                    raise PermissionError("Arxivdagi ma'lumotlar bazasining etalon imzosi tasdiqlanmadi.")
+                if not snapshot_database.verify_event_integrity():
+                    raise PermissionError("Arxivdagi ma'lumotlar bazasining nazorat jurnali tasdiqlanmadi.")
+
+        after = archive_path.stat()
+        before_state = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+        after_state = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+        if before_state != after_state:
+            raise OSError("Tekshirish vaqtida zaxira arxivi o'zgardi yoki almashtirildi.")
+        return payload
