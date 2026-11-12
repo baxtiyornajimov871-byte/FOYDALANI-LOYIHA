@@ -1,0 +1,46 @@
+from pathlib import Path
+
+import pytest
+
+from fim_app.core.exclusions import ExclusionPolicy, is_path_excluded
+from fim_app.core.scanner import scan_directory_detailed
+
+
+def test_exclusion_policy_validates_and_deduplicates_patterns(tmp_path: Path):
+    policy = ExclusionPolicy(tmp_path / "settings" / "exclusions.json")
+    saved = policy.save(["*.tmp", "Cache/", "*.tmp", "# comment", "reports/draft.docx"])
+    assert saved == ("*.tmp", "Cache", "reports/draft.docx")
+    assert policy.load() == saved
+
+
+@pytest.mark.parametrize("pattern", ["../outside", "/absolute/path", "C:/outside", "a/../../b"])
+def test_exclusion_policy_rejects_paths_outside_root(tmp_path: Path, pattern: str):
+    with pytest.raises(ValueError):
+        ExclusionPolicy(tmp_path / "exclusions.json").save([pattern])
+
+
+def test_exclusion_matching_supports_names_directories_and_relative_paths():
+    patterns = ("*.tmp", "Cache/", "reports/draft.docx", "build/**")
+    assert is_path_excluded("notes.tmp", patterns)
+    assert is_path_excluded("nested/notes.tmp", patterns)
+    assert is_path_excluded("Cache", patterns, is_directory=True)
+    assert is_path_excluded("Cache/data.bin", patterns)
+    assert is_path_excluded("reports/draft.docx", patterns)
+    assert is_path_excluded("build/output/app.exe", patterns)
+    assert not is_path_excluded("reports/final.docx", patterns)
+    assert not is_path_excluded("important.tmpx", patterns)
+
+
+def test_scanner_skips_excluded_files_and_subdirectories(tmp_path: Path):
+    root = tmp_path / "watched"
+    (root / "Cache").mkdir(parents=True)
+    (root / "documents").mkdir()
+    (root / "Cache" / "temporary.bin").write_text("temporary", encoding="utf-8")
+    (root / "documents" / "draft.tmp").write_text("temporary", encoding="utf-8")
+    (root / "documents" / "final.txt").write_text("keep", encoding="utf-8")
+    result, errors = scan_directory_detailed(
+        root, excluded_patterns=("Cache/", "*.tmp")
+    )
+    assert errors == []
+    assert len(result) == 1
+    assert next(iter(result)).endswith("final.txt")
