@@ -41,3 +41,12 @@ def test_detector_discards_old_samples_and_has_bounded_memory(tmp_path):
 
 def test_ransomware_signal_is_classified_as_critical():
     assert classify_event_risk("RANSOMWARE_SUSPECTED") == "KRITIK"
+
+
+def test_detector_default_thresholds_are_conservative_and_bounded():
+    detector = RansomwareDetector()
+    assert detector.window_seconds == 20.0
+    assert detector.minimum_events == 25
+    assert detector.minimum_unique_paths == 15
+    assert detector.cooldown_seconds == 120.0
+    assert detector.max_samples == 4096
