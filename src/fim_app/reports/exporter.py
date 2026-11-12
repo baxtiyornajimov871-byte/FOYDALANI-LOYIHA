@@ -81,6 +81,8 @@ class ReportExporter:
                     "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
                     "DATABASE_TAMPERED": "Ma'lumotlar bazasi özgartirilgan",
                     "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
+                    "RANSOMWARE_SUSPECTED": "Tölov dasturi hujumi alomati",
+                    "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
                 }
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
