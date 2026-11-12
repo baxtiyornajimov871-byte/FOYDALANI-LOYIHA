@@ -210,3 +210,27 @@ def test_collector_rejects_duplicate_json_object_keys(tmp_path):
     body = b'{"schema":"fim.remote-audit.v1","schema":"fim.remote-audit.v1"}'
     with pytest.raises(ValueError, match="Duplicate JSON"):
         collector.accept_batch(body, TOKEN, _signature(body))
+
+
+def test_windows_collector_storage_gets_directory_and_file_acl(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import fim_app.security.remote_audit_collector as collector_module
+
+    calls = []
+    monkeypatch.setattr(collector_module, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(
+        collector_module, "_restrict_directory_acl",
+        lambda path: calls.append(("directory", path)),
+    )
+    monkeypatch.setattr(
+        collector_module, "_restrict_acl",
+        lambda path: calls.append(("file", path)),
+    )
+
+    database_path = tmp_path / "collector" / "remote.db"
+    RemoteAuditCollector(database_path, TOKEN)
+
+    assert calls == [
+        ("directory", database_path.parent),
+        ("file", database_path),
+    ]
