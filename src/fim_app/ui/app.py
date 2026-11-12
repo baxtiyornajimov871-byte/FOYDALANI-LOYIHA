@@ -16,7 +16,10 @@ from fim_app.core.backups import BackupStore
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
 from fim_app.security.windows import check_directory_access, protected_path_warning
-from fim_app.background import start_background_worker, stop_background_worker, WORKER_LOG
+from fim_app.background import (
+    start_background_worker, stop_background_worker,
+    background_worker_status, WORKER_LOG,
+)
 from fim_app.security.scheduler import install_logon_task, remove_logon_task
 
 
@@ -44,10 +47,15 @@ class FIMDashboard:
         self.backup_store = BackupStore()
         self._event_rows: dict[int, dict[str, object]] = {}
         self._active_alert: tk.Toplevel | None = None
+        self.background_status = tk.StringVar(value="Fon kuzatuvi: tekshirilmoqda")
+        self._background_was_active = False
+        self._background_stop_requested = False
+        self._background_failure_reported = False
         self._build_styles()
         self._build_layout()
         self._refresh_events()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self.root.after(1200, self._poll_background_status)
 
     def _build_styles(self) -> None:
         style = ttk.Style(self.root)
@@ -248,12 +256,14 @@ class FIMDashboard:
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
         self.table.bind("<Double-1>", self._show_selected_event)
+        self.table.bind("<Button-3>", self._show_event_context_menu)
         self.root.bind("<F1>", lambda _event: self._show_help())
         self.root.bind("<F5>", lambda _event: self._refresh_events())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
         self.root.bind("<Control-e>", lambda _event: self._export())
         self.root.bind("<Control-r>", lambda _event: self._restore_selected_event())
         self.root.bind("<Control-c>", lambda _event: self._copy_selected_path())
+        self.root.bind("<Control-Shift-C>", lambda _event: self._copy_selected_hash())
         self.root.bind("<Control-Shift-S>", lambda _event: self._scan_baseline())
         self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
@@ -265,6 +275,11 @@ class FIMDashboard:
         self.status_dot.pack(side="left", padx=(1, 7))
         tk.Label(footer, textvariable=self.status, bg=self.BG, fg=self.MUTED,
                  font=("Segoe UI", 9)).pack(side="left")
+        self.background_status_label = tk.Label(
+            footer, textvariable=self.background_status, bg=self.BG,
+            fg=self.MUTED, font=("Segoe UI", 8),
+        )
+        self.background_status_label.pack(side="left", padx=(18, 0))
         tk.Label(footer, text="FOYDALANIŞ LOYIHA  •  FIM",
                  bg=self.BG, fg="#5d718d", font=("Segoe UI Semibold", 8)).pack(side="right")
         self._update_metrics()
@@ -488,8 +503,31 @@ class FIMDashboard:
 
     def _choose_folder(self) -> None:
         selected = filedialog.askdirectory(title="Kuzatiladigan jildni tanlang")
-        if selected:
-            self.folder.set(selected)
+        if not selected:
+            return
+        current = self.folder.get().strip()
+        if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
+            if self.monitor is not None:
+                if not messagebox.askyesno(
+                    "Kuzatuvni almashtirish",
+                    "Jildni almashtirsangiz, hozirgi oyna ichidagi kuzatuv to'xtaydi. Davom etasizmi?",
+                    parent=self.root,
+                ):
+                    return
+                self.monitor.stop()
+                self.monitor = None
+                self.metric_state.config(text="O'chiq", fg=self.TEXT)
+            try:
+                background_active, _pid = background_worker_status()
+            except Exception:
+                background_active = False
+            if background_active:
+                messagebox.showinfo(
+                    "Fon kuzatuvi haqida",
+                    "Alohida fon jarayoni avvalgi jildni kuzatishda davom etadi. Yangi jild uchun uni to'xtatib, qayta ishga tushiring.",
+                    parent=self.root,
+                )
+        self.folder.set(selected)
 
     def _scan_baseline(self) -> None:
         folder = self.folder.get().strip()
@@ -678,6 +716,38 @@ class FIMDashboard:
                 "Izlaş yoki xavf darajasi böyiça natija topilmadi", "—"
             ), tags=("unknown",))
 
+    def _copy_selected_hash(self) -> None:
+        selection = self.table.selection()
+        if not selection:
+            self.status.set("Nusxa olish uchun hodisani tanlang")
+            return
+        values = self.table.item(selection[0], "values")
+        if not values or values[2] == "HODISA TOPILMADI":
+            return
+        value = str(values[5] or "")
+        if not value or value == "—":
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(value)
+        self.status.set("SHA-256 xeşi buferga nusxalandi")
+
+    def _show_event_context_menu(self, event) -> None:
+        row = self.table.identify_row(event.y)
+        if not row:
+            return
+        self.table.selection_set(row)
+        menu = tk.Menu(self.root, tearoff=False, bg=self.PANEL_ALT, fg=self.TEXT,
+                       activebackground="#24476a", activeforeground="#ffffff")
+        menu.add_command(label="Fayl manzilidan nusxa olish", command=self._copy_selected_path)
+        menu.add_command(label="SHA-256 xeshidan nusxa olish", command=self._copy_selected_hash)
+        menu.add_separator()
+        menu.add_command(label="Hodisa tafsilotlarini ochish", command=self._show_selected_event)
+        menu.add_command(label="Tanlangan faylni tiklash", command=self._restore_selected_event)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+
     def _copy_selected_path(self) -> None:
         selection = self.table.selection()
         if not selection:
@@ -797,6 +867,43 @@ class FIMDashboard:
         except Exception as exc:
             self._show_error(f"Faylni tiklab bölmadi: {exc}")
 
+    def _poll_background_status(self) -> None:
+        """Fon jarayoni sog'lig'ini muntazam tekshiradi va kutilmagan to'xtashni qayd etadi."""
+        try:
+            active, pid = background_worker_status()
+            if active:
+                suffix = f" · PID {pid}" if pid else ""
+                self.background_status.set(f"Fon kuzatuvi: FAOL{suffix}")
+                self.background_status_label.config(fg=self.ACCENT)
+                self._background_was_active = True
+                self._background_stop_requested = False
+                self._background_failure_reported = False
+            else:
+                self.background_status.set("Fon kuzatuvi: O'CHIQ")
+                self.background_status_label.config(fg=self.MUTED)
+                if self._background_was_active:
+                    self._background_was_active = False
+                    if not self._background_stop_requested and not self._background_failure_reported:
+                        self._background_failure_reported = True
+                        details = "Fon kuzatuvi kutilmaganda to'xtadi. Fon qaydlarini tekshiring va etalon yaxlitligini tasdiqlang."
+                        try:
+                            self.database.add_event("ERROR", str(WORKER_LOG), details=details)
+                            self._refresh_events()
+                            self._update_metrics()
+                        except Exception:
+                            pass
+                        messagebox.showwarning("Fon kuzatuvi to'xtadi", details, parent=self.root)
+                self._background_stop_requested = False
+        except Exception as exc:
+            self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
+            self.background_status_label.config(fg="#e8bd62")
+            self.status.set(f"Fon holatini tekshirishda xato: {exc}")
+        try:
+            if self.root.winfo_exists():
+                self.root.after(3000, self._poll_background_status)
+        except tk.TclError:
+            return
+
     def _update_metrics(self) -> None:
         valid = self.database.verify_baseline_integrity()
         try:
@@ -840,11 +947,15 @@ class FIMDashboard:
             messagebox.showwarning("Jildga kiriş imkoni yöq", access_error or "Jildni öqib bölmadi.")
             return
         ok, message = start_background_worker(folder)
+        if ok:
+            self._background_stop_requested = False
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
     def _stop_background(self) -> None:
         ok, message = stop_background_worker()
+        if ok:
+            self._background_stop_requested = True
         self.status.set(message)
         messagebox.showinfo("Fon kuzatuvi", message)
 
