@@ -185,3 +185,20 @@ def test_database_secures_custom_key_directory(monkeypatch, tmp_path):
     assert key_dir.is_dir()
     assert ["KEY_DIR", str(key_dir)] in calls
     assert any(command[0] == "icacls" and str(database_dir) in command for command in calls)
+
+
+def test_database_refuses_reparse_remote_device_identity(tmp_path: Path):
+    outside = tmp_path / "outside-device.json"
+    outside.write_text("{}", encoding="utf-8")
+    database = Database(
+        tmp_path / "fim.db",
+        integrity=baseline.BaselineIntegrity(tmp_path / "security.key"),
+        exclusions_path=tmp_path / "exclusions.json",
+    )
+    try:
+        database.remote_audit_device_path.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
+        database._connect()
+    assert outside.read_text(encoding="utf-8") == "{}"
