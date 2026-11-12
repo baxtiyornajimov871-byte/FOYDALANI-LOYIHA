@@ -566,11 +566,16 @@ class Database:
             snapshot_guard = work / "fim.db.event.guard"
 
             # SQLite online backup WAL ichidagi tasdiqlangan tranzaksiyalarni ham oladi.
-            with self._connect() as source, sqlite3.connect(snapshot_db) as backup:
+            source = self._connect()
+            backup = sqlite3.connect(snapshot_db)
+            try:
                 source.backup(backup)
                 check = backup.execute("PRAGMA integrity_check").fetchone()
                 if not check or str(check[0]).lower() != "ok":
                     raise sqlite3.DatabaseError("Zaxira ma'lumotlar bazasi SQLite yaxlitlik tekşiruvidan ötmadi.")
+            finally:
+                backup.close()
+                source.close()
 
             _restrict_acl(snapshot_db)
             snapshot_database = Database(snapshot_db, integrity=self.integrity)
