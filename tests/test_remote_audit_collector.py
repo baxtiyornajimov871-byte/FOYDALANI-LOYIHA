@@ -3,11 +3,20 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import ssl
+import threading
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta
 
 import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
 
 from fim_app.security.baseline import BaselineIntegrity
-from fim_app.security.remote_audit_collector import RemoteAuditCollector
+from fim_app.security.remote_audit_collector import RemoteAuditCollector, create_tls_collector_server
 from fim_app.storage.database import Database
 
 
@@ -137,3 +146,60 @@ def test_collector_rejects_oversized_or_invalid_batch(tmp_path):
 def test_collector_requires_strong_token(tmp_path):
     with pytest.raises(ValueError, match="32"):
         RemoteAuditCollector(tmp_path / "collector.db", "short")
+
+
+def test_tls_http_collector_accepts_authenticated_post(tmp_path):
+    events = _sender_events(tmp_path)
+    token = TOKEN
+    collector = RemoteAuditCollector(tmp_path / "collector.db", token)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(subject)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(datetime.utcnow() - timedelta(minutes=1))
+        .not_valid_after(datetime.utcnow() + timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "collector.crt"
+    key_path = tmp_path / "collector.key"
+    cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.TraditionalOpenSSL,
+        serialization.NoEncryption(),
+    ))
+    server = create_tls_collector_server(
+        collector,
+        host="127.0.0.1",
+        port=0,
+        certificate=cert_path,
+        private_key=key_path,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        body = _body(events)
+        request = urllib.request.Request(
+            f"https://127.0.0.1:{server.server_address[1]}/api/audit",
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {token}",
+                "X-FIM-Signature": _signature(body),
+            },
+            method="POST",
+        )
+        context = ssl._create_unverified_context()
+        with urllib.request.urlopen(request, context=context, timeout=5) as response:
+            assert response.status == 200
+            assert json.loads(response.read())["accepted_through"] == events[-1]["id"]
+        assert collector.count_events("test-device") == len(events)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
