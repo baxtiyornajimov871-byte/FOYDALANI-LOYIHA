@@ -205,6 +205,10 @@ class FIMDashboard:
             backup_line, text="Himoyalangan baza nusxasini saqlaş",
             command=self._export_secure_backup,
         ).pack(side="left")
+        ttk.Button(
+            backup_line, text="Yaxlitlikni tekşirish",
+            command=self._verify_integrity,
+        ).pack(side="right")
         tk.Label(
             backup_line,
             text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoya belgisi",
@@ -279,6 +283,7 @@ class FIMDashboard:
         self.root.bind("<Shift-F6>", lambda _event: self._stop_monitor())
         self.root.bind("<F7>", lambda _event: self._start_background())
         self.root.bind("<Shift-F7>", lambda _event: self._stop_background())
+        self.root.bind("<F8>", lambda _event: self._verify_integrity())
         self.root.bind("<Control-f>", lambda _event: search.focus_set())
         self.root.bind("<Control-e>", lambda _event: self._export())
         self.root.bind("<Control-r>", lambda _event: self._restore_selected_event())
@@ -508,6 +513,8 @@ class FIMDashboard:
                  "F6 kuzatuvni boşlaydi, Shift + F6 esa oyna içidagi kuzatuvni töxtatadi."),
                 ("F7 / Shift + F7 — fon kuzatuvi",
                  "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyruğini yuboradi."),
+                ("F8 — yaxlitlikni tekşirish",
+                 "Etalonning HMAC imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. Muammo topilsa, yozuvlar o'zgartirilmaydi."),
                 ("Ctrl + F — izlaş",
                  "Hodisalarni izlaş maydoniga ötadi."),
                 ("Ctrl + E — hisobot",
@@ -1062,6 +1069,36 @@ class FIMDashboard:
             self.metric_events.config(text="XATO", fg=self.RED)
         self.metric_integrity.config(text="Işonçli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
+
+    def _verify_integrity(self) -> None:
+        baseline_valid = self.database.verify_baseline_integrity()
+        journal_valid = self.database.verify_event_integrity()
+        self.metric_integrity.config(
+            text="Işonçli" if baseline_valid and journal_valid else "XATO",
+            fg=self.ACCENT if baseline_valid and journal_valid else self.RED,
+        )
+        if journal_valid:
+            try:
+                self.metric_events.config(text=str(self.database.count_events()), fg=self.TEXT)
+            except Exception:
+                journal_valid = False
+                self.metric_events.config(text="XATO", fg=self.RED)
+        else:
+            self.metric_events.config(text="XATO", fg=self.RED)
+        if baseline_valid and journal_valid:
+            self.status.set("Etalon va nazorat jurnali yaxlitligi tasdiqlandi")
+            messagebox.showinfo(
+                "Yaxlitlik tasdiqlandi",
+                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi to'g'ri.",
+                parent=self.root,
+            )
+        else:
+            self.status.set("Yaxlitlik tekşiruvida xato aniqlandi")
+            messagebox.showerror(
+                "Yaxlitlik tasdiqlanmadi",
+                "Etalon yoki nazorat jurnalining himoyasi tekşiruvdan ötmadi. Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin muammoni tekşiring.",
+                parent=self.root,
+            )
 
     def _export_secure_backup(self) -> None:
         destination = filedialog.asksaveasfilename(
