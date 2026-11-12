@@ -170,12 +170,19 @@ class FIMDashboard:
         tools = tk.Frame(log_header, bg=self.PANEL)
         tools.pack(side="right")
         self.event_search = tk.StringVar(value="")
-        search = ttk.Entry(tools, textvariable=self.event_search, width=27)
+        self.risk_filter = tk.StringVar(value="Barcha xavflar")
+        search = ttk.Entry(tools, textvariable=self.event_search, width=25)
         search.pack(side="left", padx=(0, 8))
         search.insert(0, "Hodisani qidirish...")
         search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
                     if search.get() == "Hodisani qidirish..." else None)
         search.bind("<KeyRelease>", lambda _event: self._refresh_events())
+        risk_select = ttk.Combobox(
+            tools, textvariable=self.risk_filter, state="readonly", width=14,
+            values=("Barcha xavflar", "KRITIK", "YUQORI", "O'RTA", "PAST", "UNKNOWN")
+        )
+        risk_select.pack(side="left", padx=(0, 7))
+        risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
         ttk.Button(tools, text="Yangilash", command=self._refresh_events).pack(side="left", padx=(0, 7))
         ttk.Button(tools, text="CSV eksport", command=self._export).pack(side="left")
 
@@ -206,6 +213,11 @@ class FIMDashboard:
         self.table.tag_configure("medium", foreground="#e8bd62")
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
+        self.table.bind("<Double-1>", self._show_selected_event)
+        self.root.bind("<F5>", lambda _event: self._refresh_events())
+        self.root.bind("<Control-f>", lambda _event: search.focus_set())
+        self.root.bind("<Control-e>", lambda _event: self._export())
+        self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
         # Bottom status strip
         footer = tk.Frame(shell, bg=self.BG)
@@ -338,10 +350,14 @@ class FIMDashboard:
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
         if query == "hodisani qidirish...":
             query = ""
+        selected_risk = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha xavflar"
+        visible_count = 0
         for event in events:
             digest = event.get("new_sha256") or "—"
             event_type = event.get("event_type", "")
             risk = classify_event_risk(event_type)
+            if selected_risk != "Barcha xavflar" and risk != selected_risk:
+                continue
             if event.get("integrity_status") == "Eski yozuv — imzosiz":
                 event_type += " [ESKI, IMZOSIZ]"
             path = event.get("path", "")
@@ -357,6 +373,30 @@ class FIMDashboard:
             self.table.insert("", "end", values=(
                 created_at, event_type, risk, path, digest
             ), tags=(risk_tag,))
+            visible_count += 1
+        if visible_count == 0:
+            self.table.insert("", "end", values=(
+                "—", "HODISA TOPILMADI", "—",
+                "Qidiruv yoki xavf filtri bo'yicha natija yo'q", "—"
+            ), tags=("unknown",))
+
+    def _clear_event_filters(self) -> None:
+        self.event_search.set("")
+        self.risk_filter.set("Barcha xavflar")
+        self._refresh_events()
+
+    def _show_selected_event(self, _event=None) -> None:
+        selection = self.table.selection()
+        if not selection:
+            return
+        values = self.table.item(selection[0], "values")
+        if not values or values[1] == "HODISA TOPILMADI":
+            return
+        labels = ("Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "SHA-256")
+        details = "\n\n".join(
+            f"{label}:\n{value}" for label, value in zip(labels, values)
+        )
+        messagebox.showinfo("Hodisa tafsilotlari", details, parent=self.root)
 
     def _update_metrics(self) -> None:
         valid = self.database.verify_baseline_integrity()
