@@ -349,7 +349,7 @@ class FIMDashboard:
             "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
             "UNKNOWN": "Noma'lum hodisa",
         }
-        return labels.get(str(event_type or "UNKNOWN").upper(), "BOSHQA HODISA")
+        return labels.get(str(event_type or "UNKNOWN").upper(), "BOŞQA HODISA")
 
     @staticmethod
     def _risk_label(risk: str) -> str:
