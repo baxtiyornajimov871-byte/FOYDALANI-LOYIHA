@@ -40,13 +40,13 @@ def is_protected_path(directory: str | Path) -> bool:
 def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
     path = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not path.exists():
-        return False, f"Katalog topilmadi: {path}"
+        return False, f"Jild topilmadi: {path}"
     if not path.is_dir():
-        return False, f"Ko'rsatilgan yo'l katalog emas: {path}"
+        return False, f"Ko'rsatilgan manzil jild emas: {path}"
     if has_reparse_component(path):
         return False, (
-            "Katalog yoki uning ota yo'llaridan biri symlink/junction/reparse-point. "
-            "Xavfsiz monitoring uchun oddiy katalog tanlang."
+            "Jild yoki unga olib boruvchi yo'llardan birida ramziy havola yoki maxsus yo'naltirish mavjud. "
+            "Xavfsiz kuzatuv uchun oddiy jild tanlang."
         )
 
     # Link/junction ichiga kirmaymiz; kirish xatosi bo'lsa qisman ruxsat bermaymiz.
@@ -66,19 +66,19 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
                             stack.append(Path(entry.path))
                     except OSError as exc:
                         return False, (
-                            f"Ichki obyekt ruxsatini tekshirishda xatolik "
+                            f"Ichki fayl yoki jild ruxsatini tekshirishda xatolik "
                             f"({entry.path}): {exc}"
                         )
         except PermissionError:
-            return False, f"Ichki katalogga ruxsat yetarli emas: {current}"
+            return False, f"Ichki jildga kirish ruxsati yetarli emas: {current}"
         except OSError as exc:
-            return False, f"Katalogni o'qishda xatolik ({current}): {exc}"
+            return False, f"Jildni o'qishda xatolik ({current}): {exc}"
     return True, None
 
 
 def protected_path_warning(directory: str | Path) -> str | None:
     if is_protected_path(directory) and not is_windows_admin():
-        return ("Tanlangan manzil Windows himoyalangan katalogiga kiradi. "
-                "To'liq skanerlash va monitoring uchun FIM dasturini "
-                "Administrator sifatida ishga tushiring. Amal bajarilmadi.")
+        return ("Tanlangan manzil Windows himoyalangan jildiga kiradi. "
+                "To'liq tekshirish va kuzatuv uchun FIM dasturini "
+                "administrator sifatida ishga tushiring. Amal bajarilmadi.")
     return None
