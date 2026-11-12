@@ -21,6 +21,8 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
+from fim_app.config.settings import DATABASE_PATH, EXCLUSIONS_PATH
+from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.hash_engine import has_reparse_component
 
 
@@ -171,9 +173,16 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
 
 class Database:
     def __init__(self, database_path: str | Path = "data/fim.db",
-                 integrity: BaselineIntegrity | None = None) -> None:
+                 integrity: BaselineIntegrity | None = None,
+                 exclusions_path: str | Path | None = None) -> None:
         self.database_path = Path(os.path.abspath(os.path.expanduser(os.fspath(database_path))))
         self.integrity = integrity or BaselineIntegrity()
+        if exclusions_path is not None:
+            self.exclusions_path = Path(os.path.abspath(os.path.expanduser(os.fspath(exclusions_path))))
+        elif self.database_path == Path(DATABASE_PATH).resolve():
+            self.exclusions_path = Path(EXCLUSIONS_PATH).resolve()
+        else:
+            self.exclusions_path = self.database_path.parent / "exclusions.json"
         self._storage_acl_ready = os.name != "nt"
         self._acl_lock = threading.Lock()
         # Eski versiyadagi tashqi imzo faylini migratsiya uchun saqlab qolamiz.
