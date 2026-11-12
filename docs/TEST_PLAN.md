@@ -210,3 +210,8 @@ DPAPI bilan tiklash testi boshqa Windows akkauntida yoki boshqa kompyuterda ayni
 | 126 | 4663 hodisasida faqat FILE_WRITE_EA, FILE_WRITE_ATTRIBUTES yoki ACL huquqlari bo'lishi | Jarayon fayl mazmunini yozgan deb ko'rsatilmaydi |
 | 127 | Windows yo'li harf registri farqli bo'lishi | NTFS yo'l taqqoslashida harf registri normallashtiriladi, boshqa yo'l bilan aralashtirilmaydi |
 | 128 | Audit so'rovi vaqt oralig'i yoki timeout qiymati haddan tashqari katta bo'lishi | So'rov 30 soniya va 10 soniya yuqori chegaralari bilan cheklanadi |
+
+| 133 | HMAC kalit faylini symlink yoki reparse-pointga almashtirish | Kalit o'qilmaydi; tekshiruv fail-closed to'xtaydi |
+| 134 | HMAC kalit ota katalogini symlink yoki junctionga almashtirish | Kalit yaratish rad etiladi; boshqa katalogga fayl yozilmaydi |
+| 135 | Windows ACL'da Everyone, Authenticated Users va BUILTIN Users grant ACE'lari mavjud bo'lishi | ACL yangilanishida ushbu keng guruhlarning grant ACE'lari olib tashlanadi; joriy foydalanuvchi va SYSTEM qoladi |
+| 136 | Security 4663 ObjectName NT device manzili ko'rinishida kelishi | QueryDosDeviceW orqali drive harfi aniqlanadi; aniq yo'l mosligi saqlanadi |
