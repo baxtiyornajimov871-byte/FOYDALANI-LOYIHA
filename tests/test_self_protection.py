@@ -150,3 +150,22 @@ def test_key_creation_restricts_parent_before_writing(tmp_path, monkeypatch):
     baseline.BaselineIntegrity(key_path)._create_key()
     assert calls == [("directory", tmp_path), ("file", key_path)]
     assert len(key_path.read_bytes()) == 32
+
+
+def test_database_refuses_reparse_remote_audit_cursor(tmp_path: Path):
+    outside = tmp_path / "outside-cursor.json"
+    outside.write_text("{}", encoding="utf-8")
+    database_path = tmp_path / "fim.db"
+    cursor = database_path.with_suffix(database_path.suffix + ".remote-audit.cursor")
+    try:
+        cursor.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available")
+    database = Database(
+        database_path,
+        integrity=baseline.BaselineIntegrity(tmp_path / "security.key"),
+        exclusions_path=tmp_path / "exclusions.json",
+    )
+    with pytest.raises(PermissionError, match="himoyalangan saqlash fayli"):
+        database._connect()
+    assert outside.read_text(encoding="utf-8") == "{}"
