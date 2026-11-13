@@ -600,7 +600,9 @@ def create_tls_collector_server(
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(certfile=str(certificate_path), keyfile=str(private_key_path))
-        server.socket = context.wrap_socket(\n            server.socket, server_side=True, do_handshake_on_connect=False\n        )
+        server.socket = context.wrap_socket(
+            server.socket, server_side=True, do_handshake_on_connect=False
+        )
         return server
     except Exception:
         server.server_close()
