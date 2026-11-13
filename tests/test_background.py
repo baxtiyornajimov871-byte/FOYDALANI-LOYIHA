@@ -32,7 +32,6 @@ def test_non_windows_worker_mutex_probe_is_false(monkeypatch) -> None:
     assert background._worker_mutex_is_active() is False
 
 
-
 def test_background_worker_status_is_inactive_off_windows(monkeypatch) -> None:
     monkeypatch.setattr(background.os, "name", "posix")
     assert background.background_worker_status() == (False, None)
@@ -183,9 +182,12 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
     app_data.mkdir()
     pid_file = app_data / "worker.pid"
     stop_file = app_data / "worker.stop"
+    database_path = app_data / "fim.db"
+    database_path.write_bytes(b"test database placeholder")
     stop_file.write_text("stop", encoding="ascii")
 
     monkeypatch.setattr(background, "APP_DATA_DIR", app_data)
+    monkeypatch.setattr(background, "DATABASE_PATH", database_path)
     monkeypatch.setattr(background, "PID_FILE", pid_file)
     monkeypatch.setattr(background, "STOP_FILE", stop_file)
     monkeypatch.setattr(background, "WORKER_LOG", app_data / "worker.log")
