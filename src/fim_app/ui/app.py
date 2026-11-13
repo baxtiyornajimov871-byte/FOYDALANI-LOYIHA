@@ -45,15 +45,15 @@ def _enable_windows_dpi_awareness() -> None:
 
 
 class FIMDashboard:
-    BG = "#0b1220"
-    PANEL = "#111c2e"
-    PANEL_ALT = "#16243a"
-    BORDER = "#26364d"
-    TEXT = "#e5edf7"
-    MUTED = "#8fa3bd"
-    ACCENT = "#36c7a0"
-    RED = "#ff657a"
-    YELLOW = "#e8bd62"
+    BG = "#080b14"
+    PANEL = "#101625"
+    PANEL_ALT = "#131d30"
+    BORDER = "#29354b"
+    TEXT = "#eef3ff"
+    MUTED = "#8d9bb5"
+    ACCENT = "#43d6a0"
+    RED = "#ff7188"
+    YELLOW = "#f5c66a"
 
     def __init__(self, database: Database) -> None:
         self.database = database
@@ -169,233 +169,505 @@ class FIMDashboard:
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
 
     def _build_layout(self) -> None:
-        # Main shell
+        """Build the INTEGRIX desktop shell using the approved dashboard prototype."""
         shell = tk.Frame(self.root, bg=self.BG)
-        shell.pack(fill="both", expand=True, padx=26, pady=22)
+        shell.pack(fill="both", expand=True)
 
-        # Brand / top bar
-        header = tk.Frame(shell, bg=self.BG)
-        header.pack(fill="x", pady=(0, 20))
-        brand = tk.Frame(header, bg=self.BG)
-        brand.pack(side="left", fill="y")
-        mark = tk.Frame(brand, bg="#123b38", width=48, height=48)
-        mark.pack(side="left", padx=(0, 13))
+        sidebar = tk.Frame(shell, bg="#0a0f1b", width=248,
+                           highlightbackground=self.BORDER, highlightthickness=1)
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
+
+        brand = tk.Frame(sidebar, bg="#0a0f1b")
+        brand.pack(fill="x", padx=18, pady=(24, 30))
+        mark = tk.Frame(brand, bg="#202c4a", width=44, height=44)
+        mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
-        tk.Label(mark, text="I", bg="#123b38", fg=self.ACCENT,
-                 font=("Segoe UI Semibold", 25)).pack(expand=True)
-        name_block = tk.Frame(brand, bg=self.BG)
-        name_block.pack(side="left", anchor="w")
-        tk.Label(name_block, text="INTEGRIX", bg=self.BG, fg=self.TEXT,
-                 font=("Segoe UI Semibold", 17)).pack(anchor="w")
-        tk.Label(name_block, text="Fayl yaxlitligi  ·  SHA-256  ·  Tahdidlar monitoringi",
-                 bg=self.BG, fg=self.MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(3, 0))
-        top_right = tk.Frame(header, bg=self.BG)
-        top_right.pack(side="right", anchor="center")
-        tk.Label(top_right, text="●  WINDOWS 11 MUHITI", bg=self.BG, fg=self.ACCENT,
-                 font=("Segoe UI Semibold", 9)).pack(side="right", padx=(12, 0))
-        tk.Label(top_right, text="MAHALLIY HIMOYA", bg=self.PANEL_ALT, fg=self.MUTED,
-                 padx=12, pady=7, font=("Segoe UI Semibold", 8)).pack(side="right")
-        help_area = tk.Frame(top_right, bg=self.BG)
-        help_area.pack(side="right", padx=(0, 10))
-        help_circle = tk.Canvas(
-            help_area, width=42, height=42, bg=self.BG,
-            highlightthickness=0, cursor="hand2", takefocus=True,
-        )
-        help_circle.pack(side="left")
-        help_shape = help_circle.create_oval(
-            2, 2, 40, 40, fill=self.PANEL_ALT, outline=self.BORDER, width=1
-        )
-        help_text = help_circle.create_text(
-            21, 20, text="?", fill=self.ACCENT,
-            font=("Segoe UI Semibold", 18),
-        )
-        help_circle.bind("<Button-1>", lambda _event: self._show_help())
-        help_circle.bind("<Return>", lambda _event: self._show_help())
-        help_circle.bind("<space>", lambda _event: self._show_help())
-        help_circle.bind("<Enter>", lambda _event: help_circle.itemconfigure(help_shape, fill="#1d344b"))
-        help_circle.bind("<Leave>", lambda _event: help_circle.itemconfigure(help_shape, fill=self.PANEL_ALT))
-        tk.Label(help_area, text="Yordam  ·  F1", bg=self.BG, fg=self.MUTED,
-                 font=("Segoe UI", 8)).pack(side="left", padx=(5, 0))
+        tk.Label(mark, text="⬡", bg="#202c4a", fg="#91a5ff",
+                 font=("Segoe UI Semibold", 23)).pack(expand=True)
+        brand_text = tk.Frame(brand, bg="#0a0f1b")
+        brand_text.pack(side="left", anchor="center")
+        tk.Label(brand_text, text="INTEGRIX", bg="#0a0f1b", fg=self.TEXT,
+                 font=("Segoe UI Semibold", 15)).pack(anchor="w")
+        tk.Label(brand_text, text="FILE INTEGRITY MONITOR", bg="#0a0f1b",
+                 fg=self.MUTED, font=("Segoe UI", 7)).pack(anchor="w", pady=(3, 0))
 
-        # Metric cards
-        cards = tk.Frame(shell, bg=self.BG)
-        cards.pack(fill="x", pady=(0, 18))
-        for column in range(4):
-            cards.grid_columnconfigure(column, weight=1, uniform="metric")
-        self.metric_files = self._metric(cards, "ETALON FAYLLAR", "0", "ETALON", self.ACCENT, 0)
-        self.metric_events = self._metric(cards, "JAMI HODISALAR", "0", "NAZORAT JURNALI", "#75a7ff", 1)
-        self.metric_integrity = self._metric(cards, "BAZA YAXLITLIGI", "Tekşirilmagan", "HMAC-SHA256", "#e8bd62", 2)
-        self.metric_state = self._metric(cards, "KUZATUV HOLATI", "Öçiq", "HAQIQIY VAQT", "#b69cff", 3)
+        nav_host = tk.Frame(sidebar, bg="#0a0f1b")
+        nav_host.pack(fill="both", expand=True, padx=12)
+        self._nav_buttons: dict[str, tk.Button] = {}
+        groups = (
+            ("ASOSIY", (
+                ("dashboard", "▦", "Boshqaruv paneli"),
+                ("monitor", "◉", "Real vaqt monitoringi"),
+                ("files", "▤", "Fayllar va papkalar"),
+                ("events", "◷", "Hodisalar jurnali"),
+            )),
+            ("HIMOYA VA TAHLIL", (
+                ("security", "⬡", "Xavfsizlik markazi"),
+                ("backup", "▣", "Zaxira nusxalari"),
+                ("reports", "▥", "Hisobotlar"),
+            )),
+            ("TIZIM", (
+                ("settings", "⚙", "Sozlamalar"),
+                ("about", "ⓘ", "Dastur haqida"),
+            )),
+        )
+        for group_title, items in groups:
+            tk.Label(nav_host, text=group_title, bg="#0a0f1b", fg="#65738f",
+                     font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=10,
+                                                         pady=(5, 9))
+            for key, glyph, label in items:
+                button = tk.Button(
+                    nav_host, text=f"  {glyph}     {label}", anchor="w",
+                    bg="#0a0f1b", fg="#a9b5cb", activebackground="#1b2942",
+                    activeforeground=self.TEXT, relief="flat", bd=0,
+                    padx=12, pady=11, cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=lambda page=key: self._show_page(page),
+                )
+                button.pack(fill="x", pady=2)
+                self._nav_buttons[key] = button
 
-        # Folder and action panel
-        controls = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
-                            highlightthickness=1)
-        controls.pack(fill="x", pady=(0, 18))
-        control_head = tk.Frame(controls, bg=self.PANEL)
-        control_head.pack(fill="x", padx=18, pady=(16, 10))
-        tk.Label(control_head, text="KUZATUVNI BOŞQARIŞ", bg=self.PANEL, fg=self.TEXT,
-                 font=("Segoe UI Semibold", 10)).pack(side="left")
-        tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOŞLANG",
-                 bg=self.PANEL, fg=self.MUTED,
-                 font=("Segoe UI", 8)).pack(side="right")
-        path_row = tk.Frame(controls, bg=self.PANEL)
-        path_row.pack(fill="x", padx=18, pady=(0, 12))
-        tk.Label(path_row, text="JILD MANZILI", bg=self.PANEL, fg=self.MUTED,
-                 font=("Segoe UI Semibold", 8)).pack(side="left", padx=(0, 12))
-        ttk.Entry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
-        ttk.Button(path_row, text="Jildni tanlaş  ↗", command=self._choose_folder).pack(side="left", padx=(9, 0))
-        ttk.Button(path_row, text="Istisnolar…", command=self._manage_exclusions).pack(side="left", padx=(7, 0))
+        bottom = tk.Frame(sidebar, bg="#0a0f1b")
+        bottom.pack(side="bottom", fill="x", padx=14, pady=16)
+        system_card = tk.Frame(bottom, bg="#151f33",
+                               highlightbackground=self.BORDER,
+                               highlightthickness=1)
+        system_card.pack(fill="x")
+        tk.Label(system_card, text="TIZIM HOLATI", bg="#151f33", fg=self.MUTED,
+                 font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=12, pady=(11, 4))
+        self.sidebar_state = tk.Label(
+            system_card, text="●  Tekshirilmoqda", bg="#151f33",
+            fg=self.ACCENT, font=("Segoe UI Semibold", 9),
+        )
+        self.sidebar_state.pack(anchor="w", padx=12)
+        tk.Label(system_card, text="Haqiqiy holat backenddan olinadi",
+                 bg="#151f33", fg="#71809a",
+                 font=("Segoe UI", 7)).pack(anchor="w", padx=12, pady=(4, 11))
+        tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
+                 bg="#0a0f1b", fg="#596783",
+                 font=("Segoe UI", 8)).pack(anchor="w", padx=4, pady=(10, 0))
 
-        actions = tk.Frame(controls, bg=self.PANEL)
-        actions.pack(fill="x", padx=18, pady=(0, 14))
-        ttk.Button(actions, text="①  Etalon yaratiş", style="Accent.TButton",
-                   command=self._scan_baseline).pack(side="left", padx=(0, 8))
-        ttk.Button(actions, text="▶  Kuzatuvni boşlaş",
+        main = tk.Frame(shell, bg=self.BG)
+        main.pack(side="left", fill="both", expand=True)
+        topbar = tk.Frame(main, bg=self.BG, height=64)
+        topbar.pack(fill="x", padx=30, pady=(15, 8))
+        topbar.pack_propagate(False)
+        crumb = tk.Frame(topbar, bg=self.BG)
+        crumb.pack(side="left", anchor="center")
+        tk.Label(crumb, text="INTEGRIX", bg=self.BG, fg=self.MUTED,
+                 font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(crumb, text="  /  ", bg=self.BG, fg="#4e5d78",
+                 font=("Segoe UI", 9)).pack(side="left")
+        self.page_crumb = tk.Label(crumb, text="Boshqaruv paneli",
+                                   bg=self.BG, fg=self.TEXT,
+                                   font=("Segoe UI Semibold", 9))
+        self.page_crumb.pack(side="left")
+        right = tk.Frame(topbar, bg=self.BG)
+        right.pack(side="right", anchor="center")
+        help_button = ttk.Button(right, text="?  Yordam", command=self._show_help)
+        help_button.pack(side="left", padx=(0, 10))
+        tk.Label(right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
+                 font=("Segoe UI Semibold", 8)).pack(side="left", padx=8)
+        avatar = tk.Label(right, text="BN", bg="#28365a", fg="#e7edff",
+                          width=4, pady=8,
+                          font=("Segoe UI Semibold", 9))
+        avatar.pack(side="left", padx=(10, 0))
+
+        self.page_host = tk.Frame(main, bg=self.BG)
+        self.page_host.pack(fill="both", expand=True, padx=30, pady=(0, 18))
+        self.pages: dict[str, tk.Frame] = {}
+
+        def page(key: str, eyebrow: str, title: str, description: str,
+                 actions: tk.Frame | None = None) -> tk.Frame:
+            frame = tk.Frame(self.page_host, bg=self.BG)
+            self.pages[key] = frame
+            heading = tk.Frame(frame, bg=self.BG)
+            heading.pack(fill="x", pady=(4, 20))
+            copy = tk.Frame(heading, bg=self.BG)
+            copy.pack(side="left", fill="x", expand=True)
+            tk.Label(copy, text=eyebrow, bg=self.BG, fg="#8297ff",
+                     font=("Segoe UI Semibold", 8)).pack(anchor="w", pady=(0, 6))
+            tk.Label(copy, text=title, bg=self.BG, fg=self.TEXT,
+                     font=("Segoe UI Semibold", 22)).pack(anchor="w")
+            tk.Label(copy, text=description, bg=self.BG, fg=self.MUTED,
+                     font=("Segoe UI", 9)).pack(anchor="w", pady=(5, 0))
+            if actions is not None:
+                actions.pack(in_=heading, side="right", anchor="e")
+            return frame
+
+        def panel(parent: tk.Widget, title: str, subtitle: str = "") -> tk.Frame:
+            box = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
+                           highlightthickness=1)
+            box.pack(fill="x", pady=(0, 14))
+            head = tk.Frame(box, bg=self.PANEL)
+            head.pack(fill="x", padx=17, pady=(15, 12))
+            tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
+                     font=("Segoe UI Semibold", 10)).pack(anchor="w")
+            if subtitle:
+                tk.Label(head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
+                         font=("Segoe UI", 8)).pack(anchor="w", pady=(3, 0))
+            return box
+
+        # Dashboard
+        dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
+                    "Boshqaruv paneli",
+                    "Tizimingizdagi fayllar yaxlitligi va xavfsizlik holati.")
+        banner = tk.Frame(dash, bg="#142b2b", highlightbackground="#28534b",
+                          highlightthickness=1)
+        banner.pack(fill="x", pady=(0, 16))
+        tk.Label(banner, text="✓", bg="#1a3a35", fg=self.ACCENT,
+                 font=("Segoe UI Semibold", 17), width=3, pady=7).pack(side="left", padx=12, pady=10)
+        banner_text = tk.Frame(banner, bg="#142b2b")
+        banner_text.pack(side="left", fill="x", expand=True, pady=10)
+        tk.Label(banner_text, text="INTEGRIX himoya holati",
+                 bg="#142b2b", fg=self.TEXT,
+                 font=("Segoe UI Semibold", 10)).pack(anchor="w")
+        tk.Label(banner_text, textvariable=self.status, bg="#142b2b",
+                 fg=self.MUTED, font=("Segoe UI", 8),
+                 wraplength=720, justify="left").pack(anchor="w", pady=(3, 0))
+        tk.Label(banner, text="HAQIQIY HOLAT", bg="#142b2b", fg=self.ACCENT,
+                 font=("Segoe UI Semibold", 8)).pack(side="right", padx=18)
+
+        stats = tk.Frame(dash, bg=self.BG)
+        stats.pack(fill="x", pady=(0, 16))
+        for col in range(4):
+            stats.grid_columnconfigure(col, weight=1, uniform="stats")
+        self.metric_files = self._metric(stats, "ETALON FAYLLAR", "0",
+                                         "SHA-256 nazorati", "#6d8cff", 0)
+        self.metric_events = self._metric(stats, "HODISALAR", "0",
+                                          "Audit jurnali", self.ACCENT, 1)
+        self.metric_integrity = self._metric(stats, "BAZA YAXLITLIGI",
+                                             "Tekshirilmagan", "HMAC himoyasi",
+                                             "#f5c66a", 2)
+        self.metric_state = self._metric(stats, "MONITORING HOLATI",
+                                         "O‘chiq", "Mahalliy va fon kuzatuvi",
+                                         "#9a7bff", 3)
+
+        quick = panel(dash, "Tezkor amallar",
+                      "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
+        quick_row = tk.Frame(quick, bg=self.PANEL)
+        quick_row.pack(fill="x", padx=17, pady=(0, 16))
+        ttk.Button(quick_row, text="＋  Jildni tanlash",
+                   command=self._choose_folder).pack(side="left", padx=(0, 8))
+        ttk.Button(quick_row, text="◉  Etalon yaratish",
+                   style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=4)
+        ttk.Button(quick_row, text="▶  Monitoringni boshlash",
                    command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(actions, text="■  Kuzatuvni töxtatiş", style="Danger.TButton",
-                   command=self._stop_monitor).pack(side="left", padx=4)
-        ttk.Separator(controls, orient="horizontal").pack(fill="x", padx=18, pady=(0, 12))
-        background_head = tk.Frame(controls, bg=self.PANEL)
-        background_head.pack(fill="x", padx=18, pady=(0, 8))
-        tk.Label(background_head, text="FONDA KUZATIŞ VA AVTOMATLAŞTIRIŞ",
-                 bg=self.PANEL, fg=self.MUTED,
-                 font=("Segoe UI Semibold", 8)).pack(side="left")
-        background_line = tk.Frame(controls, bg=self.PANEL)
-        background_line.pack(fill="x", padx=18, pady=(0, 16))
-        ttk.Button(background_line, text="Fon kuzatuvini boşlaş",
-                   command=self._start_background).pack(side="left", padx=(0, 7))
-        ttk.Button(background_line, text="Fon kuzatuvini töxtatiş",
+        ttk.Button(quick_row, text="✓  Yaxlitlikni tekshirish",
+                   command=self._verify_integrity).pack(side="left", padx=4)
+
+        info = panel(dash, "Himoya modullari",
+                     "Holat ko‘rsatkichlari faqat amaldagi backend tekshiruvlaridan olinadi")
+        modules = tk.Frame(info, bg=self.PANEL)
+        modules.pack(fill="x", padx=17, pady=(0, 15))
+        for label, detail in (
+            ("SHA-256 etalon", "Fayl xeshlarini solishtirish"),
+            ("Audit jurnali", "HMAC zanjiri bilan himoyalangan qaydlar"),
+            ("Shifrlangan zaxira", "AES-256-GCM va Windows DPAPI"),
+            ("Fon monitoringi", "Alohida jarayonda kuzatuv"),
+        ):
+            tile = tk.Frame(modules, bg="#141f32", highlightbackground=self.BORDER,
+                            highlightthickness=1)
+            tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
+            tk.Label(tile, text="⬡", bg="#141f32", fg="#91a5ff",
+                     font=("Segoe UI", 14)).pack(anchor="w", padx=12, pady=(10, 2))
+            tk.Label(tile, text=label, bg="#141f32", fg=self.TEXT,
+                     font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=12)
+            tk.Label(tile, text=detail, bg="#141f32", fg=self.MUTED,
+                     font=("Segoe UI", 7), wraplength=150,
+                     justify="left").pack(anchor="w", padx=12, pady=(3, 11))
+
+        # Monitoring
+        monitor = page("monitor", "REAL VAQT NAZORATI",
+                       "Real vaqt monitoringi",
+                       "Kuzatuv manbasini tanlang va mahalliy yoki fon monitoringini boshqaring.")
+        folder_panel = panel(monitor, "Kuzatuv manbasi",
+                             "Etalon yaratish va monitoring uchun jild manzili")
+        folder_line = tk.Frame(folder_panel, bg=self.PANEL)
+        folder_line.pack(fill="x", padx=17, pady=(0, 12))
+        ttk.Entry(folder_line, textvariable=self.folder).pack(side="left", fill="x", expand=True)
+        ttk.Button(folder_line, text="Jildni tanlash  ↗",
+                   command=self._choose_folder).pack(side="left", padx=(8, 0))
+        ttk.Button(folder_line, text="Istisnolar",
+                   command=self._manage_exclusions).pack(side="left", padx=(8, 0))
+        local_actions = tk.Frame(folder_panel, bg=self.PANEL)
+        local_actions.pack(fill="x", padx=17, pady=(0, 15))
+        ttk.Button(local_actions, text="①  Etalon yaratish",
+                   style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=(0, 8))
+        ttk.Button(local_actions, text="▶  Monitoringni boshlash",
+                   command=self._start_monitor).pack(side="left", padx=4)
+        ttk.Button(local_actions, text="■  Monitoringni to‘xtatish",
+                   style="Danger.TButton", command=self._stop_monitor).pack(side="left", padx=4)
+
+        background = panel(monitor, "Fon monitoringi va avtomatlashtirish",
+                           "Windows tizimiga kirishda avtomatik ishga tushirish")
+        self.background_status_label = tk.Label(
+            background, textvariable=self.background_status, bg=self.PANEL,
+            fg=self.MUTED, font=("Segoe UI Semibold", 9),
+        )
+        self.background_status_label.pack(anchor="w", padx=17, pady=(0, 12))
+        bg_actions = tk.Frame(background, bg=self.PANEL)
+        bg_actions.pack(fill="x", padx=17, pady=(0, 15))
+        ttk.Button(bg_actions, text="Fon kuzatuvini boshlash",
+                   style="Accent.TButton", command=self._start_background).pack(side="left", padx=(0, 7))
+        ttk.Button(bg_actions, text="Fon kuzatuvini to‘xtatish",
                    style="Danger.TButton", command=self._stop_background).pack(side="left", padx=7)
-        ttk.Button(background_line, text="Windows bilan avtomatik boşlaş +",
+        ttk.Button(bg_actions, text="Avto-ishga tushirishni yoqish",
                    command=self._install_autostart).pack(side="left", padx=7)
-        ttk.Button(background_line, text="Avtomatik boşlaşni öçiriş",
+        ttk.Button(bg_actions, text="Avto-ishga tushirishni o‘chirish",
                    command=self._remove_autostart).pack(side="left", padx=7)
-        ttk.Button(background_line, text="Fon qaydlarini oçiş ↗",
+        ttk.Button(bg_actions, text="Fon qaydlari",
                    command=self._open_worker_log).pack(side="right")
 
-        backup_line = tk.Frame(controls, bg=self.PANEL)
-        backup_line.pack(fill="x", padx=18, pady=(0, 14))
-        ttk.Button(
-            backup_line, text="Himoyalangan baza nusxasini saqlaş",
-            command=self._export_secure_backup,
-        ).pack(side="left")
-        ttk.Button(
-            backup_line, text="Yaxlitlikni tekşirish",
-            command=self._verify_integrity,
-        ).pack(side="right")
-        ttk.Button(
-            backup_line, text="Zaxira arxivini tekşirish",
-            command=self._verify_secure_backup,
-        ).pack(side="right", padx=(0, 8))
-        ttk.Button(
-            backup_line, text="Zaxiradan to'liq tiklash",
-            style="Danger.TButton", command=self._restore_secure_backup,
-        ).pack(side="right", padx=(0, 8))
-        tk.Label(
-            backup_line,
-            text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoyasi + istisnolar",
-            bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8),
-        ).pack(side="left", padx=(12, 0))
+        # Files
+        files = page("files", "SHA-256 INTEGRITY",
+                     "Fayllar va papkalar",
+                     "Joriy etalon bazasiga kiritilgan fayllar va ularning SHA-256 qiymatlari.")
+        files_box = panel(files, "Etalon fayllari",
+                          "Ma’lumotlar bazasidagi haqiqiy yozuvlar")
+        file_tools = tk.Frame(files_box, bg=self.PANEL)
+        file_tools.pack(fill="x", padx=17, pady=(0, 10))
+        ttk.Button(file_tools, text="Ro‘yxatni yangilash",
+                   command=self._refresh_files).pack(side="left")
+        ttk.Button(file_tools, text="Etalonni qayta yaratish",
+                   style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=8)
+        file_wrap = tk.Frame(files_box, bg=self.PANEL)
+        file_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        file_cols = ("path", "size", "sha")
+        self.file_table = ttk.Treeview(file_wrap, columns=file_cols, show="headings",
+                                       height=14)
+        for col, label, width in (
+            ("path", "FAYL MANZILI", 560),
+            ("size", "HAJMI", 100),
+            ("sha", "SHA-256", 340),
+        ):
+            self.file_table.heading(col, text=label)
+            self.file_table.column(col, width=width, minwidth=90,
+                                   anchor="w", stretch=col == "path")
+        file_scroll = ttk.Scrollbar(file_wrap, orient="vertical",
+                                    command=self.file_table.yview)
+        self.file_table.configure(yscrollcommand=file_scroll.set)
+        self.file_table.pack(side="left", fill="both", expand=True)
+        file_scroll.pack(side="right", fill="y")
 
-        # Audit log panel
-        section = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
-                           highlightthickness=1)
-        section.pack(fill="both", expand=True)
-        log_header = tk.Frame(section, bg=self.PANEL)
-        log_header.pack(fill="x", padx=17, pady=(15, 12))
-        title_group = tk.Frame(log_header, bg=self.PANEL)
-        title_group.pack(side="left")
-        tk.Label(title_group, text="XAVFSIZLIK HODISALARI", bg=self.PANEL, fg=self.TEXT,
-                 font=("Segoe UI Semibold", 11)).pack(anchor="w")
-        tk.Label(title_group, text="Tizimda aniqlangan sönggi özgarişlar",
-                 bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8)).pack(anchor="w", pady=(3, 0))
-        tools = tk.Frame(log_header, bg=self.PANEL)
-        tools.pack(side="right")
+        # Events
+        events = page("events", "AUDIT TRAIL",
+                      "Hodisalar jurnali",
+                      "Fayl faoliyati, xavfsizlik ogohlantirishlari va tizim amallari.")
+        events_box = panel(events, "Barcha hodisalar",
+                           "Eng yangi hodisalar birinchi ko‘rsatiladi")
+        tools = tk.Frame(events_box, bg=self.PANEL)
+        tools.pack(fill="x", padx=14, pady=(0, 10))
         self.event_search = tk.StringVar(value="")
-        self.risk_filter = tk.StringVar(value="Barça darajalar")
-        search = ttk.Entry(tools, textvariable=self.event_search, width=25)
-        self.search_entry = search
+        self.risk_filter = tk.StringVar(value="Barcha darajalar")
+        search = ttk.Entry(tools, textvariable=self.event_search, width=27)
         search.pack(side="left", padx=(0, 8))
-        search.insert(0, "Hodisani izlaş...")
+        search.insert(0, "Hodisani qidirish...")
         search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
-                    if search.get() == "Hodisani izlaş..." else None)
+                    if search.get() == "Hodisani qidirish..." else None)
         search.bind("<KeyRelease>", self._schedule_search_refresh)
         risk_select = ttk.Combobox(
-            tools, textvariable=self.risk_filter, state="readonly", width=14,
-            values=("Barça darajalar", "JIDDIY", "YUQORI", "ÖRTA", "PAST", "ANIQLANMAGAN")
+            tools, textvariable=self.risk_filter, state="readonly", width=17,
+            values=("Barcha darajalar", "JIDDIY", "YUQORI", "O‘RTA", "PAST", "ANIQLANMAGAN"),
         )
-        risk_select.pack(side="left", padx=(0, 7))
-        risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
-        ttk.Button(tools, text="Qayta yuklaş", command=self._refresh_events).pack(side="left", padx=(0, 7))
-        ttk.Button(tools, text="Tanlangan faylni tiklaş", command=self._restore_selected_event).pack(side="left", padx=(0, 7))
-        ttk.Button(tools, text="Jadval hisobotini saqlaş", command=self._export).pack(side="left")
-
-        table_wrap = tk.Frame(section, bg=self.PANEL)
-        table_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
-        columns = ("event_id", "time", "type", "risk", "path", "haş")
-        self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
-                                  selectmode="browse")
-        headings = [
-            ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 150), ("type", "HODISA TURI", 145),
-            ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
-            ("haş", "SHA-256", 260)
-        ]
-        for column, title, width in headings:
-            self.table.heading(column, text=title)
-            self.table.column(column, width=width, minwidth=0 if column == "event_id" else (85 if column != "path" else 180),
-                              anchor="w", stretch=column == "path")
-        y_scroll = ttk.Scrollbar(table_wrap, orient="vertical", command=self.table.yview)
-        x_scroll = ttk.Scrollbar(table_wrap, orient="horizontal", command=self.table.xview)
-        self.table.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
-        self.table.grid(row=0, column=0, sticky="nsew")
-        y_scroll.grid(row=0, column=1, sticky="ns")
-        x_scroll.grid(row=1, column=0, sticky="ew")
-        table_wrap.grid_rowconfigure(0, weight=1)
-        table_wrap.grid_columnconfigure(0, weight=1)
-        self.table.tag_configure("critical", foreground="#ff7188", background="#281b2a")
+        risk_select.pack(side="left", padx=(0, 8))
+        risk_select.bind("<<ComboboxSelected>>",
+                         lambda _event: self._refresh_events())
+        ttk.Button(tools, text="Yangilash",
+                   command=self._refresh_events).pack(side="left", padx=(0, 8))
+        ttk.Button(tools, text="Tanlangan faylni tiklash",
+                   command=self._restore_selected_event).pack(side="left", padx=(0, 8))
+        ttk.Button(tools, text="CSV eksport",
+                   command=self._export).pack(side="left")
+        event_wrap = tk.Frame(events_box, bg=self.PANEL)
+        event_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        columns = ("event_id", "time", "type", "risk", "path", "hash")
+        self.table = ttk.Treeview(event_wrap, columns=columns, show="headings",
+                                  selectmode="browse", height=16)
+        headings = (
+            ("event_id", "ID", 60), ("time", "SANA VA VAQT", 155),
+            ("type", "HODISA TURI", 145), ("risk", "XAVF DARAJASI", 115),
+            ("path", "FAYL MANZILI", 430), ("hash", "SHA-256", 260),
+        )
+        for col, label, width in headings:
+            self.table.heading(col, text=label)
+            self.table.column(col, width=width, minwidth=80 if col != "event_id" else 45,
+                              anchor="w", stretch=col == "path")
+        event_scroll = ttk.Scrollbar(event_wrap, orient="vertical",
+                                     command=self.table.yview)
+        self.table.configure(yscrollcommand=event_scroll.set)
+        self.table.pack(side="left", fill="both", expand=True)
+        event_scroll.pack(side="right", fill="y")
+        self.table.tag_configure("critical", foreground="#ff7188")
         self.table.tag_configure("high", foreground="#ff9b72")
-        self.table.tag_configure("medium", foreground="#e8bd62")
+        self.table.tag_configure("medium", foreground="#f5c66a")
         self.table.tag_configure("low", foreground=self.ACCENT)
-        self.table.tag_configure("unknown", foreground=self.MUTED)
-        self.table.bind("<Double-1>", self._show_selected_event)
-        self.table.bind("<Button-3>", self._show_event_context_menu)
-        self.root.bind("<F1>", lambda _event: self._show_help())
-        self.root.bind("<F2>", lambda _event: self._scan_baseline())
-        self.root.bind("<F5>", lambda _event: self._refresh_events())
-        self.root.bind("<F6>", lambda _event: self._start_monitor())
-        self.root.bind("<Shift-F6>", lambda _event: self._stop_monitor())
-        self.root.bind("<F7>", lambda _event: self._start_background())
-        self.root.bind("<Shift-F7>", lambda _event: self._stop_background())
-        self.root.bind("<F8>", lambda _event: self._verify_integrity())
-        self.root.bind("<F9>", lambda _event: self._verify_secure_backup())
-        self.root.bind("<F10>", lambda _event: self._manage_exclusions())
-        self.root.bind("<Control-f>", lambda _event: search.focus_set())
-        self.root.bind("<Control-l>", lambda _event: search.focus_set())
-        self.root.bind("<Control-a>", self._select_all_search)
-        self.root.bind("<Control-e>", lambda _event: self._export())
-        self.root.bind("<Control-r>", lambda event: self._shortcut_if_not_typing(event, self._restore_selected_event))
-        self.root.bind("<Control-c>", self._copy_path_shortcut)
-        self.root.bind("<Control-Shift-C>", self._copy_hash_shortcut)
-        self.root.bind("<Control-Shift-S>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
-        self.root.bind("<Control-Shift-B>", lambda event: self._shortcut_if_not_typing(event, self._export_secure_backup))
-        self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
-        # Bottom status strip
-        footer = tk.Frame(shell, bg=self.BG)
-        footer.pack(fill="x", pady=(12, 0))
-        self.status_dot = tk.Label(footer, text="●", bg=self.BG, fg=self.ACCENT,
-                                   font=("Segoe UI", 9))
-        self.status_dot.pack(side="left", padx=(1, 7))
-        tk.Label(footer, textvariable=self.status, bg=self.BG, fg=self.MUTED,
-                 font=("Segoe UI", 9)).pack(side="left")
-        self.background_status_label = tk.Label(
-            footer, textvariable=self.background_status, bg=self.BG,
-            fg=self.MUTED, font=("Segoe UI", 8),
+        # Security
+        security = page("security", "PROTECTION CENTER",
+                        "Xavfsizlik markazi",
+                        "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
+        integrity_box = panel(security, "Yaxlitlik nazorati",
+                              "Tekshiruvlar ma’lumotlar bazasidagi haqiqiy imzo va HMAC zanjiriga asoslanadi")
+        ttk.Button(integrity_box, text="✓  Barcha yaxlitlik tekshiruvlarini bajarish",
+                   style="Accent.TButton", command=self._verify_integrity).pack(
+                       anchor="w", padx=17, pady=(0, 15))
+        modules_box = panel(security, "Himoya qatlamlari",
+                            "INTEGRIX xavfsizlik komponentlari")
+        for label, detail in (
+            ("Etalon imzosi", "HMAC bilan tasdiqlanadigan SHA-256 bazasi"),
+            ("Audit jurnali", "HMAC zanjiri va alohida himoya belgisi"),
+            ("Zaxira shifrlashi", "AES-256-GCM va Windows DPAPI kaliti"),
+            ("Windows ruxsatlari", "Himoyalangan kataloglar va ACL tekshiruvlari"),
+        ):
+            line = tk.Frame(modules_box, bg=self.PANEL)
+            line.pack(fill="x", padx=17, pady=6)
+            tk.Label(line, text="●", bg=self.PANEL, fg=self.ACCENT,
+                     font=("Segoe UI", 10)).pack(side="left", padx=(0, 10))
+            text_block = tk.Frame(line, bg=self.PANEL)
+            text_block.pack(side="left", fill="x", expand=True)
+            tk.Label(text_block, text=label, bg=self.PANEL, fg=self.TEXT,
+                     font=("Segoe UI Semibold", 9)).pack(anchor="w")
+            tk.Label(text_block, text=detail, bg=self.PANEL, fg=self.MUTED,
+                     font=("Segoe UI", 8)).pack(anchor="w", pady=(2, 0))
+        ttk.Button(modules_box, text="Istisnolarni boshqarish",
+                   command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
+
+        # Backups
+        backup = page("backup", "RECOVERY & BACKUP",
+                      "Zaxira nusxalari",
+                      "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
+        backup_box = panel(backup, "Himoyalangan zaxira",
+                           "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi")
+        ttk.Button(backup_box, text="＋  Himoyalangan zaxira yaratish",
+                   style="Accent.TButton", command=self._export_secure_backup).pack(
+                       anchor="w", padx=17, pady=(0, 8))
+        ttk.Button(backup_box, text="✓  Zaxira arxivini tekshirish",
+                   command=self._verify_secure_backup).pack(anchor="w", padx=17, pady=8)
+        ttk.Button(backup_box, text="↻  Zaxiradan to‘liq tiklash",
+                   style="Danger.TButton", command=self._restore_secure_backup).pack(
+                       anchor="w", padx=17, pady=(8, 15))
+
+        # Reports
+        reports = page("reports", "REPORTING",
+                       "Hisobotlar",
+                       "Xavfsizlik hodisalari va audit ma’lumotlarini eksport qiling.")
+        report_box = panel(reports, "Audit hisoboti",
+                           "CSV hisobot faqat real ma’lumotlar bazasidagi yozuvlardan tuziladi")
+        ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
+                   style="Accent.TButton", command=self._export).pack(
+                       anchor="w", padx=17, pady=(0, 15))
+
+        # Settings
+        settings = page("settings", "APPLICATION SETTINGS",
+                        "Sozlamalar",
+                        "Kuzatuv istisnolari va Windows bilan avtomatik ishga tushirish.")
+        exclusion_box = panel(settings, "Kuzatuv istisnolari",
+                              "Imzolangan istisnolar ro‘yxatini ko‘rish va boshqarish")
+        self.exclusion_summary = tk.Label(
+            exclusion_box, text="", bg=self.PANEL, fg=self.MUTED,
+            font=("Segoe UI", 8), justify="left", anchor="w",
         )
-        self.background_status_label.pack(side="left", padx=(18, 0))
-        tk.Label(footer, text="INTEGRIX  •  SECURE FILE INTEGRITY",
-                 bg=self.BG, fg="#5d718d", font=("Segoe UI Semibold", 8)).pack(side="right")
+        self.exclusion_summary.pack(fill="x", padx=17, pady=(0, 10))
+        ttk.Button(exclusion_box, text="Istisnolarni boshqarish",
+                   command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(0, 15))
+        startup_box = panel(settings, "Windows avtomatik ishga tushirish",
+                            "Avtomatik ishga tushirish faqat tekshirilgan etalon bilan yoqiladi")
+        startup_row = tk.Frame(startup_box, bg=self.PANEL)
+        startup_row.pack(fill="x", padx=17, pady=(0, 15))
+        ttk.Button(startup_row, text="Yoqish", command=self._install_autostart).pack(side="left")
+        ttk.Button(startup_row, text="O‘chirish", command=self._remove_autostart).pack(
+            side="left", padx=8)
+
+        # About
+        about = page("about", "ABOUT INTEGRIX",
+                     "Dastur haqida",
+                     "INTEGRIX — fayllar yaxlitligi va tahdidlarni kuzatish tizimi.")
+        about_box = panel(about, "INTEGRIX",
+                          f"File Integrity Monitor  ·  Version {APP_VERSION}")
+        tk.Label(about_box, text="SHA-256  ·  Real-time monitoring  ·  AES-256-GCM",
+                 bg=self.PANEL, fg="#aebcff",
+                 font=("Segoe UI Semibold", 10)).pack(anchor="w", padx=17, pady=(0, 10))
+        tk.Label(about_box,
+                 text="INTEGRIX fayl va papkalarning yaxlitligini nazorat qilish, o‘zgarishlarni aniqlash, xavfsizlik hodisalarini qayd etish hamda himoyalangan zaxira nusxalarini yaratish uchun ishlab chiqilgan.",
+                 bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+                 font=("Segoe UI", 9)).pack(anchor="w", padx=17, pady=(0, 16))
+        tk.Label(about_box, text="Loyiha muallifi: BAXTIYOR NAJIMOV",
+                 bg=self.PANEL, fg=self.TEXT,
+                 font=("Segoe UI Semibold", 9)).pack(anchor="w", padx=17, pady=(0, 18))
+
+        self.status_bar = tk.Label(main, textvariable=self.status, anchor="w",
+                                   bg="#0d1421", fg=self.MUTED,
+                                   padx=14, pady=8, font=("Segoe UI", 8))
+        self.status_bar.pack(side="bottom", fill="x")
+        self._show_page("dashboard")
+        self._refresh_files()
         self._update_metrics()
+        self._update_exclusion_summary()
+
+    def _show_page(self, key: str) -> None:
+        if key not in self.pages:
+            return
+        for frame in self.pages.values():
+            frame.pack_forget()
+        self.pages[key].pack(fill="both", expand=True)
+        labels = {
+            "dashboard": "Boshqaruv paneli",
+            "monitor": "Real vaqt monitoringi",
+            "files": "Fayllar va papkalar",
+            "events": "Hodisalar jurnali",
+            "security": "Xavfsizlik markazi",
+            "backup": "Zaxira nusxalari",
+            "reports": "Hisobotlar",
+            "settings": "Sozlamalar",
+            "about": "Dastur haqida",
+        }
+        self.page_crumb.config(text=labels[key])
+        for name, button in self._nav_buttons.items():
+            active = name == key
+            button.config(
+                bg="#202c49" if active else "#0a0f1b",
+                fg="#ffffff" if active else "#a9b5cb",
+                activebackground="#202c49",
+                font=("Segoe UI Semibold" if active else "Segoe UI", 9),
+            )
+        if key == "files":
+            self._refresh_files()
+        elif key == "events":
+            self._refresh_events()
+        elif key == "settings":
+            self._update_exclusion_summary()
+
+    def _refresh_files(self) -> None:
+        if not hasattr(self, "file_table"):
+            return
+        try:
+            rows = self.database.get_all_baseline()
+            self.file_table.delete(*self.file_table.get_children())
+            for item in rows:
+                path = str(item.get("path", ""))
+                size = item.get("size", 0)
+                digest = str(item.get("sha256", ""))
+                self.file_table.insert(
+                    "", "end",
+                    values=(path, f"{int(size):,} B" if str(size).isdigit() else size, digest),
+                )
+            if hasattr(self, "status"):
+                self.status.set(f"Etalon ro‘yxati yangilandi: {len(rows)} ta fayl")
+        except Exception as exc:
+            self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
+
+    def _update_exclusion_summary(self) -> None:
+        if not hasattr(self, "exclusion_summary"):
+            return
+        if self.exclusion_load_error:
+            value = "XAVFSIZLIK XATOSI: istisnolar imzosi tekshiruvdan o‘tmadi."
+        elif self.exclusion_patterns:
+            value = "\n".join(f"• {pattern}" for pattern in self.exclusion_patterns)
+        else:
+            value = "Hozircha maxsus istisnolar belgilanmagan."
+        self.exclusion_summary.config(text=value)
 
     @staticmethod
     def _event_label(event_type: str) -> str:
