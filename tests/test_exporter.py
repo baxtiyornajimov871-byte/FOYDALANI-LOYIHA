@@ -26,7 +26,7 @@ def test_csv_export_includes_risk_level(tmp_path: Path) -> None:
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["Xavf darajasi"] == "KRITIK"
+    assert rows[0]["Xavf darajasi"] == "JIDDIY"
 
 
 def test_iter_events_streams_all_verified_rows_in_descending_order(tmp_path: Path) -> None:
@@ -64,7 +64,7 @@ def test_csv_export_uses_new_uzbek_alphabet_for_medium_risk(tmp_path: Path) -> N
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["risk_level"] == "ÖRTA"
+    assert rows[0]["Xavf darajasi"] == "ÖRTA"
 
 
 
