@@ -145,6 +145,8 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
             return True
         def verify_baseline_exclusions(self, _patterns):
             return True
+        def verify_event_integrity(self):
+            return True
         def add_event(self, *args, **kwargs):
             pass
 
