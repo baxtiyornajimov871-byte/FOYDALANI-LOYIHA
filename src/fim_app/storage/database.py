@@ -275,6 +275,16 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
             key_file.unlink(missing_ok=True)
 
 
+class _ClosingSQLiteConnection(sqlite3.Connection):
+    """Close SQLite handles after a context block; sqlite3's default __exit__ only commits."""
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.close()
+
+
 class Database:
     def __init__(self, database_path: str | Path = "data/fim.db",
                  integrity: BaselineIntegrity | None = None,
@@ -332,7 +342,9 @@ class Database:
                 if not self._storage_acl_ready:
                     self._secure_storage_acl()
                     self._storage_acl_ready = True
-        connection = sqlite3.connect(self.database_path, timeout=15)
+        connection = sqlite3.connect(
+            self.database_path, timeout=15, factory=_ClosingSQLiteConnection
+        )
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 15000")
