@@ -606,6 +606,11 @@ class FIMDashboard:
                                    bg="#0d1421", fg=self.MUTED,
                                    padx=14, pady=8, font=("Segoe UI", 8))
         self.status_bar.pack(side="bottom", fill="x")
+        self.root.bind("<F1>", lambda _event: self._show_help())
+        self.root.bind("<F6>", lambda _event: self._start_monitor())
+        self.root.bind("<Shift-F6>", lambda _event: self._stop_monitor())
+        self.root.bind("<F10>", lambda _event: self._manage_exclusions())
+        self.root.bind("<Control-f>", lambda _event: self._focus_event_search())
         self._show_page("dashboard")
         self._refresh_files()
         self._update_metrics()
@@ -643,6 +648,11 @@ class FIMDashboard:
             self._refresh_events()
         elif key == "settings":
             self._update_exclusion_summary()
+
+    def _focus_event_search(self) -> None:
+        self._show_page("events")
+        self.search_entry.focus_set()
+        self.search_entry.select_range(0, "end")
 
     def _refresh_files(self) -> None:
         if not hasattr(self, "file_table"):
