@@ -662,10 +662,11 @@ class Database:
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
             previous_hmac = str(previous["event_hmac"]) if previous else "GENESIS"
+            created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
             cursor = connection.execute(
-                """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac)
-                   VALUES (?,?,?,?,?,?)""",
-                (event_type, path, old_sha256, new_sha256, details, previous_hmac),
+                """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac,created_at)
+                   VALUES (?,?,?,?,?,?,?)""",
+                (event_type, path, old_sha256, new_sha256, details, previous_hmac, created_at),
             )
             event_id = int(cursor.lastrowid)
             row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
