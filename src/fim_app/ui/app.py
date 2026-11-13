@@ -1512,10 +1512,11 @@ class FIMDashboard:
                 "Foydalanuvchi tasdig'i bilan tekshirilgan zaxiradan baza, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari tiklandi",
             )
             self.status.set("To'liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan")
+            backup_created_at = payload.get("created_at") or "Noma'lum"
             messagebox.showinfo(
                 "Tiklash yakunlandi",
                 "Ma'lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari muvaffaqiyatli tiklandi.\n\n"
-                f"Zaxira yaratilgan vaqt: {payload.get('created_at', 'Noma'lum')}\n"
+                f"Zaxira yaratilgan vaqt: {backup_created_at}\n"
                 + (
                     f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\n\n"
                     if payload.get("pre_restore_recovery")
