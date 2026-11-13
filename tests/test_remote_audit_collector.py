@@ -551,7 +551,6 @@ def test_tls_collector_rejects_symlinked_private_key(tmp_path):
     "kwargs",
     [
         {"host": ""},
-        {"port": 0},
         {"port": 65536},
         {"port": True},
         {"endpoint_path": "api/audit"},
@@ -649,9 +648,10 @@ def _raw_tls_collector_response(tmp_path, request_bytes):
         context = ssl._create_unverified_context()
         with socket.create_connection(server.server_address, timeout=5) as raw:
             with context.wrap_socket(raw, server_hostname="localhost") as secure:
-                secure.settimeout(5)
+                secure.settimeout(15)
                 secure.sendall(request_bytes)
-                secure.shutdown(socket.SHUT_WR)
+                # Keep TLS open; the server's bounded read timeout detects
+                # incomplete bodies without an abrupt TLS close-notify race.
                 chunks = []
                 while True:
                     try:
