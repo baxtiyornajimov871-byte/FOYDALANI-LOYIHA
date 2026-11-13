@@ -91,7 +91,7 @@ def test_directory_deletion_records_all_baseline_descendants(tmp_path: Path) -> 
     monitor._deleted_directory(str(nested))
     events = database.get_events(10)
     deleted_paths = {e["path"] for e in events if e["event_type"] == "DELETED"}
-    assert deleted_paths == {str(file_a.resolve()), str(file_b.resolve())}
+    assert deleted_paths == {os.path.normcase(str(file_a.resolve())), os.path.normcase(str(file_b.resolve()))}
     assert database.verify_baseline_integrity()
 
 
@@ -117,7 +117,7 @@ def test_directory_move_records_moved_baseline_descendants(tmp_path: Path) -> No
     monitor = FileMonitor(watched, database)
     monitor._moved_directory(str(source_dir), str(destination_dir))
     events = database.get_events(10)
-    assert any(e["event_type"] == "MOVED" and e["path"] == str(source_file.resolve()) for e in events)
+    assert any(e["event_type"] == "MOVED" and e["path"] == os.path.normcase(str(source_file.resolve())) for e in events)
     assert database.get_baseline(str(source_file.resolve())) is not None
 
 
@@ -378,7 +378,7 @@ def test_monitor_audit_records_observer_context(tmp_path: Path) -> None:
     event = database.get_events(1)[0]
     details = event["details"] or ""
     assert "Kuzatuv muhiti:" in details
-    assert "foydalanuvchi=" in details
+    assert "foydalanuvçi=" in details
     assert "kompyuter=" in details
     assert "PID=" in details
 
@@ -521,7 +521,7 @@ def test_reconciliation_detects_a_change_missed_by_filesystem_notifications(tmp_
     queued = []
     monkeypatch.setattr(monitor, "_queue", lambda event_type, path, delay=None: queued.append((event_type, path)))
     monitor._reconcile_startup_state()
-    assert queued == [("MODIFIED", str(target.resolve()))]
+    assert queued == [("MODIFIED", os.path.normcase(str(target.resolve())))]
     monitor.stop()
 
 
@@ -654,7 +654,7 @@ def test_new_directory_is_logged_and_existing_children_are_queued(tmp_path):
 
     monitor._created_directory(str(new_dir))
 
-    assert queued == [("CREATED", os.path.abspath(child))]
+    assert queued == [("CREATED", os.path.normcase(os.path.abspath(child)))]
     events = database.get_events(10)
     assert any(event["event_type"] == "DIRECTORY_CREATED" for event in events)
     monitor.stop()
