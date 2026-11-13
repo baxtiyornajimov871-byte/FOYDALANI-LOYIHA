@@ -13,7 +13,6 @@ from flask import Flask, jsonify, redirect, render_template, request, session, u
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("INTEGRIX_SESSION_SECRET") or os.urandom(32)
-WEB_PASSWORD = os.environ.get("INTEGRIX_WEB_PASSWORD", "")
 AGENT_TOKEN = os.environ.get("INTEGRIX_AGENT_TOKEN", "")
 STATE_LOCK = threading.Lock()
 STATE: dict[str, Any] = {
@@ -34,12 +33,9 @@ def _agent_online() -> bool:
     return bool(received and time.time() - received < 45)
 
 def _login_required(fn):
+    """Public preview mode: the user requested a password-free web console."""
     @wraps(fn)
     def wrapped(*args, **kwargs):
-        if not session.get("authenticated"):
-            if request.path.startswith("/api/"):
-                return jsonify({"error": "authentication_required"}), 401
-            return redirect(url_for("login"))
         return fn(*args, **kwargs)
     return wrapped
 
@@ -58,24 +54,11 @@ def health():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    if not WEB_PASSWORD:
-        return render_template("setup_required.html"), 503
-    error = ""
-    if request.method == "POST":
-        candidate = request.form.get("password", "")
-        if hmac.compare_digest(candidate.encode(), WEB_PASSWORD.encode()):
-            session.clear()
-            session["authenticated"] = True
-            session.permanent = True
-            return redirect(url_for("dashboard"))
-        error = "Parol noto‘g‘ri. Qayta urinib ko‘ring."
-    return render_template("login.html", error=error)
+    return redirect(url_for("dashboard"))
 
-@app.post("/logout")
-@_login_required
+@app.route("/logout", methods=["GET", "POST"])
 def logout():
-    session.clear()
-    return redirect(url_for("login"))
+    return redirect(url_for("dashboard"))
 
 @app.get("/")
 @_login_required
