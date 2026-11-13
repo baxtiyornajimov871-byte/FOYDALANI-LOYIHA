@@ -1308,7 +1308,7 @@ class Database:
         rollback_journal_path = Path(str(self.database_path) + "-journal")
         if rollback_journal_path.exists():
             raise RuntimeError(
-                "SQLite rollback journal fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
+                "SQLite rollback jurnal (journal) fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
             )
 
         # Arxivni almashtirishdan oldin uning imzosi, xeshlari, DPAPI kaliti,
@@ -1370,7 +1370,7 @@ class Database:
         # qayta qo'llashi yoki o'chirishi mumkin.
         if rollback_journal_path.exists():
             raise RuntimeError(
-                "SQLite rollback journal fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
+                "SQLite rollback jurnal (journal) fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
             )
         for sidecar in (wal_path, shm_path, rollback_journal_path):
             if has_reparse_component(sidecar):
@@ -1398,7 +1398,7 @@ class Database:
             if rollback_journal_path.exists():
                 # Eski rollback journal yangi tiklangan DB bilan birga qolsa,
                 # SQLite keyingi ochilishda undagi eski sahifalarni qayta qo'llashi mumkin.
-                raise RuntimeError("SQLite rollback journal fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi.")
+                raise RuntimeError("SQLite rollback jurnal (journal) fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi.")
 
             # Har bir maqsad jildida staging ishlatiladi: os.replace bir disk ichida atomik.
             with tempfile.TemporaryDirectory(prefix=".fim-restore-db-", dir=database_target.parent) as db_work_name, \
