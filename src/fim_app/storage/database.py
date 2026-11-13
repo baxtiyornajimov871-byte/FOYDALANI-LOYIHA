@@ -623,9 +623,12 @@ class Database:
     def get_baseline(self, path: str) -> dict[str, Any] | None:
         self._require_trusted_baseline()
         with self._connect() as connection:
+            normalized_path = self._normalize_baseline_path(
+                path, self._baseline_root(connection)
+            )
             row = connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline WHERE path=?",
-                (path,),
+                (normalized_path,),
             ).fetchone()
             return dict(row) if row else None
 
@@ -1353,6 +1356,13 @@ class Database:
         wal_path = Path(str(database_target) + "-wal")
         shm_path = Path(str(database_target) + "-shm")
         rollback_journal_path = Path(str(database_target) + "-journal")
+        # Tekshiruv SQLite faylini ochishdan oldin bajarilishi shart:
+        # sqlite3.connect stale journalni hot-journal deb hisoblab avtomatik
+        # qayta qo'llashi yoki o'chirishi mumkin.
+        if rollback_journal_path.exists():
+            raise RuntimeError(
+                "SQLite rollback journal fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
+            )
         for sidecar in (wal_path, shm_path, rollback_journal_path):
             if has_reparse_component(sidecar):
                 raise PermissionError(f"SQLite yordamchi fayli ramziy havola yoki maxsus yo'naltirilgan manzil: {sidecar}")
