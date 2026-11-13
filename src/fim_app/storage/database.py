@@ -1302,6 +1302,15 @@ class Database:
                     pass
         archive_initial = archive_path.stat()
 
+        # Boshqa tekshiruvlar ExclusionPolicy yoki baseline tekshiruvi orqali
+        # SQLite ulanishini ochishi mumkin. Shu sabab stale rollback journal
+        # barcha bunday amallardan oldin tekshirilishi shart.
+        rollback_journal_path = Path(str(self.database_path) + "-journal")
+        if rollback_journal_path.exists():
+            raise RuntimeError(
+                "SQLite rollback journal fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
+            )
+
         # Arxivni almashtirishdan oldin uning imzosi, xeshlari, DPAPI kaliti,
         # SQLite bazasi va jurnal zanjiri to'liq tekshiriladi.
         payload = self.verify_secure_backup_bundle(archive_path)
