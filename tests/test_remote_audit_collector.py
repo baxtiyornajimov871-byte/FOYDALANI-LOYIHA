@@ -475,6 +475,7 @@ def test_collector_http_server_bounds_concurrent_request_workers():
         server.server_close()
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Unix chmod branch is not used on Windows")
 def test_collector_fails_closed_when_unix_directory_permissions_cannot_be_restricted(tmp_path, monkeypatch):
     import fim_app.security.remote_audit_collector as module
 
@@ -486,6 +487,7 @@ def test_collector_fails_closed_when_unix_directory_permissions_cannot_be_restri
         RemoteAuditCollector(tmp_path / "collector" / "remote.db", TOKEN)
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Unix chmod branch is not used on Windows")
 def test_collector_fails_closed_when_unix_database_permissions_cannot_be_restricted(tmp_path, monkeypatch):
     import fim_app.security.remote_audit_collector as module
 
