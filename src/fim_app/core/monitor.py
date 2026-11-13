@@ -384,7 +384,11 @@ class FileMonitor:
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))
-        if not self._path_is_within_root(key) or self._is_excluded_path(key):
+        if (
+            not self._path_is_within_root(key)
+            or self._is_excluded_path(key)
+            or self._path_has_reparse_component(key)
+        ):
             return
         with self._lock:
             if self._closed:
