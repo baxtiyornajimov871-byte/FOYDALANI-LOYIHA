@@ -371,6 +371,10 @@ class FileMonitor:
             return False
 
 
+    def _is_reparse_or_symlink(self, path: str | Path) -> bool:
+        """Compatibility helper: identify links/reparse points inside the watched root."""
+        return self._path_has_reparse_component(path)
+
     def _path_has_reparse_component(self, path: str | Path) -> bool:
         """Butun yöl, jumladan root va uning ota kataloglari reparse emasligini tekşiradi."""
         candidate = Path(os.path.abspath(os.fspath(path)))
