@@ -108,13 +108,22 @@ def test_backup_zip_rejects_path_traversal(tmp_path):
     ],
 )
 def test_backup_zip_rejects_windows_path_separators(tmp_path, unsafe_name):
-    archive_path = tmp_path / "windows-path.zip"
-    with zipfile.ZipFile(archive_path, "w") as archive:
-        archive.writestr(unsafe_name, b"unsafe")
+    # Windows zipfile writers may normalize backslashes before storing them.
+    # Supply the raw member metadata directly to test the validator itself.
+    from types import SimpleNamespace
 
-    with zipfile.ZipFile(archive_path, "r") as archive:
-        with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
-            _validate_backup_zip_members(archive)
+    member = SimpleNamespace(
+        filename=unsafe_name,
+        is_dir=lambda: False,
+        external_attr=0,
+        flag_bits=0,
+        compress_type=zipfile.ZIP_STORED,
+        file_size=1,
+        compress_size=1,
+    )
+    archive = SimpleNamespace(infolist=lambda: [member])
+    with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
+        _validate_backup_zip_members(archive)
 
 
 def test_backup_zip_rejects_duplicate_member_names(tmp_path):
