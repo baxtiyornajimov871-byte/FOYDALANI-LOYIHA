@@ -1260,9 +1260,10 @@ class Database:
         with _worker_control_lock():
             worker_active, worker_pid = background_worker_status()
             if worker_active:
-                raise RuntimeError(
-                    f"Fon kuzatuvi faol (PID {worker_pid or 'noma'lum'}); to'liq tiklashdan oldin uni to'xtating."
-                )
+                    pid_label = worker_pid if worker_pid else "noma'lum"
+                    raise RuntimeError(
+                        f"Fon kuzatuvi faol (PID {pid_label}); to'liq tiklashdan oldin uni to'xtating."
+                    )
             return self._restore_secure_backup_bundle_locked(source)
 
     def _restore_secure_backup_bundle_locked(self, source: str | Path) -> dict[str, Any]:
