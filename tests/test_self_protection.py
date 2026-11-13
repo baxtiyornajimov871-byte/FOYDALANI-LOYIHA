@@ -149,7 +149,8 @@ def test_key_creation_restricts_parent_before_writing(tmp_path, monkeypatch):
     key_path = tmp_path / "security.key"
     baseline.BaselineIntegrity(key_path)._create_key()
     assert calls == [("directory", tmp_path), ("file", key_path)]
-    assert len(key_path.read_bytes()) == 32
+    # Windows stores a DPAPI-protected blob, not the raw 32-byte HMAC key.
+    assert len(baseline.BaselineIntegrity(key_path)._load_existing_key()) == 32
 
 
 def test_database_refuses_reparse_remote_audit_cursor(tmp_path: Path):
