@@ -568,7 +568,11 @@ def create_tls_collector_server(
             if length < 1 or length > collector.max_body_bytes:
                 self._reply(413, {"error": "body_too_large_or_empty"})
                 return
-            body = self.rfile.read(length)
+            try:
+                body = self.rfile.read(length)
+            except (TimeoutError, OSError, ssl.SSLError):
+                self._reply(400, {"error": "incomplete_body"})
+                return
             if len(body) != length:
                 self._reply(400, {"error": "incomplete_body"})
                 return
