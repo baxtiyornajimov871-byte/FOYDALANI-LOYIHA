@@ -83,9 +83,9 @@ class FIMDashboard:
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(
             value=(
-                "XAVFSIZLIK XATOSI: istisnolar sozlamasi ishonçli emas yoki öqilmadi — F10 orqali tuzating"
+                "XAVFSIZLIK XATOSI: istisnolar sozlamasi ishonchli emas yoki o‘qilmadi — F10 orqali tuzating"
                 if self.exclusion_load_error
-                else "Tayyor — kuzatiş uçun jild tanlang"
+                else "Tayyor — kuzatish uchun jild tanlang"
             )
         )
         self.monitor: FileMonitor | None = None
@@ -97,7 +97,7 @@ class FIMDashboard:
         self._event_refresh_after: str | None = None
         self._search_refresh_after: str | None = None
         self._active_alert: tk.Toplevel | None = None
-        self.background_status = tk.StringVar(value="Fon kuzatuvi: tekşirilmoqda")
+        self.background_status = tk.StringVar(value="Fon kuzatuvi: tekshirilmoqda")
         self._background_was_active = False
         self._background_stop_requested = False
         self._background_failure_reported = False
@@ -460,7 +460,7 @@ class FIMDashboard:
         tools = tk.Frame(events_box, bg=self.PANEL)
         tools.pack(fill="x", padx=14, pady=(0, 10))
         self.event_search = tk.StringVar(value="")
-        self.risk_filter = tk.StringVar(value="Barça darajalar")
+        self.risk_filter = tk.StringVar(value="Barcha darajalar")
         search = ttk.Entry(tools, textvariable=self.event_search, width=27)
         search.pack(side="left", padx=(0, 8))
         self.search_entry = search
@@ -470,7 +470,7 @@ class FIMDashboard:
         search.bind("<KeyRelease>", self._schedule_search_refresh)
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=17,
-            values=("Barça darajalar", "JIDDIY", "YUQORI", "ÖRTA", "PAST", "ANIQLANMAGAN"),
+            values=("Barcha darajalar", "JIDDIY", "YUQORI", "ÖRTA", "PAST", "ANIQLANMAGAN"),
         )
         risk_select.pack(side="left", padx=(0, 8))
         risk_select.bind("<<ComboboxSelected>>",
@@ -679,27 +679,27 @@ class FIMDashboard:
         labels = {
             "CREATED": "Yangi fayl yaratildi",
             "MODIFIED": "Fayl özgartirildi",
-            "DELETED": "Fayl öçirildi",
+            "DELETED": "Fayl öchirildi",
             "MOVED": "Fayl joyi özgartirildi",
             "DIRECTORY_CREATED": "Yangi ichki jild yaratildi",
-            "DIRECTORY_DELETED": "Içki jild öçirildi",
+            "DIRECTORY_DELETED": "Ichki jild öchirildi",
             "DIRECTORY_MOVED": "Jild joyi özgartirildi",
             "RESTORED": "Fayl qayta tiklandi",
             "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
-            "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekşirildi",
+            "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
             "BACKUP_RESTORED": "To'liq zaxira tiklandi",
             "BASELINE_CREATED": "Etalon yaratildi",
-            "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
+            "MONITOR_STARTED": "Oyna kuzatuvi boshlandi",
             "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
-            "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boşlaş söraldi",
-            "BACKGROUND_STARTED": "Fon kuzatuvi boşlandi",
-            "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini töxtatiş söraldi",
+            "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boshlash söraldi",
+            "BACKGROUND_STARTED": "Fon kuzatuvi boshlandi",
+            "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini to‘xtatish söraldi",
             "BACKGROUND_STOPPED": "Fon kuzatuvi töxtatildi",
-            "AUTOSTART_ENABLED": "Avtomatik boşlaş yoqildi",
-            "AUTOSTART_DISABLED": "Avtomatik boşlaş öçirildi",
+            "AUTOSTART_ENABLED": "Avtomatik boshlash yoqildi",
+            "AUTOSTART_DISABLED": "Avtomatik boshlash öchirildi",
             "ERROR": "Dastur xatoligi",
-            "RETRY": "Qayta uriniş",
-            "MOVED_PENDING": "Köçiriş tekşirilmoqda",
+            "RETRY": "Qayta urinish",
+            "MOVED_PENDING": "Köchirish tekshirilmoqda",
             "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
             "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
@@ -727,7 +727,7 @@ class FIMDashboard:
             host = "noma'lum"
         user = str(user).replace("\n", " ").replace("\r", " ")[:128]
         host = str(host).replace("\n", " ").replace("\r", " ")[:128]
-        return f"Foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
+        return f"Foydalanuvchi={user}; kompyuter={host}; PID={os.getpid()}"
 
     def _record_ui_action(self, event_type: str, path: str, details: str) -> None:
         try:
@@ -738,14 +738,14 @@ class FIMDashboard:
             self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
             messagebox.showwarning(
                 "Nazorat jurnaliga yozilmadi",
-                f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekşiring.\n\n{exc}",
+                f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekshiring.\n\n{exc}",
                 parent=self.root,
             )
 
     def _show_help(self) -> None:
-        """Dastur içidagi batafsil, bölimlarga ajratilgan özbekça qöllanma."""
+        """Dastur ichidagi batafsil, bölimlarga ajratilgan özbekcha qöllanma."""
         window = tk.Toplevel(self.root)
-        window.title("Foydalaniş qöllanmasi — INTEGRIX")
+        window.title("Foydalanish qöllanmasi — INTEGRIX")
         window.geometry("1000x680")
         window.minsize(820, 560)
         window.configure(bg=self.BG)
@@ -765,7 +765,7 @@ class FIMDashboard:
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
                  bg="#123b38", fg="#ffffff",
                  font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(6, 4))
-        tk.Label(hero, text="Bosqiçma-bosqiç yöriqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yeçimi.",
+        tk.Label(hero, text="Bosqichma-bosqich yöriqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
                  bg="#123b38", fg="#c3d9d5",
                  font=("Segoe UI", 9), wraplength=930, justify="left").pack(anchor="w")
 
@@ -775,153 +775,153 @@ class FIMDashboard:
         notebook.pack(fill="both", expand=True)
 
         pages = [
-            ("Boşlaş", [
+            ("Boshlash", [
                 ("Dastur nima qiladi?",
-                 "INTEGRIX tanlangan jilddagi fayllarni tekşiradi, ularning SHA-256 xeşlarini etalon sifatida saqlaydi va keyingi özgarişlarni aniqlaydi. Fayl özgartirilsa, öçirilsa yoki joyi almaştirilsa, hodisa nazorat jurnaliga yoziladi. Dastur özgarişni özi bloklamaydi."),
-                ("1-qadam — jild tanlaş",
-                 "«Jildni tanlaş» tugmasini bosing va kuzatmoqçi bölgan jildni belgilang. Şaxsiy hujjatlar yoki loyiha jildi kabi kerakli manzilni tanlang. Windows tizimining himoyalangan jildlari uçun administrator ruxsati talab qilinişi mumkin."),
-                ("2-qadam — etalon yaratiş",
-                 "«Etalon yaratiş» tugmasini bosing. Dastur jild içidagi fayllarni tekşiradi, har birining SHA-256 xeşini hisoblaydi va mazmunini tiklaş uçun zaxira omboriga saqlaydi. Tekşiruv xatosiz tugamagunça avvalgi etalon özgarmaydi. Jarayon davomida fayllarni tahrirlamang."),
-                ("3-qadam — kuzatuvni boşlaş",
-                 "«Kuzatuvni boşlaş» tugmasini bosing. Dastur jilddagi yangi, özgargan, öçirilgan yoki köçirilgan fayllarni haqiqiy vaqtda kuzatadi. Bu usul dastur oynasi oçiq turganida işlaydi. Oyna yopilganda şu oynaga boğlangan kuzatuv töxtaydi."),
+                 "INTEGRIX tanlangan jilddagi fayllarni tekshiradi, ularning SHA-256 xeshlarini etalon sifatida saqlaydi va keyingi özgarishlarni aniqlaydi. Fayl özgartirilsa, öchirilsa yoki joyi almashtirilsa, hodisa nazorat jurnaliga yoziladi. Dastur özgarishni özi bloklamaydi."),
+                ("1-qadam — jild tanlash",
+                 "«Jildni tanlash» tugmasini bosing va kuzatmoqchi bo‘lgan jildni belgilang. Şaxsiy hujjatlar yoki loyiha jildi kabi kerakli manzilni tanlang. Windows tizimining himoyalangan jildlari uchun administrator ruxsati talab qilinishi mumkin."),
+                ("2-qadam — etalon yaratish",
+                 "«Etalon yaratish» tugmasini bosing. Dastur jild ichidagi fayllarni tekshiradi, har birining SHA-256 xeshini hisoblaydi va mazmunini tiklash uchun zaxira omboriga saqlaydi. Tekshiruv xatosiz tugamaguncha avvalgi etalon özgarmaydi. Jarayon davomida fayllarni tahrirlamang."),
+                ("3-qadam — kuzatuvni boshlash",
+                 "«Kuzatuvni boshlash» tugmasini bosing. Dastur jilddagi yangi, özgargan, öchirilgan yoki köchirilgan fayllarni haqiqiy vaqtda kuzatadi. Bu usul dastur oynasi ochiq turganida ishlaydi. Oyna yopilganda shu oynaga bog‘langan kuzatuv töxtaydi."),
                 ("Tavsiya etilgan tartib",
-                 "Har bir yangi jild uçun: jildni tanlang → etalon yarating → etalon yaxlitligini tekşiring → kuzatuvni boşlang. Jildning mazmunini ataylab yangilaganingizdan keyingina yangi etalon yarating.")
+                 "Har bir yangi jild uchun: jildni tanlang → etalon yarating → etalon yaxlitligini tekshiring → kuzatuvni boshlang. Jildning mazmunini ataylab yangilaganingizdan keyingina yangi etalon yarating.")
             ]),
-            ("Boşqaruv", [
-                ("Jildni tanlaş",
-                 "Kuzatiladigan jildni tanlaydi. Tanlangan manzil yuqoridagi yöl maydonida körinadi. Boşqa jildni tanlaş avvalgi etalonni avtomatik almaştirmaydi."),
+            ("Boshqaruv", [
+                ("Jildni tanlash",
+                 "Kuzatiladigan jildni tanlaydi. Tanlangan manzil yuqoridagi yöl maydonida körinadi. Boshqa jildni tanlash avvalgi etalonni avtomatik almashtirmaydi."),
                 ("Kuzatuv istisnolari — F10",
-                 "F10 yoki «Istisnolar…» tugmasi orqali kuzatuvdan chiqariladigan fayl va jild naqshlarini belgilang. Masalan, *.tmp vaqtinchalik fayllarni, Cache/ nomi Cache bölgan içki jildlarni, build/** esa build jildi ichidagilarni istisno qiladi. Qoidalar faqat tanlangan asosiy jild ichida amal qiladi. Mutlaq yöllar va .. orqali taşqariga çiqiş taqiqlanadi. Istisnolar özgarsa, yangi etalon yaratish va fon kuzatuvini qayta işga tuşiriş tavsiya etiladi."),
-                ("Etalon yaratiş",
-                 "Tanlangan jilddagi fayllarning boşlanğiç holatini hisoblaydi va himoyalangan etalon bazasiga yozadi. Şu bilan birga fayllarning tiklaş nusxalari ham tayyorlanadi. Bu amalni faqat jildning ayni holati işonçli ekaniga amin bölganingizda bajaring."),
-                ("Kuzatuvni boşlaş / töxtatiş",
-                 "Birinçi tugma haqiqiy vaqtdagi kuzatuvni işga tuşiradi. Ikkinçisi faqat şu dastur oynasidagi kuzatuvni töxtatadi; alohida fon jarayonini töxtatmaydi."),
-                ("Fon kuzatuvini boşlaş / töxtatiş",
-                 "Fon jarayoni dastur oynasidan mustaqil işlaydi. Oynani yopsangiz ham davom etadi. Töxtatiş tugmasi unga xavfsiz töxtaş buyruğini yuboradi."),
-                ("Windows bilan avtomatik boşlaş",
-                 "Windows foydalanuvçisi tizimga kirganida fon jarayonini işga tuşiradigan vazifani rejalaştirgiçga qöşadi. Buning uçun avval etalon yaratilgan va aynan şu jild tanlangan bölişi kerak."),
-                ("Avtomatik boşlaşni öçiriş",
-                 "Avval yaratilgan avtomatik boşlaş vazifasini olib taşlaydi. Bu fon jarayonini darhol töxtatmaydi; zarur bölsa, fon kuzatuvini töxtatiş tugmasini ham bosing."),
-                ("Fon qaydlarini oçiş",
-                 "Fon jarayoni yozgan texnik qaydlar faylini oçadi. Xatolik yuz bersa, mutaxassisga uşbu qaydlar yordam berişi mumkin."),
-                ("Jadval hisobotini saqlaş",
-                 "Nazorat jurnalidagi hodisalarni jadval fayli körinişida saqlaydi. Faylni elektron jadval dasturida oçiş mumkin.")
+                 "F10 yoki «Istisnolar…» tugmasi orqali kuzatuvdan chiqariladigan fayl va jild naqshlarini belgilang. Masalan, *.tmp vaqtinchalik fayllarni, Cache/ nomi Cache bo‘lgan ichki jildlarni, build/** esa build jildi ichidagilarni istisno qiladi. Qoidalar faqat tanlangan asosiy jild ichida amal qiladi. Mutlaq yöllar va .. orqali tashqariga chiqish taqiqlanadi. Istisnolar özgarsa, yangi etalon yaratish va fon kuzatuvini qayta ishga tushirish tavsiya etiladi."),
+                ("Etalon yaratish",
+                 "Tanlangan jilddagi fayllarning boshlang‘ich holatini hisoblaydi va himoyalangan etalon bazasiga yozadi. Şu bilan birga fayllarning tiklash nusxalari ham tayyorlanadi. Bu amalni faqat jildning ayni holati ishonchli ekaniga amin bo‘lganingizda bajaring."),
+                ("Kuzatuvni boshlash / to‘xtatish",
+                 "Birinchi tugma haqiqiy vaqtdagi kuzatuvni ishga tushiradi. Ikkinchisi faqat shu dastur oynasidagi kuzatuvni töxtatadi; alohida fon jarayonini töxtatmaydi."),
+                ("Fon kuzatuvini boshlash / to‘xtatish",
+                 "Fon jarayoni dastur oynasidan mustaqil ishlaydi. Oynani yopsangiz ham davom etadi. Töxtatish tugmasi unga xavfsiz to‘xtash buyrug‘ini yuboradi."),
+                ("Windows bilan avtomatik boshlash",
+                 "Windows foydalanuvchisi tizimga kirganida fon jarayonini ishga tushiradigan vazifani rejalashtirgichga qöshadi. Buning uchun avval etalon yaratilgan va aynan shu jild tanlangan bölishi kerak."),
+                ("Avtomatik boshlashni öchirish",
+                 "Avval yaratilgan avtomatik boshlash vazifasini olib tashlaydi. Bu fon jarayonini darhol töxtatmaydi; zarur bo‘lsa, fon kuzatuvini to‘xtatish tugmasini ham bosing."),
+                ("Fon qaydlarini ochish",
+                 "Fon jarayoni yozgan texnik qaydlar faylini ochadi. Xatolik yuz bersa, mutaxassisga ushbu qaydlar yordam berishi mumkin."),
+                ("Jadval hisobotini saqlash",
+                 "Nazorat jurnalidagi hodisalarni jadval fayli körinishida saqlaydi. Faylni elektron jadval dasturida ochish mumkin.")
             ]),
             ("Hodisalar", [
                 ("Nazorat jadvali",
-                 "Jadvalda hodisa vaqti, turi, xavf darajasi, fayl manzili va yangi SHA-256 xeşi körsatiladi. Qator ustiga ikki marta bosilsa, hodisaning batafsil ma'lumoti oçiladi."),
-                ("Izlaş va saralaş",
-                 "Izlaş maydoniga fayl nomi, manzil, hodisa turi yoki xeşning bir qismini kiriting. Xavf darajasi röyxati orqali faqat kerakli darajadagi hodisalarni köring. «Qayta yuklaş» jadvalni yangilaydi."),
+                 "Jadvalda hodisa vaqti, turi, xavf darajasi, fayl manzili va yangi SHA-256 xeshi körsatiladi. Qator ustiga ikki marta bosilsa, hodisaning batafsil ma'lumoti ochiladi."),
+                ("Izlash va saralash",
+                 "Izlash maydoniga fayl nomi, manzil, hodisa turi yoki xeshning bir qismini kiriting. Xavf darajasi röyxati orqali faqat kerakli darajadagi hodisalarni köring. «Qayta yuklash» jadvalni yangilaydi."),
                 ("JIDDIY",
-                 "Etalon, ma'lumotlar bazasi, xavfsizlik kaliti yoki nazorat jurnali yaxlitligiga tahdid aniqlanganini bildiradi. Bunday holatda tiklaş va yangi kuzatuvni boşlaşdan oldin sababini aniqlang."),
+                 "Etalon, ma'lumotlar bazasi, xavfsizlik kaliti yoki nazorat jurnali yaxlitligiga tahdid aniqlanganini bildiradi. Bunday holatda tiklash va yangi kuzatuvni boshlashdan oldin sababini aniqlang."),
                 ("YUQORI",
-                 "Kuzatilayotgan fayl özgartirilgan, öçirilgan yoki joyi almaştirilgan. Hodisani oçib, manzil va xeşlarni tekşiring. Özgariş sizga tegişli bölmasa, faylni işonçli zaxiradan tiklaşni körib çiqing."),
+                 "Kuzatilayotgan fayl özgartirilgan, öchirilgan yoki joyi almashtirilgan. Hodisani ochib, manzil va xeshlarni tekshiring. Özgarish sizga tegishli bölmasa, faylni ishonchli zaxiradan tiklashni körib chiqing."),
                 ("Tölov dasturi hujumi alomati",
-                 "20 soniya ichida kamida 25 ta hodisa va 15 ta alohida fayl manzili özgartirilishi, öçirilishi yoki köçirilishi aniqlansa, JIDDIY ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas; katta hajmdagi qonuniy fayl amallari ham signal berishi mumkin. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni körib çiqing. Bir xil signal 120 soniya davomida takroran chiqarilmaydi."),
+                 "20 soniya ichida kamida 25 ta hodisa va 15 ta alohida fayl manzili özgartirilishi, öchirilishi yoki köchirilishi aniqlansa, JIDDIY ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas; katta hajmdagi qonuniy fayl amallari ham signal berishi mumkin. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni körib chiqing. Bir xil signal 120 soniya davomida takroran chiqarilmaydi."),
                 ("ÖRTA",
-                 "Qayta uriniş yoki vaqtinçalik muammo kabi e'tibor talab qiladigan, ammo darhol jiddiy xavf bölmagan hodisa."),
+                 "Qayta urinish yoki vaqtinchalik muammo kabi e'tibor talab qiladigan, ammo darhol jiddiy xavf bölmagan hodisa."),
                 ("PAST",
-                 "Yangi fayl yaratilişi yoki foydalanuvçi tasdiği bilan muvaffaqiyatli tiklaş kabi odatiy hodisa."),
-                ("Ogohlantirişlar",
-                 "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantiriş sifatida çiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvçini ortiqça bezovta qilmaslik uçun qisqa muddat içida takroriy ogohlantiriş çeklanadi."),
+                 "Yangi fayl yaratilishi yoki foydalanuvchi tasdig‘i bilan muvaffaqiyatli tiklash kabi odatiy hodisa."),
+                ("Ogohlantirishlar",
+                 "JIDDIY va YUQORI darajadagi hodisalar ekranda alohida ogohlantirish sifatida chiqadi. Bir xil hodisa qayta-qayta takrorlansa, foydalanuvchini ortiqcha bezovta qilmaslik uchun qisqa muddat ichida takroriy ogohlantirish cheklanadi."),
                 ("Faylni o'zgartirgan jarayon",
                  "Jurnaldagi INTEGRIX PID'i kuzatuv dasturining o'z PID raqamidir. Tashqi dastur nomi va PID'i faqat Windows Security 4663 hodisasi hamda papka SACL auditi sozlangan bo'lsa qo'shiladi. Audit yoqilmagan yoki mos hodisa topilmagan bo'lsa, dastur jarayonni taxmin qilmaydi va «aniqlanmadi» deb yozadi.")
             ]),
-            ("Tiklaş", [
-                ("Tiklaşdan oldin",
-                 "Tiklaş faqat etalon yaratilgan paytda zaxiraga olingan fayllar uçun işlaydi. Tanlangan jild etalon bilan mos bölişi, nazorat jurnali işonçli bölişi va zaxira nusxasining SHA-256 xeşi töğri çiqişi şart."),
-                ("Tiklaş tartibi",
-                 "1) Nazorat jadvalidan özgargan, öçirilgan yoki köçirilgan fayl hodisasini tanlang. 2) «Tanlangan faylni tiklaş» tugmasini bosing. 3) Körsatilgan manzilni tekşiring. 4) Tasdiqlaş oynasida «Ha» desangiz, zaxira nusxasi faylga qayta yoziladi. 5) Amal alohida «Fayl qayta tiklandi» hodisasi sifatida jurnalga qöşiladi."),
-                ("Muhim ogohlantiriş",
-                 "Tiklaş faylning hozirgi mazmunini almaştiradi. Agar hozirgi mazmun ham kerak bölsa, avval uni boşqa joyga nusxalang. Dastur faqat kuzatilayotgan jild içiga tiklaydi; taşqi manzilga tiklaşga ruxsat bermaydi."),
+            ("Tiklash", [
+                ("Tiklashdan oldin",
+                 "Tiklash faqat etalon yaratilgan paytda zaxiraga olingan fayllar uchun ishlaydi. Tanlangan jild etalon bilan mos bölishi, nazorat jurnali ishonchli bölishi va zaxira nusxasining SHA-256 xeshi to‘g‘ri chiqishi shart."),
+                ("Tiklash tartibi",
+                 "1) Nazorat jadvalidan özgargan, öchirilgan yoki köchirilgan fayl hodisasini tanlang. 2) «Tanlangan faylni tiklash» tugmasini bosing. 3) Körsatilgan manzilni tekshiring. 4) Tasdiqlash oynasida «Ha» desangiz, zaxira nusxasi faylga qayta yoziladi. 5) Amal alohida «Fayl qayta tiklandi» hodisasi sifatida jurnalga qöshiladi."),
+                ("Muhim ogohlantirish",
+                 "Tiklash faylning hozirgi mazmunini almashtiradi. Agar hozirgi mazmun ham kerak bo‘lsa, avval uni boshqa joyga nusxalang. Dastur faqat kuzatilayotgan jild ichiga tiklaydi; tashqi manzilga tiklashga ruxsat bermaydi."),
                 ("Zaxira nusxalari qayerda?",
-                 "Zaxiralar Windows foydalanuvçi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira örnini bosmaydi."),
+                 "Zaxiralar Windows foydalanuvchi profilidagi %LOCALAPPDATA%\\FIM\\backups jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozircha eski nusxalarni avtomatik tozalash yo‘q; diskdagi bösh joyni nazorat qiling. Bu alohida disk yoki masofaviy zaxira örnini bosmaydi."),
                 ("Ma'lumotlar bazasining himoyalangan arxivi",
                  "Alohida .fimbackup arxivi SQLite bazasi, DPAPI kaliti va jurnal himoya belgisini saqlaydi. Yangi arxivlar AES-256-GCM bilan shifrlanadi, HMAC va SHA-256 bilan tekshiriladi. Eski shifrlanmagan arxivlar ham moslik uchun o'qiladi."),
                 ("To'liq zaxiradan tiklash",
                  "«Zaxiradan to'liq tiklash» tugmasi tanlangan arxivdan baza, DPAPI kaliti, jurnal himoyasi va HMAC imzoli istisno sozlamalarini qaytaradi. Avval mahalliy watcher va fon worker to'xtatiladi. ZIP tarkibi, fayl turlari, yo'llar, hajmlar, AES-GCM, HMAC va SHA-256 tekshiriladi. Joriy holat ishonchli bo'lsa, %LOCALAPPDATA%\\FIM\\recovery ichida favqulodda shifrlangan nusxa yaratiladi. O'rnatish xatosida to'rtta faylning avvalgi holati rollback qilinadi; rollbackning o'zi ham xato bersa, bu alohida ogohlantiriladi. Tiklash tugagach kuzatuvni qo'lda qayta yoqing.")
             ]),
             ("Fon", [
-                ("Oyna içidagi kuzatuv va fon kuzatuvi farqi",
-                 "Oyna içidagi kuzatuv dastur oynasi bilan birga işlaydi. Fon kuzatuvi esa alohida jarayonda işlaydi va oyna yopilgandan keyin ham davom etadi."),
-                ("Fon jarayonini işga tuşiriş",
-                 "Avval kerakli jildni tanlang va şu jild uçun etalon yarating. Söng «Fon kuzatuvini boşlaş» tugmasini bosing. Dastur etalon imzosini va jild mosligini tekşirmasdan fon jarayonini işga tuşirmaydi."),
-                ("Windows kirişida avtomatik boşlaş",
-                 "«Windows bilan avtomatik boşlaş» tugmasi foydalanuvçi tizimga kirganda işga tuşadigan vazifani yaratadi. Bu Windows xizmati emas; foydalanuvçi tizimga kirişi kerak. Vazifani öçiriş uçun «Avtomatik boşlaşni öçiriş» tugmasidan foydalaning."),
-                ("Fon jarayonini töxtatiş",
-                 "«Fon kuzatuvini töxtatiş» tugmasini bosing. Jarayonga xavfsiz töxtaş belgisi yuboriladi. Töxtaganiga işonç hosil qiliş uçun fon qaydlarini tekşirişingiz mumkin.")
+                ("Oyna ichidagi kuzatuv va fon kuzatuvi farqi",
+                 "Oyna ichidagi kuzatuv dastur oynasi bilan birga ishlaydi. Fon kuzatuvi esa alohida jarayonda ishlaydi va oyna yopilgandan keyin ham davom etadi."),
+                ("Fon jarayonini ishga tushirish",
+                 "Avval kerakli jildni tanlang va shu jild uchun etalon yarating. Söng «Fon kuzatuvini boshlash» tugmasini bosing. Dastur etalon imzosini va jild mosligini tekshirmasdan fon jarayonini ishga tushirmaydi."),
+                ("Windows kirishida avtomatik boshlash",
+                 "«Windows bilan avtomatik boshlash» tugmasi foydalanuvchi tizimga kirganda ishga tushadigan vazifani yaratadi. Bu Windows xizmati emas; foydalanuvchi tizimga kirishi kerak. Vazifani öchirish uchun «Avtomatik boshlashni öchirish» tugmasidan foydalaning."),
+                ("Fon jarayonini to‘xtatish",
+                 "«Fon kuzatuvini to‘xtatish» tugmasini bosing. Jarayonga xavfsiz to‘xtash belgisi yuboriladi. Töxtaganiga ishonch hosil qilish uchun fon qaydlarini tekshirishingiz mumkin.")
             ]),
             ("Atamalar", [
-                ("SHA-256 xeşi",
-                 "Fayl mazmunidan hisoblanadigan raqamli iz. Fayl mazmuni özgarsa, xeş ham odatda özgaradi. Xeş faylning özini tiklamaydi; u özgarişni aniqlaş va nusxani tekşiriş uçun işlatiladi."),
+                ("SHA-256 xeshi",
+                 "Fayl mazmunidan hisoblanadigan raqamli iz. Fayl mazmuni özgarsa, xesh ham odatda o‘zgaradi. Xesh faylning özini tiklamaydi; u özgarishni aniqlash va nusxani tekshirish uchun ishlatiladi."),
                 ("Etalon",
-                 "Fayllarning işonçli deb qabul qilingan boşlanğiç holati. Keyingi holatlar şu ma'lumot bilan soliştiriladi."),
+                 "Fayllarning ishonchli deb qabul qilingan boshlang‘ich holati. Keyingi holatlar shu ma'lumot bilan solishtiriladi."),
                 ("HMAC-SHA256",
-                 "Maxfiy kalit yordamida etalon va nazorat jurnalining özgartirilmaganini tekşiruvçi raqamli tasdiq. Windows DPAPI kalitni joriy foydalanuvçi profiliga boğlab himoyalaşga yordam beradi."),
+                 "Maxfiy kalit yordamida etalon va nazorat jurnalining özgartirilmaganini tekshiruvchi raqamli tasdiq. Windows DPAPI kalitni joriy foydalanuvchi profiliga bog‘lab himoyalashga yordam beradi."),
                 ("Nazorat jurnali",
-                 "Dastur aniqlagan hodisalar ketma-ketligi. Yozuvlar HMAC zanjiri bilan boğlanadi. Jurnal yaxlitligi buzilgan bölsa, dastur işonçsiz ma'lumotga tayangan holda tiklaşni bloklaydi."),
+                 "Dastur aniqlagan hodisalar ketma-ketligi. Yozuvlar HMAC zanjiri bilan bog‘lanadi. Jurnal yaxlitligi buzilgan bo‘lsa, dastur ishonchsiz ma'lumotga tayangan holda tiklashni bloklaydi."),
                 ("Zaxira nusxasi",
-                 "Etalon yaratilgan vaqtdagi fayl mazmunining alohida saqlangan nusxasi. Tiklaşdan oldin uning xeşi qayta tekşiriladi."),
+                 "Etalon yaratilgan vaqtdagi fayl mazmunining alohida saqlangan nusxasi. Tiklashdan oldin uning xeshi qayta tekshiriladi."),
                 ("Haqiqiy vaqtdagi kuzatuv",
-                 "Fayl tizimida sodir bölayotgan hodisalarni kutmasdan aniqlaşga möljallangan kuzatuv usuli."),
-                ("Himoya çegarasi",
-                 "Dastur özgarişlarni aniqlaydi va qayd etadi, lekin zararli dasturni töxtatmaydi. Joriy zaxira ombori şu kompyuter va foydalanuvçi profilida joylaşadi. Mahalliy administrator yoki şu foydalanuvçi huquqiga ega zararli dasturdan mutlaq himoya kafolatlanmaydi.")
+                 "Fayl tizimida sodir bölayotgan hodisalarni kutmasdan aniqlashga möljallangan kuzatuv usuli."),
+                ("Himoya chegarasi",
+                 "Dastur özgarishlarni aniqlaydi va qayd etadi, lekin zararli dasturni töxtatmaydi. Joriy zaxira ombori shu kompyuter va foydalanuvchi profilida joylashadi. Mahalliy administrator yoki shu foydalanuvchi huquqiga ega zararli dasturdan mutlaq himoya kafolatlanmaydi.")
             ]),
-            ("Yeçimlar", [
-                ("Jildni tanlab bölmayapti",
-                 "Jild mavjudligini va unga kiriş huquqingiz borligini tekşiring. Windows himoyalangan jildi bölsa, dasturni administrator sifatida işga tuşiriş talab qilinişi mumkin. Belgili havola yoki maxsus yönaltiruvçi jildlar xavfsizlik sababli qabul qilinmaydi."),
-                ("Etalon yaratiş xato bilan tugadi",
-                 "Xato oynasidagi manzil va sababni öqing. Fayl oçiq yoki band bölişi, ruxsat yetişmasligi yoki tekşiruv vaqtida özgarişi mumkin. Muammoni bartaraf etib, etalon yaratişni qayta bajaring. Çala natija eski etalonni almaştirmaydi."),
-                ("Fon kuzatuvi boşlanmayapti",
-                 "Etalon mavjudligi, uning yaxlitligi va tanlangan jild mosligini tekşiring. Fon jarayoni allaqaçon işlayotgan bölişi ham mumkin. Fon qaydlarini oçib, oxirgi xabarni köring."),
-                ("Faylni tiklab bölmayapti",
-                 "Etalon uçun zaxira nusxasi mavjudligini tekşiring. Jild yöli etalon yaratilgan manzil bilan bir xil bölişi kerak. Nazorat jurnali yaxlitligi buzilgan bölsa, tiklaş xavfsizlik sababli bloklanadi."),
+            ("Yechimlar", [
+                ("Jildni tanlab bo‘lmayapti",
+                 "Jild mavjudligini va unga kirish huquqingiz borligini tekshiring. Windows himoyalangan jildi bo‘lsa, dasturni administrator sifatida ishga tushirish talab qilinishi mumkin. Belgili havola yoki maxsus yönaltiruvchi jildlar xavfsizlik sababli qabul qilinmaydi."),
+                ("Etalon yaratish xato bilan tugadi",
+                 "Xato oynasidagi manzil va sababni öqing. Fayl ochiq yoki band bölishi, ruxsat yetishmasligi yoki tekshiruv vaqtida özgarishi mumkin. Muammoni bartaraf etib, etalon yaratishni qayta bajaring. Çala natija eski etalonni almashtirmaydi."),
+                ("Fon kuzatuvi boshlanmayapti",
+                 "Etalon mavjudligi, uning yaxlitligi va tanlangan jild mosligini tekshiring. Fon jarayoni allaqachon ishlayotgan bölishi ham mumkin. Fon qaydlarini ochib, oxirgi xabarni köring."),
+                ("Faylni tiklab bo‘lmayapti",
+                 "Etalon uchun zaxira nusxasi mavjudligini tekshiring. Jild yöli etalon yaratilgan manzil bilan bir xil bölishi kerak. Nazorat jurnali yaxlitligi buzilgan bo‘lsa, tiklash xavfsizlik sababli bloklanadi."),
                 ("Jadvalda hodisa körinmayapti",
-                 "Izlaş maydonini tozalang, xavf darajasini «Barça darajalar»ga qaytaring va «Qayta yuklaş»ni bosing."),
+                 "Izlash maydonini tozalang, xavf darajasini «Barcha darajalar»ga qaytaring va «Qayta yuklash»ni bosing."),
                 ("Yordam kerak",
-                 "Muammoni takrorlaş ketma-ketligini yozib oling va fon qaydlari faylini saqlang. Maxfiy fayllar mazmunini yoki şaxsiy ma'lumotlarni begonalarga yubormang.")
+                 "Muammoni takrorlash ketma-ketligini yozib oling va fon qaydlari faylini saqlang. Maxfiy fayllar mazmunini yoki shaxsiy ma'lumotlarni begonalarga yubormang.")
             ]),
             ("Tezkor", [
-                ("F1 — qöllanmani oçiş",
-                 "Istalgan vaqtda F1 tugmasini bosing yoki yuqori öng burçakdagi «?» tugmasini tanlang."),
-                ("F2 — etalon yaratiş",
-                 "Tanlangan jild uçun fayllar etalonini qayta yaratadi. Işonçli jild ekanini tekşirmasdan bosmang."),
-                ("F5 — jadvalni yangilaş",
-                 "Nazorat jurnalidagi sönggi hodisalarni qayta yuklaydi."),
+                ("F1 — qöllanmani ochish",
+                 "Istalgan vaqtda F1 tugmasini bosing yoki yuqori öng burchakdagi «?» tugmasini tanlang."),
+                ("F2 — etalon yaratish",
+                 "Tanlangan jild uchun fayllar etalonini qayta yaratadi. Ishonchli jild ekanini tekshirmasdan bosmang."),
+                ("F5 — jadvalni yangilash",
+                 "Nazorat jurnalidagi so‘nggi hodisalarni qayta yuklaydi."),
                 ("F6 / Shift + F6 — oyna kuzatuvi",
-                 "F6 kuzatuvni boşlaydi, Shift + F6 esa oyna içidagi kuzatuvni töxtatadi."),
+                 "F6 kuzatuvni boshlaydi, Shift + F6 esa oyna ichidagi kuzatuvni töxtatadi."),
                 ("F7 / Shift + F7 — fon kuzatuvi",
-                 "F7 fon kuzatuvini boşlaydi, Shift + F7 esa unga xavfsiz töxtatiş buyruğini yuboradi."),
-                ("F8 — yaxlitlikni tekşirish",
+                 "F7 fon kuzatuvini boshlaydi, Shift + F7 esa unga xavfsiz to‘xtatish buyrug‘ini yuboradi."),
+                ("F8 — yaxlitlikni tekshirish",
                  "Etalonning HMAC imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. Muammo topilsa, yozuvlar özgartirilmaydi."),
-                ("F9 — zaxira arxivini tekşirish",
+                ("F9 — zaxira arxivini tekshirish",
                  "Tanlangan .fimbackup arxivining AES-GCM autentifikatsiyasini, HMAC imzosini, fayl xeshlarini, DPAPI kalitini va ichidagi ma'lumotlar bazasini tekshiradi. Arxiv ichidagi fayllarni tiklamaydi yoki özgartirmaydi."),
                 ("F10 — kuzatuv istisnolari",
                  "Fayl nomi naqshlari yoki nisbiy jild yo'llari orqali keraksiz fayllarni kuzatuvdan chiqarish oynasini ochadi. O'zgarishlar yangi etalon va qayta ishga tushirilgan kuzatuvda qo'llanadi."),
-                ("Ctrl + F — izlaş",
-                 "Hodisalarni izlaş maydoniga ötadi."),
-                ("Ctrl + L — izlaş maydoni",
-                 "Izlaş maydoniga fokusni ötkazadi."),
-                ("Ctrl + A — barçasini tanlaş",
-                 "Izlaş maydoni fokusda bölsa, undagi barça matnni tanlaydi."),
+                ("Ctrl + F — izlash",
+                 "Hodisalarni izlash maydoniga ötadi."),
+                ("Ctrl + L — izlash maydoni",
+                 "Izlash maydoniga fokusni ötkazadi."),
+                ("Ctrl + A — barchasini tanlash",
+                 "Izlash maydoni fokusda bo‘lsa, undagi barcha matnni tanlaydi."),
                 ("Ctrl + E — hisobot",
-                 "Jadval hisobotini saqlaş oynasini oçadi."),
-                ("Ctrl + R — tiklaş",
-                 "Tanlangan mos hodisa böyiça faylni tiklaş amalini boşlaydi; avval rozilik söraladi."),
+                 "Jadval hisobotini saqlash oynasini ochadi."),
+                ("Ctrl + R — tiklash",
+                 "Tanlangan mos hodisa böyicha faylni tiklash amalini boshlaydi; avval rozilik söraladi."),
                 ("Ctrl + C — manzil nusxasi",
-                 "Tanlangan hodisaning fayl manzilini vaqtinçalik buferga nusxalaydi."),
-                ("Ctrl + Shift + C — xeş nusxasi",
-                 "Tanlangan hodisaning SHA-256 xeşini vaqtinçalik buferga nusxalaydi."),
+                 "Tanlangan hodisaning fayl manzilini vaqtinchalik buferga nusxalaydi."),
+                ("Ctrl + Shift + C — xesh nusxasi",
+                 "Tanlangan hodisaning SHA-256 xeshini vaqtinchalik buferga nusxalaydi."),
                 ("Ctrl + Shift + S — etalon",
-                 "Tanlangan jild uçun yangi etalon yaratişni boşlaydi; avvalgi etalon yangilanişi mumkin."),
+                 "Tanlangan jild uchun yangi etalon yaratishni boshlaydi; avvalgi etalon yangilanishi mumkin."),
                 ("Ctrl + Shift + B — himoyalangan zaxira",
-                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini AES-256-GCM bilan shifrlangan, HMAC imzoli arxivga saqlaydi. Arxivni faqat ayni Windows foydalanuvçisi DPAPI orqali oça oladi."),
-                ("Siçqonçaning öng tugmasi",
-                 "Hodisa ustida bosilganda nusxalaş, tafsilotlarni oçiş va tiklaş buyruqlarini körsatadi."),
-                ("Esc — filtrlarni tozalaş",
-                 "Izlaş matni va xavf darajasi filtrini boşlanğiç holatga qaytaradi."),
-                ("Ikki marta bosiş",
-                 "Tanlangan hodisaning batafsil ma'lumotlarini oçadi.")
+                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini AES-256-GCM bilan shifrlangan, HMAC imzoli arxivga saqlaydi. Arxivni faqat ayni Windows foydalanuvchisi DPAPI orqali ocha oladi."),
+                ("Sichqonchaning öng tugmasi",
+                 "Hodisa ustida bosilganda nusxalash, tafsilotlarni ochish va tiklash buyruqlarini körsatadi."),
+                ("Esc — filtrlarni tozalash",
+                 "Izlash matni va xavf darajasi filtrini boshlang‘ich holatga qaytaradi."),
+                ("Ikki marta bosish",
+                 "Tanlangan hodisaning batafsil ma'lumotlarini ochadi.")
             ])
         ]
 
@@ -950,9 +950,9 @@ class FIMDashboard:
 
         footer = tk.Frame(window, bg=self.BG)
         footer.pack(fill="x", padx=18, pady=(0, 16))
-        tk.Label(footer, text="Qöllanmani istalgan vaqtda F1 tugmasi orqali oçişingiz mumkin.",
+        tk.Label(footer, text="Qöllanmani istalgan vaqtda F1 tugmasi orqali ochishingiz mumkin.",
                  bg=self.BG, fg=self.MUTED, font=("Segoe UI", 9)).pack(side="left")
-        ttk.Button(footer, text="Yopiş", command=window.destroy).pack(side="right")
+        ttk.Button(footer, text="Yopish", command=window.destroy).pack(side="right")
 
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
@@ -979,14 +979,14 @@ class FIMDashboard:
         if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
             if self.monitor is not None:
                 if not messagebox.askyesno(
-                    "Kuzatuvni almaştiriş",
-                    "Jildni almaştirsangiz, hozirgi oyna içidagi kuzatuv töxtaydi. Davom etasizmi?",
+                    "Kuzatuvni almashtirish",
+                    "Jildni almashtirsangiz, hozirgi oyna ichidagi kuzatuv töxtaydi. Davom etasizmi?",
                     parent=self.root,
                 ):
                     return
                 self.monitor.stop()
                 self.monitor = None
-                self.metric_state.config(text="Öçiq", fg=self.TEXT)
+                self.metric_state.config(text="Öchiq", fg=self.TEXT)
             try:
                 background_active, _pid = background_worker_status()
             except Exception:
@@ -994,7 +994,7 @@ class FIMDashboard:
             if background_active:
                 messagebox.showinfo(
                     "Fon kuzatuvi haqida",
-                    "Alohida fon jarayoni avvalgi jildni kuzatişda davom etadi. Yangi jild uçun uni töxtatib, qayta işga tuşiring.",
+                    "Alohida fon jarayoni avvalgi jildni kuzatishda davom etadi. Yangi jild uchun uni töxtatib, qayta ishga tushiring.",
                     parent=self.root,
                 )
         self.folder.set(selected)
@@ -1020,7 +1020,7 @@ class FIMDashboard:
         tk.Label(
             window,
             text=("Har bir qoidani alohida qatorda yozing. Qoidalar faqat tanlangan kuzatuv jildi ichida ishlaydi. "
-                  "Özgarishlar yangi etalon va kuzatuv qayta işga tuşirilganda töliq qöllanadi."),
+                  "Özgarishlar yangi etalon va kuzatuv qayta ishga tushirilganda töliq qöllanadi."),
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
             font=("Segoe UI", 9),
         ).pack(fill="x", padx=20, pady=(0, 10))
@@ -1113,25 +1113,25 @@ class FIMDashboard:
             return
         accessible, access_error = check_directory_access(folder)
         if not accessible:
-            messagebox.showwarning("Jildga kiriş imkoni yöq", access_error or "Jildni öqib bölmadi.")
+            messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
         if not self.database.verify_event_integrity():
-            messagebox.showerror("Nazorat jurnali ishonçsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
+            messagebox.showerror("Nazorat jurnali ishonchsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
             return
         try:
             existing_count = self.database.count_baseline()
             has_existing_root = self.database.verify_baseline_root(folder)
         except Exception as exc:
-            self._show_error(f"Etalon holatini tekşirib bölmadi: {exc}")
+            self._show_error(f"Etalon holatini tekshirib bo‘lmadi: {exc}")
             return
         if (existing_count or has_existing_root) and not messagebox.askyesno(
-            "Etalonni yangilaşni tasdiqlang",
-            f"Yangi etalon avvalgi ishonçli holatni almashtiradi.\n\nJild: {folder}\nMavjud etalon fayllari: {existing_count}\n\nJilddagi joriy fayllar ishonçli ekanini tekşirdingizmi?",
+            "Etalonni yangilashni tasdiqlang",
+            f"Yangi etalon avvalgi ishonchli holatni almashtiradi.\n\nJild: {folder}\nMavjud etalon fayllari: {existing_count}\n\nJilddagi joriy fayllar ishonchli ekanini tekshirdingizmi?",
             parent=self.root,
         ):
             return
         excluded_patterns = self.exclusion_patterns
-        self.status.set("Jild tekşirilmoqda…")
+        self.status.set("Jild tekshirilmoqda…")
         def worker() -> None:
             try:
                 hashes, errors = scan_directory_detailed(
@@ -1141,8 +1141,8 @@ class FIMDashboard:
                     details = "\n".join(f"{item.path}: {item.error}" for item in errors[:20])
                     extra = f"\n... yana {len(errors) - 20} ta xato" if len(errors) > 20 else ""
                     raise RuntimeError(
-                        f"Tekşiriş töliq bajarilmadi ({len(errors)} ta xato). "
-                        "Avvalgi etalon saqlab qolindi; çala natija yozilmadi.\n\n"
+                        f"Tekshirish töliq bajarilmadi ({len(errors)} ta xato). "
+                        "Avvalgi etalon saqlab qolindi; chala natija yozilmadi.\n\n"
                         + details + extra
                     )
                 records = []
@@ -1154,7 +1154,7 @@ class FIMDashboard:
                     before_state = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
                     after_state = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
                     if before_state != after_state or confirmed_digest != digest:
-                        raise RuntimeError(f"Fayl etalonga yozilişidan oldin özgardi: {path}. Qayta tekşiring.")
+                        raise RuntimeError(f"Fayl etalonga yozilishidan oldin o‘zgardi: {path}. Qayta tekshiring.")
                     records.append({"path": path, "sha256": digest,
                                     "size": after.st_size, "mtime_ns": after.st_mtime_ns})
                 if self.exclusion_policy.load() != excluded_patterns:
@@ -1182,7 +1182,7 @@ class FIMDashboard:
         threading.Thread(target=worker, daemon=True).start()
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
-        self.status.set(f"Tekşiriş tugadi: {count} ta fayl; xatolar yöq")
+        self.status.set(f"Tekshirish tugadi: {count} ta fayl; xatolar yo‘q")
         self._update_metrics()
         self._refresh_events()
         if audit_warning:
@@ -1193,8 +1193,8 @@ class FIMDashboard:
             )
         else:
             messagebox.showinfo(
-                "Tekşiruv yakunlandi",
-                f"{count} ta fayl etalon va tekşirilgan zaxira nusxalariga saqlandi. Xatolar: 0.",
+                "Tekshiruv yakunlandi",
+                f"{count} ta fayl etalon va tekshirilgan zaxira nusxalariga saqlandi. Xatolar: 0.",
                 parent=self.root,
             )
 
@@ -1227,7 +1227,7 @@ class FIMDashboard:
             return
         accessible, access_error = check_directory_access(folder)
         if not accessible:
-            messagebox.showwarning("Jildga kiriş imkoni yöq", access_error or "Jildni öqib bölmadi.")
+            messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
         try:
             if self.monitor:
@@ -1238,10 +1238,10 @@ class FIMDashboard:
                 exclude_patterns=self.exclusion_patterns,
             )
             self.monitor.start()
-            self._record_ui_action("MONITOR_STARTED", folder, "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan boşlandi")
+            self._record_ui_action("MONITOR_STARTED", folder, "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan boshlandi")
             self._local_monitor_failure_reported = False
             self.metric_state.config(text="Faol", fg=self.ACCENT)
-            self.status.set("Haqiqiy vaqtdagi kuzatuv faol. Bu rejim dastur oynasi oçiq turganida işlaydi.")
+            self.status.set("Haqiqiy vaqtdagi kuzatuv faol. Bu rejim dastur oynasi ochiq turganida ishlaydi.")
         except Exception as exc:
             if self.monitor is not None:
                 try:
@@ -1262,8 +1262,8 @@ class FIMDashboard:
                     raise RuntimeError("Mahalliy monitoring workerlarining barchasi 15 soniyada tugamadi; tiklash xavfsizlik uchun bekor qilindi.")
                 return False
             self.monitor = None
-            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "INTEGRIX", "Oyna içidagi fayl kuzatuvi foydalanuvçi tomonidan töxtatildi")
-        self.metric_state.config(text="Öçiq", fg=self.TEXT)
+            self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "INTEGRIX", "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan töxtatildi")
+        self.metric_state.config(text="Öchiq", fg=self.TEXT)
         self.status.set("Kuzatuv töxtatildi")
         return True
 
@@ -1318,7 +1318,7 @@ class FIMDashboard:
         if alert is not None:
             self._show_alert(alert.title, alert.message, alert.severity)
     def _show_alert(self, title: str, message: str, severity: str) -> None:
-        """Takrorlanmaydigan, modal bölmagan xavfsizlik ogohlantirişi."""
+        """Takrorlanmaydigan, modal bölmagan xavfsizlik ogohlantirishi."""
         if not self.root.winfo_exists():
             return
         if self._active_alert is not None:
@@ -1334,7 +1334,7 @@ class FIMDashboard:
         background, accent = palette.get(severity, ("#1d2d43", self.ACCENT))
         popup = tk.Toplevel(self.root)
         self._active_alert = popup
-        popup.title("Xavfsizlik ogohlantirişi")
+        popup.title("Xavfsizlik ogohlantirishi")
         popup.configure(bg=background)
         popup.resizable(False, False)
         popup.transient(self.root)
@@ -1347,7 +1347,7 @@ class FIMDashboard:
                  font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(5, 7))
         tk.Label(frame, text=message, bg=background, fg=self.MUTED,
                  font=("Segoe UI", 9), justify="left", wraplength=420).pack(anchor="w")
-        ttk.Button(frame, text="Yopiş", command=popup.destroy).pack(anchor="e", pady=(12, 0))
+        ttk.Button(frame, text="Yopish", command=popup.destroy).pack(anchor="e", pady=(12, 0))
         popup.update_idletasks()
         width, height = popup.winfo_width(), popup.winfo_height()
         x = self.root.winfo_rootx() + max(20, self.root.winfo_width() - width - 28)
@@ -1364,12 +1364,12 @@ class FIMDashboard:
         try:
             events = self.database.get_events(150)
         except Exception as exc:
-            self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni öqib bölmadi: " + str(exc), "—"), tags=("critical",))
+            self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o‘qib bo‘lmadi: " + str(exc), "—"), tags=("critical",))
             return
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
-        if query in {"hodisani izlaş...", "hodisani qidirish..."}:
+        if query in {"hodisani izlash...", "hodisani qidirish..."}:
             query = ""
-        selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barça darajalar"
+        selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
         selected_risk = {
             "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "ÖRTA": "O'RTA",
             "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
@@ -1379,7 +1379,7 @@ class FIMDashboard:
             digest = event.get("new_sha256") or "—"
             event_type = event.get("event_type", "")
             risk = classify_event_risk(event_type)
-            if selected_risk != "Barça darajalar" and risk != selected_risk:
+            if selected_risk != "Barcha darajalar" and risk != selected_risk:
                 continue
             if event.get("integrity_status") == "Eski yozuv — imzosiz":
                 event_type += " [ESKI YOZUV, IMZOSIZ]"
@@ -1408,7 +1408,7 @@ class FIMDashboard:
         if visible_count == 0:
             self.table.insert("", "end", values=(
                 0, "—", "HODISA TOPILMADI", "—",
-                "Izlaş yoki xavf darajasi böyiça natija topilmadi", "—"
+                "Izlash yoki xavf darajasi böyicha natija topilmadi", "—"
             ), tags=("unknown",))
 
     def _select_all_search(self, event):
@@ -1439,7 +1439,7 @@ class FIMDashboard:
     def _copy_selected_hash(self) -> None:
         selection = self.table.selection()
         if not selection:
-            self.status.set("Nusxa oliş uçun hodisani tanlang")
+            self.status.set("Nusxa olish uchun hodisani tanlang")
             return
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
@@ -1449,7 +1449,7 @@ class FIMDashboard:
             return
         self.root.clipboard_clear()
         self.root.clipboard_append(value)
-        self.status.set("SHA-256 xeşi buferga nusxalandi")
+        self.status.set("SHA-256 xeshi buferga nusxalandi")
 
     def _show_event_context_menu(self, event) -> None:
         row = self.table.identify_row(event.y)
@@ -1458,11 +1458,11 @@ class FIMDashboard:
         self.table.selection_set(row)
         menu = tk.Menu(self.root, tearoff=False, bg=self.PANEL_ALT, fg=self.TEXT,
                        activebackground="#24476a", activeforeground="#ffffff")
-        menu.add_command(label="Fayl manzilidan nusxa oliş", command=self._copy_selected_path)
-        menu.add_command(label="SHA-256 xeşidan nusxa oliş", command=self._copy_selected_hash)
+        menu.add_command(label="Fayl manzilidan nusxa olish", command=self._copy_selected_path)
+        menu.add_command(label="SHA-256 xeshidan nusxa olish", command=self._copy_selected_hash)
         menu.add_separator()
-        menu.add_command(label="Hodisa tafsilotlarini oçiş", command=self._show_selected_event)
-        menu.add_command(label="Tanlangan faylni tiklaş", command=self._restore_selected_event)
+        menu.add_command(label="Hodisa tafsilotlarini ochish", command=self._show_selected_event)
+        menu.add_command(label="Tanlangan faylni tiklash", command=self._restore_selected_event)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -1471,7 +1471,7 @@ class FIMDashboard:
     def _copy_selected_path(self) -> None:
         selection = self.table.selection()
         if not selection:
-            self.status.set("Nusxa oliş uçun hodisani tanlang")
+            self.status.set("Nusxa olish uchun hodisani tanlang")
             return
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
@@ -1485,7 +1485,7 @@ class FIMDashboard:
 
     def _clear_event_filters(self) -> None:
         self.event_search.set("")
-        self.risk_filter.set("Barça darajalar")
+        self.risk_filter.set("Barcha darajalar")
         self._refresh_events()
 
     def _show_selected_event(self, _event=None) -> None:
@@ -1495,7 +1495,7 @@ class FIMDashboard:
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
             return
-        labels = ("Hodisa raqami", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "Yangi SHA-256 xeşi")
+        labels = ("Hodisa raqami", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "Yangi SHA-256 xeshi")
         details = "\n\n".join(
             f"{label}:\n{value}" for label, value in zip(labels, values)
         )
@@ -1504,9 +1504,9 @@ class FIMDashboard:
         except (TypeError, ValueError):
             event = {}
         extra = (
-            ("Oldingi SHA-256 xeşi", event.get("old_sha256") or "—"),
+            ("Oldingi SHA-256 xeshi", event.get("old_sha256") or "—"),
             ("Jurnal yaxlitligi", event.get("integrity_status") or "Aniqlanmagan"),
-            ("Izoh", event.get("details") or "Qöşimça izoh yöq"),
+            ("Izoh", event.get("details") or "Qöshimcha izoh yo‘q"),
         )
         details += "\n\n" + "\n\n".join(
             f"{label}:\n{value}" for label, value in extra
@@ -1516,7 +1516,7 @@ class FIMDashboard:
     def _restore_selected_event(self) -> None:
         selection = self.table.selection()
         if not selection:
-            messagebox.showinfo("Hodisa tanlanmagan", "Tiklaş uçun nazorat jadvalidan hodisani tanlang.")
+            messagebox.showinfo("Hodisa tanlanmagan", "Tiklash uchun nazorat jadvalidan hodisani tanlang.")
             return
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
@@ -1532,34 +1532,34 @@ class FIMDashboard:
         event_type = str(event.get("event_type") or "")
         if event_type not in {"MODIFIED", "DELETED", "MOVED"}:
             messagebox.showwarning(
-                "Tiklaş mumkin emas",
-                "Faqat özgartirilgan, öçirilgan yoki köçirilgan faylni tiklaş mumkin."
+                "Tiklash mumkin emas",
+                "Faqat özgartirilgan, öchirilgan yoki köchirilgan faylni tiklash mumkin."
             )
             return
         path = str(event.get("path") or "")
         try:
             baseline = self.database.get_baseline(path)
         except Exception as exc:
-            self._show_error(f"Etalon ma'lumotini öqib bölmadi: {exc}")
+            self._show_error(f"Etalon ma'lumotini o‘qib bo‘lmadi: {exc}")
             return
         old_digest = str((baseline or {}).get("sha256") or "")
         folder = self.folder.get().strip()
         if not path or not old_digest or not folder:
-            messagebox.showwarning("Etalon ma'lumoti yetarli emas", "Oldingi xeş yoki kuzatiladigan jild aniqlanmadi.")
+            messagebox.showwarning("Etalon ma'lumoti yetarli emas", "Oldingi xesh yoki kuzatiladigan jild aniqlanmadi.")
             return
         if not self.database.verify_baseline_root(folder):
-            messagebox.showwarning("Jild mos emas", "Tanlangan jild uşbu etalon bilan mos emas.")
+            messagebox.showwarning("Jild mos emas", "Tanlangan jild ushbu etalon bilan mos emas.")
             return
         if not self.database.verify_event_integrity():
-            messagebox.showerror("Nazorat jurnali işonçsiz", "Tiklaş taqiqlandi: avval nazorat jurnalining HMAC yaxlitligini tekşiriş zarur.")
+            messagebox.showerror("Nazorat jurnali ishonchsiz", "Tiklash taqiqlandi: avval nazorat jurnalining HMAC yaxlitligini tekshirish zarur.")
             return
         if not self.backup_store.has_snapshot(old_digest):
-            messagebox.showerror("Zaxira nusxasi topilmadi", "Uşbu etalon uçun tekşirilgan zaxira nusxasi mavjud emas.")
+            messagebox.showerror("Zaxira nusxasi topilmadi", "Ushbu etalon uchun tekshirilgan zaxira nusxasi mavjud emas.")
             return
         confirmed = messagebox.askyesno(
-            "Faylni tiklaşga rozilik bering",
+            "Faylni tiklashga rozilik bering",
             f"Quyidagi fayl etalonda saqlangan avvalgi holatiga qaytariladi:\n\n{path}\n\n"
-            "Faylning hozirgi mazmuni zaxira nusxasi bilan almaştiriladi. Davom etişga rozimisiz?",
+            "Faylning hozirgi mazmuni zaxira nusxasi bilan almashtiriladi. Davom etishga rozimisiz?",
             parent=self.root,
         )
         if not confirmed:
@@ -1571,24 +1571,24 @@ class FIMDashboard:
                     "RESTORED", path,
                     old_sha256=str(event.get("new_sha256") or "") or None,
                     new_sha256=old_digest,
-                    details=f"Foydalanuvçi roziligi bilan etalon nusxasi tiklandi; dastlabki hodisa raqami={event_id}; {self._operator_context()}",
+                    details=f"Foydalanuvchi roziligi bilan etalon nusxasi tiklandi; dastlabki hodisa raqami={event_id}; {self._operator_context()}",
                 )
             except Exception as audit_error:
                 messagebox.showwarning(
-                    "Fayl tiklandi, ammo nazorat jurnaliga yozişda xato yuz berdi",
-                    f"Fayl tiklandi: {restored}\nNazorat jurnaliga yozişda xato: {audit_error}",
+                    "Fayl tiklandi, ammo nazorat jurnaliga yozishda xato yuz berdi",
+                    f"Fayl tiklandi: {restored}\nNazorat jurnaliga yozishda xato: {audit_error}",
                     parent=self.root,
                 )
                 self._refresh_events()
                 return
             self._refresh_events()
             self._update_metrics()
-            messagebox.showinfo("Tiklaş yakunlandi", f"Fayl etalondagi holatiga qaytarildi:\n{restored}", parent=self.root)
+            messagebox.showinfo("Tiklash yakunlandi", f"Fayl etalondagi holatiga qaytarildi:\n{restored}", parent=self.root)
         except Exception as exc:
-            self._show_error(f"Faylni tiklab bölmadi: {exc}")
+            self._show_error(f"Faylni tiklab bo‘lmadi: {exc}")
 
     def _poll_background_status(self) -> None:
-        """Fon jarayoni soğliğini muntazam tekşiradi va kutilmagan töxtaşni qayd etadi."""
+        """Fon jarayoni sog‘lig‘ini muntazam tekshiradi va kutilmagan to‘xtashni qayd etadi."""
         if self.monitor is not None:
             observer = self.monitor._observer
             if self.monitor._closed or observer is None or not observer.is_alive():
@@ -1597,14 +1597,14 @@ class FIMDashboard:
                 self.metric_state.config(text="TÖXTAGAN", fg=self.RED)
                 if not self._local_monitor_failure_reported:
                     self._local_monitor_failure_reported = True
-                    details = "Oyna içidagi fayl kuzatuvi kutilmaganda töxtadi. Etalon va nazorat jurnali yaxlitligini tekşiring."
+                    details = "Oyna ichidagi fayl kuzatuvi kutilmaganda to‘xtadi. Etalon va nazorat jurnali yaxlitligini tekshiring."
                     try:
                         self.database.add_event("ERROR", self.folder.get().strip() or "INTEGRIX", details=details)
                         self._refresh_events()
                         self._update_metrics()
                     except Exception:
                         pass
-                    messagebox.showwarning("Fayl kuzatuvi töxtadi", details, parent=self.root)
+                    messagebox.showwarning("Fayl kuzatuvi to‘xtadi", details, parent=self.root)
         try:
             active, pid = background_worker_status()
             if active:
@@ -1616,20 +1616,20 @@ class FIMDashboard:
                 self._background_stop_requested = False
                 self._background_failure_reported = False
             else:
-                self.background_status.set("Fon kuzatuvi: ÖÇIQ")
+                self.background_status.set("Fon kuzatuvi: O‘CHIQ")
                 self.background_status_label.config(fg=self.MUTED)
                 if self._background_was_active:
                     self._background_was_active = False
                     if not self._background_stop_requested and not self._background_failure_reported:
                         self._background_failure_reported = True
-                        details = "Fon kuzatuvi kutilmaganda töxtadi. Fon qaydlarini tekşiring va etalon yaxlitligini tasdiqlang."
+                        details = "Fon kuzatuvi kutilmaganda to‘xtadi. Fon qaydlarini tekshiring va etalon yaxlitligini tasdiqlang."
                         try:
                             self.database.add_event("ERROR", str(WORKER_LOG), details=details)
                             self._refresh_events()
                             self._update_metrics()
                         except Exception:
                             pass
-                        messagebox.showwarning("Fon kuzatuvi töxtadi", details, parent=self.root)
+                        messagebox.showwarning("Fon kuzatuvi to‘xtadi", details, parent=self.root)
                 if (
                     self._background_start_requested_at is not None
                     and not self._background_stop_requested
@@ -1638,19 +1638,19 @@ class FIMDashboard:
                 ):
                     self._background_start_requested_at = None
                     self._background_failure_reported = True
-                    details = "Fon kuzatuvi 10 soniya içida işga tuşmadi. Fon qaydlarini tekşiring."
+                    details = "Fon kuzatuvi 10 soniya ichida ishga tushmadi. Fon qaydlarini tekshiring."
                     try:
                         self.database.add_event("ERROR", str(WORKER_LOG), details=details)
                         self._refresh_events()
                         self._update_metrics()
                     except Exception:
                         pass
-                    messagebox.showwarning("Fon kuzatuvi işga tuşmadi", details, parent=self.root)
+                    messagebox.showwarning("Fon kuzatuvi ishga tushmadi", details, parent=self.root)
                 self._background_stop_requested = False
         except Exception as exc:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
             self.background_status_label.config(fg="#e8bd62")
-            self.status.set(f"Fon holatini tekşirişda xato: {exc}")
+            self.status.set(f"Fon holatini tekshirishda xato: {exc}")
         try:
             if self.root.winfo_exists():
                 self.root.after(3000, self._poll_background_status)
@@ -1709,27 +1709,27 @@ class FIMDashboard:
             journal_valid = False
             self.metric_events.config(text="XATO", fg=self.RED)
         self.metric_integrity.config(
-            text="Işonçli" if baseline_valid and journal_valid else "XATO",
+            text="Ishonchli" if baseline_valid and journal_valid else "XATO",
             fg=self.ACCENT if baseline_valid and journal_valid else self.RED,
         )
         if baseline_valid and journal_valid:
             self.status.set("Etalon va nazorat jurnali yaxlitligi tasdiqlandi")
             messagebox.showinfo(
                 "Yaxlitlik tasdiqlandi",
-                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi töğri.",
+                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi to‘g‘ri.",
                 parent=self.root,
             )
         else:
-            self.status.set("Yaxlitlik tekşiruvida xato aniqlandi")
+            self.status.set("Yaxlitlik tekshiruvda xato aniqlandi")
             messagebox.showerror(
                 "Yaxlitlik tasdiqlanmadi",
-                "Etalon yoki nazorat jurnalining himoyasi tekşiruvdan ötmadi. Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin muammoni tekşiring.",
+                "Etalon yoki nazorat jurnalining himoyasi tekshiruvdan ötmadi. Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin muammoni tekshiring.",
                 parent=self.root,
             )
 
     def _verify_secure_backup(self) -> None:
         source = filedialog.askopenfilename(
-            title="Tekşiriladigan himoyalangan zaxira arxivini tanlang",
+            title="Tekshiriladigan himoyalangan zaxira arxivini tanlang",
             filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
         )
         if not source:
@@ -1744,15 +1744,15 @@ class FIMDashboard:
             original_path = str(payload.get("original_database_path") or "Manzil körsatilmagan")
             file_count = len(payload.get("files", {}))
             messagebox.showinfo(
-                "Zaxira arxivi ishonçli",
-                f"Arxivning barcha tekşiruvlari muvaffaqiyatli ötdi.\n\n"
+                "Zaxira arxivi ishonchli",
+                f"Arxivning barcha tekshiruvlari muvaffaqiyatli ötdi.\n\n"
                 f"Yaratilgan vaqt: {created_at}\n"
                 f"Arxiv fayllari: {file_count} ta\n"
                 f"Asl ma'lumotlar bazasi: {original_path}",
                 parent=self.root,
             )
         except Exception as exc:
-            self._show_error(f"Zaxira arxivi ishonçli emas yoki tekşirib bölmadi: {exc}")
+            self._show_error(f"Zaxira arxivi ishonchli emas yoki tekshirib bo‘lmadi: {exc}")
 
     def _restore_secure_backup(self) -> None:
         """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
@@ -1838,7 +1838,7 @@ class FIMDashboard:
 
     def _export_secure_backup(self) -> None:
         destination = filedialog.asksaveasfilename(
-            title="Himoyalangan zaxira nusxasini saqlaş",
+            title="Himoyalangan zaxira nusxasini saqlash",
             defaultextension=".fimbackup",
             filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
             initialfile="INTEGRIX-himoyalangan-zaxira.fimbackup",
@@ -1853,7 +1853,7 @@ class FIMDashboard:
             )
             messagebox.showinfo(
                 "Himoyalangan zaxira tayyor",
-                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvçisi ochishi mumkin.",
+                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvchisi ochishi mumkin.",
                 parent=self.root,
             )
         except Exception as exc:
@@ -1861,7 +1861,7 @@ class FIMDashboard:
 
     def _export(self) -> None:
         destination = filedialog.asksaveasfilename(
-            title="Hisobotni saqlaş", defaultextension=".csv",
+            title="Hisobotni saqlash", defaultextension=".csv",
             filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="xavfsizlik_hisoboti.csv")
         if destination:
             try:
@@ -1885,14 +1885,14 @@ class FIMDashboard:
             return
         accessible, access_error = check_directory_access(folder)
         if not accessible:
-            messagebox.showwarning("Jildga kiriş imkoni yöq", access_error or "Jildni öqib bölmadi.")
+            messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
         ok, message = start_background_worker(folder)
         if ok:
             self._background_stop_requested = False
             self._background_failure_reported = False
             self._background_start_requested_at = time.monotonic()
-            self._record_ui_action("BACKGROUND_START_REQUESTED", folder, "Alohida fon kuzatuvini işga tuşiriş buyruği yuborildi")
+            self._record_ui_action("BACKGROUND_START_REQUESTED", folder, "Alohida fon kuzatuvini ishga tushirish buyrug‘i yuborildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
@@ -1901,7 +1901,7 @@ class FIMDashboard:
         if ok:
             self._background_stop_requested = True
             self._background_start_requested_at = None
-            self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga töxtaş buyruği yuborildi")
+            self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga to‘xtash buyrug‘i yuborildi")
         self.status.set(message)
         messagebox.showinfo("Fon kuzatuvi", message)
 
@@ -1922,29 +1922,29 @@ class FIMDashboard:
             or not self.database.verify_baseline_root(folder)
             or not self.database.verify_baseline_exclusions(self.exclusion_patterns)
         ):
-            messagebox.showwarning("Etalon mos emas", "Avval aynan şu jild uçun töliq etalon yarating.")
+            messagebox.showwarning("Etalon mos emas", "Avval aynan shu jild uchun töliq etalon yarating.")
             return
         ok, message = install_logon_task(folder)
         if ok:
-            self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirişda avtomatik boşlaş vazifasi yaratildi")
+            self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
         self.status.set(message)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boşlaş", message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
 
     def _remove_autostart(self) -> None:
         ok, message = remove_logon_task()
         if ok:
-            self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boşlaş vazifasi olib taşlandi")
+            self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
         self.status.set(message)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boşlaş", message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
 
     def _open_worker_log(self) -> None:
         if not WORKER_LOG.is_file():
-            messagebox.showinfo("Fon qaydlari", "Hozirça fon kuzatuvi qaydlar fayli yaratilmagan.")
+            messagebox.showinfo("Fon qaydlari", "Hozircha fon kuzatuvi qaydlar fayli yaratilmagan.")
             return
         try:
             os.startfile(str(WORKER_LOG))
         except OSError as exc:
-            self._show_error(f"Fon qaydlarini oçib bölmadi: {exc}")
+            self._show_error(f"Fon qaydlarini ochib bo‘lmadi: {exc}")
 
     def _on_close(self) -> None:
         if not self._stop_monitor():
