@@ -14,7 +14,7 @@ def test_csv_export_neutralizes_formula_injection(tmp_path: Path) -> None:
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["path"].startswith("'=")
+    assert rows[0]["Fayl manzili"].startswith("'=")
 
 
 
@@ -26,7 +26,7 @@ def test_csv_export_includes_risk_level(tmp_path: Path) -> None:
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["risk_level"] == "KRITIK"
+    assert rows[0]["Xavf darajasi"] == "KRITIK"
 
 
 def test_iter_events_streams_all_verified_rows_in_descending_order(tmp_path: Path) -> None:
