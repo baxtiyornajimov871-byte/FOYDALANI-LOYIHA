@@ -460,16 +460,17 @@ class FIMDashboard:
         tools = tk.Frame(events_box, bg=self.PANEL)
         tools.pack(fill="x", padx=14, pady=(0, 10))
         self.event_search = tk.StringVar(value="")
-        self.risk_filter = tk.StringVar(value="Barcha darajalar")
+        self.risk_filter = tk.StringVar(value="Barça darajalar")
         search = ttk.Entry(tools, textvariable=self.event_search, width=27)
         search.pack(side="left", padx=(0, 8))
+        self.search_entry = search
         search.insert(0, "Hodisani qidirish...")
         search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
                     if search.get() == "Hodisani qidirish..." else None)
         search.bind("<KeyRelease>", self._schedule_search_refresh)
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=17,
-            values=("Barcha darajalar", "JIDDIY", "YUQORI", "O‘RTA", "PAST", "ANIQLANMAGAN"),
+            values=("Barça darajalar", "JIDDIY", "YUQORI", "ÖRTA", "PAST", "ANIQLANMAGAN"),
         )
         risk_select.pack(side="left", padx=(0, 8))
         risk_select.bind("<<ComboboxSelected>>",
@@ -503,6 +504,10 @@ class FIMDashboard:
         self.table.tag_configure("high", foreground="#ff9b72")
         self.table.tag_configure("medium", foreground="#f5c66a")
         self.table.tag_configure("low", foreground=self.ACCENT)
+        self.table.tag_configure("unknown", foreground=self.MUTED)
+        self.table.bind("<Double-1>", self._show_selected_event)
+        self.table.bind("<Button-3>", self._show_event_context_menu)
+        search.bind("<Control-a>", self._select_all_search)
 
         # Security
         security = page("security", "PROTECTION CENTER",
@@ -1362,7 +1367,7 @@ class FIMDashboard:
             self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni öqib bölmadi: " + str(exc), "—"), tags=("critical",))
             return
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
-        if query == "hodisani izlaş...":
+        if query in {"hodisani izlaş...", "hodisani qidirish..."}:
             query = ""
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barça darajalar"
         selected_risk = {
@@ -1668,8 +1673,25 @@ class FIMDashboard:
             journal_valid = False
             self.metric_events.config(text="XATO", fg=self.RED)
         valid = baseline_valid and journal_valid
-        self.metric_integrity.config(text="Işonçli" if valid else "XATO",
-                                     fg=self.ACCENT if valid else self.RED)
+        self.metric_integrity.config(
+            text="Ishonchli" if valid else "XATO",
+            fg=self.ACCENT if valid else self.RED,
+        )
+        active = self.monitor is not None and not self.monitor._closed
+        try:
+            background_active, _pid = background_worker_status()
+            active = active or background_active
+        except Exception:
+            pass
+        self.metric_state.config(
+            text="FAOL" if active else "O‘CHIQ",
+            fg=self.ACCENT if active else self.MUTED,
+        )
+        if hasattr(self, "sidebar_state"):
+            self.sidebar_state.config(
+                text="●  Himoya faol" if active else "●  Kutish holati",
+                fg=self.ACCENT if active else self.MUTED,
+            )
 
     def _verify_integrity(self) -> None:
         try:
