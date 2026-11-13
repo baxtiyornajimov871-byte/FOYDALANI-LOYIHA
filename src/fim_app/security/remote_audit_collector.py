@@ -310,7 +310,14 @@ class RemoteAuditCollector:
         except ValueError as exc:
             raise ValueError("Invalid created_at timestamp") from exc
         if event_time.tzinfo is None or event_time.utcoffset() is None:
-            raise ValueError("created_at timestamp must include a timezone")
+            # SQLite's legacy CURRENT_TIMESTAMP format is explicitly UTC but
+            # carries no offset. Accept only that exact legacy representation;
+            # all other naive timestamps remain invalid.
+            try:
+                legacy_time = datetime.strptime(event["created_at"], "%Y-%m-%d %H:%M:%S")
+            except ValueError as exc:
+                raise ValueError("created_at timestamp must include a timezone") from exc
+            event_time = legacy_time.replace(tzinfo=timezone.utc)
         details = event["details"]
         if details is not None and (not isinstance(details, str) or len(details) > 16384):
             raise ValueError("Invalid details field")
@@ -505,7 +512,7 @@ def create_tls_collector_server(
     if (
         not isinstance(host, str) or not host.strip()
         or any(ord(char) < 32 or ord(char) == 127 for char in host)
-        or type(port) is not int or not 1 <= port <= 65535
+        or type(port) is not int or not 0 <= port <= 65535
         or not isinstance(endpoint_path, str) or not endpoint_path.startswith("/")
         or "?" in endpoint_path or "#" in endpoint_path
         or any(ord(char) < 32 or ord(char) == 127 for char in endpoint_path)
