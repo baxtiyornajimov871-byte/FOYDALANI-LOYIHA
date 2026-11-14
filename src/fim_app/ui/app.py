@@ -876,10 +876,15 @@ class FIMDashboard:
                  bg=self.PANEL, fg=self.TEXT,
                  font=("Segoe UI Semibold", 9)).pack(anchor="w", padx=17, pady=(0, 18))
 
-        self.status_bar = tk.Label(main, textvariable=self.status, anchor="w",
+        status_row = tk.Frame(main, bg="#0d1421")
+        status_row.pack(side="bottom", fill="x")
+        self.status_bar = tk.Label(status_row, textvariable=self.status, anchor="w",
                                    bg="#0d1421", fg=self.MUTED,
                                    padx=14, pady=8, font=("Segoe UI", 8))
-        self.status_bar.pack(side="bottom", fill="x")
+        self.status_bar.pack(side="left", fill="x", expand=True)
+        self.scan_progress = ttk.Progressbar(
+            status_row, mode="indeterminate", length=128,
+        )
         self.root.bind("<F1>", lambda _event: self._show_help())
         self.root.bind("<F2>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
         self.root.bind("<F5>", lambda event: self._shortcut_if_not_typing(
@@ -1312,6 +1317,21 @@ class FIMDashboard:
             messagebox.showwarning(
                 "Fayl etalondan farq qiladi", message, parent=self.root,
             )
+
+    def _start_scan_progress(self) -> None:
+        progress = getattr(self, "scan_progress", None)
+        if progress is None:
+            return
+        if not progress.winfo_manager():
+            progress.pack(side="right", padx=14, pady=4)
+        progress.start(12)
+
+    def _stop_scan_progress(self) -> None:
+        progress = getattr(self, "scan_progress", None)
+        if progress is None:
+            return
+        progress.stop()
+        progress.pack_forget()
 
     def _set_security_status(self, key: str, label: str, color: str) -> None:
         """Xavfsizlik markazidagi holatni faqat bajarilgan tekshiruv natijasiga ko‘ra yangilaydi."""
@@ -1921,6 +1941,7 @@ class FIMDashboard:
             return
         excluded_patterns = self.exclusion_patterns
         self._scan_active = True
+        self._start_scan_progress()
         self.status.set("Jild tekshirilmoqda…")
         def worker() -> None:
             try:
@@ -1972,14 +1993,21 @@ class FIMDashboard:
                     self.root.after(0, lambda error=str(exc): self._scan_failed(error))
                 except tk.TclError:
                     pass
-        threading.Thread(target=worker, daemon=True, name="fim-baseline-scan").start()
+        try:
+            threading.Thread(target=worker, daemon=True, name="fim-baseline-scan").start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self._show_error(f"Etalon tekshiruv oqimini boshlash imkonsiz: {exc}")
 
     def _scan_failed(self, error: str) -> None:
         self._scan_active = False
+        self._stop_scan_progress()
         self._show_error(error)
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
         self._scan_active = False
+        self._stop_scan_progress()
         self.status.set(
             f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
         )
@@ -2800,6 +2828,7 @@ class FIMDashboard:
             return
 
         self._scan_active = True
+        self._start_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="disabled")
         self.status.set("Jilddagi fayllar etalon bilan to‘liq solishtirilmoqda…")
@@ -2905,6 +2934,7 @@ class FIMDashboard:
             ).start()
         except RuntimeError as exc:
             self._scan_active = False
+            self._stop_scan_progress()
             for button in self.full_scan_buttons:
                 button.config(state="normal")
             self._show_error(f"To‘liq tekshiruv oqimini boshlash imkonsiz: {exc}")
@@ -2913,6 +2943,7 @@ class FIMDashboard:
         self, result: dict[str, object] | None, error: str | None,
     ) -> None:
         self._scan_active = False
+        self._stop_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="normal")
         if not self.root.winfo_exists():
