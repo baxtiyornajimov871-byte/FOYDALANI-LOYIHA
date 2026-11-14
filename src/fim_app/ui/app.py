@@ -1110,7 +1110,7 @@ class FIMDashboard:
             return
         current = self.folder.get().strip()
         if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
-            if self.monitor is not None and not self.monitor._closed:
+            if self.monitor is not None:
                 if not messagebox.askyesno(
                     "Kuzatuvni almashtirish",
                     "Jildni almashtirishdan oldin joriy kuzatuv va faol hodisa ishlovchilari xavfsiz to‘xtatiladi. Davom etasizmi?",
@@ -1414,8 +1414,12 @@ class FIMDashboard:
                     parent=self.root,
                 )
                 return
-            if self.monitor is not None and not self.monitor._closed:
-                same_folder = os.path.normcase(os.path.abspath(str(self.monitor.directory))) == os.path.normcase(os.path.abspath(folder))
+            if self.monitor is not None:
+                same_folder = (
+                    not self.monitor._closed
+                    and os.path.normcase(os.path.abspath(str(self.monitor.directory)))
+                    == os.path.normcase(os.path.abspath(folder))
+                )
                 if same_folder:
                     messagebox.showinfo("Monitoring faol", "Tanlangan jild allaqachon mahalliy rejimda kuzatilmoqda.", parent=self.root)
                     return
@@ -1433,11 +1437,19 @@ class FIMDashboard:
         except Exception as exc:
             if self.monitor is not None:
                 try:
-                    self.monitor.stop()
+                    drained = self.monitor.stop(wait_timeout=15.0)
                 except Exception:
-                    pass
-                self.monitor = None
-            self.metric_state.config(text="XATO", fg=self.RED)
+                    drained = False
+                if drained:
+                    self.monitor = None
+                    self.metric_state.config(text="XATO", fg=self.RED)
+                else:
+                    # Workerlar tugamagan bo‘lsa, obyektga havolani saqlaymiz:
+                    # uni tashlab yuborish fon ishlarini nazoratsiz qoldiradi.
+                    self.metric_state.config(text="KUTISH", fg=self.YELLOW)
+                    self.status.set("Monitoring oqimlari hali yakunlanmadi; qayta boshlash bloklandi")
+            else:
+                self.metric_state.config(text="XATO", fg=self.RED)
             self._show_error(str(exc))
 
     def _stop_monitor(self, *, require_drained: bool = False) -> bool:
