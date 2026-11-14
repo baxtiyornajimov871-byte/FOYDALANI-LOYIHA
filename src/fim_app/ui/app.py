@@ -1324,7 +1324,7 @@ class FIMDashboard:
                 except Exception as exc:
                     messagebox.showwarning(
                         "Kuzatuv hali yakunlanmadi",
-                        f"Yangi jild tanlanmadi. Avval faol hodisalar yakunlanishi kerak.\\n\\n{exc}",
+                        f"Yangi jild tanlanmadi. Avval faol hodisalar yakunlanishi kerak.\n\n{exc}",
                         parent=self.root,
                     )
                     return
@@ -1333,7 +1333,7 @@ class FIMDashboard:
             except Exception as exc:
                 messagebox.showwarning(
                     "Fon kuzatuvi holati aniqlanmadi",
-                    "Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Xavfsizlik uchun jild tanlovi o‘zgartirilmadi.\\n\\n"
+                    "Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Xavfsizlik uchun jild tanlovi o‘zgartirilmadi.\n\n"
                     f"Texnik ma’lumot: {exc}",
                     parent=self.root,
                 )
@@ -1577,14 +1577,14 @@ class FIMDashboard:
         if errors:
             messagebox.showwarning(
                 "Etalon qisman tekshirildi",
-                f"Etalonga {count} ta fayl kiritildi. Aniqlangan xatolar: {errors}.\\n\\n"
+                f"Etalonga {count} ta fayl kiritildi. Aniqlangan xatolar: {errors}.\n\n"
                 "Kuzatuvni boshlashdan oldin xatolarni ko‘rib chiqing va etalonni to‘liq qayta yarating.",
                 parent=self.root,
             )
         elif audit_warning:
             messagebox.showwarning(
                 "Etalon yaratildi, ammo jurnal qaydi saqlanmadi",
-                f"Etalon yaratildi, lekin nazorat jurnaliga yozilmadi.\\n\\n{audit_warning}",
+                f"Etalon yaratildi, lekin nazorat jurnaliga yozilmadi.\n\n{audit_warning}",
                 parent=self.root,
             )
         else:
@@ -1641,7 +1641,7 @@ class FIMDashboard:
                 suffix = f" (PID {background_pid})" if background_pid else ""
                 messagebox.showwarning(
                     "Fon kuzatuvi allaqachon faol",
-                    "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\\n\\n"
+                    "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\n\n"
                     f"Avval fon kuzatuvini to‘xtating{suffix}, keyin mahalliy rejimni boshlang.",
                     parent=self.root,
                 )
