@@ -2999,6 +2999,8 @@ class FIMDashboard:
             return
         if current_exclusions != self.exclusion_patterns:
             self.exclusion_patterns = current_exclusions
+            self.exclusion_load_error = None
+            self._update_exclusion_summary()
             messagebox.showwarning(
                 "Istisnolar o‘zgargan",
                 "Istisno qoidalari yangilangan. Avval yangi qoidalar bilan etalon yarating.",
