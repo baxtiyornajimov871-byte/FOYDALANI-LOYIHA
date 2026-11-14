@@ -1670,12 +1670,16 @@ class FIMDashboard:
             return
 
     def _integrity_snapshot(self) -> tuple[int, int, bool | None, bool]:
-        """Counts plus real cryptographic verification; never infer trust from row counts."""
-        baseline_count = self.database.count_baseline()
+        """Imzolangan bo‘sh etalonni mavjud etalon deb taniydi va buzilgan imzoni yashirmaydi."""
+        has_signature = self.database.has_baseline_signature()
+        if has_signature:
+            baseline_valid: bool | None = self.database.verify_baseline_integrity()
+            # count_baseline imzoni yana bir bor tekshiradi; buzilgan bazada sonni ko‘rsatmaydi.
+            baseline_count = self.database.count_baseline()
+        else:
+            baseline_count = 0
+            baseline_valid = None
         event_count = self.database.count_events()
-        baseline_valid: bool | None = (
-            self.database.verify_baseline_integrity() if baseline_count > 0 else None
-        )
         journal_valid = self.database.verify_event_integrity()
         return baseline_count, event_count, baseline_valid, journal_valid
 
