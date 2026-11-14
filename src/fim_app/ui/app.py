@@ -720,6 +720,22 @@ class FIMDashboard:
         reports = page("reports", "HISOBOTLAR",
                        "Hisobotlar",
                        "Xavfsizlik hodisalari va audit ma’lumotlarini eksport qiling.")
+        report_stats = tk.Frame(reports, bg=self.BG)
+        report_stats.pack(fill="x", pady=(0, 16))
+        for col in range(4):
+            report_stats.grid_columnconfigure(col, weight=1, uniform="report-stats")
+        self.report_metric_files = self._metric(
+            report_stats, "ETALON FAYLLAR", "—", "HMAC bilan himoyalangan", self.BLUE, 0,
+        )
+        self.report_metric_events = self._metric(
+            report_stats, "JURNAL HODISALARI", "—", "Haqiqiy qaydlar", self.ACCENT, 1,
+        )
+        self.report_metric_baseline = self._metric(
+            report_stats, "ETALON IMZOSI", "—", "SHA-256 bazasi", self.YELLOW, 2,
+        )
+        self.report_metric_journal = self._metric(
+            report_stats, "JURNAL IMZOSI", "—", "HMAC zanjiri", self.PURPLE, 3,
+        )
         report_box = panel(reports, "Audit hisoboti",
                            "CSV hisobot faqat real ma’lumotlar bazasidagi yozuvlardan tuziladi")
         ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
@@ -2103,6 +2119,16 @@ class FIMDashboard:
             else:
                 integrity_text, integrity_color = "Ishonchli", self.ACCENT
             self.metric_integrity.config(text=integrity_text, fg=integrity_color)
+            if hasattr(self, "report_metric_files"):
+                self.report_metric_files.config(text=str(baseline_count), fg=self.TEXT)
+                self.report_metric_events.config(text=str(event_count), fg=self.TEXT)
+                baseline_label = "Ishonchli" if baseline_valid is True else "Etalon yo‘q" if baseline_valid is None else "XATO"
+                baseline_color = self.ACCENT if baseline_valid is True else self.MUTED if baseline_valid is None else self.RED
+                self.report_metric_baseline.config(text=baseline_label, fg=baseline_color)
+                self.report_metric_journal.config(
+                    text="Ishonchli" if journal_valid else "XATO",
+                    fg=self.ACCENT if journal_valid else self.RED,
+                )
             if hasattr(self, "security_status_labels"):
                 baseline_state = (
                     ("Etalon yo‘q", self.MUTED) if baseline_valid is None
