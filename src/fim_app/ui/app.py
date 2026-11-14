@@ -1274,7 +1274,7 @@ class FIMDashboard:
             journal_error = None
             try:
                 self.database.add_event(
-                    "BASELINE_TAMPERED", path,
+                    "FILE_INTEGRITY_MISMATCH", path,
                     old_sha256=expected, new_sha256=actual,
                     details="Foydalanuvchi faylni qo‘lda tekshirganda joriy SHA-256 etalon bilan mos kelmadi.",
                 )
@@ -1341,6 +1341,7 @@ class FIMDashboard:
             "MOVED_PENDING": "Ko‘chirish tekshirilmoqda",
             "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
             "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
+            "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
             "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
             "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
