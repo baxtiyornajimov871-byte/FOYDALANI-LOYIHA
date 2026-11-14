@@ -2114,6 +2114,7 @@ class FIMDashboard:
                     self.security_status_labels[key].config(text=label, fg=color)
                     getattr(self, f"_security_dot_{key}").config(fg=color)
         except Exception as exc:
+            baseline_valid, journal_valid = False, False
             self.metric_integrity.config(text="TEKSHIRUV XATOSI", fg=self.RED)
             self.metric_files.config(text="—", fg=self.RED)
             self.metric_events.config(text="—", fg=self.RED)
