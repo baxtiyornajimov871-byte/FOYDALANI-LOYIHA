@@ -59,6 +59,7 @@ class ReportExporter:
                     "MODIFIED": "Fayl o‘zgartirildi",
                     "DELETED": "Fayl o‘chirildi",
                     "MOVED": "Fayl joyi o‘zgartirildi",
+                    "DIRECTORY_CREATED": "Yangi ichki jild yaratildi",
                     "DIRECTORY_DELETED": "Ichki jild o‘chirildi",
                     "DIRECTORY_MOVED": "Jild joyi o‘zgartirildi",
                     "RESTORED": "Fayl qayta tiklandi",
@@ -91,7 +92,7 @@ class ReportExporter:
                     values = {
                         "id": row.get("id"),
                         "created_at": row.get("created_at"),
-                        "event_type": event_labels.get(event_type, "BOShQA HODISA"),
+                        "event_type": event_labels.get(event_type, "BOSHQA HODISA"),
                         "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "O‘RTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
                         "path": row.get("path"),
                         "old_sha256": row.get("old_sha256"),
@@ -101,6 +102,43 @@ class ReportExporter:
                     writer.writerow({
                         label: _safe_spreadsheet_cell(values.get(key))
                         for label, key in columns
+                    })
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def export_baseline_csv(self, destination: str | Path) -> None:
+        """HMAC bilan tasdiqlangan etalon fayllarini xavfsiz CSV ko‘rinishida eksport qiladi."""
+        target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
+        if target.exists() and target.is_dir():
+            raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
+        if target.is_symlink():
+            raise OSError(f"Hisobot manzili ramziy havola bo‘lishi mumkin emas: {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        temporary = Path(temporary_name)
+        try:
+            with os.fdopen(fd, "w", newline="", encoding="utf-8-sig") as stream:
+                columns = (
+                    "Fayl manzili", "Hajmi (bayt)", "SHA-256 xeshi", "Yangilangan vaqt",
+                )
+                writer = csv.DictWriter(
+                    stream, fieldnames=columns, lineterminator="\\r\\n",
+                )
+                writer.writeheader()
+                # get_all_baseline() eksportdan oldin HMAC imzosini tekshiradi.
+                for row in self.database.get_all_baseline():
+                    values = (
+                        row.get("path"), row.get("size"), row.get("sha256"),
+                        row.get("updated_at"),
+                    )
+                    writer.writerow({
+                        label: _safe_spreadsheet_cell(value)
+                        for label, value in zip(columns, values)
                     })
                 stream.flush()
                 os.fsync(stream.fileno())
