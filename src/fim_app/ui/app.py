@@ -701,7 +701,7 @@ class FIMDashboard:
             ("baseline", "Etalon imzosi", "HMAC bilan tasdiqlanadigan SHA-256 bazasi", "Tekshirilmoqda"),
             ("journal", "Audit jurnali", "HMAC zanjiri va alohida himoya belgisi", "Tekshirilmoqda"),
             ("backup", "Zaxira shifrlashi", "AES-256-GCM va Windows DPAPI kaliti", "Arxiv tanlanganda tekshiriladi"),
-            ("acl", "Windows ruxsatlari", "Himoyalangan kataloglar va ACL tekshiruvlari", "Jild tanlanganda tekshiriladi"),
+            ("acl", "Jildga kirish huquqi", "Tanlangan jild va ichki kataloglarga kirish tekshiruvi", "Jild tanlanganda tekshiriladi"),
         ):
             line = tk.Frame(modules_box, bg=self.PANEL)
             line.pack(fill="x", padx=17, pady=6)
@@ -738,7 +738,7 @@ class FIMDashboard:
                        anchor="w", padx=17, pady=(8, 15))
         backup_history_box = panel(
             backup, "Zaxira amallari tarixi",
-            "Hodisalar jurnalida qayd etilgan yaratish, tekshirish va tiklash amallari",
+            "So‘nggi 500 ta jurnal yozuvidagi yaratish, tekshirish va tiklash amallari",
         )
         backup_history_tools = tk.Frame(backup_history_box, bg=self.PANEL)
         backup_history_tools.pack(fill="x", padx=12, pady=(0, 8))
