@@ -1225,12 +1225,26 @@ class FIMDashboard:
             )
         else:
             self.status.set("Fayl etalondan farq qiladi — xavfsizlik hodisasi")
-            messagebox.showwarning(
-                "Fayl etalondan farq qiladi",
+            journal_error = None
+            try:
+                self.database.add_event(
+                    "BASELINE_TAMPERED", path,
+                    old_sha256=expected, new_sha256=actual,
+                    details="Foydalanuvchi faylni qo‘lda tekshirganda joriy SHA-256 etalon bilan mos kelmadi.",
+                )
+                self._refresh_events()
+                self._update_metrics()
+            except Exception as exc:
+                journal_error = str(exc)
+            message = (
                 f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\n\n{path}\n\n"
                 f"Etalon: {expected}\nJoriy: {actual}\n\n"
-                "Etalonni shoshilinch yangilamang. Avval fayl o‘zgarishining sababini tekshiring.",
-                parent=self.root,
+                "Etalonni shoshilinch yangilamang. Avval fayl o‘zgarishining sababini tekshiring."
+            )
+            if journal_error:
+                message += f"\n\nDIQQAT: hodisani himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
+            messagebox.showwarning(
+                "Fayl etalondan farq qiladi", message, parent=self.root,
             )
 
     def _set_security_status(self, key: str, label: str, color: str) -> None:
