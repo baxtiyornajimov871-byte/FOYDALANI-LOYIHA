@@ -363,7 +363,7 @@ class FIMDashboard:
         # Dashboard
         dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
                     "Boshqaruv paneli",
-                    "Tizimingizdagi fayllar yaxlitligi va xavfsizlik holati.")
+                    "Etalon va nazorat jurnalining kriptografik holati, monitoring hamda xavfsizlik hodisalari.")
         banner = tk.Frame(dash, bg="#142b2b", highlightbackground="#28534b",
                           highlightthickness=1)
         banner.pack(fill="x", pady=(0, 16))
@@ -400,8 +400,8 @@ class FIMDashboard:
                                          "SHA-256 nazorati", "#5B8DEF", 0)
         self.metric_events = self._metric(stats, "HODISALAR", "0",
                                           "Audit jurnali", self.ACCENT, 1)
-        self.metric_integrity = self._metric(stats, "BAZA YAXLITLIGI",
-                                             "Tekshirilmagan", "HMAC himoyasi",
+        self.metric_integrity = self._metric(stats, "KRIPTOGRAFIK HOLAT",
+                                             "Tekshirilmagan", "Etalon va jurnal HMAC imzolari",
                                              "#f5c66a", 2)
         self.metric_state = self._metric(stats, "MONITORING HOLATI",
                                          "O‘chiq", "Mahalliy va fon kuzatuvi",
@@ -420,8 +420,8 @@ class FIMDashboard:
         ttk.Button(quick_row, text="✓  Yaxlitlikni tekshirish",
                    command=self._verify_integrity).pack(side="left", padx=4)
 
-        info = panel(dash, "Himoya modullari",
-                     "Holat ko‘rsatkichlari faqat amaldagi backend tekshiruvlaridan olinadi")
+        info = panel(dash, "Himoya imkoniyatlari",
+                     "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
         modules = tk.Frame(info, bg=self.PANEL)
         modules.pack(fill="x", padx=17, pady=(0, 15))
         for label, detail in (
@@ -2669,7 +2669,7 @@ class FIMDashboard:
             else:
                 banner_bg, banner_border = "#142b2b", "#28534b"
                 icon_bg, icon_fg, icon_text = "#1a3a35", self.ACCENT, "✓"
-                banner_title, badge_text, badge_fg = "Etalon va jurnal yaxlitligi tasdiqlandi", "YAXLITLIK TASDIQLANDI", self.ACCENT
+                banner_title, badge_text, badge_fg = "Etalon va jurnal imzolari tasdiqlandi", "IMZOLAR TASDIQLANDI", self.ACCENT
             self.dashboard_banner.config(bg=banner_bg, highlightbackground=banner_border)
             self.dashboard_banner_text.config(bg=banner_bg)
             self.dashboard_status_icon.config(text=icon_text, bg=icon_bg, fg=icon_fg)
