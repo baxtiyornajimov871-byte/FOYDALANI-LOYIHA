@@ -1322,7 +1322,7 @@ class FIMDashboard:
             error: str | None = None
             journal_error: str | None = None
             try:
-                record = self.database.get_baseline(path)
+                record, baseline_signature = self.database.get_baseline_with_signature(path)
                 if record is None:
                     raise FileNotFoundError("Tanlangan fayl etalon bazasida topilmadi.")
                 expected = str(record.get("sha256") or "")
@@ -1332,7 +1332,9 @@ class FIMDashboard:
             except Exception as exc:
                 error = str(exc)
             if error is None and expected is not None and actual is not None and actual != expected:
-                journal_error = self._record_file_mismatch(path, expected, actual)
+                journal_error = self._record_file_mismatch(
+                    path, expected, actual, baseline_signature,
+                )
             try:
                 self.root.after(
                     0, self._finish_file_verification,
@@ -1357,16 +1359,23 @@ class FIMDashboard:
                 "Tekshiruv boshlanmadi", str(exc), parent=self.root,
             )
 
-    def _record_file_mismatch(self, path: str, expected: str, actual: str) -> str | None:
-        """Fayl farqini HMAC bilan himoyalangan audit jurnaliga yozadi."""
+    def _record_file_mismatch(
+        self, path: str, expected: str, actual: str, baseline_signature: str,
+    ) -> str | None:
+        """Fayl farqini aynan tekshirilgan etalon imzosiga bog‘lab jurnalga yozadi."""
         try:
-            self.database.add_event(
-                "FILE_INTEGRITY_MISMATCH", path,
-                old_sha256=expected, new_sha256=actual,
-                details=(
-                    "Foydalanuvchi faylni qo‘lda tekshirganda joriy SHA-256 etalon bilan mos kelmadi. "
-                    + self._operator_context()
-                ),
+            self.database.add_events(
+                [{
+                    "event_type": "FILE_INTEGRITY_MISMATCH",
+                    "path": path,
+                    "old_sha256": expected,
+                    "new_sha256": actual,
+                    "details": (
+                        "Foydalanuvchi faylni qo‘lda tekshirganda joriy SHA-256 etalon bilan mos kelmadi. "
+                        + self._operator_context()
+                    ),
+                }],
+                expected_baseline_signature=baseline_signature,
             )
             return None
         except Exception as exc:
