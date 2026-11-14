@@ -1032,16 +1032,22 @@ class FIMDashboard:
             return
         current = self.folder.get().strip()
         if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
-            if self.monitor is not None:
+            if self.monitor is not None and not self.monitor._closed:
                 if not messagebox.askyesno(
                     "Kuzatuvni almashtirish",
-                    "Jildni almashtirsangiz, hozirgi oyna ichidagi kuzatuv to‘xtaydi. Davom etasizmi?",
+                    "Jildni almashtirishdan oldin joriy kuzatuv va faol hodisa ishlovchilari xavfsiz to‘xtatiladi. Davom etasizmi?",
                     parent=self.root,
                 ):
                     return
-                self.monitor.stop()
-                self.monitor = None
-                self.metric_state.config(text="O‘chiq", fg=self.TEXT)
+                try:
+                    self._stop_monitor(require_drained=True)
+                except Exception as exc:
+                    messagebox.showwarning(
+                        "Kuzatuv hali yakunlanmadi",
+                        f"Yangi jild tanlanmadi. Avval faol hodisalar yakunlanishi kerak.\\n\\n{exc}",
+                        parent=self.root,
+                    )
+                    return
             try:
                 background_active, _pid = background_worker_status()
             except Exception:
@@ -1295,8 +1301,25 @@ class FIMDashboard:
             messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
         try:
-            if self.monitor:
-                self.monitor.stop()
+            try:
+                background_active, background_pid = background_worker_status()
+            except Exception as exc:
+                raise RuntimeError(f"Fon kuzatuvi holatini ishonchli aniqlab bo‘lmadi: {exc}") from exc
+            if background_active:
+                suffix = f" (PID {background_pid})" if background_pid else ""
+                messagebox.showwarning(
+                    "Fon kuzatuvi allaqachon faol",
+                    "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\\n\\n"
+                    f"Avval fon kuzatuvini to‘xtating{suffix}, keyin mahalliy rejimni boshlang.",
+                    parent=self.root,
+                )
+                return
+            if self.monitor is not None and not self.monitor._closed:
+                same_folder = os.path.normcase(os.path.abspath(str(self.monitor.directory))) == os.path.normcase(os.path.abspath(folder))
+                if same_folder:
+                    messagebox.showinfo("Monitoring faol", "Tanlangan jild allaqachon mahalliy rejimda kuzatilmoqda.", parent=self.root)
+                    return
+                self._stop_monitor(require_drained=True)
             self.monitor = FileMonitor(
                 folder, self.database,
                 callback=lambda event: self.root.after(0, self._queue_event_ui_update, event),
@@ -1730,17 +1753,21 @@ class FIMDashboard:
             return
 
     def _integrity_snapshot(self) -> tuple[int, int, bool | None, bool]:
-        """Imzolangan bo‘sh etalonni mavjud etalon deb taniydi va buzilgan imzoni yashirmaydi."""
+        """Imzo, etalon jildi bog‘lanishi va audit jurnalini alohida tekshiradi."""
         has_signature = self.database.has_baseline_signature()
-        if has_signature:
-            baseline_valid: bool | None = self.database.verify_baseline_integrity()
-            # count_baseline imzoni yana bir bor tekshiradi; buzilgan bazada sonni ko‘rsatmaydi.
-            baseline_count = self.database.count_baseline()
+        if not has_signature:
+            # Imzo yo‘qolgan bo‘lsa, uni "etalon yaratilmagan" deb yashirmaymiz.
+            baseline_count, baseline_valid = 0, False
         else:
-            # initialize() har doim yangi DB uchun bo‘sh etalonni imzolaydi.
-            # Imzo yo‘qligi "etalon hali yaratilmagan" emas, xavfsizlik xatosidir.
-            baseline_count = 0
-            baseline_valid = False
+            signature_valid = self.database.verify_baseline_integrity()
+            if not signature_valid:
+                baseline_count, baseline_valid = 0, False
+            elif not self.database.has_baseline_root():
+                # Yangi DBdagi bo‘sh, imzolangan holat hali kuzatuv jildiga bog‘lanmagan.
+                baseline_count, baseline_valid = 0, None
+            else:
+                baseline_count = self.database.count_baseline()
+                baseline_valid = True
         event_count = self.database.count_events()
         journal_valid = self.database.verify_event_integrity()
         return baseline_count, event_count, baseline_valid, journal_valid
@@ -1976,6 +2003,13 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            return
+        if self.monitor is not None and not self.monitor._closed:
+            messagebox.showwarning(
+                "Mahalliy monitoring faol",
+                "Mahalliy va fon kuzatuvini bir vaqtda ishga tushirmang. Avval mahalliy monitoringni to‘xtating.",
+                parent=self.root,
+            )
             return
         warning = protected_path_warning(folder)
         if warning:
