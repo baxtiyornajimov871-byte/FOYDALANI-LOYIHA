@@ -361,18 +361,30 @@ class FIMDashboard:
         banner = tk.Frame(dash, bg="#142b2b", highlightbackground="#28534b",
                           highlightthickness=1)
         banner.pack(fill="x", pady=(0, 16))
-        tk.Label(banner, text="✓", bg="#1a3a35", fg=self.ACCENT,
-                 font=("Segoe UI Semibold", 17), width=3, pady=7).pack(side="left", padx=12, pady=10)
+        self.dashboard_banner = banner
+        self.dashboard_status_icon = tk.Label(
+            banner, text="✓", bg="#1a3a35", fg=self.ACCENT,
+            font=("Segoe UI Semibold", 17), width=3, pady=7,
+        )
+        self.dashboard_status_icon.pack(side="left", padx=12, pady=10)
         banner_text = tk.Frame(banner, bg="#142b2b")
+        self.dashboard_banner_text = banner_text
         banner_text.pack(side="left", fill="x", expand=True, pady=10)
-        tk.Label(banner_text, text="INTEGRIX himoya holati",
-                 bg="#142b2b", fg=self.TEXT,
-                 font=("Segoe UI Semibold", 10)).pack(anchor="w")
-        tk.Label(banner_text, textvariable=self.status, bg="#142b2b",
-                 fg=self.MUTED, font=("Segoe UI", 8),
-                 wraplength=720, justify="left").pack(anchor="w", pady=(3, 0))
-        tk.Label(banner, text="HAQIQIY HOLAT", bg="#142b2b", fg=self.ACCENT,
-                 font=("Segoe UI Semibold", 8)).pack(side="right", padx=18)
+        self.dashboard_banner_title = tk.Label(
+            banner_text, text="INTEGRIX himoya holati",
+            bg="#142b2b", fg=self.TEXT, font=("Segoe UI Semibold", 10),
+        )
+        self.dashboard_banner_title.pack(anchor="w")
+        self.dashboard_banner_message = tk.Label(
+            banner_text, textvariable=self.status, bg="#142b2b",
+            fg=self.MUTED, font=("Segoe UI", 8), wraplength=720, justify="left",
+        )
+        self.dashboard_banner_message.pack(anchor="w", pady=(3, 0))
+        self.dashboard_banner_badge = tk.Label(
+            banner, text="TEKSHIRILMOQDA", bg="#142b2b", fg=self.ACCENT,
+            font=("Segoe UI Semibold", 8),
+        )
+        self.dashboard_banner_badge.pack(side="right", padx=18)
 
         stats = tk.Frame(dash, bg=self.BG)
         stats.pack(fill="x", pady=(0, 16))
@@ -2078,6 +2090,8 @@ class FIMDashboard:
         return baseline_count, event_count, baseline_valid, journal_valid
 
     def _update_metrics(self) -> None:
+        baseline_valid: bool | None = False
+        journal_valid = False
         try:
             baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
@@ -2127,6 +2141,25 @@ class FIMDashboard:
         self.metric_state.config(text=state_text, fg=state_color)
         if hasattr(self, "sidebar_state"):
             self.sidebar_state.config(text=sidebar_text, fg=state_color)
+        if hasattr(self, "dashboard_banner"):
+            if not journal_valid or baseline_valid is False:
+                banner_bg, banner_border = "#2a1824", "#633147"
+                icon_bg, icon_fg, icon_text = "#452033", self.RED, "!"
+                banner_title, badge_text, badge_fg = "Xavfsizlik tekshiruvida xato", "XAVFSIZLIK XATOSI", self.RED
+            elif baseline_valid is None:
+                banner_bg, banner_border = "#2a271c", "#5b4a28"
+                icon_bg, icon_fg, icon_text = "#3b321e", self.YELLOW, "!"
+                banner_title, badge_text, badge_fg = "Etalon yaratish kutilmoqda", "ETALON KUTILMOQDA", self.YELLOW
+            else:
+                banner_bg, banner_border = "#142b2b", "#28534b"
+                icon_bg, icon_fg, icon_text = "#1a3a35", self.ACCENT, "✓"
+                banner_title, badge_text, badge_fg = "INTEGRIX himoya holati tasdiqlandi", "HIMOYA TASDIQLANDI", self.ACCENT
+            self.dashboard_banner.config(bg=banner_bg, highlightbackground=banner_border)
+            self.dashboard_banner_text.config(bg=banner_bg)
+            self.dashboard_status_icon.config(text=icon_text, bg=icon_bg, fg=icon_fg)
+            self.dashboard_banner_title.config(text=banner_title, bg=banner_bg)
+            self.dashboard_banner_message.config(bg=banner_bg)
+            self.dashboard_banner_badge.config(text=badge_text, bg=banner_bg, fg=badge_fg)
 
     def _verify_integrity(self) -> None:
         try:
