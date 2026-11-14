@@ -39,8 +39,6 @@ def compare_baseline_to_scan(
         if not raw_path or not _SHA256_RE.fullmatch(digest):
             raise ValueError("Etalondagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri.")
         path = os.path.abspath(raw_path)
-        if not path or not _SHA256_RE.fullmatch(digest):
-            raise ValueError(f"Etalondagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri: {path}")
         key = os.path.normcase(path)
         if key in expected:
             raise ValueError(f"Etalonda takroriy fayl manzili aniqlandi: {path}")
@@ -53,8 +51,6 @@ def compare_baseline_to_scan(
         if not raw_path or not _SHA256_RE.fullmatch(digest):
             raise ValueError("Joriy skandagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri.")
         path = os.path.abspath(raw_path)
-        if not path or not _SHA256_RE.fullmatch(digest):
-            raise ValueError(f"Joriy skandagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri: {path}")
         key = os.path.normcase(path)
         if key in current:
             raise ValueError(f"Joriy skanda takroriy fayl manzili aniqlandi: {path}")
