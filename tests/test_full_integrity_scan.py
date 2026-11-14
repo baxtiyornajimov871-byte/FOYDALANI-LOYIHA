@@ -55,6 +55,7 @@ def test_full_scan_service_records_all_differences_without_rewriting_baseline(tm
     assert classify_event_risk("FULL_SCAN_COMPLETED") == "PAST"
     assert database.get_trusted_baseline_snapshot(root, ()) == trusted_baseline
 
+
 def test_full_scan_does_not_log_partial_results_when_any_file_cannot_be_read(tmp_path: Path, monkeypatch) -> None:
     import pytest
 
