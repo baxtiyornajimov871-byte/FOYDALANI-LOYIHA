@@ -2113,7 +2113,10 @@ class FIMDashboard:
                 # Stop so‘rovi worker haqiqatan yopilmaguncha saqlanadi.
                 self._background_failure_reported = False
             else:
-                if self._background_start_requested_at is not None and not self._background_stop_requested:
+                if self._background_failure_reported:
+                    # Oxirgi nosozlik holatini yangi start muvaffaqiyatli bo‘lmaguncha saqlaymiz.
+                    self.background_status_label.config(fg=self.RED)
+                elif self._background_start_requested_at is not None and not self._background_stop_requested:
                     self.background_status.set("Fon kuzatuvi: ISHGA TUSHMOQDA")
                     self.background_status_label.config(fg=self.YELLOW)
                 else:
