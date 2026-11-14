@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from fim_app.storage.database import Database
 from fim_app.core.risk import classify_event_risk
+from fim_app.core.hash_engine import has_reparse_component
 
 
 def _safe_spreadsheet_cell(value):
@@ -63,14 +64,37 @@ class ReportExporter:
     def __init__(self, database: Database) -> None:
         self.database = database
 
-    def export_json(self, destination: str | Path) -> None:
-        """HMAC bilan tekshirilgan hodisalar jurnalini mashina o‘qiydigan JSONga eksport qiladi."""
+    def _prepare_target(self, destination: str | Path) -> Path:
         target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
         if target.exists() and target.is_dir():
             raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
-        if target.is_symlink():
-            raise OSError(f"Hisobot manzili ramziy havola bo‘lishi mumkin emas: {target}")
+        if has_reparse_component(target) or has_reparse_component(target.parent):
+            raise PermissionError("Hisobot manzili ramziy havola yoki maxsus yo‘naltirilgan jild orqali o‘tmasligi kerak.")
+        protected_files = (
+            self.database.database_path,
+            self.database.integrity.key_path,
+            self.database._event_guard_path,
+            self.database.remote_audit_cursor_path,
+            self.database.remote_audit_device_path,
+            self.database.exclusions_path,
+        )
+        normalized_target = os.path.normcase(os.path.abspath(str(target)))
+        for protected in protected_files:
+            if normalized_target == os.path.normcase(os.path.abspath(str(protected))):
+                raise ValueError("Hisobotni INTEGRIX himoyalangan ma’lumot fayli ustiga yozib bo‘lmaydi.")
         target.parent.mkdir(parents=True, exist_ok=True)
+        if has_reparse_component(target.parent):
+            raise PermissionError("Hisobot saqlanadigan jild yaratish vaqtida maxsus yo‘naltirilgan manzilga aylandi.")
+        return target
+
+    @staticmethod
+    def _check_target_parent(target: Path) -> None:
+        if has_reparse_component(target.parent) or has_reparse_component(target):
+            raise PermissionError("Hisobot saqlash manzili yozish vaqtida maxsus yo‘naltirilgan manzil bilan almashtirildi.")
+
+    def export_json(self, destination: str | Path) -> None:
+        """HMAC bilan tekshirilgan hodisalar jurnalini mashina o‘qiydigan JSONga eksport qiladi."""
+        target = self._prepare_target(destination)
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
         )
@@ -102,18 +126,14 @@ class ReportExporter:
                 stream.write("\n]}\n")
                 stream.flush()
                 os.fsync(stream.fileno())
+            self._check_target_parent(target)
             os.replace(temporary, target)
         finally:
             temporary.unlink(missing_ok=True)
 
     def export_csv(self, destination: str | Path) -> None:
         """Hisobotni vaqtinchalik faylga yozib, muvaffaqiyatli bo‘lgach atomik almashtiradi."""
-        target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
-        if target.exists() and target.is_dir():
-            raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
-        if target.is_symlink():
-            raise OSError(f"Hisobot manzili symlink bo‘lishi mumkin emas: {target}")
-        target.parent.mkdir(parents=True, exist_ok=True)
+        target = self._prepare_target(destination)
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
         )
@@ -157,18 +177,14 @@ class ReportExporter:
                     })
                 stream.flush()
                 os.fsync(stream.fileno())
+            self._check_target_parent(target)
             os.replace(temporary, target)
         finally:
             temporary.unlink(missing_ok=True)
 
     def export_baseline_csv(self, destination: str | Path) -> None:
         """HMAC bilan tasdiqlangan etalon fayllarini xavfsiz CSV ko‘rinishida eksport qiladi."""
-        target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
-        if target.exists() and target.is_dir():
-            raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
-        if target.is_symlink():
-            raise OSError(f"Hisobot manzili ramziy havola bo‘lishi mumkin emas: {target}")
-        target.parent.mkdir(parents=True, exist_ok=True)
+        target = self._prepare_target(destination)
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
         )
@@ -194,6 +210,7 @@ class ReportExporter:
                     })
                 stream.flush()
                 os.fsync(stream.fileno())
+            self._check_target_parent(target)
             os.replace(temporary, target)
         finally:
             temporary.unlink(missing_ok=True)
