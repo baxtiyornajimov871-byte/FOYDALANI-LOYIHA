@@ -695,6 +695,7 @@ class FIMDashboard:
         self.root.bind("<Shift-F6>", lambda _event: self._stop_monitor())
         self.root.bind("<F10>", lambda _event: self._manage_exclusions())
         self.root.bind("<Control-f>", lambda _event: self._focus_event_search())
+        self.root.bind_all("<MouseWheel>", self._on_page_mousewheel, add="+")
         self._show_page("dashboard")
         self._refresh_files()
         self._update_metrics()
@@ -736,6 +737,21 @@ class FIMDashboard:
             self._refresh_events()
         elif key == "settings":
             self._update_exclusion_summary()
+
+    def _on_page_mousewheel(self, event) -> str | None:
+        """Sahifa bo‘sh joyida g‘ildirak bilan aylantiradi; jadval va maydonlarga xalaqit bermaydi."""
+        widget = event.widget
+        if isinstance(widget, (ttk.Treeview, tk.Text, tk.Entry, ttk.Entry, ttk.Combobox, ttk.Scrollbar)):
+            return None
+        widget_path = str(widget)
+        host_path = str(self.page_host)
+        if widget_path != host_path and not widget_path.startswith(host_path + "."):
+            return None
+        steps = int(-event.delta / 120)
+        if steps == 0:
+            steps = -1 if event.delta > 0 else 1
+        self.page_canvas.yview_scroll(steps, "units")
+        return "break"
 
     def _focus_event_search(self) -> None:
         self._show_page("events")
