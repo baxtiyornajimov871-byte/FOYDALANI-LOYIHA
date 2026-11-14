@@ -1464,7 +1464,7 @@ class FIMDashboard:
                 )
             else:
                 self._apply_integrity_metrics(
-                    self.database.count_baseline(), self.database.count_events(),
+                    *self.database.get_display_counts(),
                     integrity_label="Ishonchli", integrity_color=self.ACCENT,
                     baseline_label="Ishonchli", baseline_color=self.ACCENT,
                     journal_label="Ishonchli", journal_color=self.ACCENT,
@@ -2200,8 +2200,7 @@ class FIMDashboard:
         self.status.set(
             f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
         )
-        baseline_count = self.database.count_baseline()
-        event_count = self.database.count_events()
+        baseline_count, event_count = self.database.get_display_counts()
         if audit_warning:
             self._apply_integrity_metrics(
                 baseline_count, event_count,
@@ -2876,6 +2875,7 @@ class FIMDashboard:
 
     def _integrity_snapshot(self) -> tuple[int, int, bool | None, bool]:
         """Imzo, etalon jildi bog‘lanishi va audit jurnalini alohida tekshiradi."""
+        raw_baseline_count, event_count = self.database.get_display_counts()
         has_signature = self.database.has_baseline_signature()
         if not has_signature:
             # Imzo yo‘qolgan bo‘lsa, uni "etalon yaratilmagan" deb yashirmaymiz.
@@ -2887,13 +2887,11 @@ class FIMDashboard:
             elif not self.database.has_baseline_root():
                 # Bo‘sh imzolangan yangi DB hali jildga bog‘lanmagan bo‘lishi mumkin.
                 # Ammo yozuvlar bor-u, root bog‘lanishi yo‘q bo‘lsa, bu ishonchli etalon emas.
-                unbound_count = self.database.count_baseline()
                 baseline_count = 0
-                baseline_valid = False if unbound_count else None
+                baseline_valid = False if raw_baseline_count else None
             else:
-                baseline_count = self.database.count_baseline()
+                baseline_count = raw_baseline_count
                 baseline_valid = True
-        event_count = self.database.count_events()
         journal_valid = self.database.verify_event_integrity()
         return baseline_count, event_count, baseline_valid, journal_valid
 
@@ -2984,8 +2982,7 @@ class FIMDashboard:
     def _update_event_counts_fast(self) -> None:
         """Yangi hodisa saqlangach, qimmat HMAC qayta tekshiruvini takrorlamasdan sonlarni yangilaydi."""
         try:
-            baseline_count = self.database.count_baseline()
-            event_count = self.database.count_events()
+            baseline_count, event_count = self.database.get_display_counts()
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
             self.metric_events.config(text=str(event_count), fg=self.TEXT)
             self.report_metric_files.config(text=str(baseline_count), fg=self.TEXT)
@@ -3246,14 +3243,14 @@ class FIMDashboard:
             )
         elif total_differences:
             self._apply_integrity_metrics(
-                self.database.count_baseline(), self.database.count_events(),
+                *self.database.get_display_counts(),
                     integrity_label="Ishonchli", integrity_color=self.ACCENT,
                     baseline_label="Ishonchli", baseline_color=self.ACCENT,
                     journal_label="Ishonchli", journal_color=self.ACCENT,
             )
         else:
             self._apply_integrity_metrics(
-                self.database.count_baseline(), self.database.count_events(),
+                *self.database.get_display_counts(),
                 integrity_label="Ishonchli", integrity_color=self.ACCENT,
                 baseline_label="Ishonchli", baseline_color=self.ACCENT,
                 journal_label="Ishonchli", journal_color=self.ACCENT,
