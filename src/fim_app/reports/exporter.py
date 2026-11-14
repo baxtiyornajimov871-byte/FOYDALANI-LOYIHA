@@ -127,7 +127,7 @@ class ReportExporter:
                     "Fayl manzili", "Hajmi (bayt)", "SHA-256 xeshi", "Yangilangan vaqt",
                 )
                 writer = csv.DictWriter(
-                    stream, fieldnames=columns, lineterminator="\\r\\n",
+                    stream, fieldnames=columns, lineterminator="\r\n",
                 )
                 writer.writeheader()
                 # get_all_baseline() eksportdan oldin HMAC imzosini tekshiradi.
