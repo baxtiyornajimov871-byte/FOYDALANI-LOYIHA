@@ -1111,7 +1111,7 @@ class FIMDashboard:
         current = self.folder.get().strip()
         if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
             if self.monitor is not None:
-                if not messagebox.askyesno(
+                if not self.monitor._closed and not messagebox.askyesno(
                     "Kuzatuvni almashtirish",
                     "Jildni almashtirishdan oldin joriy kuzatuv va faol hodisa ishlovchilari xavfsiz to‘xtatiladi. Davom etasizmi?",
                     parent=self.root,
@@ -1232,12 +1232,18 @@ class FIMDashboard:
             messagebox.showinfo("Etalon tekshirilmoqda", "Joriy skanerlash tugashini kuting.", parent=self.root)
             return
         if self.monitor is not None:
-            messagebox.showwarning(
-                "Mahalliy monitoringni to‘xtating",
-                "Etalonni yangilashdan oldin mahalliy monitoring va uning faol hodisa ishlovchilari to‘liq yakunlanishi kerak.",
-                parent=self.root,
-            )
-            return
+            if not self.monitor._closed:
+                messagebox.showwarning(
+                    "Mahalliy monitoringni to‘xtating",
+                    "Etalonni yangilashdan oldin mahalliy monitoring va uning faol hodisa ishlovchilari to‘liq yakunlanishi kerak.",
+                    parent=self.root,
+                )
+                return
+            try:
+                self._stop_monitor(require_drained=True)
+            except Exception as exc:
+                self._show_error(f"Oldingi monitoring oqimlari yakunlanmadi: {exc}")
+                return
         if self.exclusion_load_error:
             messagebox.showerror("Istisnolar fayli xatosi", "Istisnolarni F10 orqali tekshirib, qayta saqlang.\n\n" + self.exclusion_load_error, parent=self.root)
             return
@@ -2134,12 +2140,18 @@ class FIMDashboard:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
         if self.monitor is not None:
-            messagebox.showwarning(
-                "Mahalliy monitoring faol yoki yakunlanmoqda",
-                "Mahalliy va fon kuzatuvini bir vaqtda ishga tushirmang. Avval mahalliy monitoringni to‘xtating.",
-                parent=self.root,
-            )
-            return
+            if not self.monitor._closed:
+                messagebox.showwarning(
+                    "Mahalliy monitoring faol",
+                    "Mahalliy va fon kuzatuvini bir vaqtda ishga tushirmang. Avval mahalliy monitoringni to‘xtating.",
+                    parent=self.root,
+                )
+                return
+            try:
+                self._stop_monitor(require_drained=True)
+            except Exception as exc:
+                self._show_error(f"Mahalliy monitoring oqimlari yakunlanmadi: {exc}")
+                return
         warning = protected_path_warning(folder)
         if warning:
             messagebox.showwarning("Administrator ruxsati kerak", warning)
