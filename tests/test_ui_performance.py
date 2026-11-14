@@ -154,6 +154,7 @@ def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch
     assert dashboard.metric_calls == 1
     assert warnings
 
+
 def test_manual_file_match_does_not_create_security_event(monkeypatch):
     from fim_app.ui import app as ui_module
 
