@@ -422,6 +422,30 @@ def test_monitor_stops_and_reports_when_journal_is_tampered_at_runtime(tmp_path:
 
 
 
+
+def test_monitor_stops_if_a_trusted_journal_cannot_persist_an_event(tmp_path: Path, monkeypatch) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    reported = []
+    monitor = FileMonitor(watched, database, callback=reported.append)
+    monitor.start()
+
+    def fail_write(_events, **_kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(database, "add_events", fail_write)
+    monitor._record("CREATED", str(watched / "new.txt"), "a" * 64)
+
+    assert monitor._closed
+    assert monitor._process_cancel.is_set()
+    assert reported
+    assert reported[-1]["event_type"] == "JOURNAL_WRITE_ERROR"
+    assert "kuzatuv xavfsizlik sababli to‘xtatildi" in (reported[-1]["details"] or "")
+    monitor.stop()
+
 def test_monitor_event_deduplication_cache_has_a_hard_limit(tmp_path: Path) -> None:
     monitor = FileMonitor(tmp_path)
     for index in range(2500):
