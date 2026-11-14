@@ -678,6 +678,9 @@ class FIMDashboard:
                            "CSV hisobot faqat real ma’lumotlar bazasidagi yozuvlardan tuziladi")
         ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
                    style="Accent.TButton", command=self._export).pack(
+                       anchor="w", padx=17, pady=(0, 8))
+        ttk.Button(report_box, text="▤  Etalon fayllari ro‘yxatini CSV formatida saqlash",
+                   command=self._export_baseline).pack(
                        anchor="w", padx=17, pady=(0, 15))
 
         # Settings
@@ -923,6 +926,7 @@ class FIMDashboard:
             "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
             "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
             "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
+            "REPORT_EXPORTED": "Hisobot eksport qilindi",
             "UNKNOWN": "Noma'lum hodisa",
         }
         return labels.get(str(event_type or "UNKNOWN").upper(), "BOShQA HODISA")
@@ -2215,12 +2219,31 @@ class FIMDashboard:
 
     def _export(self) -> None:
         destination = filedialog.asksaveasfilename(
-            title="Hisobotni saqlash", defaultextension=".csv",
-            filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="xavfsizlik_hisoboti.csv")
+            title="Hodisalar hisobotini saqlash", defaultextension=".csv",
+            filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="xavfsizlik_hodisalari.csv")
         if destination:
             try:
                 ReportExporter(self.database).export_csv(destination)
-                messagebox.showinfo("Hisobot tayyor", f"Hisobot saqlandi:\n{destination}")
+                self._record_ui_action(
+                    "REPORT_EXPORTED", destination,
+                    "Hodisalar jurnali CSV formatida eksport qilindi",
+                )
+                messagebox.showinfo("Hisobot tayyor", f"Hodisalar hisoboti saqlandi:\n{destination}")
+            except Exception as exc:
+                self._show_error(str(exc))
+
+    def _export_baseline(self) -> None:
+        destination = filedialog.asksaveasfilename(
+            title="Etalon fayllari hisobotini saqlash", defaultextension=".csv",
+            filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="etalon_fayllari.csv")
+        if destination:
+            try:
+                ReportExporter(self.database).export_baseline_csv(destination)
+                self._record_ui_action(
+                    "REPORT_EXPORTED", destination,
+                    "HMAC bilan tasdiqlangan etalon fayllari CSV formatida eksport qilindi",
+                )
+                messagebox.showinfo("Hisobot tayyor", f"Etalon fayllari hisoboti saqlandi:\n{destination}")
             except Exception as exc:
                 self._show_error(str(exc))
 
