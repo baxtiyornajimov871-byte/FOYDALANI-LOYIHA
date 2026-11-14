@@ -1361,6 +1361,7 @@ class FIMDashboard:
                     parent=self.root,
                 )
         self.folder.set(selected)
+        self._set_security_status("acl", "Tekshirilmagan", self.MUTED)
 
     def _manage_exclusions(self) -> None:
         """Foydalanuvchiga nisbiy fayl/jild istisnolarini boshqarish imkonini beradi."""
