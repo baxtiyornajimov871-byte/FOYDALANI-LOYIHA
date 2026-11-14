@@ -1684,39 +1684,44 @@ class FIMDashboard:
         if not selected:
             return
         current = self.folder.get().strip()
-        if not current or os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
-            if self.monitor is not None:
-                if not self.monitor._closed and not messagebox.askyesno(
-                    "Kuzatuvni almashtirish",
-                    "Jildni almashtirishdan oldin joriy kuzatuv va faol hodisa ishlovchilari xavfsiz to‘xtatiladi. Davom etasizmi?",
-                    parent=self.root,
-                ):
-                    return
-                try:
-                    self._stop_monitor(require_drained=True)
-                except Exception as exc:
-                    messagebox.showwarning(
-                        "Kuzatuv hali yakunlanmadi",
-                        f"Yangi jild tanlanmadi. Avval faol hodisalar yakunlanishi kerak.\n\n{exc}",
-                        parent=self.root,
-                    )
-                    return
-            try:
-                background_active, _pid = background_worker_status()
-            except Exception as exc:
-                messagebox.showwarning(
-                    "Fon kuzatuvi holati aniqlanmadi",
-                    "Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Xavfsizlik uchun jild tanlovi o‘zgartirilmadi.\n\n"
-                    f"Texnik ma’lumot: {exc}",
-                    parent=self.root,
-                )
+        if current and os.path.normcase(os.path.abspath(current)) == os.path.normcase(os.path.abspath(selected)):
+            return
+        # Avval fon jarayonini tekshiramiz: uni bilmasdan joriy oynadagi kuzatuvni to‘xtatmaymiz.
+        try:
+            background_active, background_pid = background_worker_status()
+        except Exception as exc:
+            messagebox.showwarning(
+                "Fon kuzatuvi holati aniqlanmadi",
+                "Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Xavfsizlik uchun jild tanlovi o‘zgartirilmadi.\n\n"
+                f"Texnik ma’lumot: {exc}",
+                parent=self.root,
+            )
+            return
+        if background_active:
+            suffix = f" (PID {background_pid})" if background_pid else ""
+            messagebox.showwarning(
+                "Fon kuzatuvi faol",
+                "Alohida fon jarayoni avvalgi jildni kuzatmoqda" + suffix + ".\n\n"
+                "Avval fon kuzatuvini to‘xtating. Shundan keyin yangi jildni tanlab, etalon yarating.",
+                parent=self.root,
+            )
+            return
+        if self.monitor is not None and not self.monitor._closed:
+            if not messagebox.askyesno(
+                "Kuzatuvni almashtirish",
+                "Jildni almashtirishdan oldin joriy kuzatuv va faol hodisa ishlovchilari xavfsiz to‘xtatiladi. Davom etasizmi?",
+                parent=self.root,
+            ):
                 return
-            if background_active:
-                messagebox.showinfo(
-                    "Fon kuzatuvi haqida",
-                    "Alohida fon jarayoni avvalgi jildni kuzatishda davom etadi. Yangi jild uchun uni to‘xtatib, qayta ishga tushiring.",
-                    parent=self.root,
-                )
+        try:
+            self._stop_monitor(require_drained=True)
+        except Exception as exc:
+            messagebox.showwarning(
+                "Kuzatuv hali yakunlanmadi",
+                f"Yangi jild tanlanmadi. Avval faol hodisalar yakunlanishi kerak.\n\n{exc}",
+                parent=self.root,
+            )
+            return
         self.folder.set(selected)
         self._set_security_status("acl", "Tekshirilmagan", self.MUTED)
         self._update_metrics()
