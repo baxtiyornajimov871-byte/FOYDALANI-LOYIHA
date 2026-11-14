@@ -840,7 +840,7 @@ class FIMDashboard:
             report_stats, "JURNAL IMZOSI", "—", "HMAC zanjiri", self.PURPLE, 3,
         )
         report_box = panel(reports, "Audit hisoboti",
-                           "CSV hisobot faqat real ma’lumotlar bazasidagi yozuvlardan tuziladi")
+                           "CSV va JSON hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
         ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
                    style="Accent.TButton", command=self._export).pack(
                        anchor="w", padx=17, pady=(0, 8))
