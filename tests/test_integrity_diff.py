@@ -49,6 +49,9 @@ def test_compare_baseline_to_scan_rejects_invalid_hashes_and_duplicate_paths(tmp
         compare_baseline_to_scan([{"path": path, "sha256": "not-a-hash"}], {})
 
     with pytest.raises(ValueError):
+        compare_baseline_to_scan([{"path": "", "sha256": "a" * 64}], {})
+
+    with pytest.raises(ValueError):
         compare_baseline_to_scan(
             [
                 {"path": path, "sha256": "a" * 64},
