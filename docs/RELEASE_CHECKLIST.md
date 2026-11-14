@@ -1,4 +1,4 @@
-# INTEGRIX 0.6.0 — yakuniy release tekshiruv ro'yxati
+# INTEGRIX 0.7.0 — yakuniy release tekshiruv ro'yxati
 
 Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun yozilgan. Belgilanmagan bandlar bajarilgan deb hisoblanmaydi.
 
@@ -10,7 +10,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] `.\scripts\build_windows.ps1` ishga tushiring.
 - [ ] Pytest to'liq muvaffaqiyatli o'tganini tekshiring; xato bo'lsa EXE/Setup yaratilmasligi kerak.
 - [ ] `dist\INTEGRIX.exe` yaratilganini tekshiring.
-- [ ] Inno Setup 6 o'rnatilgan bo'lsa `dist\installer\INTEGRIX-Setup-0.6.0.exe` yaratilganini tekshiring.
+- [ ] Inno Setup 6 o'rnatilgan bo'lsa `dist\installer\INTEGRIX-Setup-0.7.0.exe` yaratilganini tekshiring.
 
 ## 2. Windows 11 funksional sinovlar
 
