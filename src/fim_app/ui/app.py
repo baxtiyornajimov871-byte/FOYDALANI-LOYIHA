@@ -1669,26 +1669,32 @@ class FIMDashboard:
         except tk.TclError:
             return
 
+    def _integrity_snapshot(self) -> tuple[int, int, bool | None, bool]:
+        """Counts plus real cryptographic verification; never infer trust from row counts."""
+        baseline_count = self.database.count_baseline()
+        event_count = self.database.count_events()
+        baseline_valid: bool | None = (
+            self.database.verify_baseline_integrity() if baseline_count > 0 else None
+        )
+        journal_valid = self.database.verify_event_integrity()
+        return baseline_count, event_count, baseline_valid, journal_valid
+
     def _update_metrics(self) -> None:
         try:
-            baseline_count = self.database.count_baseline()
-            baseline_valid = True
+            baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
-        except Exception:
-            baseline_valid = False
-            self.metric_files.config(text="—", fg=self.RED)
-        try:
-            event_count = self.database.count_events()
-            journal_valid = True
             self.metric_events.config(text=str(event_count), fg=self.TEXT)
+            if baseline_valid is None:
+                integrity_text, integrity_color = "Etalon yo‘q", self.MUTED
+            elif baseline_valid and journal_valid:
+                integrity_text, integrity_color = "Ishonchli", self.ACCENT
+            else:
+                integrity_text, integrity_color = "XATO", self.RED
+            self.metric_integrity.config(text=integrity_text, fg=integrity_color)
         except Exception:
-            journal_valid = False
-            self.metric_events.config(text="XATO", fg=self.RED)
-        valid = baseline_valid and journal_valid
-        self.metric_integrity.config(
-            text="Ishonchli" if valid else "XATO",
-            fg=self.ACCENT if valid else self.RED,
-        )
+            self.metric_integrity.config(text="TEKSHIRUV XATOSI", fg=self.RED)
+            self.metric_files.config(text="—", fg=self.RED)
+            self.metric_events.config(text="—", fg=self.RED)
         active = self.monitor is not None and not self.monitor._closed
         try:
             background_active, _pid = background_worker_status()
@@ -1707,35 +1713,44 @@ class FIMDashboard:
 
     def _verify_integrity(self) -> None:
         try:
-            baseline_count = self.database.count_baseline()
-            baseline_valid = True
+            baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
-        except Exception:
-            baseline_valid = False
-            self.metric_files.config(text="—", fg=self.RED)
-        try:
-            event_count = self.database.count_events()
-            journal_valid = True
             self.metric_events.config(text=str(event_count), fg=self.TEXT)
-        except Exception:
-            journal_valid = False
-            self.metric_events.config(text="XATO", fg=self.RED)
-        self.metric_integrity.config(
-            text="Ishonchli" if baseline_valid and journal_valid else "XATO",
-            fg=self.ACCENT if baseline_valid and journal_valid else self.RED,
-        )
-        if baseline_valid and journal_valid:
-            self.status.set("Etalon va nazorat jurnali yaxlitligi tasdiqlandi")
-            messagebox.showinfo(
-                "Yaxlitlik tasdiqlandi",
-                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi to‘g‘ri.",
-                parent=self.root,
+            if baseline_valid is None:
+                self.metric_integrity.config(text="Etalon yo‘q", fg=self.MUTED)
+                self.status.set("Etalon yaratilmagan; nazorat jurnali tekshirildi")
+                if journal_valid:
+                    messagebox.showwarning(
+                        "Etalon hali yaratilmagan",
+                        "Nazorat jurnalining HMAC zanjiri va himoya belgisi tekshiruvdan o‘tdi. "
+                        "Fayllar yaxlitligini tasdiqlash uchun avval kuzatiladigan jildni tanlab, etalon yarating.",
+                        parent=self.root,
+                    )
+                else:
+                    raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi tekshiruvdan o‘tmadi.")
+                return
+            valid = baseline_valid and journal_valid
+            self.metric_integrity.config(
+                text="Ishonchli" if valid else "XATO",
+                fg=self.ACCENT if valid else self.RED,
             )
-        else:
-            self.status.set("Yaxlitlik tekshiruvda xato aniqlandi")
+            if valid:
+                self.status.set("Etalon HMAC imzosi va nazorat jurnali HMAC zanjiri tasdiqlandi")
+                messagebox.showinfo(
+                    "Yaxlitlik tasdiqlandi",
+                    "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi haqiqiy.",
+                    parent=self.root,
+                )
+            else:
+                raise PermissionError("Etalon HMAC imzosi yoki nazorat jurnalining HMAC zanjiri / himoya belgisi noto‘g‘ri.")
+        except Exception as exc:
+            self.metric_integrity.config(text="XATO", fg=self.RED)
+            self.status.set("Yaxlitlik tekshiruvida xato aniqlandi")
             messagebox.showerror(
                 "Yaxlitlik tasdiqlanmadi",
-                "Etalon yoki nazorat jurnalining himoyasi tekshiruvdan o‘tmadi. Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin muammoni tekshiring.",
+                "Etalon yoki nazorat jurnalining kriptografik tekshiruvi muvaffaqiyatsiz. "
+                "Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin sababini aniqlang.\n\n"
+                f"Texnik ma’lumot: {exc}",
                 parent=self.root,
             )
 
