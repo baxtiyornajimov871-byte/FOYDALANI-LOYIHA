@@ -853,6 +853,8 @@ class FIMDashboard:
             self._nav_markers[name].config(
                 bg=self.BLUE if active else "#0A0F1C"
             )
+        if key in {"dashboard", "security", "reports"}:
+            self._update_metrics()
         if key == "dashboard":
             self._refresh_dashboard_activity()
         elif key == "files":
