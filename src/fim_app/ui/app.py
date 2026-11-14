@@ -1673,6 +1673,7 @@ class FIMDashboard:
                     self.status.set("Monitoring oqimlari hali yakunlanmadi; qayta boshlash bloklandi")
             else:
                 self.metric_state.config(text="XATO", fg=self.RED)
+            self._local_monitor_failure_reported = True
             self._show_error(str(exc))
 
     def _stop_monitor(self, *, require_drained: bool = False) -> bool:
