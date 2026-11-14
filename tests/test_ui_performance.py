@@ -406,3 +406,50 @@ def test_record_ui_action_reports_whether_audit_write_succeeded(monkeypatch):
     assert "jurnalga yozilmadi" in broken.status.value
     assert warnings
 
+def test_full_scan_reports_file_differences_without_marking_database_untrusted(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def config(self, **kwargs):
+            pass
+
+    class FakeStatus:
+        def set(self, value):
+            self.value = value
+
+    class FakeDatabase:
+        def count_baseline(self):
+            return 10
+
+        def count_events(self):
+            return 3
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._scan_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.full_scan_buttons = []
+    dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
+    dashboard.database = FakeDatabase()
+    dashboard.current_page = "settings"
+    dashboard.integrity_updates = []
+    dashboard._apply_integrity_metrics = lambda *args, **kwargs: dashboard.integrity_updates.append((args, kwargs))
+    warnings = []
+    monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
+
+    dashboard._finish_full_scan({
+        "scanned": 10,
+        "missing": 0,
+        "modified": 1,
+        "created": 0,
+        "samples": ["C:/watched/changed.txt"],
+        "journal_error": None,
+    }, None)
+
+    assert dashboard._scan_active is False
+    assert dashboard.integrity_updates[0][1]["integrity_label"] == "FAYLLARDA FARQ BOR"
+    assert dashboard.integrity_updates[0][1]["baseline_label"] == "Ishonchli"
+    assert dashboard.integrity_updates[0][1]["journal_label"] == "Ishonchli"
+    assert warnings
+
