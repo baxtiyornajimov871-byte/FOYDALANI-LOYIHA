@@ -2625,7 +2625,7 @@ class FIMDashboard:
             self.status.set("Nusxa olish uchun hodisani tanlang")
             return
         values = self.table.item(selection[0], "values")
-        if not values or values[2] == "HODISA TOPILMADI":
+        if not values or values[2] in {"HODISA TOPILMADI", "JURNAL BO‘SH", "JURNAL XATOSI"}:
             return
         value = str(values[5] or "")
         if not value or value == "—":
@@ -2657,7 +2657,7 @@ class FIMDashboard:
             self.status.set("Nusxa olish uchun hodisani tanlang")
             return
         values = self.table.item(selection[0], "values")
-        if not values or values[2] == "HODISA TOPILMADI":
+        if not values or values[2] in {"HODISA TOPILMADI", "JURNAL BO‘SH", "JURNAL XATOSI"}:
             return
         value = str(values[4] or "")
         if not value or value == "—":
@@ -2684,7 +2684,7 @@ class FIMDashboard:
         if not selection:
             return
         values = self.table.item(selection[0], "values")
-        if not values or values[2] == "HODISA TOPILMADI":
+        if not values or values[2] in {"HODISA TOPILMADI", "JURNAL BO‘SH", "JURNAL XATOSI"}:
             return
         labels = ("Hodisa raqami", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "Yangi SHA-256 xeshi")
         details = "\n\n".join(
@@ -2717,7 +2717,7 @@ class FIMDashboard:
             messagebox.showinfo("Hodisa tanlanmagan", "Tiklash uchun nazorat jadvalidan hodisani tanlang.")
             return
         values = self.table.item(selection[0], "values")
-        if not values or values[2] == "HODISA TOPILMADI":
+        if not values or values[2] in {"HODISA TOPILMADI", "JURNAL BO‘SH", "JURNAL XATOSI"}:
             return
         try:
             event_id = int(values[0])
