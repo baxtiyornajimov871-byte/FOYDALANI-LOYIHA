@@ -2113,12 +2113,18 @@ class FIMDashboard:
                 # Stop so‘rovi worker haqiqatan yopilmaguncha saqlanadi.
                 self._background_failure_reported = False
             else:
-                self.background_status.set("Fon kuzatuvi: O‘CHIQ")
-                self.background_status_label.config(fg=self.MUTED)
+                if self._background_start_requested_at is not None and not self._background_stop_requested:
+                    self.background_status.set("Fon kuzatuvi: ISHGA TUSHMOQDA")
+                    self.background_status_label.config(fg=self.YELLOW)
+                else:
+                    self.background_status.set("Fon kuzatuvi: O‘CHIQ")
+                    self.background_status_label.config(fg=self.MUTED)
                 if self._background_was_active:
                     self._background_was_active = False
                     if not self._background_stop_requested and not self._background_failure_reported:
                         self._background_failure_reported = True
+                        self.background_status.set("Fon kuzatuvi: KUTILMAGANDA TO‘XTADI")
+                        self.background_status_label.config(fg=self.RED)
                         details = "Fon kuzatuvi kutilmaganda to‘xtadi. Fon qaydlarini tekshiring va etalon yaxlitligini tasdiqlang."
                         try:
                             self.database.add_event("ERROR", str(WORKER_LOG), details=details)
@@ -2135,6 +2141,8 @@ class FIMDashboard:
                 ):
                     self._background_start_requested_at = None
                     self._background_failure_reported = True
+                    self.background_status.set("Fon kuzatuvi: ISHGA TUSHMADI")
+                    self.background_status_label.config(fg=self.RED)
                     details = "Fon kuzatuvi 10 soniya ichida ishga tushmadi. Fon qaydlarini tekshiring."
                     try:
                         self.database.add_event("ERROR", str(WORKER_LOG), details=details)
