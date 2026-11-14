@@ -2797,14 +2797,6 @@ class FIMDashboard:
                 raise PermissionError(
                     "Istisno qoidalari dastur ochilgandan keyin o‘zgargan. Yangi qoidalar bilan etalon yarating."
                 )
-            if not self.database.verify_baseline_integrity():
-                raise PermissionError("Etalon HMAC imzosi haqiqiy emas.")
-            if not self.database.verify_baseline_root(folder):
-                raise PermissionError("Tanlangan jild etalon yaratilgan jild bilan mos emas.")
-            if not self.database.verify_baseline_exclusions(patterns):
-                raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
-            if not self.database.verify_event_integrity():
-                raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi haqiqiy emas.")
         except Exception as exc:
             messagebox.showerror(
                 "To‘liq tekshiruv boshlanmadi",
@@ -2848,7 +2840,15 @@ class FIMDashboard:
                     raise PermissionError("Kuzatuv jildi ramziy havola yoki maxsus yo‘naltirilgan manzilga aylangan.")
                 root_before = root_path.stat()
                 root_identity = (root_before.st_dev, root_before.st_ino)
+                # Katta bazalarda kriptografik tekshiruvlar ham UI'ni bloklamasligi uchun
+                # barcha og‘ir DB amallari ishchi oqimida bajariladi.
                 baseline_rows = self.database.get_all_baseline()
+                if not self.database.verify_baseline_root(folder):
+                    raise PermissionError("Tanlangan jild etalon yaratilgan jild bilan mos emas.")
+                if not self.database.verify_baseline_exclusions(patterns):
+                    raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
+                if not self.database.verify_event_integrity():
+                    raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi haqiqiy emas.")
                 current, errors = scan_directory_detailed(
                     folder, excluded_patterns=patterns,
                 )
