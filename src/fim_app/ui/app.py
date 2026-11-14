@@ -1327,7 +1327,7 @@ class FIMDashboard:
         if not selected:
             return
         current = self.folder.get().strip()
-        if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
+        if not current or os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
             if self.monitor is not None:
                 if not self.monitor._closed and not messagebox.askyesno(
                     "Kuzatuvni almashtirish",
