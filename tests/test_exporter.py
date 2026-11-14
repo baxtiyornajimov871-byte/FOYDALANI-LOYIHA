@@ -200,3 +200,48 @@ def test_bulk_event_insert_revalidates_the_exact_baseline_snapshot(tmp_path: Pat
 
     assert database.count_events() == 0
 
+def test_json_export_contains_verified_audit_metadata_and_unicode(tmp_path: Path) -> None:
+    import json
+
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event(
+        "FILE_INTEGRITY_MISMATCH",
+        "C:/fayllar/o‘quv.txt",
+        old_sha256="a" * 64,
+        new_sha256="b" * 64,
+        details="Etalon bilan mos kelmadi",
+    )
+    destination = tmp_path / "audit.json"
+
+    ReportExporter(database).export_json(destination)
+
+    payload = json.loads(destination.read_text(encoding="utf-8"))
+    assert payload["format"] == "INTEGRIX-AUDIT-1"
+    assert len(payload["generated_at"]) >= 20
+    assert payload["events"][0]["event_type"] == "FILE_INTEGRITY_MISMATCH"
+    assert payload["events"][0]["event_type_label"] == "Fayl yaxlitligi etalonga mos emas"
+    assert payload["events"][0]["risk_level"] == "YUQORI"
+    assert payload["events"][0]["integrity_status"] == "HMAC bilan tasdiqlangan"
+    assert payload["events"][0]["path"] == "C:/fayllar/o‘quv.txt"
+
+
+def test_json_export_does_not_replace_existing_report_when_journal_is_tampered(tmp_path: Path) -> None:
+    import sqlite3
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "trusted.txt")
+    destination = tmp_path / "audit.json"
+    destination.write_text("old-valid-report", encoding="utf-8")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+
+    with pytest.raises(PermissionError):
+        ReportExporter(database).export_json(destination)
+
+    assert destination.read_text(encoding="utf-8") == "old-valid-report"
+    assert not list(tmp_path.glob(".audit.json.*.tmp"))
+
