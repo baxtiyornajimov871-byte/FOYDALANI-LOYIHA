@@ -245,3 +245,68 @@ def test_json_export_does_not_replace_existing_report_when_journal_is_tampered(t
     assert destination.read_text(encoding="utf-8") == "old-valid-report"
     assert not list(tmp_path.glob(".audit.json.*.tmp"))
 
+def test_baseline_replacement_and_audit_event_commit_atomically(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    root = tmp_path / "watched"
+    root.mkdir()
+    target = root / "sample.txt"
+
+    count = database.replace_baseline(
+        [{"path": str(target), "sha256": "a" * 64, "size": 10}],
+        root=root,
+        exclusions=(),
+        audit_event={
+            "event_type": "BASELINE_CREATED",
+            "path": str(root),
+            "details": "Etalon va audit bir tranzaksiyada",
+        },
+    )
+
+    assert count == 1
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+    events = list(database.iter_events())
+    assert len(events) == 1
+    assert events[0]["event_type"] == "BASELINE_CREATED"
+    assert events[0]["integrity_status"] == "HMAC bilan tasdiqlangan"
+
+
+def test_baseline_is_not_replaced_if_audit_journal_is_tampered(tmp_path: Path) -> None:
+    import sqlite3
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    root = tmp_path / "watched"
+    root.mkdir()
+    old_file = root / "old.txt"
+    new_file = root / "new.txt"
+    database.replace_baseline(
+        [{"path": str(old_file), "sha256": "a" * 64}],
+        root=root,
+        exclusions=(),
+    )
+    database.add_event("CREATED", str(old_file))
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+
+    with pytest.raises(PermissionError):
+        database.replace_baseline(
+            [{"path": str(new_file), "sha256": "b" * 64}],
+            root=root,
+            exclusions=(),
+            audit_event={
+                "event_type": "BASELINE_CREATED",
+                "path": str(root),
+                "details": "Bu yozuv commit qilinmasligi kerak",
+            },
+        )
+
+    rows = database.get_all_baseline()
+    assert len(rows) == 1
+    assert rows[0]["path"] == str(old_file)
+    assert rows[0]["sha256"] == "a" * 64
+    assert database.verify_baseline_integrity()
+
