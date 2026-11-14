@@ -2469,7 +2469,7 @@ class FIMDashboard:
             else:
                 banner_bg, banner_border = "#142b2b", "#28534b"
                 icon_bg, icon_fg, icon_text = "#1a3a35", self.ACCENT, "✓"
-                banner_title, badge_text, badge_fg = "INTEGRIX himoya holati tasdiqlandi", "HIMOYA TASDIQLANDI", self.ACCENT
+                banner_title, badge_text, badge_fg = "Etalon va jurnal yaxlitligi tasdiqlandi", "YAXLITLIK TASDIQLANDI", self.ACCENT
             self.dashboard_banner.config(bg=banner_bg, highlightbackground=banner_border)
             self.dashboard_banner_text.config(bg=banner_bg)
             self.dashboard_status_icon.config(text=icon_text, bg=icon_bg, fg=icon_fg)
