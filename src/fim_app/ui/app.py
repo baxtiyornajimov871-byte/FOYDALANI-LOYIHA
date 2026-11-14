@@ -473,8 +473,8 @@ class FIMDashboard:
         events = page("events", "NAZORAT JURNALI",
                       "Hodisalar jurnali",
                       "Fayl faoliyati, xavfsizlik ogohlantirishlari va tizim amallari.")
-        events_box = panel(events, "Barcha hodisalar",
-                           "Eng yangi hodisalar birinchi ko‘rsatiladi")
+        events_box = panel(events, "Hodisalar jurnali",
+                           "So‘nggi 500 ta hodisa · eng yangi yozuvlar birinchi ko‘rsatiladi · qidiruv va xavf filtri")
         tools = tk.Frame(events_box, bg=self.PANEL)
         tools.pack(fill="x", padx=14, pady=(0, 10))
         self.event_search = tk.StringVar(value="")
@@ -495,6 +495,8 @@ class FIMDashboard:
                          lambda _event: self._refresh_events())
         ttk.Button(tools, text="Yangilash",
                    command=self._refresh_events).pack(side="left", padx=(0, 8))
+        ttk.Button(tools, text="Filtrlarni tozalash",
+                   command=self._clear_event_filters).pack(side="left", padx=(0, 8))
         ttk.Button(tools, text="Tanlangan faylni tiklash",
                    command=self._restore_selected_event).pack(side="left", padx=(0, 8))
         ttk.Button(tools, text="CSV eksport",
@@ -1408,7 +1410,7 @@ class FIMDashboard:
             self.table.delete(item)
         self._event_rows = {}
         try:
-            events = self.database.get_events(150)
+            events = self.database.get_events(500)
         except Exception as exc:
             self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o‘qib bo‘lmadi: " + str(exc), "—"), tags=("critical",))
             return
@@ -1735,21 +1737,26 @@ class FIMDashboard:
             self.metric_integrity.config(text="TEKSHIRUV XATOSI", fg=self.RED)
             self.metric_files.config(text="—", fg=self.RED)
             self.metric_events.config(text="—", fg=self.RED)
-        active = self.monitor is not None and not self.monitor._closed
+        local_active = self.monitor is not None and not self.monitor._closed
+        background_status_known = True
         try:
             background_active, _pid = background_worker_status()
-            active = active or background_active
         except Exception:
-            pass
-        self.metric_state.config(
-            text="FAOL" if active else "O‘CHIQ",
-            fg=self.ACCENT if active else self.MUTED,
-        )
+            background_active = False
+            background_status_known = False
+        if local_active or background_active:
+            state_text, state_color = "FAOL", self.ACCENT
+            sidebar_text = "●  Himoya faol"
+        elif background_status_known:
+            state_text, state_color = "O‘CHIQ", self.MUTED
+            sidebar_text = "●  Kutish holati"
+        else:
+            # Fon jarayoni holatini o‘qib bo‘lmasa, noto‘g‘ri ravishda O‘CHIQ demaymiz.
+            state_text, state_color = "ANIQLANMADI", self.YELLOW
+            sidebar_text = "●  Holat aniqlanmadi"
+        self.metric_state.config(text=state_text, fg=state_color)
         if hasattr(self, "sidebar_state"):
-            self.sidebar_state.config(
-                text="●  Himoya faol" if active else "●  Kutish holati",
-                fg=self.ACCENT if active else self.MUTED,
-            )
+            self.sidebar_state.config(text=sidebar_text, fg=state_color)
 
     def _verify_integrity(self) -> None:
         try:
