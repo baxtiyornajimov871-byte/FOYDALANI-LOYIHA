@@ -469,11 +469,18 @@ class Database:
             return False
 
     def get_baseline_root(self) -> str | None:
-        """Faqat HMAC bilan tasdiqlangan etalonning kuzatuv jildini qaytaradi."""
-        if not self.verify_baseline_integrity():
-            return None
+        """Bitta SQLite snapshot ichida HMAC bilan tasdiqlangan etalon jildini qaytaradi."""
         try:
             with self._connect() as connection:
+                connection.execute("BEGIN")
+                signature = self._signature(connection)
+                if not signature:
+                    return None
+                context = self._baseline_signature_context(connection)
+                if not self.integrity.verify_value(
+                    self._records(connection), signature, context=context
+                ):
+                    return None
                 return self._baseline_root(connection)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return None
