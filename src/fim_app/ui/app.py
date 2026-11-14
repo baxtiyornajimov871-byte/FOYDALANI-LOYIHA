@@ -2164,6 +2164,9 @@ class FIMDashboard:
         if local_active or background_active:
             state_text, state_color = "FAOL", self.ACCENT
             sidebar_text = "●  Himoya faol"
+        elif self._local_monitor_failure_reported or self._background_failure_reported:
+            state_text, state_color = "XATO", self.RED
+            sidebar_text = "●  Kuzatuv xatosi"
         elif background_status_known:
             state_text, state_color = "O‘CHIQ", self.MUTED
             sidebar_text = "●  Kutish holati"
