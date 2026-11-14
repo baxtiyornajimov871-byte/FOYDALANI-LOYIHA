@@ -1,4 +1,4 @@
-# INTEGRIX — FOYDALANISh QO‘LLANMASI
+# INTEGRIX — FOYDALANISH QO‘LLANMASI
 
 **Dastur:** INTEGRIX — Xavfsiz fayl yaxlitligi nazorati tizimi  
 **Muhit:** Windows 11  
