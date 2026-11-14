@@ -921,9 +921,11 @@ class FIMDashboard:
                 reverse=True,
             )[:5]
             for item in rows:
+                digest = str(item.get("sha256") or "—")
+                digest_preview = digest if digest == "—" else f"{digest[:16]}…"
                 self.dashboard_file_table.insert(
                     "", "end",
-                    values=(str(item.get("path") or ""), str(item.get("sha256") or "—")),
+                    values=(str(item.get("path") or ""), digest_preview),
                 )
             if not rows:
                 label = "Etalon yaratilmagan" if not self.database.has_baseline_root() else "Etalon jildi bo‘sh"
