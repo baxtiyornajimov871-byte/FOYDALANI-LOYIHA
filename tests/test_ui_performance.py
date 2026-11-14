@@ -174,3 +174,76 @@ def test_manual_file_match_does_not_create_security_event(monkeypatch):
     assert dashboard.database.events == []
     assert infos
 
+def test_file_list_paginates_large_baselines_and_keeps_navigation_in_sync():
+    class FakeTable:
+        def __init__(self):
+            self.items = []
+            self.rows = []
+
+        def get_children(self):
+            return list(self.items)
+
+        def delete(self, item):
+            self.items.remove(item)
+
+        def insert(self, _parent, _index, *, values, tags=()):
+            item_id = f"row-{len(self.rows)}"
+            self.items.append(item_id)
+            self.rows.append((values, tags))
+            return item_id
+
+    class FakeValue:
+        def __init__(self, value=""):
+            self.value = value
+
+        def get(self):
+            return self.value
+
+        def config(self, **kwargs):
+            self.value = kwargs.get("text", self.value)
+
+    class FakeButton:
+        def __init__(self):
+            self.state = None
+
+        def config(self, **kwargs):
+            self.state = kwargs.get("state", self.state)
+
+    class FakeDatabase:
+        def get_all_baseline(self):
+            return [
+                {"path": f"C:/watched/{index:04}.txt", "size": 12, "sha256": "a" * 64}
+                for index in range(501)
+            ]
+
+        def has_baseline_root(self):
+            return True
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.database = FakeDatabase()
+    dashboard.file_table = FakeTable()
+    dashboard.file_search = FakeValue("")
+    dashboard._file_page = 0
+    dashboard._file_page_size = 500
+    dashboard._last_file_query = ""
+    dashboard.file_prev_button = FakeButton()
+    dashboard.file_next_button = FakeButton()
+    dashboard.file_page_label = FakeValue()
+    dashboard.file_summary = FakeValue()
+    dashboard.status = FakeValue()
+
+    dashboard._refresh_files()
+
+    assert len(dashboard.file_table.items) == 500
+    assert dashboard.file_prev_button.state == "disabled"
+    assert dashboard.file_next_button.state == "normal"
+    assert dashboard.file_page_label.value == "1 / 2"
+
+    dashboard._next_file_page()
+
+    assert dashboard._file_page == 1
+    assert len(dashboard.file_table.items) == 1
+    assert dashboard.file_prev_button.state == "normal"
+    assert dashboard.file_next_button.state == "disabled"
+    assert dashboard.file_page_label.value == "2 / 2"
+
