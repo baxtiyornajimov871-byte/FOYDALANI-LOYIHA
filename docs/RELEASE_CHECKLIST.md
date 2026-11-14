@@ -71,5 +71,6 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - Windows DPAPI, haqiqiy ACL, Security 4663/SACL va installer amaliy sinovi hali mahalliy Windows 11'da bajarilishi kerak.
 - Collector alohida deploy qilinadi; repo o'zi server hosting, service manager, to'liq rate limiter/DDoS protection, backup retention yoki code-signing sertifikatini bermaydi.
 - Render'dagi web panel hozircha ko‘rish maketi; Windows agent bilan jonli telemetriya ko‘prigi hali ulanmagan. Ommaviy preview'ga haqiqiy fayl manzillari yoki xavfsizlik hodisalarini yubormang; avval agent token autentifikatsiyasi va TLS oqimi to‘liq sinovdan o‘tkazilishi shart.
+- Ommaviy `/api/state` faqat maxfiylashtirilgan ko‘rsatkichlarni qaytaradi; to‘liq agent hisobotlari alohida Bearer token bilan himoyalangan. Web preview'ning maxfiylik va token testlari release oldidan bajarilishi shart.
 - HTTP worker soni va request body hajmi cheklangan, ammo internetga ochiq deploy uchun reverse proxy/firewall darajasida IP rate limit, connection limits, monitoring va DDoS himoyasi baribir talab qilinadi.
 - Process attribution faqat Windows audit/SACL sozlanganida ishlaydi. Faqat ACL o'zgarishlarini monitoring qilish alohida kelgusi imkoniyatdir.
