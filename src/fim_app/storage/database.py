@@ -464,7 +464,7 @@ class Database:
         """HMAC bilan bog‘langan kuzatuv jildi belgilanganini tekshiradi."""
         try:
             with self._connect() as connection:
-                return self._baseline_root(connection) is not None
+                return bool(self._baseline_root(connection))
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
