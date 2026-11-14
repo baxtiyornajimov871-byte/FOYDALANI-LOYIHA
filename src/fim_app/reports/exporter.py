@@ -83,7 +83,7 @@ class ReportExporter:
                     "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
                     "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
                     "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
-                    "RANSOMWARE_SUSPECTED": "Tölov dasturi hujumi alomati",
+                    "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
                     "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
                     "REPORT_EXPORTED": "Hisobot eksport qilindi",
                 }
@@ -93,8 +93,8 @@ class ReportExporter:
                     values = {
                         "id": row.get("id"),
                         "created_at": row.get("created_at"),
-                        "event_type": event_labels.get(event_type, "BOŞQA HODISA"),
-                        "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "ÖRTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
+                        "event_type": event_labels.get(event_type, "BOShQA HODISA"),
+                        "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "O‘RTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
                         "path": row.get("path"),
                         "old_sha256": row.get("old_sha256"),
                         "new_sha256": row.get("new_sha256"),
