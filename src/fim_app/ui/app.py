@@ -1821,12 +1821,12 @@ class FIMDashboard:
             baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
             self.metric_events.config(text=str(event_count), fg=self.TEXT)
-            if baseline_valid is None:
-                integrity_text, integrity_color = "Etalon yo‘q", self.MUTED
-            elif baseline_valid and journal_valid:
-                integrity_text, integrity_color = "Ishonchli", self.ACCENT
-            else:
+            if not journal_valid or baseline_valid is False:
                 integrity_text, integrity_color = "XATO", self.RED
+            elif baseline_valid is None:
+                integrity_text, integrity_color = "Etalon yo‘q", self.MUTED
+            else:
+                integrity_text, integrity_color = "Ishonchli", self.ACCENT
             self.metric_integrity.config(text=integrity_text, fg=integrity_color)
             if hasattr(self, "security_status_labels"):
                 baseline_state = (
