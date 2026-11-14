@@ -79,7 +79,7 @@ class ReportExporter:
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
                 stream.write('{"format":"INTEGRIX-AUDIT-1","generated_at":')
                 json.dump(datetime.now(timezone.utc).isoformat(timespec="seconds"), stream, ensure_ascii=False)
-                stream.write(',"events":[\\n')
+                stream.write(',"events":[\n')
                 first = True
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
@@ -96,10 +96,10 @@ class ReportExporter:
                         "integrity_status": row.get("integrity_status"),
                     }
                     if not first:
-                        stream.write(",\\n")
+                        stream.write(",\n")
                     json.dump(item, stream, ensure_ascii=False, separators=(",", ":"))
                     first = False
-                stream.write("\\n]}\\n")
+                stream.write("\n]}\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, target)
