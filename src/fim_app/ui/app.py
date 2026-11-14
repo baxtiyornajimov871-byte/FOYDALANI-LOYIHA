@@ -3663,7 +3663,7 @@ class FIMDashboard:
         self.status.set("Hisobot saqlandi")
         messagebox.showinfo(
             "Hisobot tayyor",
-            f"Hisobot muvaffaqiyatli saqlandi:\\n{destination}",
+            f"Hisobot muvaffaqiyatli saqlandi:\n{destination}",
             parent=self.root,
         )
 
