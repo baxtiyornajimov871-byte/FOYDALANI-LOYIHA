@@ -1504,6 +1504,7 @@ class FIMDashboard:
             "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
             "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
+            "JOURNAL_WRITE_ERROR": "Nazorat jurnaliga yozish xatosi",
             "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
             "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
             "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
@@ -2322,7 +2323,17 @@ class FIMDashboard:
             if getattr(self, "current_page", None) == "dashboard":
                 self._refresh_dashboard_activity()
         event_type = str(event.get("event_type") or "UNKNOWN")
-        if event_type == "JOURNAL_INTEGRITY_ERROR" or (
+        if event_type in {"JOURNAL_INTEGRITY_ERROR", "JOURNAL_WRITE_ERROR"}:
+            self._local_monitor_failure_reported = True
+            self.metric_state.config(text="XATO", fg=self.RED)
+            self.metric_integrity.config(text="XATO", fg=self.RED)
+            self.security_status_labels["journal"].config(
+                text="Yozish xatosi" if event_type == "JOURNAL_WRITE_ERROR" else "XATO",
+                fg=self.RED,
+            )
+            self._security_dot_journal.config(fg=self.RED)
+            self.report_metric_journal.config(text="XATO", fg=self.RED)
+        elif (
             event_type in {"SECURITY_ERROR", "ROOT_UNAVAILABLE"}
             and self.monitor is not None and self.monitor._closed
         ):
