@@ -188,6 +188,7 @@ def test_manual_file_match_shows_success_without_audit_warning(monkeypatch):
     assert infos
     assert warnings == []
 
+
 def test_file_list_paginates_large_baselines_and_keeps_navigation_in_sync():
     class FakeTable:
         def __init__(self):
