@@ -103,3 +103,48 @@ def test_failed_integrx_task_creation_keeps_legacy_tasks(monkeypatch, tmp_path):
     assert "create failed" in message
     assert len(calls) == 1
     assert calls[0][1] == "/Create"
+
+def test_get_logon_task_status_detects_current_task(monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+
+    def query(args, **kwargs):
+        calls.append((args, kwargs))
+        return SimpleNamespace(
+            returncode=0, stderr="",
+            stdout='"\\\\INTEGRIX Fon Kuzatuvi","Ready"\\n',
+        )
+
+    monkeypatch.setattr(scheduler.subprocess, "run", query)
+
+    status, detail = scheduler.get_logon_task_status()
+
+    assert status is True
+    assert detail == "INTEGRIX Fon Kuzatuvi"
+    assert calls[0][0] == ["schtasks.exe", "/Query", "/FO", "CSV", "/NH"]
+
+
+def test_get_logon_task_status_reports_disabled_when_no_task_exists(monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+
+    status, _detail = scheduler.get_logon_task_status()
+
+    assert status is False
+
+
+def test_get_logon_task_status_reports_unknown_when_query_fails(monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+    monkeypatch.setattr(
+        scheduler.subprocess, "run",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            returncode=1, stderr="Access is denied", stdout="",
+        ),
+    )
+
+    status, detail = scheduler.get_logon_task_status()
+
+    assert status is None
+    assert detail == "Access is denied"
+
