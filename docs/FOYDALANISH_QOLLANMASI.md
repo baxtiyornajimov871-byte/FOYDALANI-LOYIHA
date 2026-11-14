@@ -1,58 +1,58 @@
-# INTEGRIX — FOYDALANIŞ QÖLLANMASI
+# INTEGRIX — FOYDALANISh QO‘LLANMASI
 
 **Dastur:** INTEGRIX — Xavfsiz fayl yaxlitligi nazorati tizimi  
 **Muhit:** Windows 11  
-**Vazifasi:** tanlangan jildlardagi fayllar özgarişini aniqlaş, qayd etiş, ogohlantiriş va zarur bölsa işonçli nusxasini tiklaş.
+**Vazifasi:** tanlangan jildlardagi fayllar o‘zgarishini aniqlash, qayd etish, ogohlantirish va zarur bo‘lsa ishonchli nusxasini tiklash.
 
 ---
 
 ## 1. Dastur nima qiladi?
 
-INTEGRIX tanlangan jildni kuzatadi. Fayl yaratilsa, özgartirilsa, öçirilsa yoki boşqa joyga köçirilsa, dastur hodisani aniqlab, nazorat jurnaliga yozadi.
+INTEGRIX tanlangan jildni kuzatadi. Fayl yaratilsa, o‘zgartirilsa, o‘chirilsa yoki boshqa joyga ko‘chirilsa, dastur hodisani aniqlab, nazorat jurnaliga yozadi.
 
-Dastur SHA-256 xeşini hisoblaydi. Xeş — fayl mazmunining raqamli izi. Fayl mazmuni özgarsa, xeş ham özgaradi. Dastur dastlabki işonçli holatni **etalon** sifatida saqlaydi va keyingi holatlarni şu etalon bilan soliştiradi.
+Dastur SHA-256 xeshini hisoblaydi. Xesh — fayl mazmunining raqamli izi. Fayl mazmuni o‘zgarsa, xesh ham o‘zgaradi. Dastur dastlabki ishonchli holatni **etalon** sifatida saqlaydi va keyingi holatlarni shu etalon bilan solishtiradi.
 
-INTEGRIX özgarişni aniqlaydi, lekin zararli dasturni avtomatik töxtatmaydi yoki fayl özgarişining oldini olmaydi. Tiklaş faqat avval zaxiralangan faylga va foydalanuvçi roziligidan keyin bajariladi.
+INTEGRIX o‘zgarishni aniqlaydi, lekin zararli dasturni avtomatik to‘xtatmaydi yoki fayl o‘zgarishining oldini olmaydi. Tiklash faqat avval zaxiralangan faylga va foydalanuvchi roziligidan keyin bajariladi.
 
-## 2. Birinçi marta işga tuşiriş
+## 2. Birinchi marta ishga tushirish
 
-### 2.1. Jildni tanlaş
+### 2.1. Jildni tanlash
 
-1. Yuqoridagi **«Jildni tanlaş»** tugmasini bosing.
-2. Kuzatmoqçi bölgan jildni belgilang.
-3. Tanlangan jild manzili yöl maydonida körinişini tekşiring.
+1. Yuqoridagi **«Jildni tanlash»** tugmasini bosing.
+2. Kuzatmoqchi bo‘lgan jildni belgilang.
+3. Tanlangan jild manzili yo‘l maydonida ko‘rinishini tekshiring.
 
-Şaxsiy hujjatlar yoki loyiha fayllari uçun alohida jild tanlaş tavsiya etiladi. Butun diskni emas, aynan kerakli jildni tanlang. Ramziy havola, ulaniş jildi yoki maxsus yönaltirilgan manzillar xavfsizlik sababli rad etilişi mumkin.
+Shaxsiy hujjatlar yoki loyiha fayllari uchun alohida jild tanlash tavsiya etiladi. Butun diskni emas, aynan kerakli jildni tanlang. Ramziy havola, ulanish jildi yoki maxsus yo‘naltirilgan manzillar xavfsizlik sababli rad etilishi mumkin.
 
-### 2.2. Etalon yaratiş
+### 2.2. Etalon yaratish
 
-1. **«Etalon yaratiş»** tugmasini bosing.
-2. Dastur jilddagi fayllarni tekşiradi va har birining SHA-256 xeşini hisoblaydi.
-3. Fayl mazmuni tiklaş uçun zaxira omboriga saqlanadi.
+1. **«Etalon yaratish»** tugmasini bosing.
+2. Dastur jilddagi fayllarni tekshiradi va har birining SHA-256 xeshini hisoblaydi.
+3. Fayl mazmuni tiklash uchun zaxira omboriga saqlanadi.
 4. Etalon ma'lumotlari himoyalangan bazaga yoziladi.
 
-Jarayon muvaffaqiyatli tugagaç, **«Etalon fayllar»** körsatkiçi fayllar sonini bildiradi.
+Jarayon muvaffaqiyatli tugagach, **«Etalon fayllar»** ko‘rsatkichi fayllar sonini bildiradi.
 
-**Muhim:** etalon — dastur işonçli deb qabul qiladigan boşlanğiç holat. Jildda noma'lum yoki şubhali özgarişlar bölsa, yangi etalon yaratişga şoşilmang. Yangi etalon avvalgi holatni yangisi bilan almaştiradi.
+**Muhim:** etalon — dastur ishonchli deb qabul qiladigan boshlang‘ich holat. Jildda noma'lum yoki shubhali o‘zgarishlar bo‘lsa, yangi etalon yaratishga shoshilmang. Yangi etalon avvalgi holatni yangisi bilan almashtiradi.
 
-Tekşiruv xato bilan tugasa, dastur çala natijani etalon sifatida qabul qilmaydi va avvalgi etalonni saqlab qoladi. Tekşiruv davomida fayllarni tahrirlamaslik tavsiya etiladi.
+Tekshiruv xato bilan tugasa, dastur chala natijani etalon sifatida qabul qilmaydi va avvalgi etalonni saqlab qoladi. Tekshiruv davomida fayllarni tahrirlamaslik tavsiya etiladi.
 
-### 2.3. Kuzatuvni boşlaş
+### 2.3. Kuzatuvni boshlash
 
-1. Etalon yaratilgaç, **«Kuzatuvni boşlaş»** tugmasini bosing.
-2. Pastdagi holat satrida kuzatuv faol ekanini tekşiring.
-3. Dastur tanlangan jilddagi özgarişlarni haqiqiy vaqtda kuzatadi. Bundan tashqari, Watchdog xabari ötkazib yuborilgan bölişi mumkin bölgan holatlarni anıqlaş uçun etalon bilan töliq soliştiriş har 15 daqiqada avtomatik takrorlanadi.
+1. Etalon yaratilgach, **«Kuzatuvni boshlash»** tugmasini bosing.
+2. Pastdagi holat satrida kuzatuv faol ekanini tekshiring.
+3. Dastur tanlangan jilddagi o‘zgarishlarni haqiqiy vaqtda kuzatadi. Bundan tashqari, Watchdog xabari o‘tkazib yuborilgan bo‘lishi mumkin bo‘lgan holatlarni anıqlash uchun etalon bilan to‘liq solishtirish har 15 daqiqada avtomatik takrorlanadi.
 
-Bu tugma dastur oynasi oçiq turganida işlaydi. Oynani yopsangiz, şu oynaga boğlangan kuzatuv töxtaydi. Oyna yopilgandan keyin ham kuzatuv davom etişi kerak bölsa, fon kuzatuvidan foydalaning.
+Bu tugma dastur oynasi ochiq turganida ishlaydi. Oynani yopsangiz, shu oynaga bog‘langan kuzatuv to‘xtaydi. Oyna yopilgandan keyin ham kuzatuv davom etishi kerak bo‘lsa, fon kuzatuvidan foydalaning.
 
-## 3. Boşqaruv oynasidagi körsatkiçlar
+## 3. Boshqaruv oynasidagi ko‘rsatkichlar
 
-| Körsatkiç | Ma'nosi |
+| Ko‘rsatkich | Ma'nosi |
 |---|---|
 | Etalon fayllar | Etalon bazasida saqlangan fayllar soni |
 | Jami hodisalar | Nazorat jurnalida qayd etilgan hodisalar soni |
-| Baza yaxlitligi | Etalon ma'lumotlari imzo tekşiruvidan ötgan yoki ötmaganligi |
-| Kuzatuv holati | Oyna içidagi kuzatuv faol yoki öçiqligi |
+| Baza yaxlitligi | Etalon ma'lumotlari imzo tekshiruvidan o‘tgan yoki o‘tmaganligi |
+| Kuzatuv holati | Oyna ichidagi kuzatuv faol yoki o‘chiqligi |
 
 **Ishonchli** — etalonning HMAC imzosi va jildga bog‘lanishi tekshiruvdan o‘tgan.  
 **Jild mos emas** — tanlangan manzil avvalgi etalon yaratilgan jilddan farq qiladi; monitoringni boshlashdan oldin to‘g‘ri jildni tanlang.  
@@ -76,187 +76,187 @@ Sahifa oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g�
 ## 4. Tugmalar vazifasi
 
 - **Istisnolar…** — keraksiz fayl va ichki jildlarni kuzatuvdan chiqarish qoidalarini boshqaradi.
-- **Jildni tanlaş** — kuzatiladigan jildni belgilaydi.
-- **Etalon yaratiş** — jildning joriy holatini etalon sifatida saqlaydi va tiklaş uçun fayl nusxalarini tayyorlaydi.
-- **Kuzatuvni boşlaş** — tanlangan jildni dastur oynasi orqali kuzatadi.
-- **Kuzatuvni töxtatiş** — faqat oyna içidagi kuzatuvni töxtatadi; alohida fon jarayoniga ta'sir qilmaydi.
-- **Fon kuzatuvini boşlaş** — dastur oynasidan mustaqil işlaydigan alohida jarayonni işga tuşiradi.
-- **Fon kuzatuvini töxtatiş** — alohida jarayonga xavfsiz töxtaş buyruğini yuboradi.
-- **Windows bilan avtomatik boşlaş** — foydalanuvçi Windows tizimiga kirganida fon kuzatuvini boşlaydigan vazifa yaratadi.
-- **Avtomatik boşlaşni öçiriş** — avval yaratilgan vazifani öçiradi. Bu amal işlab turgan fon jarayonini öz-özidan töxtatmaydi.
-- **Fon qaydlarini oçiş** — fon jarayonining texnik qaydlar faylini körsatadi.
-- **Jadval hisobotini saqlaş** — nazorat jurnalidagi hodisalarni elektron jadval fayliga çiqaradi.
-- **Tanlangan faylni tiklaş** — mos hodisa tanlangan va barça xavfsizlik tekşiruvlari muvaffaqiyatli bölganda faylni zaxiradan tiklaydi.
+- **Jildni tanlash** — kuzatiladigan jildni belgilaydi.
+- **Etalon yaratish** — jildning joriy holatini etalon sifatida saqlaydi va tiklash uchun fayl nusxalarini tayyorlaydi.
+- **Kuzatuvni boshlash** — tanlangan jildni dastur oynasi orqali kuzatadi.
+- **Kuzatuvni to‘xtatish** — faqat oyna ichidagi kuzatuvni to‘xtatadi; alohida fon jarayoniga ta'sir qilmaydi.
+- **Fon kuzatuvini boshlash** — dastur oynasidan mustaqil ishlaydigan alohida jarayonni ishga tushiradi.
+- **Fon kuzatuvini to‘xtatish** — alohida jarayonga xavfsiz to‘xtash buyrug‘ini yuboradi.
+- **Windows bilan avtomatik boshlash** — foydalanuvchi Windows tizimiga kirganida fon kuzatuvini boshlaydigan vazifa yaratadi.
+- **Avtomatik boshlashni o‘chirish** — avval yaratilgan vazifani o‘chiradi. Bu amal ishlab turgan fon jarayonini o‘z-o‘zidan to‘xtatmaydi.
+- **Fon qaydlarini ochish** — fon jarayonining texnik qaydlar faylini ko‘rsatadi.
+- **Jadval hisobotini saqlash** — nazorat jurnalidagi hodisalarni elektron jadval fayliga chiqaradi.
+- **Tanlangan faylni tiklash** — mos hodisa tanlangan va barcha xavfsizlik tekshiruvlari muvaffaqiyatli bo‘lganda faylni zaxiradan tiklaydi.
 
-Avtomatik boşlaş Windows xizmati emas. U foydalanuvçi tizimga kirganida işga tuşadigan rejalaştirilgan vazifadir.
+Avtomatik boshlash Windows xizmati emas. U foydalanuvchi tizimga kirganida ishga tushadigan rejalashtirilgan vazifadir.
 
 ## 5. Xavfsizlik hodisalari jadvali
 
-Jadvalda hodisa raqami, sana va vaqt, hodisa turi, xavf darajasi, fayl manzili va yangi SHA-256 xeşi körsatiladi. Qator ustiga ikki marta bosilsa, oldingi va yangi xeş, jurnal yaxlitligi hamda qöşimça izoh oçiladi.
+Jadvalda hodisa raqami, sana va vaqt, hodisa turi, xavf darajasi, fayl manzili va yangi SHA-256 xeshi ko‘rsatiladi. Qator ustiga ikki marta bosilsa, oldingi va yangi xesh, jurnal yaxlitligi hamda qo‘shimcha izoh ochiladi.
 
 ### Xavf darajalari
 
 | Daraja | Ma'nosi | Tavsiya |
 |---|---|---|
-| JIDDIY | Etalon, ma'lumotlar bazasi, xavfsizlik kaliti yoki nazorat jurnali yaxlitligiga tahdid | Amalni davom ettirmang; sababini tekşiring |
-| YUQORI | Fayl özgartirilgan, öçirilgan yoki joyi almaştirilgan | Hodisani oçib, özgarişni tekşiring |
-| ÖRTA | Qayta uriniş yoki vaqtinçalik xatolik | Izohni köring va holatni kuzating |
-| PAST | Yangi fayl yoki muvaffaqiyatli tiklaş kabi odatiy hodisa | Odatda qöşimça amal talab qilinmaydi |
-| ANIQLANMAGAN | Hodisa turi uçun xavf bahosi belgilanmagan | Batafsil ma'lumotni tekşiring |
+| JIDDIY | Etalon, ma'lumotlar bazasi, xavfsizlik kaliti yoki nazorat jurnali yaxlitligiga tahdid | Amalni davom ettirmang; sababini tekshiring |
+| YUQORI | Fayl o‘zgartirilgan, o‘chirilgan yoki joyi almashtirilgan | Hodisani ochib, o‘zgarishni tekshiring |
+| O‘RTA | Qayta urinish yoki vaqtinchalik xatolik | Izohni ko‘ring va holatni kuzating |
+| PAST | Yangi fayl yoki muvaffaqiyatli tiklash kabi odatiy hodisa | Odatda qo‘shimcha amal talab qilinmaydi |
+| ANIQLANMAGAN | Hodisa turi uchun xavf bahosi belgilanmagan | Batafsil ma'lumotni tekshiring |
 
-JIDDIY va YUQORI hodisalarda ekranga alohida ogohlantiriş çiqadi. Bir xil hodisa qayta takrorlansa, ortiqça bildirişnomalarni kamaytiriş uçun aynan bir xil ogohlantiriş qisqa vaqt içida çeklanadi. Hodisaning özi nazorat jurnaliga yozilişda davom etadi.
+JIDDIY va YUQORI hodisalarda ekranga alohida ogohlantirish chiqadi. Bir xil hodisa qayta takrorlansa, ortiqcha bildirishnomalarni kamaytirish uchun aynan bir xil ogohlantirish qisqa vaqt ichida cheklanadi. Hodisaning o‘zi nazorat jurnaliga yozilishda davom etadi.
 
-### Izlaş va filtr
+### Izlash va filtr
 
-- **Hodisani izlaş** maydoniga fayl nomi, manzil, hodisa turi yoki xeşning bir qismini kiriting.
-- Xavf darajasi röyxatidan kerakli darajani tanlang.
-- **Qayta yuklaş** jadvalni yangilaydi.
-- **Esc** izlaş va xavf filtrini tozalaydi.
+- **Hodisani izlash** maydoniga fayl nomi, manzil, hodisa turi yoki xeshning bir qismini kiriting.
+- Xavf darajasi ro‘yxatidan kerakli darajani tanlang.
+- **Qayta yuklash** jadvalni yangilaydi.
+- **Esc** izlash va xavf filtrini tozalaydi.
 
-### Jadval hisobotini saqlaş
+### Jadval hisobotini saqlash
 
-Hisobot CSV jadval fayli sifatida saqlanadi. Uni Microsoft Excel yoki boşqa elektron jadval dasturida oçiş mumkin. Hisobot ustunlari özbek tilida beriladi.
+Hisobot CSV jadval fayli sifatida saqlanadi. Uni Microsoft Excel yoki boshqa elektron jadval dasturida ochish mumkin. Hisobot ustunlari o‘zbek tilida beriladi.
 
-## 6. Faylni zaxira nusxasidan tiklaş
+## 6. Faylni zaxira nusxasidan tiklash
 
-Tiklaş faylning joriy mazmunini etalon yaratilgan vaqtda saqlangan nusxa bilan almaştiradi. Tasdiqlaşdan oldin manzilni diqqat bilan tekşiring.
+Tiklash faylning joriy mazmunini etalon yaratilgan vaqtda saqlangan nusxa bilan almashtiradi. Tasdiqlashdan oldin manzilni diqqat bilan tekshiring.
 
-### Tiklaş şartlari
+### Tiklash shartlari
 
-- Fayl etalon yaratilgan paytda zaxiraga olingan bölişi kerak.
-- Tanlangan jild etalon yaratilgan jild bilan mos bölişi kerak.
-- Nazorat jurnali yaxlitligi tasdiqlanişi kerak.
-- Zaxira nusxasining SHA-256 xeşi tekşiruvdan ötişi kerak.
-- Tiklaş manzili kuzatilayotgan jild içida bölişi kerak.
+- Fayl etalon yaratilgan paytda zaxiraga olingan bo‘lishi kerak.
+- Tanlangan jild etalon yaratilgan jild bilan mos bo‘lishi kerak.
+- Nazorat jurnali yaxlitligi tasdiqlanishi kerak.
+- Zaxira nusxasining SHA-256 xeshi tekshiruvdan o‘tishi kerak.
+- Tiklash manzili kuzatilayotgan jild ichida bo‘lishi kerak.
 
-### Tiklaş tartibi
+### Tiklash tartibi
 
-1. Nazorat jadvalidan özgartirilgan, öçirilgan yoki joyi almaştirilgan fayl hodisasini tanlang.
-2. **«Tanlangan faylni tiklaş»** tugmasini bosing.
-3. Tasdiqlaş oynasidagi fayl manzilini tekşiring.
-4. Joriy mazmunni almaştirişga rozilik bersangiz, tasdiqlang.
-5. Dastur zaxira nusxasini qayta tekşiradi va faylni atomik usulda tiklaydi.
-6. Tiklaş alohida hodisa sifatida nazorat jurnaliga yoziladi.
+1. Nazorat jadvalidan o‘zgartirilgan, o‘chirilgan yoki joyi almashtirilgan fayl hodisasini tanlang.
+2. **«Tanlangan faylni tiklash»** tugmasini bosing.
+3. Tasdiqlash oynasidagi fayl manzilini tekshiring.
+4. Joriy mazmunni almashtirishga rozilik bersangiz, tasdiqlang.
+5. Dastur zaxira nusxasini qayta tekshiradi va faylni atomik usulda tiklaydi.
+6. Tiklash alohida hodisa sifatida nazorat jurnaliga yoziladi.
 
-Tiklaş faylning hozirgi mazmunini almaştiradi. Hozirgi mazmun ham kerak bölsa, avval uni boşqa joyga nusxalang. Dastur faqat kuzatilayotgan jild içiga tiklaydi.
+Tiklash faylning hozirgi mazmunini almashtiradi. Hozirgi mazmun ham kerak bo‘lsa, avval uni boshqa joyga nusxalang. Dastur faqat kuzatilayotgan jild ichiga tiklaydi.
 
 ### Zaxira nusxalari qayerda?
 
-Zaxiralar Windows foydalanuvçi profilidagi **%LOCALAPPDATA%\FIM\\backups** jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozirça eski nusxalarni avtomatik tozalaş yöq; diskdagi böş joyni nazorat qiling. Uşbu ombor şu kompyuter va foydalanuvçi profilida joylaşadi, alohida disk yoki masofaviy zaxira örnini bosmaydi.
+Zaxiralar Windows foydalanuvchi profilidagi **%LOCALAPPDATA%\FIM\\backups** jildida saqlanadi. Bir xil mazmundagi fayllar bitta nusxadan foydalanadi. Hozircha eski nusxalarni avtomatik tozalash yo‘q; diskdagi bo‘sh joyni nazorat qiling. Ushbu ombor shu kompyuter va foydalanuvchi profilida joylashadi, alohida disk yoki masofaviy zaxira o‘rnini bosmaydi.
 
 ### Ma'lumotlar bazasining himoyalangan nusxasi
 
-Boşqaruv oynasidagi **«Himoyalangan baza nusxasini saqlaş»** tugmasi yoki **Ctrl + Shift + B** orqali alohida `.fimbackup` arxivini yaratişingiz mumkin. Arxiv tarkibiga quyidagilar kiradi:
+Boshqaruv oynasidagi **«Himoyalangan baza nusxasini saqlash»** tugmasi yoki **Ctrl + Shift + B** orqali alohida `.fimbackup` arxivini yaratishingiz mumkin. Arxiv tarkibiga quyidagilar kiradi:
 
-- SQLite ma'lumotlar bazasining izçil nusxasi;
+- SQLite ma'lumotlar bazasining izchil nusxasi;
 - Windows DPAPI bilan himoyalangan HMAC kaliti;
 - nazorat jurnalining alohida himoya belgisi;
-- har bir fayl xeşi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
+- har bir fayl xeshi va HMAC imzosi bilan tasdiqlangan arxiv tavsifi.
 
-Dastur arxivni saqlaşdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeşi va arxiv imzosini tekşiradi. Yangi `.fimbackup` arxivining ZIP mazmuni AES-256-GCM bilan oqimli şifrlanadi; tasodifiy salt, nonce va autentifikatsiya belgisi ishlatiladi. AES kaliti DPAPI bilan himoyalangan HMAC kalitidan HKDF-SHA256 orqali hosil qilinadi. Arxivni kompyuterdan alohida, işonçli taşqi diskda saqlaş tavsiya etiladi. F9 tekşiruvi avval AES-GCM autentifikatsiyasini, keyin manifest HMAC imzosini, har bir fayl xeşini va SQLite yaxlitligini tekşiradi. Eski versiyadagi shifrlanmagan ZIP-format `.fimbackup` arxivlari moslik uçun öqiladi, lekin ular maxfiy emas. Arxivni ayni Windows foydalanuvçisi DPAPI orqali oça oladi.
+Dastur arxivni saqlashdan oldin etalon, nazorat jurnali, SQLite nusxasi, har bir fayl xeshi va arxiv imzosini tekshiradi. Yangi `.fimbackup` arxivining ZIP mazmuni AES-256-GCM bilan oqimli shifrlanadi; tasodifiy salt, nonce va autentifikatsiya belgisi ishlatiladi. AES kaliti DPAPI bilan himoyalangan HMAC kalitidan HKDF-SHA256 orqali hosil qilinadi. Arxivni kompyuterdan alohida, ishonchli tashqi diskda saqlash tavsiya etiladi. F9 tekshiruvi avval AES-GCM autentifikatsiyasini, keyin manifest HMAC imzosini, har bir fayl xeshini va SQLite yaxlitligini tekshiradi. Eski versiyadagi shifrlanmagan ZIP-format `.fimbackup` arxivlari moslik uchun o‘qiladi, lekin ular maxfiy emas. Arxivni ayni Windows foydalanuvchisi DPAPI orqali ocha oladi.
 
-Dastur oynasi açılamasa ham, arxivni PowerShell orqali tekşirish mumkin. Loyiha jildida quyidagi buyruqni bajaring:
+Dastur oynasi achılamasa ham, arxivni PowerShell orqali tekshirish mumkin. Loyiha jildida quyidagi buyruqni bajaring:
 
 ```powershell
-python .\run.py --zaxirani-tekşir "D:\Zaxiralar\FIM-backup.fimbackup"
+python .\run.py --zaxirani-tekshir "D:\Zaxiralar\FIM-backup.fimbackup"
 ```
 
-Tekşiruv muvaffaqiyatli tugasa, buyruq 0 chiqiş kodini qaytaradi. Xato topilsa, 2 chiqiş kodi va sababini körsatadi. Bu buyruq joriy ma'lumotlar bazasini ochmaydi; arxivdagi DPAPI kalitidan foydalanadi.
+Tekshiruv muvaffaqiyatli tugasa, buyruq 0 chiqish kodini qaytaradi. Xato topilsa, 2 chiqish kodi va sababini ko‘rsatadi. Bu buyruq joriy ma'lumotlar bazasini ochmaydi; arxivdagi DPAPI kalitidan foydalanadi.
 
-**Muhim:** DPAPI kaliti aynan şu Windows foydalanuvçisiga boğlangan. Arxivni boşqa Windows foydalanuvçisida yoki boşqa kompyuterda oçiş kafolatlanmaydi. To'liq tiklash uchun boshqaruv oynasidagi **«Zaxiradan to'liq tiklash»** tugmasidan foydalaning. Yangi V2 zaxiralar ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va HMAC bilan imzolangan istisno sozlamalarini birga saqlaydi; eski V1 arxivlarida istisnolar baseline metama'lumotidan qayta tiklanadi. Dastur mahalliy kuzatuvni töxtatadi, fon workeriga töxtaş signalini yuboradi va 15 soniya içida worker yopilmasa tiklashni bekor qiladi. Arxivni tekşirgach, joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin AES-256-GCM bilan shifrlangan favqulodda arxivni `%LOCALAPPDATA%\\FIM\\recovery` ichiga saqlaydi. Joriy baza ishonchli bo'lmasa, tiklash xato bilan tugagan holat uchun vaqtinchalik rollback nusxalaridan foydalanadi. O'rnatishdan keyingi tekshiruv xato bersa, avvalgi fayllarni qaytarishga urinadi. Tiklash muvaffaqiyatli tugagach, kuzatuv avtomatik qayta yoqilmaydi. Yangi `.fimbackup` arxivlari AES-256-GCM bilan şifrlanadi; eski shifrlanmagan arxivlar faqat moslik uçun öqiladi.
+**Muhim:** DPAPI kaliti aynan shu Windows foydalanuvchisiga bog‘langan. Arxivni boshqa Windows foydalanuvchisida yoki boshqa kompyuterda ochish kafolatlanmaydi. To'liq tiklash uchun boshqaruv oynasidagi **«Zaxiradan to'liq tiklash»** tugmasidan foydalaning. Yangi V2 zaxiralar ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va HMAC bilan imzolangan istisno sozlamalarini birga saqlaydi; eski V1 arxivlarida istisnolar baseline metama'lumotidan qayta tiklanadi. Dastur mahalliy kuzatuvni to‘xtatadi, fon workeriga to‘xtash signalini yuboradi va 15 soniya ichida worker yopilmasa tiklashni bekor qiladi. Arxivni tekshirgach, joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin AES-256-GCM bilan shifrlangan favqulodda arxivni `%LOCALAPPDATA%\\FIM\\recovery` ichiga saqlaydi. Joriy baza ishonchli bo'lmasa, tiklash xato bilan tugagan holat uchun vaqtinchalik rollback nusxalaridan foydalanadi. O'rnatishdan keyingi tekshiruv xato bersa, avvalgi fayllarni qaytarishga urinadi. Tiklash muvaffaqiyatli tugagach, kuzatuv avtomatik qayta yoqilmaydi. Yangi `.fimbackup` arxivlari AES-256-GCM bilan shifrlanadi; eski shifrlanmagan arxivlar faqat moslik uchun o‘qiladi.
 
-## 7. Fon kuzatuvi va avtomatik boşlaş
+## 7. Fon kuzatuvi va avtomatik boshlash
 
-Fon kuzatuvi dastur oynasi yopilgandan keyin ham işlaşda davom etişi mumkin.
+Fon kuzatuvi dastur oynasi yopilgandan keyin ham ishlashda davom etishi mumkin.
 
 1. Kerakli jildni tanlang.
-2. Şu jild uçun etalon yarating.
-3. **«Fon kuzatuvini boşlaş»** tugmasini bosing.
-4. Muvaffaqiyatli işga tuşgani haqidagi xabarni tekşiring.
-5. Dastur oynasini yopişingiz mumkin.
+2. Shu jild uchun etalon yarating.
+3. **«Fon kuzatuvini boshlash»** tugmasini bosing.
+4. Muvaffaqiyatli ishga tushgani haqidagi xabarni tekshiring.
+5. Dastur oynasini yopishingiz mumkin.
 
-Fon kuzatuvini töxtatiş uçun dasturni qayta oçing va **«Fon kuzatuvini töxtatiş»** tugmasini bosing.
+Fon kuzatuvini to‘xtatish uchun dasturni qayta oching va **«Fon kuzatuvini to‘xtatish»** tugmasini bosing.
 
-Avtomatik boşlaş vazifasi FIM oynasi administrator huquqi bilan işga tuşirilgan bölsa **HIGHEST**, oddiy huquqda bölsa **LIMITED** darajasida yaratiladi. Himoyalangan Windows jildlarini kuzatiş uçun administrator darajasi talab qilinishi mumkin.
+Avtomatik boshlash vazifasi FIM oynasi administrator huquqi bilan ishga tushirilgan bo‘lsa **HIGHEST**, oddiy huquqda bo‘lsa **LIMITED** darajasida yaratiladi. Himoyalangan Windows jildlarini kuzatish uchun administrator darajasi talab qilinishi mumkin.
 
 **Eslatma:** grafik boshqaruv oynasining faqat bitta nusxasi ishga tushadi. Ikkinchi marta ochishga uringanda dastur mavjud oynani bildiradi va yangi nusxani ishga tushirmaydi. Fon workerining alohida jarayon bo'lib ishlashi bunga ta'sir qilmaydi.
 
-Boşqaruv oynasining pastki qismida fon jarayonining holati muntazam tekşiriladi. Faol jarayon yaşil rangda va jarayon raqami bilan körsatiladi. Jarayon kutilmaganda töxtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekşiruv fon jarayonining soğligini kuzatadi, ammo zararli dastur uni töxtatişini mutlaq oldini olmaydi. Fon kuzatuvini boşlaş buyruğidan keyin 10 soniya içida faol holat tasdiqlanmasa, dastur işga tuşiriş muvaffaqiyatsiz bölişi mumkinligi haqida ogohlantiradi.
+Boshqaruv oynasining pastki qismida fon jarayonining holati muntazam tekshiriladi. Faol jarayon yashil rangda va jarayon raqami bilan ko‘rsatiladi. Jarayon kutilmaganda to‘xtasa, dastur bu holatni nazorat jurnaliga yozadi va ogohlantiradi. Bu tekshiruv fon jarayonining sog‘ligini kuzatadi, ammo zararli dastur uni to‘xtatishini mutlaq oldini olmaydi. Fon kuzatuvini boshlash buyrug‘idan keyin 10 soniya ichida faol holat tasdiqlanmasa, dastur ishga tushirish muvaffaqiyatsiz bo‘lishi mumkinligi haqida ogohlantiradi.
 
-Windows bilan avtomatik boşlaş uçun jildni tanlang, etalon yaxlitligini tekşiring va **«Windows bilan avtomatik boşlaş»** tugmasini bosing. Bu vazifa foydalanuvçi Windows tizimiga kirganida işga tuşadi. Vazifani bekor qiliş uçun **«Avtomatik boşlaşni öçiriş»** tugmasidan foydalaning.
+Windows bilan avtomatik boshlash uchun jildni tanlang, etalon yaxlitligini tekshiring va **«Windows bilan avtomatik boshlash»** tugmasini bosing. Bu vazifa foydalanuvchi Windows tizimiga kirganida ishga tushadi. Vazifani bekor qilish uchun **«Avtomatik boshlashni o‘chirish»** tugmasidan foydalaning.
 
 ## 8. Tezkor tugmalar
 
 | Tugma | Vazifasi |
 |---|---|
-| F1 | Foydalaniş qöllanmasini oçiş |
-| F2 | Tanlangan jild uçun etalon yaratiş |
-| F5 | Hodisalar jadvalini yangilaş |
-| F6 | Oyna içidagi kuzatuvni boşlaş |
-| Shift + F6 | Oyna içidagi kuzatuvni töxtatiş |
-| F7 | Fon kuzatuvini boşlaş |
-| Shift + F7 | Fon kuzatuvini töxtatiş |
-| F8 | Etalon va nazorat jurnalining yaxlitligini tekşirish |
-| F9 | Tanlangan himoyalangan zaxira arxivini tekşirish |
+| F1 | Foydalanish qo‘llanmasini ochish |
+| F2 | Tanlangan jild uchun etalon yaratish |
+| F5 | Hodisalar jadvalini yangilash |
+| F6 | Oyna ichidagi kuzatuvni boshlash |
+| Shift + F6 | Oyna ichidagi kuzatuvni to‘xtatish |
+| F7 | Fon kuzatuvini boshlash |
+| Shift + F7 | Fon kuzatuvini to‘xtatish |
+| F8 | Etalon va nazorat jurnalining yaxlitligini tekshirish |
+| F9 | Tanlangan himoyalangan zaxira arxivini tekshirish |
 | F10 | Kuzatuv istisnolarini boshqarish oynasini ochish |
-| Ctrl + F | Izlaş maydoniga ötiş |
-| Ctrl + L | Izlaş maydoniga fokusni ötkaziş |
-| Ctrl + A | Izlaş maydoni fokusda bölsa, barça matnni tanlaş |
-| Ctrl + E | Jadval hisobotini saqlaş |
-| Ctrl + R | Tanlangan hodisadagi faylni tiklaşni boşlaş |
-| Ctrl + C | Hodisalar jadvali fokusda bölganda tanlangan fayl manzilidan nusxa oliş |
-| Ctrl + Shift + C | Hodisalar jadvali fokusda bölganda SHA-256 xeşidan nusxa oliş |
-| Ctrl + Shift + S | Tanlangan jild uçun yangi etalon yaratiş |
-| Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlaş |
-| Esc | Izlaş va xavf filtrini tozalaş |
-| Qator ustiga ikki marta bosiş | Hodisa tafsilotlarini oçiş |
-| Qator ustida siçqonçaning öng tugmasi | Manzil yoki xeş nusxalaş, tafsilotlarni oçiş yoki tiklaş amallarini körsatiş |
+| Ctrl + F | Izlash maydoniga o‘tish |
+| Ctrl + L | Izlash maydoniga fokusni o‘tkazish |
+| Ctrl + A | Izlash maydoni fokusda bo‘lsa, barcha matnni tanlash |
+| Ctrl + E | Jadval hisobotini saqlash |
+| Ctrl + R | Tanlangan hodisadagi faylni tiklashni boshlash |
+| Ctrl + C | Hodisalar jadvali fokusda bo‘lganda tanlangan fayl manzilidan nusxa olish |
+| Ctrl + Shift + C | Hodisalar jadvali fokusda bo‘lganda SHA-256 xeshidan nusxa olish |
+| Ctrl + Shift + S | Tanlangan jild uchun yangi etalon yaratish |
+| Ctrl + Shift + B | Ma'lumotlar bazasi va DPAPI kalitining himoyalangan nusxasini saqlash |
+| Esc | Izlash va xavf filtrini tozalash |
+| Qator ustiga ikki marta bosish | Hodisa tafsilotlarini ochish |
+| Qator ustida sichqonchaning o‘ng tugmasi | Manzil yoki xesh nusxalash, tafsilotlarni ochish yoki tiklash amallarini ko‘rsatish |
 
-Boshqaruv oynasidagi **«Yaxlitlikni tekşirish»** tugmasi ham F8 bilan bir xil vazifani bajaradi. U etalon imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. F9 yoki **«Zaxira arxivini tekşirish»** tugmasi tashqi `.fimbackup` arxivining imzosi, xeshlari, DPAPI kaliti va içidagi ma'lumotlar bazasini tekshiradi. Bu amal arxivdan fayllarni tiklamaydi.
+Boshqaruv oynasidagi **«Yaxlitlikni tekshirish»** tugmasi ham F8 bilan bir xil vazifani bajaradi. U etalon imzosini, nazorat jurnalining HMAC zanjirini va alohida himoya belgisini tekshiradi. F9 yoki **«Zaxira arxivini tekshirish»** tugmasi tashqi `.fimbackup` arxivining imzosi, xeshlari, DPAPI kaliti va ichidagi ma'lumotlar bazasini tekshiradi. Bu amal arxivdan fayllarni tiklamaydi.
 
-Yuqori öng burçakdagi doira içidagi **«?»** tugmasi ham qöllanmani oçadi.
+Yuqori o‘ng burchakdagi doira ichidagi **«?»** tugmasi ham qo‘llanmani ochadi.
 
-## 9. Köp uçraydigan muammolar
+## 9. Ko‘p uchraydigan muammolar
 
-### Jild topilmadi yoki kiriş xatosi yuz berdi
+### Jild topilmadi yoki kirish xatosi yuz berdi
 
-Jild mavjudligini, manzil töğriligini va foydalanuvçida kiriş ruxsati borligini tekşiring. Himoyalangan Windows jildi uçun administrator ruxsati kerak bölişi mumkin.
+Jild mavjudligini, manzil to‘g‘riligini va foydalanuvchida kirish ruxsati borligini tekshiring. Himoyalangan Windows jildi uchun administrator ruxsati kerak bo‘lishi mumkin.
 
-### Etalon yaratiş xato bilan tugadi
+### Etalon yaratish xato bilan tugadi
 
-Xato xabarida körsatilgan fayl manzilini tekşiring. Fayl öqilmayotgan, band bölgan yoki tekşiruv vaqtida özgargan bölişi mumkin. Muammoni bartaraf etib, etalon yaratişni qayta bajaring. Çala natija avvalgi etalonni almaştirmaydi.
+Xato xabarida ko‘rsatilgan fayl manzilini tekshiring. Fayl o‘qilmayotgan, band bo‘lgan yoki tekshiruv vaqtida o‘zgargan bo‘lishi mumkin. Muammoni bartaraf etib, etalon yaratishni qayta bajaring. Chala natija avvalgi etalonni almashtirmaydi.
 
-### Fon kuzatuvi işga tuşmayapti
+### Fon kuzatuvi ishga tushmayapti
 
-Etalon mavjudligini, uning imzosi töğriligini va tanlangan jild etalon yaratilgan jild ekanini tekşiring. Boşqa fon jarayoni allaqaçon işlayotgan bölişi ham mumkin. Fon qaydlarini oçing.
+Etalon mavjudligini, uning imzosi to‘g‘riligini va tanlangan jild etalon yaratilgan jild ekanini tekshiring. Boshqa fon jarayoni allaqachon ishlayotgan bo‘lishi ham mumkin. Fon qaydlarini oching.
 
-### Faylni tiklab bölmayapti
+### Faylni tiklab bo‘lmayapti
 
-Zaxira nusxasi mavjudligini tekşiring. Jildni töğri tanlang. Nazorat jurnali yaxlitligi tasdiqlanmasa, tiklaş xavfsizlik sababli bloklanadi.
+Zaxira nusxasi mavjudligini tekshiring. Jildni to‘g‘ri tanlang. Nazorat jurnali yaxlitligi tasdiqlanmasa, tiklash xavfsizlik sababli bloklanadi.
 
-### Jadvalda hodisa körinmayapti
+### Jadvalda hodisa ko‘rinmayapti
 
-Izlaş matnini öçiring, xavf darajasini **«Barça darajalar»**ga qaytaring va **«Qayta yuklaş»** tugmasini bosing.
+Izlash matnini o‘chiring, xavf darajasini **«Barcha darajalar»**ga qaytaring va **«Qayta yuklash»** tugmasini bosing.
 
-### Jiddiy xavfsizlik ogohlantirişi çiqdi
+### Jiddiy xavfsizlik ogohlantirishi chiqdi
 
-Etalon yoki nazorat jurnali yaxlitligi buzilgan bölişi mumkin. Faylni tiklaşga yoki yangi etalon yaratişga şoşilmang. Ogohlantiriş tafsilotlari va fon qaydlarini saqlang, keyin sababini aniqlang.
+Etalon yoki nazorat jurnali yaxlitligi buzilgan bo‘lishi mumkin. Faylni tiklashga yoki yangi etalon yaratishga shoshilmang. Ogohlantirish tafsilotlari va fon qaydlarini saqlang, keyin sababini aniqlang.
 
 ## 10. Atamalar izohi
 
-| Atama | Özbekça izoh |
+| Atama | O‘zbekcha izoh |
 |---|---|
-| FIM | Fayl yaxlitligini nazorat qiliş |
-| Etalon | Fayllarning işonçli boşlanğiç holati |
-| Xeş | Fayl mazmunining raqamli izi |
-| SHA-256 | Fayl xeşini hisoblaş usuli |
-| HMAC-SHA256 | Maxfiy kalit bilan ma'lumot yaxlitligini tasdiqlaş usuli |
-| DPAPI | Windows'da maxfiy kalitni foydalanuvçiga boğlab himoyalaş vositasi |
+| FIM | Fayl yaxlitligini nazorat qilish |
+| Etalon | Fayllarning ishonchli boshlang‘ich holati |
+| Xesh | Fayl mazmunining raqamli izi |
+| SHA-256 | Fayl xeshini hisoblash usuli |
+| HMAC-SHA256 | Maxfiy kalit bilan ma'lumot yaxlitligini tasdiqlash usuli |
+| DPAPI | Windows'da maxfiy kalitni foydalanuvchiga bog‘lab himoyalash vositasi |
 | Nazorat jurnali | Dastur aniqlagan hodisalar yozuvi |
-| Zaxira nusxasi | Faylning avval saqlab qöyilgan mazmuni |
-| Fon jarayoni | Dastur oynasidan mustaqil işlaydigan jarayon |
-| CSV | Elektron jadval dasturlarida oçiladigan matnli jadval fayli |
-| Administrator | Windows'da kengaytirilgan boşqaruv ruxsatiga ega foydalanuvçi |
+| Zaxira nusxasi | Faylning avval saqlab qo‘yilgan mazmuni |
+| Fon jarayoni | Dastur oynasidan mustaqil ishlaydigan jarayon |
+| CSV | Elektron jadval dasturlarida ochiladigan matnli jadval fayli |
+| Administrator | Windows'da kengaytirilgan boshqaruv ruxsatiga ega foydalanuvchi |
 
 ## 11. Faylni o'zgartirgan jarayonni aniqlash
 
@@ -274,19 +274,19 @@ Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan m
 
 **Chegaralar:** jarayon faqat Security jurnalida yaqinda yozilgan 4663 hodisasi topilsa, fayl yo'li aniq mos kelsa va AccessMask yozish/o'chirish huquqini ko'rsatsa qayd etiladi. Audit/SACL yoqilmagan, jurnalga kirish taqiqlangan, hodisa kechikkan yoki Windows boshqa yo'l ko'rinishini qaytargan bo'lsa, dastur «aniqlanmadi» deb yozadi. Bu usul barcha fayl amallarini kafolatli aniqlamaydi va jarayonni bloklamaydi.
 
-## 12. Xavfsizlik böyiça muhim eslatmalar
+## 12. Xavfsizlik bo‘yicha muhim eslatmalar
 
-1. Etalonni faqat jildning işonçli holatida yarating.
-2. Noma'lum özgarişdan keyin darhol yangi etalon yaratmang — bu özgarişni yangi boşlanğiç holat sifatida qabul qilişi mumkin.
-3. Tiklaşdan oldin joriy fayl mazmuni kerak emasligiga işonç hosil qiling yoki uni alohida nusxalang.
-4. Dastur özgarişlarni aniqlaydi, ammo ularni avtomatik bloklamaydi.
-5. Zaxiralar şu kompyuterda saqlanadi. Disk işdan çiqişi yoki foydalanuvçi profiliga zarar yetişi holatida alohida taşqi nusxa kerak böladi.
-6. Mahalliy administrator yoki joriy foydalanuvçi huquqiga ega zararli dasturdan mutlaq himoya kafolatlanmaydi.
-7. Windows himoyalangan tizim jildlarini kuzatişda administrator ruxsati va alohida ehtiyotkorlik talab qilinadi.
+1. Etalonni faqat jildning ishonchli holatida yarating.
+2. Noma'lum o‘zgarishdan keyin darhol yangi etalon yaratmang — bu o‘zgarishni yangi boshlang‘ich holat sifatida qabul qilishi mumkin.
+3. Tiklashdan oldin joriy fayl mazmuni kerak emasligiga ishonch hosil qiling yoki uni alohida nusxalang.
+4. Dastur o‘zgarishlarni aniqlaydi, ammo ularni avtomatik bloklamaydi.
+5. Zaxiralar shu kompyuterda saqlanadi. Disk ishdan chiqishi yoki foydalanuvchi profiliga zarar yetishi holatida alohida tashqi nusxa kerak bo‘ladi.
+6. Mahalliy administrator yoki joriy foydalanuvchi huquqiga ega zararli dasturdan mutlaq himoya kafolatlanmaydi.
+7. Windows himoyalangan tizim jildlarini kuzatishda administrator ruxsati va alohida ehtiyotkorlik talab qilinadi.
 
 ---
 
-**Yordam:** uşbu qöllanmani dastur içida yuqori öng burçakdagi **«?»** tugmasi yoki **F1** tugmasi orqali istalgan vaqtda oçişingiz mumkin.
+**Yordam:** ushbu qo‘llanmani dastur ichida yuqori o‘ng burchakdagi **«?»** tugmasi yoki **F1** tugmasi orqali istalgan vaqtda ochishingiz mumkin.
 
 
 ## 13. Kuzatuv istisnolari
@@ -301,24 +301,24 @@ Windows'da qo'shimcha **Security Event 4663** auditini yoqsangiz, dastur aynan m
 | `build/**` | Asosiy jild ichidagi build jildi va uning tarkibi |
 | `hisobotlar/qoralama.docx` | Faqat ko'rsatilgan nisbiy manzil |
 
-`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi. Istisnolar fayli Windows DPAPI bilan himoyalangan HMAC kaliti orqali imzolanadi. Fayl qo'lda özgartirilsa yoki imzo mos kelmasa, dastur sozlamani işonçsiz deb hisoblaydi va yangi etalon yoki kuzatuvni boşlamaydi. Qoidalarni faqat dastur oynasidan saqlang.
+`#` bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzillar, disk harfi va `..` orqali kuzatuv jildidan tashqariga chiqish taqiqlanadi. Eng ko'pi bilan 256 ta qoida saqlanadi. Istisnolar fayli Windows DPAPI bilan himoyalangan HMAC kaliti orqali imzolanadi. Fayl qo'lda o‘zgartirilsa yoki imzo mos kelmasa, dastur sozlamani ishonchsiz deb hisoblaydi va yangi etalon yoki kuzatuvni boshlamaydi. Qoidalarni faqat dastur oynasidan saqlang.
 
 **Muhim:** istisnolar etalon yaratish va skanerlashda ham qo'llanadi. Qoidalarni o'zgartirgandan keyin yangi etalon yaratish tavsiya etiladi. Oyna kuzatuvini qayta ishga tushiring; fon kuzatuvi esa eski qoidalar bilan ishlayotgan bo'lsa, uni to'xtatib qayta boshlang. Istisnoga kiritilgan fayllar nazorat qamroviga kirmaydi.
 
-## 14. Tölov dasturi hujumi alomatlari
+## 14. To‘lov dasturi hujumi alomatlari
 
-INTEGRIX qisqa vaqt ichida köp sonli turli fayllar özgartirilishi, öçirilishi yoki köçirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — tölov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
+INTEGRIX qisqa vaqt ichida ko‘p sonli turli fayllar o‘zgartirilishi, o‘chirilishi yoki ko‘chirilishini kuzatadi. Standart chegarada 20 soniya ichida kamida 25 ta hodisa va 15 ta alohida manzil kuzatilsa, **JIDDIY — to‘lov dasturi hujumi alomati** hodisasi yaratiladi. Bir xil ogohlantirish 120 soniya davomida qayta chiqarilmaydi.
 
-Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham şunga öxşash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
+Bu xususiyat xatti-harakat alomatini aniqlaydi, lekin zararli dastur ekanini isbotlamaydi. Katta hajmdagi oddiy nusxalash yoki dastur yangilanishi ham shunga o‘xshash ko'rinish berishi mumkin. Dastur fayllarni avtomatik bloklamaydi, jarayonni o'ldirmaydi va kompyuterni tarmoqdan uzmaydi.
 
 Ogohlantirish chiqqanda:
-1. Shubhali faoliyat davom etayotgan bo'lsa, kompyuterni tarmoqdan uzishni körib çiqing.
+1. Shubhali faoliyat davom etayotgan bo'lsa, kompyuterni tarmoqdan uzishni ko‘rib chiqing.
 2. Fayllarni ommaviy o'chirmang va yangi etalon yaratmang.
 3. Hodisa tafsilotlari, vaqt, fayl manzillari va fon qaydlarini saqlang.
 4. Ishonchli zaxira mavjudligini boshqa qurilmada tekshiring.
 5. Hodisa tasodifiy ommaviy amaliyot ekanini tasdiqlamaguncha tiklashni boshlamang.
 
-Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilanadi. Bu mexanizm töliq antivirus yoki EDR o'rnini bosmaydi.
+Aniqlash chegaralari dastur kodidagi `RansomwareDetector` sozlamalarida belgilanadi. Bu mexanizm to‘liq antivirus yoki EDR o'rnini bosmaydi.
 
 
 ## Windows jarayonini aniqlash uchun audit sozlamasi
