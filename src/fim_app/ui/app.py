@@ -2732,10 +2732,10 @@ class FIMDashboard:
             messagebox.showwarning("Hodisa topilmadi", "Jadvalni qayta yuklang va hodisani yana tanlang.")
             return
         event_type = str(event.get("event_type") or "")
-        if event_type not in {"MODIFIED", "DELETED", "MOVED"}:
+        if event_type not in {"MODIFIED", "DELETED", "MOVED", "FILE_INTEGRITY_MISMATCH"}:
             messagebox.showwarning(
                 "Tiklash mumkin emas",
-                "Faqat o‘zgartirilgan, o‘chirilgan yoki ko‘chirilgan faylni tiklash mumkin."
+                "Faqat o‘zgargan, o‘chirilgan, ko‘chirilgan yoki qo‘lda tekshirilganda farq aniqlangan faylni tiklash mumkin."
             )
             return
         path = str(event.get("path") or "")
