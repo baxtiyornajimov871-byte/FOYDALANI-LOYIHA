@@ -521,9 +521,11 @@ class FIMDashboard:
                           "Ma’lumotlar bazasidagi haqiqiy yozuvlar")
         file_tools = tk.Frame(files_box, bg=self.PANEL)
         file_tools.pack(fill="x", padx=17, pady=(0, 10))
+        file_search_row = tk.Frame(file_tools, bg=self.PANEL)
+        file_search_row.pack(fill="x")
         self.file_search = tk.StringVar(value="")
-        file_search_entry = ttk.Entry(file_tools, textvariable=self.file_search, width=32)
-        file_search_entry.pack(side="left", padx=(0, 8))
+        file_search_entry = ttk.Entry(file_search_row, textvariable=self.file_search, width=36)
+        file_search_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
         file_search_entry.bind(
             "<FocusIn>",
@@ -536,15 +538,17 @@ class FIMDashboard:
             if not file_search_entry.get().strip() else None,
         )
         file_search_entry.bind("<KeyRelease>", lambda _event: self._refresh_files())
-        ttk.Button(file_tools, text="Ro‘yxatni yangilash",
-                   command=self._refresh_files).pack(side="left")
-        ttk.Button(file_tools, text="Etalonni qayta yaratish",
-                   style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=8)
         self.file_summary = tk.Label(
-            file_tools, text="Etalon tekshirilmoqda", bg=self.PANEL,
+            file_search_row, text="Etalon tekshirilmoqda", bg=self.PANEL,
             fg=self.MUTED, font=("Segoe UI", 8),
         )
         self.file_summary.pack(side="right", padx=(8, 0))
+        file_actions = tk.Frame(file_tools, bg=self.PANEL)
+        file_actions.pack(fill="x", pady=(8, 0))
+        ttk.Button(file_actions, text="Ro‘yxatni yangilash",
+                   command=self._refresh_files).pack(side="left", padx=(0, 8))
+        ttk.Button(file_actions, text="Etalonni qayta yaratish",
+                   style="Accent.TButton", command=self._scan_baseline).pack(side="left")
         file_wrap = tk.Frame(files_box, bg=self.PANEL)
         file_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         file_cols = ("path", "size", "sha")
