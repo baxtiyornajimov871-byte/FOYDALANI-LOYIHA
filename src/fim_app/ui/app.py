@@ -2062,13 +2062,14 @@ class FIMDashboard:
         return "break"
 
     def _copy_path_shortcut(self, event):
-        if event.widget is self.table:
+        # Shift+Ctrl+C faqat xeshni nusxalaydi; oddiy Ctrl+C manzil uchun.
+        if event.widget is self.table and not (event.state & 0x0001):
             self._copy_selected_path()
             return "break"
         return None
 
     def _copy_hash_shortcut(self, event):
-        if event.widget is self.table:
+        if event.widget is self.table and (event.state & 0x0001):
             self._copy_selected_hash()
             return "break"
         return None
