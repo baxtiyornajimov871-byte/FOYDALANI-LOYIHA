@@ -2833,16 +2833,51 @@ class FIMDashboard:
                 parent=self.root,
             )
             return
+        try:
+            current_exclusions = self.exclusion_policy.load()
+        except Exception as exc:
+            self.exclusion_load_error = str(exc)
+            messagebox.showerror(
+                "Istisnolar fayli xatosi",
+                f"Avtomatik ishga tushirish yoqilmadi. Istisnolarni tekshiring.\\n\\n{exc}",
+                parent=self.root,
+            )
+            return
+        if current_exclusions != self.exclusion_patterns:
+            self.exclusion_patterns = current_exclusions
+            messagebox.showwarning(
+                "Istisnolar o‘zgargan",
+                "Istisno qoidalari yangilangan. Avval yangi qoidalar bilan etalon yarating.",
+                parent=self.root,
+            )
+            return
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            return
+        warning = protected_path_warning(folder)
+        if warning:
+            messagebox.showwarning("Administrator ruxsati kerak", warning, parent=self.root)
+            return
+        accessible, access_error = check_directory_access(folder)
+        self._set_security_status(
+            "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
+            self.ACCENT if accessible else self.RED,
+        )
+        if not accessible:
+            messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.", parent=self.root)
             return
         if (
             not self.database.verify_baseline_integrity()
             or not self.database.verify_baseline_root(folder)
             or not self.database.verify_baseline_exclusions(self.exclusion_patterns)
+            or not self.database.verify_event_integrity()
         ):
-            messagebox.showwarning("Etalon mos emas", "Avval aynan shu jild uchun to‘liq etalon yarating.")
+            messagebox.showwarning(
+                "Himoya holati tasdiqlanmadi",
+                "Avtomatik ishga tushirish faqat etalon, istisnolar va audit jurnali yaxlitligi tasdiqlanganda yoqiladi.",
+                parent=self.root,
+            )
             return
         ok, message = install_logon_task(folder)
         if hasattr(self, "autostart_status_label"):
