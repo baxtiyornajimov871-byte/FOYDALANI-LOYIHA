@@ -401,7 +401,7 @@ class FIMDashboard:
 
         stats = tk.Frame(dash, bg=self.BG)
         stats.pack(fill="x", pady=(0, 16))
-        for col in range(4):
+        for col in range(5):
             stats.grid_columnconfigure(col, weight=1, uniform="stats")
         self.metric_files = self._metric(stats, "ETALON FAYLLAR", "0",
                                          "SHA-256 nazorati", "#5B8DEF", 0)
@@ -412,7 +412,10 @@ class FIMDashboard:
                                              "#f5c66a", 2)
         self.metric_state = self._metric(stats, "MONITORING HOLATI",
                                          "O‘chiq", "Mahalliy va fon kuzatuvi",
-                                         "#9a7bff", 3)
+                                         "#8B7CFF", 3)
+        self.metric_risks = self._metric(
+            stats, "XAVFLI HODISALAR", "0", "So‘nggi 24 soat", self.RED, 4,
+        )
 
         quick = panel(dash, "Tezkor amallar",
                       "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
@@ -1056,6 +1059,8 @@ class FIMDashboard:
             days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
             activity_counts = {day: 0 for day in days}
             recent_events = []
+            risk_cutoff = datetime.now().astimezone() - timedelta(hours=24)
+            recent_risk_count = 0
             # Iteratsiya HMAC zanjirini bitta SQLite snapshot ichida tekshiradi;
             # 500 qator chegarasi sababli yetti kunlik grafik endi kam hisoblamaydi.
             for event in self.database.iter_events(batch_size=512):
@@ -1063,17 +1068,22 @@ class FIMDashboard:
                     recent_events.append(event)
                 raw_time = str(event.get("created_at") or "")
                 try:
-                    stamp = datetime.fromisoformat(raw_time)
-                    if stamp.tzinfo is not None:
-                        stamp = stamp.astimezone()
+                    stamp = datetime.fromisoformat(raw_time).astimezone()
                     day = stamp.date()
                 except (TypeError, ValueError, OverflowError):
                     continue
                 if day in activity_counts:
                     activity_counts[day] += 1
+                event_type = str(event.get("event_type") or "UNKNOWN")
+                if stamp >= risk_cutoff and classify_event_risk(event_type) in {"KRITIK", "YUQORI"}:
+                    recent_risk_count += 1
             self.dashboard_activity_events = recent_events
             self.dashboard_activity_counts = activity_counts
             self.dashboard_activity_error = None
+            self.metric_risks.config(
+                text=str(recent_risk_count),
+                fg=self.RED if recent_risk_count else self.ACCENT,
+            )
             for event in recent_events:
                 self.dashboard_event_table.insert(
                     "", "end",
@@ -1089,6 +1099,7 @@ class FIMDashboard:
             self.dashboard_activity_events = []
             self.dashboard_activity_counts = {}
             self.dashboard_activity_error = str(exc)
+            self.metric_risks.config(text="XATO", fg=self.RED)
             self.dashboard_event_table.insert("", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]))
         self._draw_dashboard_activity_chart()
 
