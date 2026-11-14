@@ -92,3 +92,44 @@ def test_csv_export_translates_ransomware_and_exclusion_events(tmp_path: Path) -
     assert "Tölov dasturi hujumi alomati" in labels
     assert "Kuzatuv istisnolari yangilandi" in labels
     assert all(row["Xavf darajasi"] == "JIDDIY" for row in rows if row["Hodisa turi"] == "Tölov dasturi hujumi alomati")
+
+def test_bulk_event_insert_preserves_hmac_chain_and_anchor(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+
+    event_ids = database.add_events([
+        {"event_type": "CREATED", "path": "first.txt"},
+        {
+            "event_type": "FILE_INTEGRITY_MISMATCH",
+            "path": "changed.txt",
+            "old_sha256": "a" * 64,
+            "new_sha256": "b" * 64,
+            "details": "Bulk tekshiruv",
+        },
+        {"event_type": "DELETED", "path": "missing.txt"},
+    ])
+
+    assert len(event_ids) == 3
+    assert event_ids == sorted(event_ids)
+    assert database.verify_event_integrity()
+    rows = list(database.iter_events(batch_size=2))
+    assert [row["path"] for row in rows] == ["missing.txt", "changed.txt", "first.txt"]
+    assert all(row["integrity_status"] == "HMAC bilan tasdiqlangan" for row in rows)
+
+
+def test_bulk_event_insert_rejects_invalid_item_without_partial_writes(tmp_path: Path) -> None:
+    import pytest
+
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    before = database.count_events()
+
+    with pytest.raises(ValueError):
+        database.add_events([
+            {"event_type": "CREATED", "path": "valid.txt"},
+            {"event_type": "", "path": "invalid.txt"},
+        ])
+
+    assert database.count_events() == before
+    assert database.verify_event_integrity()
+
