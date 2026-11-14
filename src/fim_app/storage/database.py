@@ -460,6 +460,14 @@ class Database:
             raise ValueError(f"Etalon fayli asosiy jild içida bölişi kerak: {candidate}")
         return os.path.normcase(str(candidate))
 
+    def has_baseline_root(self) -> bool:
+        """HMAC bilan bog‘langan kuzatuv jildi belgilanganini tekshiradi."""
+        try:
+            with self._connect() as connection:
+                return self._baseline_root(connection) is not None
+        except (OSError, sqlite3.Error):
+            return False
+
     def verify_baseline_root(self, directory: str | Path) -> bool:
         try:
             with self._connect() as connection:
