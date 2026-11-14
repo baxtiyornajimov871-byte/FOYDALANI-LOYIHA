@@ -1,8 +1,8 @@
 # INTEGRIX Web Console
 
-Responsive browser console for the INTEGRIX Windows application.
+INTEGRIX Windows ilovasi uchun moslashuvchan brauzer boshqaruv paneli.
 
-## Render configuration
+## Render sozlamalari
 
 - Branch: `feature/advanced-threat-detection`
 - Root directory: repository root
@@ -12,28 +12,28 @@ Responsive browser console for the INTEGRIX Windows application.
 - Health check path: `/health`
 - Python: `3.13.2`
 
-Set these secrets in Render → INTEGRIX → Environment. Do not commit them or send them in chat:
+## Ommaviy ko‘rish rejimi
 
-- `INTEGRIX_WEB_PASSWORD`: strong password for the web console
-- `INTEGRIX_SESSION_SECRET`: long random session-signing secret
-- `INTEGRIX_AGENT_TOKEN`: separate long random token for the Windows agent
+- Web panel foydalanuvchi talabiga ko‘ra parolsiz ochiladi.
+- `GET /api/state` faqat umumiy hisoblagichlar, xavf darajalari va holatlarni qaytaradi.
+- Fayl nomlari, to‘liq manzillar, SHA-256 xeshlari, kompyuter nomi, agent identifikatori va hodisa tafsilotlari ommaviy javobdan yashiriladi.
+- Ommaviy panel maxfiy audit jurnali yoki masofadan boshqarish kanali hisoblanmaydi.
 
-The web console refuses to expose the dashboard until the web password is configured.
+## Windows agent ko‘prigi
 
-## Windows agent bridge
+`POST /api/agent/report` faqat alohida token bilan qabul qilinadi. Render → INTEGRIX → Environment bo‘limida `INTEGRIX_AGENT_TOKEN` nomli kuchli, tasodifiy maxfiy qiymat belgilanmaguncha endpoint `503` qaytaradi.
 
-The authenticated web dashboard reads only snapshots posted to `POST /api/agent/report`.
-The Windows agent must send an HTTPS request with:
+Agent HTTPS orqali quyidagi sarlavhani yuborishi kerak:
 
 `Authorization: Bearer <INTEGRIX_AGENT_TOKEN>`
 
-The request body is JSON with the following optional fields:
+Hisobot JSON maydonlari:
 
 - `agent_id`, `host`, `platform`, `version`
-- `metrics`: `files_count`, `events_count`
-- `monitoring`: `active`, `folder`
-- `integrity`: `status`
-- `events`: array of recent event objects
-- `files`: array of baseline file objects (`path`, `size`, `sha256`)
+- `metrics`: fayllar, hodisalar, tekshiruvlar va zaxiralar soni
+- `monitoring`: faol holat va kuzatuv manbalari
+- `integrity`: etalon yaxlitligi va tekshiruv natijalari
+- `events`: so‘nggi hodisalar
+- `files`: etalon fayllari
 
-The web UI intentionally shows no fabricated sample metrics. It marks the Windows agent offline until real snapshots arrive. The current bridge keeps the latest snapshot in process memory; it is a live preview transport, not durable audit storage. The Windows agent client and command channel must be implemented and security-reviewed before remote actions are enabled.
+Serverdagi oxirgi snapshot hozircha jarayon xotirasida saqlanadi; bu doimiy audit ombori emas. Windows agentning HTTPS yuborish qismi hali ulanmagan. Maxfiy fayl manzillari va xeshlarni yuborishdan oldin agent autentifikatsiyasi, ma’lumotlarni saqlash muddati, uzilishdan keyingi qayta yuborish va TLS oqimi alohida sinovdan o‘tkazilishi shart. Masofaviy buyruq bajarish funksiyasi yoqilmagan.
