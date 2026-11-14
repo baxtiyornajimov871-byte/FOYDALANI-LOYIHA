@@ -522,15 +522,19 @@ class FIMDashboard:
         self.background_status_label.pack(anchor="w", padx=17, pady=(0, 12))
         bg_actions = tk.Frame(background, bg=self.PANEL)
         bg_actions.pack(fill="x", padx=17, pady=(0, 15))
-        ttk.Button(bg_actions, text="Fon kuzatuvini boshlash",
-                   style="Accent.TButton", command=self._start_background).pack(side="left", padx=(0, 7))
-        ttk.Button(bg_actions, text="Fon kuzatuvini to‘xtatish",
-                   style="Danger.TButton", command=self._stop_background).pack(side="left", padx=7)
-        ttk.Button(bg_actions, text="Avto-ishga tushirishni yoqish",
-                   command=self._install_autostart).pack(side="left", padx=7)
-        ttk.Button(bg_actions, text="Avto-ishga tushirishni o‘chirish",
-                   command=self._remove_autostart).pack(side="left", padx=7)
-        ttk.Button(bg_actions, text="Fon qaydlari",
+        bg_monitor_row = tk.Frame(bg_actions, bg=self.PANEL)
+        bg_monitor_row.pack(fill="x")
+        ttk.Button(bg_monitor_row, text="Fon kuzatuvini boshlash",
+                   style="Accent.TButton", command=self._start_background).pack(side="left", padx=(0, 8))
+        ttk.Button(bg_monitor_row, text="Fon kuzatuvini to‘xtatish",
+                   style="Danger.TButton", command=self._stop_background).pack(side="left")
+        bg_startup_row = tk.Frame(bg_actions, bg=self.PANEL)
+        bg_startup_row.pack(fill="x", pady=(8, 0))
+        ttk.Button(bg_startup_row, text="Avto-ishga tushirishni yoqish",
+                   command=self._install_autostart).pack(side="left", padx=(0, 8))
+        ttk.Button(bg_startup_row, text="Avto-ishga tushirishni o‘chirish",
+                   command=self._remove_autostart).pack(side="left")
+        ttk.Button(bg_startup_row, text="Fon qaydlari",
                    command=self._open_worker_log).pack(side="right")
 
         # Files
