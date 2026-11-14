@@ -1453,7 +1453,7 @@ class FIMDashboard:
                 ("Real vaqt monitoringi",
                  "Kuzatuv jildini tanlash, etalon yaratish, oyna ichidagi monitoringni va mustaqil fon monitoringini boshqarish uchun ishlatiladi. Mahalliy va fon rejimlarini bir vaqtda yoqmang."),
                 ("Fayllar va papkalar",
-                 "Etalondagi fayllarning manzili, hajmi va SHA-256 xeshini ko‘rsatadi. Qidiruv maydoni orqali fayl manzilining bir qismini toping. Faylni tanlab «Tanlangan faylni tekshirish» tugmasini bosing yoki qator ustiga ikki marta bosing — joriy xesh etalon bilan solishtiriladi."),
+                 "Etalondagi fayllarning manzili, hajmi va SHA-256 xeshini ko‘rsatadi. Qidiruv maydoni orqali fayl manzilining bir qismini toping; katta ro‘yxatlar 500 tadan sahifalarga bo‘lingan. Faylni tanlab «Tanlangan faylni tekshirish» tugmasini bosing yoki qator ustiga ikki marta bosing — joriy xesh etalon bilan solishtiriladi."),
                 ("Hodisalar jurnali",
                  "So‘nggi 500 ta hodisani ko‘rsatadi. Matn bo‘yicha qidiring, xavf darajasini tanlang, tafsilotlarni oching, mos faylni tiklang yoki CSV hisobotini saqlang."),
                 ("Xavfsizlik markazi",
