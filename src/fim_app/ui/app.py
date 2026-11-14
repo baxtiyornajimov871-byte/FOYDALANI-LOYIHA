@@ -3258,6 +3258,13 @@ class FIMDashboard:
                 )
 
     def _export_secure_backup(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda",
+                "Zaxira nusxasini yaratishdan oldin joriy fayl tekshiruvi yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
         destination = filedialog.asksaveasfilename(
             title="Himoyalangan zaxira nusxasini saqlash",
             defaultextension=".fimbackup",
