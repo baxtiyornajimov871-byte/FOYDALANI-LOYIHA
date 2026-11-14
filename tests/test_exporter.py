@@ -223,6 +223,8 @@ def test_json_export_contains_verified_audit_metadata_and_unicode(tmp_path: Path
     assert payload["events"][0]["event_type_label"] == "Fayl yaxlitligi etalonga mos emas"
     assert payload["events"][0]["risk_level"] == "YUQORI"
     assert payload["events"][0]["integrity_status"] == "HMAC bilan tasdiqlangan"
+    assert len(payload["events"][0]["event_hmac"]) == 64
+    assert payload["events"][0]["previous_hmac"] == "GENESIS"
     assert payload["events"][0]["path"] == "C:/fayllar/o‘quv.txt"
 
 
