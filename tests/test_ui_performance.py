@@ -140,10 +140,8 @@ def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch
     dashboard.file_verify_button = FakeButton()
     dashboard.full_scan_buttons = []
     dashboard.status = FakeStatus()
-    dashboard.refresh_calls = 0
-    dashboard.metric_calls = 0
-    dashboard._refresh_events = lambda: setattr(dashboard, "refresh_calls", dashboard.refresh_calls + 1)
-    dashboard._update_metrics = lambda: setattr(dashboard, "metric_calls", dashboard.metric_calls + 1)
+    dashboard.integrity_updates = []
+    dashboard._apply_integrity_metrics = lambda *args, **kwargs: dashboard.integrity_updates.append((args, kwargs))
     warnings = []
     monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
 
@@ -153,8 +151,8 @@ def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch
 
     assert dashboard._file_verify_active is False
     assert dashboard._scan_active is False
-    assert dashboard.refresh_calls == 1
-    assert dashboard.metric_calls == 1
+    assert len(dashboard.integrity_updates) == 1
+    assert dashboard.integrity_updates[0][1]["integrity_label"] == "Ishonchli"
     assert warnings
 
 
