@@ -112,7 +112,7 @@ def test_get_logon_task_status_detects_current_task(monkeypatch):
         calls.append((args, kwargs))
         return SimpleNamespace(
             returncode=0, stderr="",
-            stdout='"\\\\INTEGRIX Fon Kuzatuvi","Ready"\\n',
+            stdout='"\\\\INTEGRIX Fon Kuzatuvi","Ready"\n',
         )
 
     monkeypatch.setattr(scheduler.subprocess, "run", query)
