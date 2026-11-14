@@ -24,6 +24,12 @@ Dastur yangi fayl yaratilishi, fayl o‘zgartirilishi, o‘chirilishi yoki joyi 
 - Istisno sozlamalarini Windows DPAPI bilan himoyalangan HMAC kaliti orqali imzolash; qo'lda o'zgartirilgan qoidalarni rad etish.
 - Qisqa vaqt ichida ko‘p sonli turli fayllar o‘zgartirilishi yoki o‘chirilishi kabi to‘lov dasturi alomatlarini aniqlash va JIDDIY ogohlantirish yaratish.
 - Fayl tizimi bildirishnomalari o'tkazib yuborilgan holatlarni topish uchun har 15 daqiqada etalon bilan davriy to'liq solishtirish.
+- Xavfsizlik markazidan istalgan payt jildni etalon bilan to‘liq solishtirish; o‘zgargan, o‘chirilgan va yangi fayllarni aniqlash, qisman skan natijasini rad etish va etalonni avtomatik yangilamaslik.
+- To‘liq solishtirish natijalarini bitta atomik HMAC jurnal tranzaksiyasida yozish; yozish vaqtida etalon imzosi o‘zgarsa, audit yozuvini rad etish.
+- Fayllar ro‘yxatini 500 tadan sahifalash, manzil bo‘yicha izlash, fayl manzili va SHA-256 xeshini nusxalash hamda tanlangan faylni alohida tekshirish.
+- Boshqaruv panelida so‘nggi 24 soatdagi JIDDIY va YUQORI xavfli hodisalar sonini ko‘rsatish.
+- Etalon, fayl va kriptografik tekshiruvlarni fon oqimida bajarish; uzoq amallar vaqtida oynani javob beradigan holatda saqlash.
+- Audit jurnaliga hodisa yozib bo‘lmasa, kuzatuvni xavfsizlik sababli to‘xtatish va kritik ogohlantirish ko‘rsatish.
 - Etalon yaratilganda fayllarning tekshirilgan zaxira nusxalarini tayyorlash.
 - SQLite ma'lumotlar bazasi, DPAPI kaliti, jurnal himoya belgisi va HMAC imzoli istisno sozlamalarini AES-256-GCM bilan shifrlangan `.fimbackup` arxiviga saqlash; shifrlash kaliti DPAPI bilan joriy Windows foydalanuvchisiga bog'lanadi.
 - F9 yoki `python run.py --zaxirani-tekshir` buyrug‘i bilan himoyalangan zaxira arxivini tekshirish; tekshiruv arxivdagi DPAPI kalitidan foydalanadi.
