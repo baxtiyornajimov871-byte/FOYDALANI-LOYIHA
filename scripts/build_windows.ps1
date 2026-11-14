@@ -96,7 +96,7 @@ public static class INTEGRIXNativeIcon {
 Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
 $DistDir = Join-Path $ProjectRoot "dist"
 $ExePath = Join-Path $DistDir "INTEGRIX.exe"
-$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.6.0.exe"
+$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
 Remove-Item -LiteralPath $ExePath -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $InstallerPath -Force -ErrorAction SilentlyContinue
 & $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
@@ -137,7 +137,7 @@ Write-Host "Checksum: $ChecksumPath"
 if (Test-Path $InstallerPath) {
     $InstallerHash = (Get-FileHash -LiteralPath $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $InstallerChecksumPath = "$InstallerPath.sha256"
-    Set-Content -LiteralPath $InstallerChecksumPath -Value "$InstallerHash  INTEGRIX-Setup-0.6.0.exe" -Encoding ascii
+    Set-Content -LiteralPath $InstallerChecksumPath -Value "$InstallerHash  INTEGRIX-Setup-0.7.0.exe" -Encoding ascii
     Write-Host "Installer: $InstallerPath"
     Write-Host "Installer SHA-256: $InstallerHash"
 }
