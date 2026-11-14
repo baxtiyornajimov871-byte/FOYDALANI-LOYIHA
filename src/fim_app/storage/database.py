@@ -468,6 +468,16 @@ class Database:
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
+    def get_baseline_root(self) -> str | None:
+        """Faqat HMAC bilan tasdiqlangan etalonning kuzatuv jildini qaytaradi."""
+        if not self.verify_baseline_integrity():
+            return None
+        try:
+            with self._connect() as connection:
+                return self._baseline_root(connection)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            return None
+
     def verify_baseline_root(self, directory: str | Path) -> bool:
         try:
             with self._connect() as connection:
