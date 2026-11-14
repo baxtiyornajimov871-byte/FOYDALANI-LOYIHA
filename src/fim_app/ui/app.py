@@ -472,14 +472,14 @@ class FIMDashboard:
         )
         self.dashboard_file_table.heading("path", text="FAYL MANZILI")
         self.dashboard_file_table.heading("hash", text="SHA-256")
-        self.dashboard_file_table.column("path", width=260, minwidth=110, stretch=True)
-        self.dashboard_file_table.column("hash", width=150, minwidth=110, stretch=False)
+        self.dashboard_file_table.column("path", width=190, minwidth=100, stretch=True)
+        self.dashboard_file_table.column("hash", width=105, minwidth=80, stretch=False)
         self.dashboard_file_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         self.dashboard_event_table = ttk.Treeview(
             recent_events_box, columns=("time", "event", "path"), show="headings", height=5,
         )
         for col, label, width in (
-            ("time", "VAQT", 110), ("event", "HODISA", 155), ("path", "OBYEKT", 190),
+            ("time", "VAQT", 80), ("event", "HODISA", 110), ("path", "OBYEKT", 120),
         ):
             self.dashboard_event_table.heading(col, text=label)
             self.dashboard_event_table.column(col, width=width, minwidth=70,
@@ -1018,7 +1018,7 @@ class FIMDashboard:
                 self.dashboard_event_table.insert(
                     "", "end",
                     values=(
-                        self._display_timestamp(event.get("created_at")),
+                        self._display_timestamp_compact(event.get("created_at")),
                         self._event_label(str(event.get("event_type") or "UNKNOWN")),
                         str(event.get("path") or "—"),
                     ),
@@ -1212,6 +1212,20 @@ class FIMDashboard:
             return stamp.strftime("%d.%m.%Y %H:%M:%S")
         except (TypeError, ValueError, OverflowError):
             return raw
+
+    @staticmethod
+    def _display_timestamp_compact(value: object) -> str:
+        """Kichik boshqaruv paneli jadvallari uchun qisqa mahalliy vaqt."""
+        raw = str(value or "")
+        if not raw:
+            return "—"
+        try:
+            stamp = datetime.fromisoformat(raw)
+            if stamp.tzinfo is not None:
+                stamp = stamp.astimezone()
+            return stamp.strftime("%d.%m %H:%M")
+        except (TypeError, ValueError, OverflowError):
+            return raw[:16]
 
     @staticmethod
     def _risk_label(risk: str) -> str:
