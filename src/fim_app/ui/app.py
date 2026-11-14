@@ -2297,10 +2297,12 @@ class FIMDashboard:
         self._pending_ui_events.clear()
         if not pending:
             return
-        self._refresh_events()
-        self._update_metrics()
-        if getattr(self, "current_page", None) == "dashboard":
+        current_page = getattr(self, "current_page", None)
+        if current_page == "events":
+            self._refresh_events()
+        elif current_page == "dashboard":
             self._refresh_dashboard_activity()
+        self._update_event_counts_fast()
         for event in pending:
             self._on_event(event, refresh=False)
 
@@ -2830,6 +2832,21 @@ class FIMDashboard:
             self.security_status_labels[key].config(text=label, fg=color)
             getattr(self, f"_security_dot_{key}").config(fg=color)
         self._update_monitor_state_metric()
+
+    def _update_event_counts_fast(self) -> None:
+        """Yangi hodisa saqlangach, qimmat HMAC qayta tekshiruvini takrorlamasdan sonlarni yangilaydi."""
+        try:
+            baseline_count = self.database.count_baseline()
+            event_count = self.database.count_events()
+            self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
+            self.metric_events.config(text=str(event_count), fg=self.TEXT)
+            self.report_metric_files.config(text=str(baseline_count), fg=self.TEXT)
+            self.report_metric_events.config(text=str(event_count), fg=self.TEXT)
+        except Exception:
+            self.metric_files.config(text="XATO", fg=self.RED)
+            self.metric_events.config(text="XATO", fg=self.RED)
+            self.report_metric_files.config(text="XATO", fg=self.RED)
+            self.report_metric_events.config(text="XATO", fg=self.RED)
 
     def _update_metrics(self) -> None:
         baseline_valid: bool | None = False
