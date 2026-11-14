@@ -1410,9 +1410,23 @@ class FIMDashboard:
             )
         else:
             self.status.set("Fayl etalondan farq qiladi — xavfsizlik hodisasi")
-            self._refresh_events()
-            self._update_metrics()
-            if getattr(self, "current_page", None) == "dashboard":
+            if journal_error:
+                self._apply_integrity_metrics(
+                    None, None,
+                    integrity_label="TEKSHIRISH KERAK", integrity_color=self.YELLOW,
+                    baseline_label="Tekshirish kerak", baseline_color=self.YELLOW,
+                    journal_label="Tekshirish kerak", journal_color=self.YELLOW,
+                )
+            else:
+                self._apply_integrity_metrics(
+                    self.database.count_baseline(), self.database.count_events(),
+                    integrity_label="Ishonchli", integrity_color=self.ACCENT,
+                    baseline_label="Ishonchli", baseline_color=self.ACCENT,
+                    journal_label="Ishonchli", journal_color=self.ACCENT,
+                )
+            if getattr(self, "current_page", None) == "events":
+                self._refresh_events()
+            elif getattr(self, "current_page", None) == "dashboard":
                 self._refresh_dashboard_activity()
             message = (
                 f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\n\n{path}\n\n"
