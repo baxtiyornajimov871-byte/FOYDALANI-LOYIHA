@@ -292,8 +292,34 @@ class FIMDashboard:
                           font=("Segoe UI Semibold", 9))
         avatar.pack(side="left", padx=(10, 0))
 
-        self.page_host = tk.Frame(main, bg=self.BG)
-        self.page_host.pack(fill="both", expand=True, padx=32, pady=(0, 18))
+        page_view = tk.Frame(main, bg=self.BG)
+        page_view.pack(fill="both", expand=True, padx=(32, 20), pady=(0, 18))
+        self.page_canvas = tk.Canvas(
+            page_view, bg=self.BG, highlightthickness=0, bd=0,
+            yscrollincrement=24,
+        )
+        page_scroll = ttk.Scrollbar(
+            page_view, orient="vertical", command=self.page_canvas.yview,
+        )
+        self.page_canvas.configure(yscrollcommand=page_scroll.set)
+        self.page_canvas.pack(side="left", fill="both", expand=True)
+        page_scroll.pack(side="right", fill="y", padx=(8, 0))
+        self.page_host = tk.Frame(self.page_canvas, bg=self.BG)
+        self._page_window = self.page_canvas.create_window(
+            (0, 0), window=self.page_host, anchor="nw",
+        )
+        self.page_host.bind(
+            "<Configure>",
+            lambda _event: self.page_canvas.configure(
+                scrollregion=self.page_canvas.bbox("all")
+            ),
+        )
+        self.page_canvas.bind(
+            "<Configure>",
+            lambda event: self.page_canvas.itemconfigure(
+                self._page_window, width=event.width
+            ),
+        )
         self.pages: dict[str, tk.Frame] = {}
 
         def page(key: str, eyebrow: str, title: str, description: str,
@@ -663,6 +689,7 @@ class FIMDashboard:
         for frame in self.pages.values():
             frame.pack_forget()
         self.pages[key].pack(fill="both", expand=True)
+        self.page_canvas.yview_moveto(0)
         labels = {
             "dashboard": "Boshqaruv paneli",
             "monitor": "Real vaqt monitoringi",
