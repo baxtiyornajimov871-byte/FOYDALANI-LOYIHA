@@ -317,4 +317,5 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 | 213 | Fayllar ro‘yxatida 501 yoki undan ko‘p yozuv bo‘lishi | Jadval 500 tadan sahifalanadi; oldingi/keyingi tugmalari to‘g‘ri holatga o‘tadi |
 | 214 | Foydalanuvchi bitta faylni alohida tekshirishi | SHA-256 fon oqimida hisoblanadi; farq aniqlansa alohida yuqori xavfli hodisa jurnalga yoziladi |
 | 215 | To‘liq skan tugagach, jurnalga yozishdan oldin etalon o‘zgartirilishi | Ommaviy audit tranzaksiyasi kutilgan HMAC imzosi mos kelmagani uchun rad etiladi; noto‘g‘ri farqlar jurnalga yozilmaydi |
+| 216 | Audit jurnaliga yozish vaqtida disk yoki SQLite xatosi yuz berishi | Hodisa yo‘qolib ketgani yashirilmaydi; kuzatuv darhol to‘xtaydi, interfeysda kritik JOURNAL_WRITE_ERROR ogohlantirishi ko‘rsatiladi |
 
