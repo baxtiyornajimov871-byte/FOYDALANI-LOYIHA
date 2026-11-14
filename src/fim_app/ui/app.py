@@ -476,7 +476,7 @@ class FIMDashboard:
         events_box = panel(events, "Hodisalar jurnali",
                            "So‘nggi 500 ta hodisa · eng yangi yozuvlar birinchi ko‘rsatiladi · qidiruv va xavf filtri")
         tools = tk.Frame(events_box, bg=self.PANEL)
-        tools.pack(fill="x", padx=14, pady=(0, 10))
+        tools.pack(fill="x", padx=14, pady=(0, 7))
         self.event_search = tk.StringVar(value="")
         self.risk_filter = tk.StringVar(value="Barcha darajalar")
         search = ttk.Entry(tools, textvariable=self.event_search, width=27)
@@ -493,13 +493,20 @@ class FIMDashboard:
         risk_select.pack(side="left", padx=(0, 8))
         risk_select.bind("<<ComboboxSelected>>",
                          lambda _event: self._refresh_events())
-        ttk.Button(tools, text="Yangilash",
+        self.event_summary = tk.Label(
+            tools, text="So‘nggi 500 ta yozuv yuklanadi", bg=self.PANEL,
+            fg=self.MUTED, font=("Segoe UI", 8),
+        )
+        self.event_summary.pack(side="right", padx=(8, 0))
+        event_actions = tk.Frame(events_box, bg=self.PANEL)
+        event_actions.pack(fill="x", padx=14, pady=(0, 10))
+        ttk.Button(event_actions, text="Yangilash",
                    command=self._refresh_events).pack(side="left", padx=(0, 8))
-        ttk.Button(tools, text="Filtrlarni tozalash",
+        ttk.Button(event_actions, text="Filtrlarni tozalash",
                    command=self._clear_event_filters).pack(side="left", padx=(0, 8))
-        ttk.Button(tools, text="Tanlangan faylni tiklash",
+        ttk.Button(event_actions, text="Tanlangan faylni tiklash",
                    command=self._restore_selected_event).pack(side="left", padx=(0, 8))
-        ttk.Button(tools, text="CSV eksport",
+        ttk.Button(event_actions, text="CSV eksport",
                    command=self._export).pack(side="left")
         event_wrap = tk.Frame(events_box, bg=self.PANEL)
         event_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
@@ -1412,6 +1419,8 @@ class FIMDashboard:
         try:
             events = self.database.get_events(500)
         except Exception as exc:
+            if hasattr(self, "event_summary"):
+                self.event_summary.config(text="Jurnal o‘qilmadi", fg=self.RED)
             self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o‘qib bo‘lmadi: " + str(exc), "—"), tags=("critical",))
             return
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
@@ -1458,6 +1467,11 @@ class FIMDashboard:
                 0, "—", "HODISA TOPILMADI", "—",
                 "Izlash yoki xavf darajasi bo‘yicha natija topilmadi", "—"
             ), tags=("unknown",))
+        if hasattr(self, "event_summary"):
+            self.event_summary.config(
+                text=f"{visible_count} / {len(events)} ta ko‘rsatilmoqda",
+                fg=self.MUTED,
+            )
 
     def _select_all_search(self, event):
         if event.widget is self.search_entry:
