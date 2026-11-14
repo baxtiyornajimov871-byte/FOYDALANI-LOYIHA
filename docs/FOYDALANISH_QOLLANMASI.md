@@ -61,7 +61,7 @@ Bu tugma dastur oynasi ochiq turganida ishlaydi. Oynani yopsangiz, shu oynaga bo
 
 ### 3.1. Boshqaruv oynasining 9 bo‘limi
 
-1. **Boshqaruv paneli** — umumiy himoya holati, etalon fayllari soni, hodisalar, monitoring holati va so‘nggi qaydlar.
+1. **Boshqaruv paneli** — etalon va jurnal imzolari holati, fayllar soni, monitoring holati, so‘nggi 24 soatdagi yuqori xavfli hodisalar, so‘nggi qaydlar va yetti kunlik faollik grafigi.
 2. **Real vaqt monitoringi** — jild tanlash, etalon yaratish, oyna ichidagi yoki alohida fon kuzatuvini boshlash/to‘xtatish.
 3. **Fayllar va papkalar** — etalondagi fayllar manzili, hajmi va SHA-256 xeshini ko‘rish hamda manzil bo‘yicha izlash. Katta ro‘yxatlar 500 tadan sahifalarga bo‘lingan. Fayl ustida o‘ng tugmani bosib manzil yoki SHA-256 xeshini nusxalash mumkin. Faylni tanlab «Tanlangan faylni tekshirish» tugmasini bosing yoki qator ustiga ikki marta bosing: dastur joriy xeshni etalon bilan solishtiradi. Mos kelmasa, xavfsizlik hodisasi HMAC bilan himoyalangan jurnalga yoziladi.
 4. **Hodisalar jurnali** — so‘nggi 500 ta qaydni izlash, xavf darajasi bo‘yicha filtrlash, tafsilotlarni ko‘rish, tiklash va CSV eksport.
