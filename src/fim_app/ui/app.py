@@ -3110,7 +3110,7 @@ class FIMDashboard:
             messagebox.showerror(
                 "Yaxlitlik tasdiqlanmadi",
                 "Etalon yoki nazorat jurnalining kriptografik tekshiruvi muvaffaqiyatsiz. "
-                "Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin sababini aniqlang.\\n\\n"
+                "Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin sababini aniqlang.\n\n"
                 f"Texnik ma’lumot: {error or 'Tekshiruv natijasi olinmadi.'}",
                 parent=self.root,
             )
