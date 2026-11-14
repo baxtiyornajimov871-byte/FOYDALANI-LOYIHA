@@ -3238,6 +3238,13 @@ class FIMDashboard:
             self._show_error(f"Himoyalangan zaxira yaratilmadi: {exc}")
 
     def _export(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda",
+                "Hisobotni saqlashdan oldin joriy tekshiruv yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
         destination = filedialog.asksaveasfilename(
             title="Hodisalar hisobotini saqlash", defaultextension=".csv",
             filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="xavfsizlik_hodisalari.csv")
@@ -3253,6 +3260,13 @@ class FIMDashboard:
                 self._show_error(str(exc))
 
     def _export_baseline(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda",
+                "Etalon hisobotini saqlashdan oldin joriy tekshiruv yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
         try:
             if not self.database.has_baseline_root():
                 messagebox.showinfo(
