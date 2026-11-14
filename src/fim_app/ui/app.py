@@ -1465,9 +1465,9 @@ class FIMDashboard:
             else:
                 self._apply_integrity_metrics(
                     *self.database.get_display_counts(),
-                    integrity_label="Ishonchli", integrity_color=self.ACCENT,
-                    baseline_label="Ishonchli", baseline_color=self.ACCENT,
-                    journal_label="Ishonchli", journal_color=self.ACCENT,
+                integrity_label="Ishonchli", integrity_color=self.ACCENT,
+                baseline_label="Ishonchli", baseline_color=self.ACCENT,
+                journal_label="Ishonchli", journal_color=self.ACCENT,
                 )
             if getattr(self, "current_page", None) == "events":
                 self._refresh_events()
