@@ -82,6 +82,7 @@ class ReportExporter:
                     "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
                     "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
                     "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
+                    "JOURNAL_WRITE_ERROR": "Nazorat jurnaliga yozish xatosi",
                     "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
                     "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
                     "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
