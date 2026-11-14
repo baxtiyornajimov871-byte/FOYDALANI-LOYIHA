@@ -172,7 +172,7 @@ def _public_state() -> dict[str, Any]:
         "agent_id": "Maxfiy",
         "platform": "Windows",
         "version": str(raw.get("version") or "")[:32]
-        if re.fullmatch(r"\\d+(?:\\.\\d+){1,3}", str(raw.get("version") or ""))
+        if re.fullmatch(r"\d+(?:\.\d+){1,3}", str(raw.get("version") or ""))
         else "—",
         "last_seen": last_seen,
         "metrics": {
