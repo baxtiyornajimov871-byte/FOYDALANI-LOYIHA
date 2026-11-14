@@ -191,7 +191,7 @@ class FIMDashboard:
         brand_text.pack(side="left", anchor="center")
         tk.Label(brand_text, text="INTEGRIX", bg="#0a0f1b", fg=self.TEXT,
                  font=("Segoe UI Semibold", 15)).pack(anchor="w")
-        tk.Label(brand_text, text="FILE INTEGRITY MONITOR", bg="#0a0f1b",
+        tk.Label(brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0a0f1b",
                  fg=self.MUTED, font=("Segoe UI", 7)).pack(anchor="w", pady=(3, 0))
 
         nav_host = tk.Frame(sidebar, bg="#0a0f1b")
@@ -423,7 +423,7 @@ class FIMDashboard:
                    command=self._open_worker_log).pack(side="right")
 
         # Files
-        files = page("files", "SHA-256 INTEGRITY",
+        files = page("files", "SHA-256 YAXLITLIK NAZORATI",
                      "Fayllar va papkalar",
                      "Joriy etalon bazasiga kiritilgan fayllar va ularning SHA-256 qiymatlari.")
         files_box = panel(files, "Etalon fayllari",
@@ -461,7 +461,7 @@ class FIMDashboard:
         file_scroll.pack(side="right", fill="y")
 
         # Events
-        events = page("events", "AUDIT TRAIL",
+        events = page("events", "NAZORAT JURNALI",
                       "Hodisalar jurnali",
                       "Fayl faoliyati, xavfsizlik ogohlantirishlari va tizim amallari.")
         events_box = panel(events, "Barcha hodisalar",
@@ -519,7 +519,7 @@ class FIMDashboard:
         search.bind("<Control-a>", self._select_all_search)
 
         # Security
-        security = page("security", "PROTECTION CENTER",
+        security = page("security", "HIMOYA MARKAZI",
                         "Xavfsizlik markazi",
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         integrity_box = panel(security, "Yaxlitlik nazorati",
@@ -549,7 +549,7 @@ class FIMDashboard:
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
 
         # Backups
-        backup = page("backup", "RECOVERY & BACKUP",
+        backup = page("backup", "TIKLASH VA ZAXIRA",
                       "Zaxira nusxalari",
                       "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
         backup_box = panel(backup, "Himoyalangan zaxira",
@@ -564,7 +564,7 @@ class FIMDashboard:
                        anchor="w", padx=17, pady=(8, 15))
 
         # Reports
-        reports = page("reports", "REPORTING",
+        reports = page("reports", "HISOBOTLAR",
                        "Hisobotlar",
                        "Xavfsizlik hodisalari va audit ma’lumotlarini eksport qiling.")
         report_box = panel(reports, "Audit hisoboti",
@@ -574,7 +574,7 @@ class FIMDashboard:
                        anchor="w", padx=17, pady=(0, 15))
 
         # Settings
-        settings = page("settings", "APPLICATION SETTINGS",
+        settings = page("settings", "DASTUR SOZLAMALARI",
                         "Sozlamalar",
                         "Kuzatuv istisnolari va Windows bilan avtomatik ishga tushirish.")
         exclusion_box = panel(settings, "Kuzatuv istisnolari",
@@ -595,12 +595,12 @@ class FIMDashboard:
             side="left", padx=8)
 
         # About
-        about = page("about", "ABOUT INTEGRIX",
+        about = page("about", "INTEGRIX HAQIDA",
                      "Dastur haqida",
                      "INTEGRIX — fayllar yaxlitligi va tahdidlarni kuzatish tizimi.")
         about_box = panel(about, "INTEGRIX",
-                          f"File Integrity Monitor  ·  Version {APP_VERSION}")
-        tk.Label(about_box, text="SHA-256  ·  Real-time monitoring  ·  AES-256-GCM",
+                          f"Fayl yaxlitligi nazorati  ·  {APP_VERSION}-versiya")
+        tk.Label(about_box, text="SHA-256  ·  Haqiqiy vaqtdagi kuzatuv  ·  AES-256-GCM",
                  bg=self.PANEL, fg="#aebcff",
                  font=("Segoe UI Semibold", 10)).pack(anchor="w", padx=17, pady=(0, 10))
         tk.Label(about_box,
