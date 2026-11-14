@@ -89,7 +89,7 @@ def get_logon_task_status() -> tuple[bool | None, str]:
     import io
     try:
         task_names = {
-            row[0].strip().lstrip("\\")
+            row[0].strip().lstrip("\ufeff\\")
             for row in csv.reader(io.StringIO(result.stdout))
             if row and row[0].strip()
         }
