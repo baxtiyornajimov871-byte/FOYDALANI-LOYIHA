@@ -561,3 +561,68 @@ def test_fast_ui_counter_refresh_uses_non_verifying_display_counts():
     assert dashboard.metric_files.values["text"] == "12"
     assert dashboard.metric_events.values["text"] == "34"
 
+def test_async_file_restore_completion_refreshes_journal_and_releases_controls(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def __init__(self):
+            self.states = []
+
+        def config(self, **kwargs):
+            self.states.append(kwargs)
+
+    class FakeStatus:
+        def set(self, value):
+            self.value = value
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._scan_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.full_scan_buttons = [FakeButton()]
+    dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
+    refreshed = []
+    dashboard._refresh_events = lambda: refreshed.append("events")
+    dashboard._update_metrics = lambda: refreshed.append("metrics")
+    messages = []
+    monkeypatch.setattr(ui_module.messagebox, "showinfo", lambda *args, **kwargs: messages.append(args))
+
+    dashboard._finish_file_restore("C:/watched/file.txt", "C:/watched/file.txt", None, None)
+
+    assert dashboard._scan_active is False
+    assert dashboard.file_verify_button.states[-1] == {"state": "normal"}
+    assert dashboard.full_scan_buttons[0].states[-1] == {"state": "normal"}
+    assert refreshed == ["events", "metrics"]
+    assert messages
+
+
+def test_async_file_restore_reports_when_audit_record_cannot_be_saved(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def config(self, **kwargs):
+            pass
+
+    class FakeStatus:
+        def set(self, value):
+            self.value = value
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._scan_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.full_scan_buttons = []
+    dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
+    dashboard._refresh_events = lambda: None
+    dashboard._update_metrics = lambda: None
+    warnings = []
+    monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
+
+    dashboard._finish_file_restore("C:/watched/file.txt", "C:/watched/file.txt", None, "journal damaged")
+
+    assert dashboard._scan_active is False
+    assert "audit qaydi yozilmadi" in dashboard.status.value
+    assert warnings
+
