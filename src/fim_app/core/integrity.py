@@ -34,8 +34,11 @@ def compare_baseline_to_scan(
     """
     expected: dict[str, tuple[str, str]] = {}
     for row in baseline_rows:
-        path = os.path.abspath(os.fspath(row.get("path") or ""))
+        raw_path = os.fspath(row.get("path") or "")
         digest = str(row.get("sha256") or "")
+        if not raw_path or not _SHA256_RE.fullmatch(digest):
+            raise ValueError("Etalondagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri.")
+        path = os.path.abspath(raw_path)
         if not path or not _SHA256_RE.fullmatch(digest):
             raise ValueError(f"Etalondagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri: {path}")
         key = os.path.normcase(path)
@@ -45,8 +48,11 @@ def compare_baseline_to_scan(
 
     current: dict[str, tuple[str, str]] = {}
     for raw_path, raw_digest in current_hashes.items():
-        path = os.path.abspath(os.fspath(raw_path))
+        raw_path = os.fspath(raw_path)
         digest = str(raw_digest or "")
+        if not raw_path or not _SHA256_RE.fullmatch(digest):
+            raise ValueError("Joriy skandagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri.")
+        path = os.path.abspath(raw_path)
         if not path or not _SHA256_RE.fullmatch(digest):
             raise ValueError(f"Joriy skandagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri: {path}")
         key = os.path.normcase(path)
