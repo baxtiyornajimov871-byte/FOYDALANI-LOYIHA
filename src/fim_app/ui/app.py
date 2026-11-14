@@ -423,6 +423,38 @@ class FIMDashboard:
                      font=("Segoe UI", 7), wraplength=150,
                      justify="left").pack(anchor="w", padx=12, pady=(3, 11))
 
+        # So‘nggi real ma’lumotlar — demo namunalaridan foydalanilmaydi.
+        bottom_grid = tk.Frame(dash, bg=self.BG)
+        bottom_grid.pack(fill="x", pady=(0, 14))
+        recent_files_box = panel(
+            bottom_grid, "So‘nggi etalon fayllari",
+            "Haqiqiy bazadan olingan oxirgi yangilangan yozuvlar",
+        )
+        recent_files_box.pack_configure(side="left", fill="both", expand=True, padx=(0, 7))
+        recent_events_box = panel(
+            bottom_grid, "So‘nggi hodisalar",
+            "Nazorat jurnalidagi eng yangi qaydlar",
+        )
+        recent_events_box.pack_configure(side="left", fill="both", expand=True, padx=(7, 0))
+        self.dashboard_file_table = ttk.Treeview(
+            recent_files_box, columns=("path", "hash"), show="headings", height=5,
+        )
+        self.dashboard_file_table.heading("path", text="FAYL MANZILI")
+        self.dashboard_file_table.heading("hash", text="SHA-256")
+        self.dashboard_file_table.column("path", width=260, minwidth=110, stretch=True)
+        self.dashboard_file_table.column("hash", width=150, minwidth=110, stretch=False)
+        self.dashboard_file_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        self.dashboard_event_table = ttk.Treeview(
+            recent_events_box, columns=("time", "event", "path"), show="headings", height=5,
+        )
+        for col, label, width in (
+            ("time", "VAQT", 110), ("event", "HODISA", 155), ("path", "OBYEKT", 190),
+        ):
+            self.dashboard_event_table.heading(col, text=label)
+            self.dashboard_event_table.column(col, width=width, minwidth=70,
+                                              stretch=col == "path")
+        self.dashboard_event_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+
         # Monitoring
         monitor = page("monitor", "REAL VAQT NAZORATI",
                        "Real vaqt monitoringi",
@@ -731,7 +763,9 @@ class FIMDashboard:
             self._nav_markers[name].config(
                 bg=self.BLUE if active else "#0a0f1b"
             )
-        if key == "files":
+        if key == "dashboard":
+            self._refresh_dashboard_activity()
+        elif key == "files":
             self._refresh_files()
         elif key == "events":
             self._refresh_events()
@@ -757,6 +791,45 @@ class FIMDashboard:
         self._show_page("events")
         self.search_entry.focus_set()
         self.search_entry.select_range(0, "end")
+
+    def _refresh_dashboard_activity(self) -> None:
+        """Boshqaruv panelidagi so‘nggi fayl va hodisalarni haqiqiy bazadan yangilaydi."""
+        if not hasattr(self, "dashboard_file_table"):
+            return
+        for table in (self.dashboard_file_table, self.dashboard_event_table):
+            table.delete(*table.get_children())
+        try:
+            rows = self.database.get_all_baseline()
+            rows = sorted(
+                rows,
+                key=lambda item: str(item.get("updated_at") or ""),
+                reverse=True,
+            )[:5]
+            for item in rows:
+                self.dashboard_file_table.insert(
+                    "", "end",
+                    values=(str(item.get("path") or ""), str(item.get("sha256") or "—")),
+                )
+            if not rows:
+                label = "Etalon yaratilmagan" if not self.database.has_baseline_root() else "Etalon jildi bo‘sh"
+                self.dashboard_file_table.insert("", "end", values=(label, "—"))
+        except Exception as exc:
+            self.dashboard_file_table.insert("", "end", values=("Etalon o‘qilmadi", str(exc)[:48]))
+        try:
+            events = self.database.get_events(5)
+            for event in events:
+                self.dashboard_event_table.insert(
+                    "", "end",
+                    values=(
+                        str(event.get("created_at") or "—"),
+                        self._event_label(str(event.get("event_type") or "UNKNOWN")),
+                        str(event.get("path") or "—"),
+                    ),
+                )
+            if not events:
+                self.dashboard_event_table.insert("", "end", values=("—", "Hozircha hodisa yo‘q", "—"))
+        except Exception as exc:
+            self.dashboard_event_table.insert("", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]))
 
     def _refresh_files(self) -> None:
         if not hasattr(self, "file_table"):
@@ -1375,6 +1448,7 @@ class FIMDashboard:
         self.status.set(f"Tekshirish tugadi: {count} ta fayl; xatolar yo‘q")
         self._update_metrics()
         self._refresh_events()
+        self._refresh_dashboard_activity()
         if audit_warning:
             messagebox.showwarning(
                 "Etalon yaratildi, ammo jurnal qaydi saqlanmadi",
