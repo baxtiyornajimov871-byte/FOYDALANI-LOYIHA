@@ -521,8 +521,16 @@ class FIMDashboard:
         file_search_entry = ttk.Entry(file_tools, textvariable=self.file_search, width=32)
         file_search_entry.pack(side="left", padx=(0, 8))
         file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
-        file_search_entry.bind("<FocusIn>", lambda _event: file_search_entry.delete(0, "end")
-                               if file_search_entry.get() == "Fayl yoki manzilni qidirish..." else None)
+        file_search_entry.bind(
+            "<FocusIn>",
+            lambda _event: file_search_entry.delete(0, "end")
+            if file_search_entry.get() == "Fayl yoki manzilni qidirish..." else None,
+        )
+        file_search_entry.bind(
+            "<FocusOut>",
+            lambda _event: file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
+            if not file_search_entry.get().strip() else None,
+        )
         file_search_entry.bind("<KeyRelease>", lambda _event: self._refresh_files())
         ttk.Button(file_tools, text="Ro‘yxatni yangilash",
                    command=self._refresh_files).pack(side="left")
@@ -572,8 +580,16 @@ class FIMDashboard:
         search.pack(side="left", padx=(0, 8))
         self.search_entry = search
         search.insert(0, "Hodisani qidirish...")
-        search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
-                    if search.get() == "Hodisani qidirish..." else None)
+        search.bind(
+            "<FocusIn>",
+            lambda _event: search.delete(0, "end")
+            if search.get() == "Hodisani qidirish..." else None,
+        )
+        search.bind(
+            "<FocusOut>",
+            lambda _event: search.insert(0, "Hodisani qidirish...")
+            if not search.get().strip() else None,
+        )
         search.bind("<KeyRelease>", self._schedule_search_refresh)
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=17,
