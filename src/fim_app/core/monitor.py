@@ -619,7 +619,7 @@ class FileMonitor:
                      details="Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv töxtatildi.")
 
     def _halt_for_journal_integrity_error(self) -> None:
-        """Nazorat jurnali buzilsa, yangi fayl hodisalarini qayd etishni töxtatadi."""
+        """Jurnal buzilsa yoki unga yozib bo‘lmasa, yangi fayl kuzatuvini to‘xtatadi."""
         with self._lock:
             if self._closed:
                 return
@@ -1022,10 +1022,16 @@ class FileMonitor:
                 if not journal_trusted:
                     payload["event_type"] = "JOURNAL_INTEGRITY_ERROR"
                     payload["details"] = (
-                        "Nazorat jurnali yaxlitligi buzilgan yoki tekşiruvdan ötmadi. "
-                        "Kuzatuv xavfsizlik sababli töxtatildi. " + payload["details"]
+                        "Nazorat jurnali yaxlitligi buzilgan yoki tekshiruvdan o‘tmadi. "
+                        "Kuzatuv xavfsizlik sababli to‘xtatildi. " + payload["details"]
                     )
-                    self._halt_for_journal_integrity_error()
+                else:
+                    payload["event_type"] = "JOURNAL_WRITE_ERROR"
+                    payload["details"] = (
+                        "Hodisa nazorat jurnaliga yozilmadi. Auditda bo‘shliq yuzaga kelmasligi uchun "
+                        "kuzatuv xavfsizlik sababli to‘xtatildi. " + payload["details"]
+                    )
+                self._halt_for_journal_integrity_error()
         if self.callback:
             try:
                 self.callback(payload)
