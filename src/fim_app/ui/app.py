@@ -1447,7 +1447,7 @@ class FIMDashboard:
             else:
                 self._apply_integrity_metrics(
                     self.database.count_baseline(), self.database.count_events(),
-                    integrity_label="Ishonchli", integrity_color=self.ACCENT,
+                    integrity_label="FAYLDA FARQ BOR", integrity_color=self.YELLOW,
                     baseline_label="Ishonchli", baseline_color=self.ACCENT,
                     journal_label="Ishonchli", journal_color=self.ACCENT,
                 )
