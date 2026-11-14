@@ -48,10 +48,12 @@ class FIMDashboard:
     BG = "#080b14"
     PANEL = "#101625"
     PANEL_ALT = "#131d30"
-    BORDER = "#29354b"
+    BORDER = "#253047"
     TEXT = "#eef3ff"
     MUTED = "#8d9bb5"
     ACCENT = "#43d6a0"
+    BLUE = "#6d8cff"
+    PURPLE = "#9a7bff"
     RED = "#ff7188"
     YELLOW = "#f5c66a"
 
@@ -138,10 +140,10 @@ class FIMDashboard:
         style.theme_use("clam")
         style.configure(".", font=("Segoe UI", 10), background=self.BG, foreground=self.TEXT)
         style.configure("Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-                        foreground=self.TEXT, rowheight=36, borderwidth=0,
+                        foreground=self.TEXT, rowheight=40, borderwidth=0,
                         font=("Segoe UI", 9))
-        style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground=self.MUTED,
-                        font=("Segoe UI Semibold", 9), relief="flat", padding=(12, 11))
+        style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground="#71809b",
+                        font=("Segoe UI Semibold", 9), relief="flat", padding=(12, 12))
         style.map("Treeview", background=[("selected", "#24476a")],
                   foreground=[("selected", "#ffffff")])
         style.configure("TButton", padding=(14, 10), background=self.PANEL_ALT,
@@ -149,13 +151,13 @@ class FIMDashboard:
                         font=("Segoe UI Semibold", 9))
         style.map("TButton", background=[("active", "#263b58"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
-        style.configure("Accent.TButton", background=self.ACCENT, foreground="#071711",
+        style.configure("Accent.TButton", background=self.BLUE, foreground="#ffffff",
                         font=("Segoe UI Semibold", 9), padding=(16, 10))
-        style.map("Accent.TButton", background=[("active", "#55d9b5")])
+        style.map("Accent.TButton", background=[("active", self.PURPLE)])
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
                         font=("Segoe UI Semibold", 9), padding=(14, 10))
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
-        style.configure("TEntry", fieldbackground=self.PANEL_ALT, foreground=self.TEXT,
+        style.configure("TEntry", fieldbackground="#0c1422", foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
         style.configure("Vertical.TScrollbar", background=self.PANEL_ALT,
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
@@ -163,7 +165,7 @@ class FIMDashboard:
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("TNotebook", background=self.BG, borderwidth=0)
         style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
-                        padding=(13, 9), font=("Segoe UI Semibold", 9))
+                        padding=(15, 10), font=("Segoe UI Semibold", 9))
         style.map("TNotebook.Tab",
                   background=[("selected", self.PANEL), ("active", "#20334c")],
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
@@ -179,12 +181,12 @@ class FIMDashboard:
         sidebar.pack_propagate(False)
 
         brand = tk.Frame(sidebar, bg="#0a0f1b")
-        brand.pack(fill="x", padx=18, pady=(24, 30))
-        mark = tk.Frame(brand, bg="#202c4a", width=44, height=44)
+        brand.pack(fill="x", padx=16, pady=(24, 26))
+        mark = tk.Frame(brand, bg="#202c4a", width=42, height=42)
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
-        tk.Label(mark, text="⬡", bg="#202c4a", fg="#91a5ff",
-                 font=("Segoe UI Semibold", 23)).pack(expand=True)
+        tk.Label(mark, text="⬡", bg="#202c4a", fg="#ffffff",
+                 font=("Segoe UI Semibold", 22)).pack(expand=True)
         brand_text = tk.Frame(brand, bg="#0a0f1b")
         brand_text.pack(side="left", anchor="center")
         tk.Label(brand_text, text="INTEGRIX", bg="#0a0f1b", fg=self.TEXT,
@@ -221,7 +223,7 @@ class FIMDashboard:
                     nav_host, text=f"  {glyph}     {label}", anchor="w",
                     bg="#0a0f1b", fg="#a9b5cb", activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
-                    padx=12, pady=11, cursor="hand2",
+                    padx=12, pady=10, cursor="hand2",
                     font=("Segoe UI", 9),
                     command=lambda page=key: self._show_page(page),
                 )
@@ -275,7 +277,7 @@ class FIMDashboard:
         avatar.pack(side="left", padx=(10, 0))
 
         self.page_host = tk.Frame(main, bg=self.BG)
-        self.page_host.pack(fill="both", expand=True, padx=30, pady=(0, 18))
+        self.page_host.pack(fill="both", expand=True, padx=32, pady=(0, 18))
         self.pages: dict[str, tk.Frame] = {}
 
         def page(key: str, eyebrow: str, title: str, description: str,
@@ -287,9 +289,9 @@ class FIMDashboard:
             copy = tk.Frame(heading, bg=self.BG)
             copy.pack(side="left", fill="x", expand=True)
             tk.Label(copy, text=eyebrow, bg=self.BG, fg="#8297ff",
-                     font=("Segoe UI Semibold", 8)).pack(anchor="w", pady=(0, 6))
+                     font=("Segoe UI Semibold", 8)).pack(anchor="w", pady=(0, 7))
             tk.Label(copy, text=title, bg=self.BG, fg=self.TEXT,
-                     font=("Segoe UI Semibold", 22)).pack(anchor="w")
+                     font=("Segoe UI Semibold", 27)).pack(anchor="w")
             tk.Label(copy, text=description, bg=self.BG, fg=self.MUTED,
                      font=("Segoe UI", 9)).pack(anchor="w", pady=(5, 0))
             if actions is not None:
@@ -637,7 +639,7 @@ class FIMDashboard:
         for name, button in self._nav_buttons.items():
             active = name == key
             button.config(
-                bg="#202c49" if active else "#0a0f1b",
+                bg="#20243d" if active else "#0a0f1b",
                 fg="#ffffff" if active else "#a9b5cb",
                 activebackground="#202c49",
                 font=("Segoe UI Semibold" if active else "Segoe UI", 9),
