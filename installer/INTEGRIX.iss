@@ -1,5 +1,5 @@
 #define MyAppName "INTEGRIX"
-#define MyAppVersion "0.6.0"
+#define MyAppVersion "0.7.0"
 #define MyAppPublisher "BAXTIYOR NAJIMOV"
 #define MyAppExeName "INTEGRIX.exe"
 
@@ -15,7 +15,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\dist\installer
-OutputBaseFilename=INTEGRIX-Setup-0.6.0
+OutputBaseFilename=INTEGRIX-Setup-0.7.0
 SetupIconFile=..\build\INTEGRIX.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
@@ -24,7 +24,7 @@ WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
 Uninstallable=yes
-VersionInfoVersion=0.6.0.0
+VersionInfoVersion=0.7.0.0
 VersionInfoProductName=INTEGRIX
 VersionInfoDescription=Fayl yaxlitligi va tahdidlar nazorati
 
