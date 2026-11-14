@@ -631,6 +631,7 @@ class FIMDashboard:
         self.file_table.pack(side="left", fill="both", expand=True)
         file_scroll.pack(side="right", fill="y")
         self.file_table.bind("<Double-1>", lambda _event: self._verify_selected_file())
+        self.file_table.bind("<Button-3>", self._show_file_context_menu)
 
         # Events
         events = page("events", "NAZORAT JURNALI",
@@ -1210,6 +1211,59 @@ class FIMDashboard:
             if hasattr(self, "file_summary"):
                 self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
             self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
+
+    def _selected_file_values(self) -> tuple[str, str, str] | None:
+        selected = self.file_table.selection()
+        if not selected:
+            return None
+        values = self.file_table.item(selected[0], "values")
+        if not values or len(values) < 3:
+            return None
+        path, size, digest = (str(values[0]), str(values[1]), str(values[2]))
+        if not path or path.startswith(("Etalon ", "Qidiruv ")):
+            return None
+        return path, size, digest
+
+    def _show_file_context_menu(self, event) -> None:
+        row = self.file_table.identify_row(event.y)
+        if not row:
+            return
+        self.file_table.selection_set(row)
+        if self._selected_file_values() is None:
+            return
+        menu = tk.Menu(self.root, tearoff=0, bg=self.PANEL, fg=self.TEXT,
+                       activebackground=self.PANEL_ALT, activeforeground=self.TEXT,
+                       relief="flat", borderwidth=1)
+        menu.add_command(label="Fayl manzilini nusxalash", command=self._copy_selected_file_path)
+        menu.add_command(label="SHA-256 xeshini nusxalash", command=self._copy_selected_file_hash)
+        menu.add_separator()
+        menu.add_command(label="Fayl yaxlitligini tekshirish", command=self._verify_selected_file)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+
+    def _copy_selected_file_path(self) -> None:
+        values = self._selected_file_values()
+        if values is None:
+            return
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(values[0])
+            self.status.set("Fayl manzili buferga nusxalandi")
+        except tk.TclError as exc:
+            self._show_error(f"Fayl manzilini nusxalab bo‘lmadi: {exc}")
+
+    def _copy_selected_file_hash(self) -> None:
+        values = self._selected_file_values()
+        if values is None:
+            return
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(values[2])
+            self.status.set("SHA-256 xeshi buferga nusxalandi")
+        except tk.TclError as exc:
+            self._show_error(f"SHA-256 xeshini nusxalab bo‘lmadi: {exc}")
 
     def _verify_selected_file(self) -> None:
         """Tanlangan faylning joriy SHA-256 xeshini etalon bilan fon oqimida solishtiradi."""
