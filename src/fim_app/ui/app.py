@@ -837,10 +837,30 @@ class FIMDashboard:
                                    padx=14, pady=8, font=("Segoe UI", 8))
         self.status_bar.pack(side="bottom", fill="x")
         self.root.bind("<F1>", lambda _event: self._show_help())
-        self.root.bind("<F6>", lambda _event: self._start_monitor())
-        self.root.bind("<Shift-F6>", lambda _event: self._stop_monitor())
-        self.root.bind("<F10>", lambda _event: self._manage_exclusions())
-        self.root.bind("<Control-f>", lambda _event: self._focus_event_search())
+        self.root.bind("<F2>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
+        self.root.bind("<F5>", lambda event: self._shortcut_if_not_typing(
+            event, lambda: (self._refresh_events(), self._refresh_files(),
+                            self._refresh_dashboard_activity(), self._update_metrics())
+        ))
+        self.root.bind("<F6>", lambda event: self._shortcut_if_not_typing(event, self._start_monitor))
+        self.root.bind("<Shift-F6>", lambda event: self._shortcut_if_not_typing(event, self._stop_monitor))
+        self.root.bind("<F7>", lambda event: self._shortcut_if_not_typing(event, self._start_background))
+        self.root.bind("<Shift-F7>", lambda event: self._shortcut_if_not_typing(event, self._stop_background))
+        self.root.bind("<F8>", lambda event: self._shortcut_if_not_typing(event, self._verify_integrity))
+        self.root.bind("<F9>", lambda event: self._shortcut_if_not_typing(event, self._verify_secure_backup))
+        self.root.bind("<F10>", lambda event: self._shortcut_if_not_typing(event, self._manage_exclusions))
+        self.root.bind("<Control-f>", lambda event: self._shortcut_if_not_typing(event, self._focus_event_search))
+        self.root.bind("<Control-l>", lambda event: self._shortcut_if_not_typing(event, self._focus_event_search))
+        self.root.bind("<Control-a>", self._select_all_search)
+        self.root.bind("<Control-e>", lambda event: self._shortcut_if_not_typing(event, self._export))
+        self.root.bind("<Control-r>", lambda event: self._shortcut_if_not_typing(event, self._restore_selected_event))
+        self.root.bind("<Control-c>", self._copy_path_shortcut)
+        self.root.bind("<Control-Shift-C>", self._copy_hash_shortcut)
+        self.root.bind("<Control-Shift-S>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
+        self.root.bind("<Control-Shift-B>", lambda event: self._shortcut_if_not_typing(event, self._export_secure_backup))
+        self.root.bind("<Escape>", lambda event: self._shortcut_if_not_typing(
+            event, self._clear_event_filters if self.current_page == "events" else lambda: None
+        ))
         self.root.bind_all("<MouseWheel>", self._on_page_mousewheel, add="+")
         self._show_page("dashboard")
         self._refresh_files()
@@ -2017,9 +2037,16 @@ class FIMDashboard:
             )
 
     def _select_all_search(self, event):
-        if event.widget is self.search_entry:
-            event.widget.select_range(0, "end")
-            event.widget.icursor("end")
+        widget = event.widget
+        if isinstance(widget, (tk.Entry, ttk.Entry, ttk.Combobox)):
+            try:
+                widget.selection_range(0, "end")
+                widget.icursor("end")
+                return "break"
+            except tk.TclError:
+                return None
+        if isinstance(widget, tk.Text):
+            widget.tag_add("sel", "1.0", "end-1c")
             return "break"
         return None
 
