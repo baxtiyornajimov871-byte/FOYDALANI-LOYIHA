@@ -736,6 +736,7 @@ class FIMDashboard:
     def _show_page(self, key: str) -> None:
         if key not in self.pages:
             return
+        self.current_page = key
         for frame in self.pages.values():
             frame.pack_forget()
         self.pages[key].pack(fill="both", expand=True)
@@ -949,6 +950,8 @@ class FIMDashboard:
             self.database.add_event(event_type, path, details=f"{details}; {self._operator_context()}")
             self._refresh_events()
             self._update_metrics()
+            if getattr(self, "current_page", None) == "dashboard":
+                self._refresh_dashboard_activity()
         except Exception as exc:
             self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
             messagebox.showwarning(
@@ -1582,6 +1585,8 @@ class FIMDashboard:
             return
         self._refresh_events()
         self._update_metrics()
+        if getattr(self, "current_page", None) == "dashboard":
+            self._refresh_dashboard_activity()
         for event in pending:
             self._on_event(event, refresh=False)
 
@@ -1601,6 +1606,8 @@ class FIMDashboard:
         if refresh:
             self._refresh_events()
             self._update_metrics()
+            if getattr(self, "current_page", None) == "dashboard":
+                self._refresh_dashboard_activity()
         event_type = str(event.get("event_type") or "UNKNOWN")
         if event_type == "JOURNAL_INTEGRITY_ERROR" or (
             event_type in {"SECURITY_ERROR", "ROOT_UNAVAILABLE"}
