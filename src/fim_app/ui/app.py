@@ -17,8 +17,7 @@ from pathlib import Path
 from fim_app.core.monitor import FileMonitor
 from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.scanner import scan_directory_detailed
-from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
-from fim_app.core.integrity import compare_baseline_to_scan
+from fim_app.core.hash_engine import calculate_sha256
 from fim_app.core.integrity_scan import perform_full_integrity_scan
 from fim_app.core.risk import classify_event_risk
 from fim_app.core.alerts import AlertManager
