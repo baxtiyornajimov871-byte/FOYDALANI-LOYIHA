@@ -2086,6 +2086,7 @@ class FIMDashboard:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
             self.background_status_label.config(fg="#e8bd62")
             self.status.set(f"Fon holatini tekshirishda xato: {exc}")
+        self._update_monitor_state_metric()
         try:
             if self.root.winfo_exists():
                 self.root.after(3000, self._poll_background_status)
@@ -2111,6 +2112,33 @@ class FIMDashboard:
         event_count = self.database.count_events()
         journal_valid = self.database.verify_event_integrity()
         return baseline_count, event_count, baseline_valid, journal_valid
+
+    def _update_monitor_state_metric(self) -> None:
+        """Monitoring holatini DB xeshlarini qayta hisoblamasdan tez yangilaydi."""
+        local_active = self.monitor is not None and not self.monitor._closed
+        try:
+            background_active, _pid = background_worker_status()
+            status_known = True
+        except Exception:
+            background_active, status_known = False, False
+        if local_active or background_active:
+            state_text, state_color = "FAOL", self.ACCENT
+            sidebar_text = "●  Himoya faol"
+        elif self._local_monitor_failure_reported or self._background_failure_reported:
+            state_text, state_color = "XATO", self.RED
+            sidebar_text = "●  Kuzatuv xatosi"
+        elif self._background_start_requested_at is not None and not self._background_failure_reported:
+            state_text, state_color = "KUTILMOQDA", self.YELLOW
+            sidebar_text = "●  Ishga tushmoqda"
+        elif status_known:
+            state_text, state_color = "O‘CHIQ", self.MUTED
+            sidebar_text = "●  Kutish holati"
+        else:
+            state_text, state_color = "ANIQLANMADI", self.YELLOW
+            sidebar_text = "●  Holat aniqlanmadi"
+        self.metric_state.config(text=state_text, fg=state_color)
+        if hasattr(self, "sidebar_state"):
+            self.sidebar_state.config(text=sidebar_text, fg=state_color)
 
     def _update_metrics(self) -> None:
         baseline_valid: bool | None = False
@@ -2161,29 +2189,7 @@ class FIMDashboard:
                     self.report_metric_baseline, self.report_metric_journal,
                 ):
                     label.config(text="XATO", fg=self.RED)
-        local_active = self.monitor is not None and not self.monitor._closed
-        background_status_known = True
-        try:
-            background_active, _pid = background_worker_status()
-        except Exception:
-            background_active = False
-            background_status_known = False
-        if local_active or background_active:
-            state_text, state_color = "FAOL", self.ACCENT
-            sidebar_text = "●  Himoya faol"
-        elif self._local_monitor_failure_reported or self._background_failure_reported:
-            state_text, state_color = "XATO", self.RED
-            sidebar_text = "●  Kuzatuv xatosi"
-        elif background_status_known:
-            state_text, state_color = "O‘CHIQ", self.MUTED
-            sidebar_text = "●  Kutish holati"
-        else:
-            # Fon jarayoni holatini o‘qib bo‘lmasa, noto‘g‘ri ravishda O‘CHIQ demaymiz.
-            state_text, state_color = "ANIQLANMADI", self.YELLOW
-            sidebar_text = "●  Holat aniqlanmadi"
-        self.metric_state.config(text=state_text, fg=state_color)
-        if hasattr(self, "sidebar_state"):
-            self.sidebar_state.config(text=sidebar_text, fg=state_color)
+        self._update_monitor_state_metric()
         if hasattr(self, "dashboard_banner"):
             if not journal_valid or baseline_valid is False:
                 banner_bg, banner_border = "#2a1824", "#633147"
