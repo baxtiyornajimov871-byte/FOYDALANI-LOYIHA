@@ -553,6 +553,7 @@ class FIMDashboard:
         self._file_page_size = 500
         self._last_file_query = ""
         file_search_entry = ttk.Entry(file_search_row, textvariable=self.file_search, width=36)
+        self.file_search_entry = file_search_entry
         file_search_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
         file_search_entry.bind(
@@ -956,7 +957,12 @@ class FIMDashboard:
         return "break"
 
     def _focus_event_search(self) -> None:
-        self._show_page("events")
+        if getattr(self, "current_page", None) == "files":
+            self.file_search_entry.focus_set()
+            self.file_search_entry.select_range(0, "end")
+            return
+        if getattr(self, "current_page", None) != "events":
+            self._show_page("events")
         self.search_entry.focus_set()
         self.search_entry.select_range(0, "end")
 
