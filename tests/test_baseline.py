@@ -127,12 +127,14 @@ def test_baseline_is_bound_to_selected_root_and_root_tampering_is_detected(tmp_p
     assert database.verify_baseline_integrity()
     assert database.verify_baseline_root(root_a)
     assert not database.verify_baseline_root(root_b)
+    assert database.get_baseline_root() == database._normalize_root(root_a)
     with sqlite3.connect(tmp_path / "fim.db") as connection:
         connection.execute(
             "UPDATE security_metadata SET value=? WHERE key='baseline_root'",
             (str(root_b.resolve()),),
         )
     assert not database.verify_baseline_integrity()
+    assert database.get_baseline_root() is None
 
 
 def test_event_tail_truncation_is_detected_by_signed_anchor(tmp_path: Path) -> None:
