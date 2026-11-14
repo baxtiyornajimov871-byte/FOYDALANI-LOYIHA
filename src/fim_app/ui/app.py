@@ -2665,6 +2665,17 @@ class FIMDashboard:
                 self._show_error(str(exc))
 
     def _export_baseline(self) -> None:
+        try:
+            if not self.database.has_baseline_root():
+                messagebox.showinfo(
+                    "Etalon mavjud emas",
+                    "Avval kuzatuv jildini tanlab, etalon yarating. Hozircha eksport qilinadigan etalon ro‘yxati yo‘q.",
+                    parent=self.root,
+                )
+                return
+        except Exception as exc:
+            self._show_error(f"Etalon holatini tekshirib bo‘lmadi: {exc}")
+            return
         destination = filedialog.asksaveasfilename(
             title="Etalon fayllari hisobotini saqlash", defaultextension=".csv",
             filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="etalon_fayllari.csv")
