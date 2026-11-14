@@ -159,6 +159,15 @@ class FIMDashboard:
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
         style.configure("TEntry", fieldbackground="#0c1422", foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
+        style.configure("TCombobox", fieldbackground="#0c1422", background=self.PANEL_ALT,
+                        foreground=self.TEXT, arrowcolor=self.MUTED, padding=9,
+                        borderwidth=0, relief="flat")
+        style.map("TCombobox",
+                  fieldbackground=[("readonly", "#0c1422"), ("focus", "#0c1422")],
+                  foreground=[("readonly", self.TEXT)],
+                  selectbackground=[("readonly", "#263b58")],
+                  selectforeground=[("readonly", self.TEXT)],
+                  background=[("active", "#263b58")])
         style.configure("Vertical.TScrollbar", background=self.PANEL_ALT,
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT,
