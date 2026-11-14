@@ -18,6 +18,7 @@ from fim_app.core.monitor import FileMonitor
 from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.scanner import scan_directory_detailed
 from fim_app.core.hash_engine import calculate_sha256
+from fim_app.core.integrity import compare_baseline_to_scan
 from fim_app.core.risk import classify_event_risk
 from fim_app.core.alerts import AlertManager
 from fim_app.core.backups import BackupStore
@@ -2833,24 +2834,10 @@ class FIMDashboard:
                     raise PermissionError(
                         "Tekshiruv davomida etalon, uning jild bog‘lanishi yoki istisno siyosati o‘zgardi."
                     )
-                expected: dict[str, tuple[str, str]] = {}
-                for row in baseline_rows:
-                    path = os.path.abspath(os.fspath(row["path"]))
-                    expected[os.path.normcase(path)] = (path, str(row["sha256"]))
-                actual: dict[str, tuple[str, str]] = {}
-                for path, digest in current.items():
-                    absolute = os.path.abspath(os.fspath(path))
-                    actual[os.path.normcase(absolute)] = (absolute, str(digest))
-
-                missing_keys = sorted(expected.keys() - actual.keys())
-                new_keys = sorted(actual.keys() - expected.keys())
-                common_keys = expected.keys() & actual.keys()
-                modified_keys = sorted(
-                    key for key in common_keys if expected[key][1] != actual[key][1]
-                )
-                missing = [expected[key] for key in missing_keys]
-                created = [actual[key] for key in new_keys]
-                modified = [(expected[key][0], expected[key][1], actual[key][1]) for key in modified_keys]
+                difference = compare_baseline_to_scan(baseline_rows, current)
+                missing = difference.missing
+                created = difference.created
+                modified = difference.modified
                 events: list[dict[str, object]] = []
                 for path, old_digest in missing:
                     events.append({
