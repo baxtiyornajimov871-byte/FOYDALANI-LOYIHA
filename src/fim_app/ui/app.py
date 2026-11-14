@@ -498,7 +498,12 @@ class FIMDashboard:
                                    anchor="w", stretch=col == "path")
         file_scroll = ttk.Scrollbar(file_wrap, orient="vertical",
                                     command=self.file_table.yview)
-        self.file_table.configure(yscrollcommand=file_scroll.set)
+        file_scroll_x = ttk.Scrollbar(file_wrap, orient="horizontal",
+                                      command=self.file_table.xview)
+        self.file_table.configure(
+            yscrollcommand=file_scroll.set, xscrollcommand=file_scroll_x.set,
+        )
+        file_scroll_x.pack(side="bottom", fill="x")
         self.file_table.pack(side="left", fill="both", expand=True)
         file_scroll.pack(side="right", fill="y")
 
@@ -557,7 +562,12 @@ class FIMDashboard:
                               anchor="w", stretch=col == "path")
         event_scroll = ttk.Scrollbar(event_wrap, orient="vertical",
                                      command=self.table.yview)
-        self.table.configure(yscrollcommand=event_scroll.set)
+        event_scroll_x = ttk.Scrollbar(event_wrap, orient="horizontal",
+                                       command=self.table.xview)
+        self.table.configure(
+            yscrollcommand=event_scroll.set, xscrollcommand=event_scroll_x.set,
+        )
+        event_scroll_x.pack(side="bottom", fill="x")
         self.table.pack(side="left", fill="both", expand=True)
         event_scroll.pack(side="right", fill="y")
         self.table.tag_configure("critical", foreground="#ff7188")
