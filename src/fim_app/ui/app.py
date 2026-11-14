@@ -3547,11 +3547,14 @@ class FIMDashboard:
             self.exclusion_load_error = None
             self._refresh_events()
             self._update_metrics()
-            self._record_ui_action(
+            journal_saved = self._record_ui_action(
                 "BACKUP_RESTORED", source,
                 "Foydalanuvchi tasdig‘i bilan tekshirilgan zaxiradan baza, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari tiklandi",
             )
-            self.status.set("To‘liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan")
+            self.status.set(
+                "To‘liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan" if journal_saved
+                else "Zaxira tiklandi; audit jurnaliga qayd yozilmadi"
+            )
             backup_created_at = payload.get("created_at") or "Noma’lum"
             messagebox.showinfo(
                 "Tiklash yakunlandi",
@@ -3563,7 +3566,8 @@ class FIMDashboard:
                     else "Joriy baza ishonchli bo‘lmagani uchun favqulodda arxiv yaratilmadi; tiklash xatolarida vaqtinchalik rollback nusxalari ishlatildi.\n\n"
                 )
                 + "Xavfsizlik uchun kuzatuv avtomatik qayta yoqilmadi. Etalon jildi va istisnolarni "
-                "tekshirib, kerak bo‘lsa kuzatuvni qo‘lda boshlang.",
+                "tekshirib, kerak bo‘lsa kuzatuvni qo‘lda boshlang."
+                + ("" if journal_saved else "\n\nDIQQAT: tiklash amali audit jurnaliga yozilmadi."),
                 parent=self.root,
             )
         except Exception as exc:
