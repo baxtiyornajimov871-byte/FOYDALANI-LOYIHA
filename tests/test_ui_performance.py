@@ -54,6 +54,9 @@ def test_search_refresh_debounces_rapid_keystrokes():
     dashboard = FIMDashboard.__new__(FIMDashboard)
     dashboard.root = FakeRoot()
     dashboard._search_refresh_after = None
+    dashboard.event_search = type("SearchValue", (), {"get": lambda self: ""})()
+    dashboard._last_event_query = ""
+    dashboard._event_page = 0
     dashboard.refresh_calls = 0
     dashboard._refresh_events = lambda: setattr(dashboard, "refresh_calls", dashboard.refresh_calls + 1)
 
