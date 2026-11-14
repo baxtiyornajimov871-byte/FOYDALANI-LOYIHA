@@ -1152,9 +1152,12 @@ class FIMDashboard:
                 existing_count = self.database.count_baseline()
                 has_existing_root = self.database.verify_baseline_root(folder)
             else:
-                # Birinchi etalon: hali imzo yo‘qligi xato emas, boshlang‘ich holat.
-                existing_count = 0
-                has_existing_root = False
+                # initialize() yangi ma'lumotlar bazasi uchun bo‘sh etalon imzosini yaratadi.
+                # Shu sabab imzo yo‘qligi buzilish/migratsiya muammosi bo‘lishi mumkin;
+                # uni chetlab o‘tib, yangi etalon bilan ustidan yozish taqiqlanadi.
+                raise PermissionError(
+                    "Etalon HMAC imzosi mavjud emas. Yangi etalon yaratish xavfsizlik sababli bloklandi."
+                )
         except Exception as exc:
             self._show_error(f"Etalon holatini tekshirib bo‘lmadi: {exc}")
             return
@@ -1699,8 +1702,10 @@ class FIMDashboard:
             # count_baseline imzoni yana bir bor tekshiradi; buzilgan bazada sonni ko‘rsatmaydi.
             baseline_count = self.database.count_baseline()
         else:
+            # initialize() har doim yangi DB uchun bo‘sh etalonni imzolaydi.
+            # Imzo yo‘qligi "etalon hali yaratilmagan" emas, xavfsizlik xatosidir.
             baseline_count = 0
-            baseline_valid = None
+            baseline_valid = False
         event_count = self.database.count_events()
         journal_valid = self.database.verify_event_integrity()
         return baseline_count, event_count, baseline_valid, journal_valid
