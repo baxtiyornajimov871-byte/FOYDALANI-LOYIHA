@@ -1742,6 +1742,13 @@ class FIMDashboard:
 
     def _manage_exclusions(self) -> None:
         """Foydalanuvchiga nisbiy fayl/jild istisnolarini boshqarish imkonini beradi."""
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda",
+                "Fayllar tekshirilayotgan paytda istisno qoidalarini o‘zgartirib bo‘lmaydi.",
+                parent=self.root,
+            )
+            return
         try:
             self.exclusion_patterns = self.exclusion_policy.load()
             self.exclusion_load_error = None
@@ -3048,6 +3055,13 @@ class FIMDashboard:
 
     def _restore_secure_backup(self) -> None:
         """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
+        if self._scan_active:
+            messagebox.showwarning(
+                "Tekshiruv bajarilmoqda",
+                "To‘liq tekshiruv yakunlanmaguncha zaxiradan tiklash boshlanmaydi.",
+                parent=self.root,
+            )
+            return
         source = filedialog.askopenfilename(
             title="Tiklanadigan INTEGRIX zaxira arxivini tanlang",
             filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
