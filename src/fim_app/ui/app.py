@@ -844,6 +844,9 @@ class FIMDashboard:
         ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
                    style="Accent.TButton", command=self._export).pack(
                        anchor="w", padx=17, pady=(0, 8))
+        ttk.Button(report_box, text="{}  Hodisalar hisobotini JSON formatida saqlash",
+                   command=self._export_json).pack(
+                       anchor="w", padx=17, pady=(0, 8))
         ttk.Button(report_box, text="▤  Etalon fayllari ro‘yxatini CSV formatida saqlash",
                    command=self._export_baseline).pack(
                        anchor="w", padx=17, pady=(0, 15))
@@ -1634,7 +1637,7 @@ class FIMDashboard:
                 ("Zaxira nusxalari",
                  "AES-256-GCM bilan shifrlangan to‘liq arxiv yarating, tekshiring yoki tasdiqlangan nusxadan tiklang. Oldingi zaxira amallari tarixi ham shu yerda ko‘rinadi."),
                 ("Hisobotlar",
-                 "Hodisalar jurnalini va HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini alohida CSV faylga eksport qiladi."),
+                 "Hodisalar jurnalini CSV yoki JSON formatida, HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini esa CSV faylga eksport qiladi."),
                 ("Sozlamalar",
                  "Imzolangan istisno qoidalarini boshqaring va Windows tizimiga kirishda avtomatik ishga tushirish vazifasini yoqing yoki o‘chiring."),
                 ("Dastur haqida",
@@ -3499,6 +3502,37 @@ class FIMDashboard:
                 messagebox.showinfo("Hisobot tayyor", f"Hodisalar hisoboti saqlandi:\n{destination}")
             except Exception as exc:
                 self._show_error(str(exc))
+
+    def _export_json(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda",
+                "JSON hisobotini saqlashdan oldin joriy fayl tekshiruvi yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
+        destination = filedialog.asksaveasfilename(
+            title="Hodisalar hisobotini JSON formatida saqlash",
+            defaultextension=".json",
+            filetypes=[("JSON ma’lumot fayli", "*.json")],
+            initialfile="integrix_hodisalar_hisoboti.json",
+        )
+        if not destination:
+            return
+        try:
+            ReportExporter(self.database).export_json(destination)
+            self._record_ui_action(
+                "REPORT_EXPORTED", destination,
+                "HMAC bilan tekshirilgan hodisalar jurnali JSON formatida eksport qilindi",
+            )
+            messagebox.showinfo(
+                "Hisobot tayyor",
+                f"JSON hodisalar hisoboti saqlandi:\n{destination}\n\n"
+                "Hisobotdagi har bir hodisaning HMAC yaxlitligi eksportdan oldin tekshirildi.",
+                parent=self.root,
+            )
+        except Exception as exc:
+            self._show_error(f"JSON hisobotini yaratib bo‘lmadi: {exc}")
 
     def _export_baseline(self) -> None:
         if self._scan_active:
