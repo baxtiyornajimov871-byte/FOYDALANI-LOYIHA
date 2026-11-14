@@ -575,8 +575,11 @@ class FIMDashboard:
             if not file_search_entry.get().strip() else None,
         )
         file_search_entry.bind("<KeyRelease>", lambda _event: self._refresh_files())
+        ttk.Button(
+            file_search_row, text="Tozalash", command=self._clear_file_search,
+        ).pack(side="left", padx=(0, 8))
         self.file_summary = tk.Label(
-            file_search_row, text="Tekshiruv bajarilmoqda", bg=self.PANEL,
+            file_search_row, text="Tayyor", bg=self.PANEL,
             fg=self.MUTED, font=("Segoe UI", 8),
         )
         self.file_summary.pack(side="right", padx=(8, 0))
@@ -1144,6 +1147,13 @@ class FIMDashboard:
                 text="Oxirgi 7 kunda qayd etilgan hodisa yo‘q",
                 fill=self.MUTED, font=("Segoe UI", 9),
             )
+
+    def _clear_file_search(self) -> None:
+        self.file_search.set("")
+        self._file_page = 0
+        self._last_file_query = ""
+        self._refresh_files()
+        self.file_search_entry.focus_set()
 
     def _previous_file_page(self) -> None:
         if self._file_page > 0:
