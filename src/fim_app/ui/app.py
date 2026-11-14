@@ -3591,11 +3591,86 @@ class FIMDashboard:
             parent=self.root,
         )
 
+    def _start_report_export(self, kind: str, destination: str) -> None:
+        """Katta CSV/JSON eksportlarni oynani bloklamasdan bajaradi."""
+        if self._scan_active:
+            messagebox.showinfo(
+                "Boshqa amal bajarilmoqda", "Avval joriy tekshiruv yoki eksport yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
+        self._scan_active = True
+        self._start_scan_progress()
+        self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        labels = {
+            "events_csv": "Hodisalar CSV hisoboti",
+            "events_json": "Hodisalar JSON hisoboti",
+            "baseline_csv": "Etalon fayllari CSV hisoboti",
+        }
+        self.status.set(f"{labels[kind]} tayyorlanmoqda…")
+
+        def worker() -> None:
+            error = None
+            try:
+                exporter = ReportExporter(self.database)
+                if kind == "events_csv":
+                    exporter.export_csv(destination)
+                elif kind == "events_json":
+                    exporter.export_json(destination)
+                elif kind == "baseline_csv":
+                    exporter.export_baseline_csv(destination)
+                else:
+                    raise ValueError("Noma'lum hisobot turi")
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(0, self._finish_report_export, kind, destination, error)
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(
+                target=worker, name=f"fim-report-{kind}", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"Hisobot tayyorlash oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_report_export(self, kind: str, destination: str, error: str | None) -> None:
+        self._scan_active = False
+        self._stop_scan_progress()
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None:
+            self.status.set("Hisobot tayyorlanmadi")
+            self._show_error(f"Hisobotni eksport qilib bo‘lmadi: {error}")
+            return
+        descriptions = {
+            "events_csv": "Hodisalar jurnali CSV formatida eksport qilindi",
+            "events_json": "HMAC bilan tekshirilgan hodisalar jurnali JSON formatida eksport qilindi",
+            "baseline_csv": "HMAC bilan tasdiqlangan etalon fayllari CSV formatida eksport qilindi",
+        }
+        self._record_ui_action("REPORT_EXPORTED", destination, descriptions[kind])
+        self.status.set("Hisobot saqlandi")
+        messagebox.showinfo(
+            "Hisobot tayyor",
+            f"Hisobot muvaffaqiyatli saqlandi:\\n{destination}",
+            parent=self.root,
+        )
+
     def _export(self) -> None:
         if self._scan_active:
             messagebox.showinfo(
-                "Tekshiruv bajarilmoqda",
-                "Hisobotni saqlashdan oldin joriy tekshiruv yakunlanishini kuting.",
+                "Boshqa amal bajarilmoqda", "Avval joriy tekshiruv yoki eksport yakunlanishini kuting.",
                 parent=self.root,
             )
             return
@@ -3603,21 +3678,12 @@ class FIMDashboard:
             title="Hodisalar hisobotini saqlash", defaultextension=".csv",
             filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="xavfsizlik_hodisalari.csv")
         if destination:
-            try:
-                ReportExporter(self.database).export_csv(destination)
-                self._record_ui_action(
-                    "REPORT_EXPORTED", destination,
-                    "Hodisalar jurnali CSV formatida eksport qilindi",
-                )
-                messagebox.showinfo("Hisobot tayyor", f"Hodisalar hisoboti saqlandi:\n{destination}")
-            except Exception as exc:
-                self._show_error(str(exc))
+            self._start_report_export("events_csv", destination)
 
     def _export_json(self) -> None:
         if self._scan_active:
             messagebox.showinfo(
-                "Tekshiruv bajarilmoqda",
-                "JSON hisobotini saqlashdan oldin joriy fayl tekshiruvi yakunlanishini kuting.",
+                "Boshqa amal bajarilmoqda", "Avval joriy tekshiruv yoki eksport yakunlanishini kuting.",
                 parent=self.root,
             )
             return
@@ -3627,28 +3693,13 @@ class FIMDashboard:
             filetypes=[("JSON ma’lumot fayli", "*.json")],
             initialfile="integrix_hodisalar_hisoboti.json",
         )
-        if not destination:
-            return
-        try:
-            ReportExporter(self.database).export_json(destination)
-            self._record_ui_action(
-                "REPORT_EXPORTED", destination,
-                "HMAC bilan tekshirilgan hodisalar jurnali JSON formatida eksport qilindi",
-            )
-            messagebox.showinfo(
-                "Hisobot tayyor",
-                f"JSON hodisalar hisoboti saqlandi:\n{destination}\n\n"
-                "Hisobotdagi har bir hodisaning HMAC yaxlitligi eksportdan oldin tekshirildi.",
-                parent=self.root,
-            )
-        except Exception as exc:
-            self._show_error(f"JSON hisobotini yaratib bo‘lmadi: {exc}")
+        if destination:
+            self._start_report_export("events_json", destination)
 
     def _export_baseline(self) -> None:
         if self._scan_active:
             messagebox.showinfo(
-                "Tekshiruv bajarilmoqda",
-                "Etalon hisobotini saqlashdan oldin joriy tekshiruv yakunlanishini kuting.",
+                "Boshqa amal bajarilmoqda", "Avval joriy tekshiruv yoki eksport yakunlanishini kuting.",
                 parent=self.root,
             )
             return
@@ -3667,15 +3718,7 @@ class FIMDashboard:
             title="Etalon fayllari hisobotini saqlash", defaultextension=".csv",
             filetypes=[("Jadval fayli (CSV)", "*.csv")], initialfile="etalon_fayllari.csv")
         if destination:
-            try:
-                ReportExporter(self.database).export_baseline_csv(destination)
-                self._record_ui_action(
-                    "REPORT_EXPORTED", destination,
-                    "HMAC bilan tasdiqlangan etalon fayllari CSV formatida eksport qilindi",
-                )
-                messagebox.showinfo("Hisobot tayyor", f"Etalon fayllari hisoboti saqlandi:\n{destination}")
-            except Exception as exc:
-                self._show_error(str(exc))
+            self._start_report_export("baseline_csv", destination)
 
     def _show_error(self, error: str) -> None:
         self.status.set("Xatolik yuz berdi")
