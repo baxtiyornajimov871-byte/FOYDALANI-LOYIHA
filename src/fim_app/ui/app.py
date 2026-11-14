@@ -96,7 +96,8 @@ class FIMDashboard:
             )
         )
         self.monitor: FileMonitor | None = None
-        self._baseline_scan_active = False
+        self._scan_active = False
+        self.full_scan_buttons: list[ttk.Button] = []
         self.alert_manager = AlertManager(cooldown_seconds=30.0)
         self.backup_store = BackupStore()
         self._event_rows: dict[int, dict[str, object]] = {}
@@ -417,8 +418,14 @@ class FIMDashboard:
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=4)
         ttk.Button(quick_row, text="▶  Monitoringni boshlash",
                    command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(quick_row, text="✓  Yaxlitlikni tekshirish",
+        ttk.Button(quick_row, text="✓  Imzolarni tekshirish",
                    command=self._verify_integrity).pack(side="left", padx=4)
+        dashboard_full_scan = ttk.Button(
+            quick_row, text="⌕  Fayllarni solishtirish",
+            command=self._scan_files_against_baseline,
+        )
+        dashboard_full_scan.pack(side="left", padx=4)
+        self.full_scan_buttons.append(dashboard_full_scan)
 
         info = panel(dash, "Himoya imkoniyatlari",
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
@@ -568,7 +575,7 @@ class FIMDashboard:
         )
         file_search_entry.bind("<KeyRelease>", lambda _event: self._refresh_files())
         self.file_summary = tk.Label(
-            file_search_row, text="Etalon tekshirilmoqda", bg=self.PANEL,
+            file_search_row, text="Tekshiruv bajarilmoqda", bg=self.PANEL,
             fg=self.MUTED, font=("Segoe UI", 8),
         )
         self.file_summary.pack(side="right", padx=(8, 0))
@@ -710,9 +717,15 @@ class FIMDashboard:
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         integrity_box = panel(security, "Yaxlitlik nazorati",
                               "Tekshiruvlar ma’lumotlar bazasidagi haqiqiy imzo va HMAC zanjiriga asoslanadi")
-        ttk.Button(integrity_box, text="✓  Barcha yaxlitlik tekshiruvlarini bajarish",
+        ttk.Button(integrity_box, text="✓  Etalon va jurnal imzolarini tekshirish",
                    style="Accent.TButton", command=self._verify_integrity).pack(
-                       anchor="w", padx=17, pady=(0, 15))
+                       anchor="w", padx=17, pady=(0, 8))
+        security_full_scan = ttk.Button(
+            integrity_box, text="⌕  Fayllarni etalon bilan to‘liq solishtirish",
+            command=self._scan_files_against_baseline,
+        )
+        security_full_scan.pack(anchor="w", padx=17, pady=(0, 15))
+        self.full_scan_buttons.append(security_full_scan)
         modules_box = panel(security, "Himoya qatlamlari",
                             "Holatlar haqiqiy tekshiruv natijasiga ko‘ra yangilanadi")
         self.security_status_labels: dict[str, tk.Label] = {}
@@ -1673,9 +1686,9 @@ class FIMDashboard:
         return label
 
     def _choose_folder(self) -> None:
-        if self._baseline_scan_active:
+        if self._scan_active:
             messagebox.showinfo(
-                "Etalon tekshirilmoqda",
+                "Tekshiruv bajarilmoqda",
                 "Skanerlash tugamaguncha kuzatuv jildini almashtirib bo‘lmaydi.",
                 parent=self.root,
             )
@@ -1816,8 +1829,8 @@ class FIMDashboard:
         ttk.Button(buttons, text="Saqlash", style="Accent.TButton", command=save).pack(side="right", padx=(0, 8))
 
     def _scan_baseline(self) -> None:
-        if self._baseline_scan_active:
-            messagebox.showinfo("Etalon tekshirilmoqda", "Joriy skanerlash tugashini kuting.", parent=self.root)
+        if self._scan_active:
+            messagebox.showinfo("Tekshiruv bajarilmoqda", "Joriy skanerlash tugashini kuting.", parent=self.root)
             return
         if self.monitor is not None:
             if not self.monitor._closed:
@@ -1898,7 +1911,7 @@ class FIMDashboard:
         ):
             return
         excluded_patterns = self.exclusion_patterns
-        self._baseline_scan_active = True
+        self._scan_active = True
         self.status.set("Jild tekshirilmoqda…")
         def worker() -> None:
             try:
@@ -1953,11 +1966,11 @@ class FIMDashboard:
         threading.Thread(target=worker, daemon=True, name="fim-baseline-scan").start()
 
     def _scan_failed(self, error: str) -> None:
-        self._baseline_scan_active = False
+        self._scan_active = False
         self._show_error(error)
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
-        self._baseline_scan_active = False
+        self._scan_active = False
         self.status.set(
             f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
         )
@@ -1985,8 +1998,8 @@ class FIMDashboard:
             )
 
     def _start_monitor(self) -> None:
-        if self._baseline_scan_active:
-            messagebox.showwarning("Etalon tekshirilmoqda", "Etalon yaratish yakunlangandan keyin monitoringni boshlang.", parent=self.root)
+        if self._scan_active:
+            messagebox.showwarning("Tekshiruv bajarilmoqda", "Etalon yaratish yakunlangandan keyin monitoringni boshlang.", parent=self.root)
             return
         try:
             current_exclusions = self.exclusion_policy.load()
@@ -2936,8 +2949,8 @@ class FIMDashboard:
         messagebox.showerror("Dastur xatoligi", error)
 
     def _start_background(self) -> None:
-        if self._baseline_scan_active:
-            messagebox.showwarning("Etalon tekshirilmoqda", "Etalon yaratish yakunlangandan keyin fon monitoringini boshlang.", parent=self.root)
+        if self._scan_active:
+            messagebox.showwarning("Tekshiruv bajarilmoqda", "Etalon yaratish yakunlangandan keyin fon monitoringini boshlang.", parent=self.root)
             return
         folder = self.folder.get().strip()
         if not folder:
@@ -3079,8 +3092,8 @@ class FIMDashboard:
             self._show_error(f"Fon qaydlarini ochib bo‘lmadi: {exc}")
 
     def _on_close(self) -> None:
-        if self._baseline_scan_active:
-            self.status.set("Etalon skanerlashi xavfsiz yakunlanmoqda; dastur yopilishi kutilyapti…")
+        if self._scan_active:
+            self.status.set("Tekshiruv xavfsiz yakunlanmoqda; dastur yopilishi kutilyapti…")
             self.root.after(1000, self._on_close)
             return
         if not self._stop_monitor():
