@@ -1818,7 +1818,7 @@ class FIMDashboard:
         except Exception as exc:
             messagebox.showwarning(
                 "Fon kuzatuvi holati aniqlanmadi",
-                f"Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Mahalliy monitoring xavfsizlik uchun boshlanmadi.\\n\\n{exc}",
+                f"Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Mahalliy monitoring xavfsizlik uchun boshlanmadi.\n\n{exc}",
                 parent=self.root,
             )
             return
@@ -1826,7 +1826,7 @@ class FIMDashboard:
             suffix = f" (PID {background_pid})" if background_pid else ""
             messagebox.showwarning(
                 "Fon kuzatuvi allaqachon faol",
-                "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\\n\\n"
+                "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\n\n"
                 f"Avval fon kuzatuvini to‘xtating{suffix}, keyin mahalliy rejimni boshlang.",
                 parent=self.root,
             )
