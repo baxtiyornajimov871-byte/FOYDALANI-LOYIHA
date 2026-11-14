@@ -2703,6 +2703,249 @@ class FIMDashboard:
             self.dashboard_banner_message.config(bg=banner_bg)
             self.dashboard_banner_badge.config(text=badge_text, bg=banner_bg, fg=badge_fg)
 
+    def _scan_files_against_baseline(self) -> None:
+        """Tanlangan jildni etalon bilan to‘liq solishtiradi; etalonni hech qachon o‘zi yangilamaydi."""
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda", "Joriy tekshiruv tugashini kuting.", parent=self.root,
+            )
+            return
+        folder = self.folder.get().strip()
+        if not folder:
+            messagebox.showinfo(
+                "Jild tanlanmagan", "Avval kuzatuv jildini tanlang va etalon yarating.",
+                parent=self.root,
+            )
+            return
+        if self.monitor is not None and not self.monitor._closed:
+            messagebox.showwarning(
+                "Mahalliy kuzatuv faol",
+                "Takroriy hodisalar yuzaga kelmasligi uchun to‘liq solishtirishdan oldin mahalliy kuzatuvni to‘xtating.",
+                parent=self.root,
+            )
+            return
+        try:
+            background_active, background_pid = background_worker_status()
+        except Exception as exc:
+            messagebox.showwarning(
+                "Fon kuzatuvi holati aniqlanmadi",
+                f"Fon jarayoni holatini tasdiqlab bo‘lmadi. To‘liq tekshiruv xavfsizlik uchun boshlanmadi.\\n\\n{exc}",
+                parent=self.root,
+            )
+            return
+        if background_active:
+            suffix = f" (PID {background_pid})" if background_pid else ""
+            messagebox.showwarning(
+                "Fon kuzatuvi faol",
+                "Takroriy hodisalarni oldini olish uchun avval fon kuzatuvini to‘xtating" + suffix + ".",
+                parent=self.root,
+            )
+            return
+        if self.exclusion_load_error:
+            messagebox.showerror(
+                "Istisnolar ishonchsiz",
+                "Istisnolar fayli tekshiruvdan o‘tmadi. Avval uni F10 orqali tuzating.",
+                parent=self.root,
+            )
+            return
+        try:
+            patterns = self.exclusion_policy.load()
+            if patterns != self.exclusion_patterns:
+                raise PermissionError(
+                    "Istisno qoidalari dastur ochilgandan keyin o‘zgargan. Yangi qoidalar bilan etalon yarating."
+                )
+            if not self.database.verify_baseline_integrity():
+                raise PermissionError("Etalon HMAC imzosi haqiqiy emas.")
+            if not self.database.verify_baseline_root(folder):
+                raise PermissionError("Tanlangan jild etalon yaratilgan jild bilan mos emas.")
+            if not self.database.verify_baseline_exclusions(patterns):
+                raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
+            if not self.database.verify_event_integrity():
+                raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi haqiqiy emas.")
+        except Exception as exc:
+            messagebox.showerror(
+                "To‘liq tekshiruv boshlanmadi",
+                f"Avval etalon, jild va nazorat jurnali ishonchliligini tiklang.\\n\\n{exc}",
+                parent=self.root,
+            )
+            return
+        warning = protected_path_warning(folder)
+        if warning:
+            messagebox.showwarning("Administrator ruxsati kerak", warning, parent=self.root)
+            return
+        accessible, access_error = check_directory_access(folder)
+        self._set_security_status(
+            "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
+            self.ACCENT if accessible else self.RED,
+        )
+        if not accessible:
+            messagebox.showwarning(
+                "Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.",
+                parent=self.root,
+            )
+            return
+        try:
+            self._stop_monitor(require_drained=True)
+        except Exception as exc:
+            self._show_error(f"Oldingi kuzatuv oqimlari yakunlanmadi: {exc}")
+            return
+
+        self._scan_active = True
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        self.status.set("Jilddagi fayllar etalon bilan to‘liq solishtirilmoqda…")
+
+        def worker() -> None:
+            result: dict[str, object] | None = None
+            error: str | None = None
+            try:
+                baseline_rows = self.database.get_all_baseline()
+                current, errors = scan_directory_detailed(
+                    folder, excluded_patterns=patterns,
+                )
+                if errors:
+                    details = "\\n".join(
+                        f"{item.path}: {item.error}" for item in errors[:12]
+                    )
+                    extra = f"\\nYana {len(errors) - 12} ta xato." if len(errors) > 12 else ""
+                    raise RuntimeError(
+                        f"Tekshiruv to‘liq bajarilmadi: {len(errors)} ta fayl/jild xatosi. "
+                        "Qisman natijadan noto‘g‘ri xulosa chiqarmaslik uchun hodisalar yozilmadi.\\n\\n"
+                        + details + extra
+                    )
+                if self.exclusion_policy.load() != patterns:
+                    raise RuntimeError("Tekshiruv davomida istisno qoidalari o‘zgardi; natija bekor qilindi.")
+                if not self.database.verify_baseline_integrity() or not self.database.verify_baseline_root(folder):
+                    raise PermissionError("Tekshiruv davomida etalonning imzosi yoki jild bog‘lanishi o‘zgardi.")
+                expected: dict[str, tuple[str, str]] = {}
+                for row in baseline_rows:
+                    path = os.path.abspath(os.fspath(row["path"]))
+                    expected[os.path.normcase(path)] = (path, str(row["sha256"]))
+                actual: dict[str, tuple[str, str]] = {}
+                for path, digest in current.items():
+                    absolute = os.path.abspath(os.fspath(path))
+                    actual[os.path.normcase(absolute)] = (absolute, str(digest))
+
+                missing_keys = sorted(expected.keys() - actual.keys())
+                new_keys = sorted(actual.keys() - expected.keys())
+                common_keys = expected.keys() & actual.keys()
+                modified_keys = sorted(
+                    key for key in common_keys if expected[key][1] != actual[key][1]
+                )
+                missing = [expected[key] for key in missing_keys]
+                created = [actual[key] for key in new_keys]
+                modified = [(expected[key][0], expected[key][1], actual[key][1]) for key in modified_keys]
+                events: list[dict[str, object]] = []
+                for path, old_digest in missing:
+                    events.append({
+                        "event_type": "DELETED", "path": path,
+                        "old_sha256": old_digest,
+                        "details": "To‘liq tekshiruvda etalondagi fayl kuzatuv jildida topilmadi.",
+                    })
+                for path, old_digest, new_digest in modified:
+                    events.append({
+                        "event_type": "FILE_INTEGRITY_MISMATCH", "path": path,
+                        "old_sha256": old_digest, "new_sha256": new_digest,
+                        "details": "To‘liq tekshiruvda faylning joriy SHA-256 xeshi etalon bilan mos kelmadi.",
+                    })
+                for path, new_digest in created:
+                    events.append({
+                        "event_type": "CREATED", "path": path,
+                        "new_sha256": new_digest,
+                        "details": "To‘liq tekshiruvda etalonda bo‘lmagan yangi fayl aniqlandi.",
+                    })
+                summary = (
+                    f"To‘liq solishtirish yakunlandi; tekshirilgan fayllar={len(current)}; "
+                    f"o‘zgargan={len(modified)}; o‘chirilgan={len(missing)}; yangi={len(created)}. "
+                    "Etalon avtomatik o‘zgartirilmadi."
+                )
+                events.append({
+                    "event_type": "FULL_SCAN_COMPLETED", "path": folder,
+                    "details": summary,
+                })
+                journal_error = None
+                try:
+                    self.database.add_events(events)
+                except Exception as exc:
+                    journal_error = str(exc)
+                result = {
+                    "scanned": len(current),
+                    "missing": len(missing),
+                    "modified": len(modified),
+                    "created": len(created),
+                    "samples": [path for path, _digest in missing[:4]]
+                    + [path for path, _old, _new in modified[:4]]
+                    + [path for path, _digest in created[:4]],
+                    "journal_error": journal_error,
+                }
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(0, self._finish_full_scan, result, error)
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(
+                target=worker, name="fim-full-integrity-scan", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"To‘liq tekshiruv oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_full_scan(
+        self, result: dict[str, object] | None, error: str | None,
+    ) -> None:
+        self._scan_active = False
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if not self.root.winfo_exists():
+            return
+        if error is not None or result is None:
+            self.status.set("To‘liq fayl tekshiruvi yakunlanmadi")
+            messagebox.showerror(
+                "To‘liq tekshiruv yakunlanmadi",
+                error or "Tekshiruv natijasi olinmadi.", parent=self.root,
+            )
+            return
+        scanned = int(result["scanned"])
+        missing = int(result["missing"])
+        modified = int(result["modified"])
+        created = int(result["created"])
+        total_differences = missing + modified + created
+        self.status.set(
+            f"To‘liq tekshiruv yakunlandi: {scanned} ta fayl; farqlar: {total_differences} ta"
+        )
+        self._refresh_events()
+        self._update_metrics()
+        if getattr(self, "current_page", None) == "dashboard":
+            self._refresh_dashboard_activity()
+        details = (
+            f"Tekshirilgan fayllar: {scanned} ta\\n"
+            f"O‘zgargan: {modified} ta\\n"
+            f"O‘chirilgan: {missing} ta\\n"
+            f"Yangi: {created} ta\\n\\n"
+            "Etalon avtomatik yangilanmadi. Farqlarni tekshirib, keyin kerak bo‘lsa yangi etalon yarating."
+        )
+        samples = result.get("samples") or []
+        if samples:
+            details += "\\n\\nAniqlangan manzillardan namunalar:\\n" + "\\n".join(str(path) for path in samples)
+        journal_error = result.get("journal_error")
+        if journal_error:
+            details += f"\\n\\nDIQQAT: natijalarni himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
+        if total_differences:
+            messagebox.showwarning("Fayllar etalondan farq qiladi", details, parent=self.root)
+        elif journal_error:
+            messagebox.showwarning("Tekshiruv yakunlandi, jurnal xatosi", details, parent=self.root)
+        else:
+            messagebox.showinfo(
+                "Fayllar yaxlitligi tasdiqlandi",
+                f"{scanned} ta fayl etalon bilan mos. Yangi, o‘zgargan yoki o‘chirilgan fayl topilmadi.\\n\\n"
+                "Natija himoyalangan nazorat jurnaliga yozildi.", parent=self.root,
+            )
+
     def _verify_integrity(self) -> None:
         try:
             baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
