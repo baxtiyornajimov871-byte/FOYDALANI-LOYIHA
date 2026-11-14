@@ -70,6 +70,37 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
     return True, "Windows tizimiga kirilganda INTEGRIX fon kuzatuvini boshlaydigan vazifa yaratildi."
 
 
+def get_logon_task_status() -> tuple[bool | None, str]:
+    """INTEGRIX yoki eski FIM avtomatik boshlash vazifasi borligini tekshiradi."""
+    if os.name != "nt":
+        return None, "Avtomatik boshlash holati faqat Windows tizimida tekshiriladi."
+    try:
+        result = subprocess.run(
+            ["schtasks.exe", "/Query", "/FO", "CSV", "/NH"],
+            capture_output=True, text=True, check=False, timeout=15,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "Vazifalar rejalashtirgichi 15 soniyada javob bermadi."
+    except OSError as exc:
+        return None, f"Avtomatik boshlash holatini tekshirib bo‘lmadi: {exc}"
+    if result.returncode:
+        return None, result.stderr.strip() or result.stdout.strip() or "Vazifalar ro‘yxatini o‘qib bo‘lmadi."
+    import csv
+    import io
+    try:
+        task_names = {
+            row[0].strip().lstrip("\\")
+            for row in csv.reader(io.StringIO(result.stdout))
+            if row and row[0].strip()
+        }
+    except (csv.Error, UnicodeError) as exc:
+        return None, f"Vazifalar ro‘yxati noto‘g‘ri o‘qildi: {exc}"
+    for task_name in (TASK_NAME, *LEGACY_TASK_NAMES):
+        if task_name in task_names:
+            return True, task_name
+    return False, "INTEGRIX avtomatik boshlash vazifasi o‘rnatilmagan."
+
+
 def remove_logon_task() -> tuple[bool, str]:
     if os.name != "nt":
         return False, "Windows vazifalar rejalashtirgichi bilan bog‘lanish faqat Windows tizimida mavjud."
