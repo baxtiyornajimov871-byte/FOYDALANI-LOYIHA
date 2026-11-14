@@ -1324,7 +1324,7 @@ class FIMDashboard:
             return
         if not progress.winfo_manager():
             progress.pack(side="right", padx=14, pady=4)
-        progress.start(12)
+        progress.start(60)
 
     def _stop_scan_progress(self) -> None:
         progress = getattr(self, "scan_progress", None)
