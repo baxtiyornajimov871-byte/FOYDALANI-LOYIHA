@@ -109,6 +109,9 @@ class FIMDashboard:
         self._event_refresh_after: str | None = None
         self._search_refresh_after: str | None = None
         self._file_search_after: str | None = None
+        self._event_page = 0
+        self._event_page_size = 500
+        self._last_event_query = ""
         self._active_alert: tk.Toplevel | None = None
         self.background_status = tk.StringVar(value="Fon kuzatuvi: tekshirilmoqda")
         self._background_was_active = False
@@ -680,7 +683,7 @@ class FIMDashboard:
         )
         risk_select.pack(side="left", padx=(0, 8))
         risk_select.bind("<<ComboboxSelected>>",
-                         lambda _event: self._refresh_events())
+                         lambda _event: self._reset_event_page_and_refresh())
         self.event_summary = tk.Label(
             tools, text="So‘nggi 500 ta yozuv yuklanadi", bg=self.PANEL,
             fg=self.MUTED, font=("Segoe UI", 8),
@@ -696,6 +699,21 @@ class FIMDashboard:
                    command=self._restore_selected_event).pack(side="left", padx=(0, 8))
         ttk.Button(event_actions, text="CSV eksport",
                    command=self._export).pack(side="left")
+        event_page_controls = tk.Frame(event_actions, bg=self.PANEL)
+        event_page_controls.pack(side="right")
+        self.event_prev_button = ttk.Button(
+            event_page_controls, text="‹", width=3, command=self._previous_event_page,
+        )
+        self.event_prev_button.pack(side="left", padx=(0, 5))
+        self.event_page_label = tk.Label(
+            event_page_controls, text="1 / 1", bg=self.PANEL, fg=self.MUTED,
+            font=("Segoe UI", 8),
+        )
+        self.event_page_label.pack(side="left", padx=5)
+        self.event_next_button = ttk.Button(
+            event_page_controls, text="›", width=3, command=self._next_event_page,
+        )
+        self.event_next_button.pack(side="left", padx=(5, 0))
         event_wrap = tk.Frame(events_box, bg=self.PANEL)
         event_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         columns = ("event_id", "time", "type", "risk", "path", "hash")
