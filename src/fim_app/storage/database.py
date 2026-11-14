@@ -686,6 +686,59 @@ class Database:
             "details", "created_at", "previous_hmac"
         )}
 
+    def add_events(self, events: Iterable[Mapping[str, Any]]) -> list[int]:
+        """Bir tranzaksiyada bir nechta HMAC-imzolangan hodisani atomik qo‘shadi."""
+        prepared: list[dict[str, Any]] = []
+        for item in events:
+            event_type = str(item.get("event_type") or "").strip()
+            path = str(item.get("path") or "")
+            if not event_type or not path:
+                raise ValueError("Hodisa turi va fayl/jild manzili bo‘sh bo‘lmasligi kerak.")
+            prepared.append({
+                "event_type": event_type,
+                "path": path,
+                "old_sha256": item.get("old_sha256"),
+                "new_sha256": item.get("new_sha256"),
+                "details": item.get("details"),
+                "created_at": item.get("created_at"),
+            })
+        if not prepared:
+            return []
+
+        event_ids: list[int] = []
+        with self._lock, self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError(
+                    "Nazorat jurnali yoki uning alohida himoya belgisi buzilgan; yangi yozuvlar qo‘shish taqiqlandi."
+                )
+            previous = connection.execute(
+                "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            previous_hmac = str(previous["event_hmac"]) if previous else "GENESIS"
+            last_signature = previous_hmac
+            last_id = 0
+            for item in prepared:
+                created_at = item["created_at"] or datetime.now(timezone.utc).isoformat(timespec="microseconds")
+                cursor = connection.execute(
+                    """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac,created_at)
+                       VALUES (?,?,?,?,?,?,?)""",
+                    (
+                        item["event_type"], item["path"], item["old_sha256"],
+                        item["new_sha256"], item["details"], previous_hmac, created_at,
+                    ),
+                )
+                event_id = int(cursor.lastrowid)
+                row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+                signature = self.integrity.sign_payload(self._event_payload(dict(row)))
+                connection.execute("UPDATE events SET event_hmac=? WHERE id=?", (signature, event_id))
+                event_ids.append(event_id)
+                last_id, last_signature = event_id, signature
+                previous_hmac = signature
+            # Anchor va alohida guard faqat yakuniy yozuv uchun yangilanadi.
+            self._write_event_anchor(connection, last_id, last_signature)
+        return event_ids
+
     def add_event(self, event_type: str, path: str, old_sha256: str | None = None,
                   new_sha256: str | None = None, details: str | None = None) -> int:
         with self._lock, self._connect() as connection:
