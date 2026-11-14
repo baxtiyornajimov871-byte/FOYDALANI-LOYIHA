@@ -784,6 +784,8 @@ class FIMDashboard:
                 suffix = f" · qidiruv: {visible} / {len(rows)}" if query else ""
                 self.status.set(f"Etalon ro‘yxati yangilandi: {len(rows)} ta fayl{suffix}")
         except Exception as exc:
+            if hasattr(self, "file_summary"):
+                self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
             self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
 
     def _update_exclusion_summary(self) -> None:
