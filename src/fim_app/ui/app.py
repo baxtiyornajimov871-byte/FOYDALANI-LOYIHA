@@ -82,7 +82,11 @@ class FIMDashboard:
         self.root.minsize(min(1040, window_width), min(680, window_height))
         self.root.configure(bg=self.BG)
         self._apply_window_icon()
-        self.folder = tk.StringVar(value="")
+        try:
+            remembered_folder = database.get_baseline_root() or ""
+        except Exception:
+            remembered_folder = ""
+        self.folder = tk.StringVar(value=remembered_folder)
         self.status = tk.StringVar(
             value=(
                 "XAVFSIZLIK XATOSI: istisnolar sozlamasi ishonchli emas yoki o‘qilmadi — F10 orqali tuzating"
