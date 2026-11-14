@@ -1267,49 +1267,49 @@ class FIMDashboard:
 
     def _verify_selected_file(self) -> None:
         """Tanlangan faylning joriy SHA-256 xeshini etalon bilan fon oqimida solishtiradi."""
-        if self._file_verify_active:
+        if self._scan_active or self._file_verify_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda", "Avval joriy tekshiruv yakunlanishini kuting.",
+                parent=self.root,
+            )
             return
-        selected = self.file_table.selection()
-        if not selected:
+        values = self._selected_file_values()
+        if values is None:
             messagebox.showinfo(
                 "Fayl tanlanmagan", "Avval ro‘yxatdan tekshiriladigan faylni tanlang.",
                 parent=self.root,
             )
             return
-        values = self.file_table.item(selected[0], "values")
-        path = str(values[0]) if values else ""
-        if not path or path.startswith("Etalon ") or path.startswith("Qidiruv "):
-            messagebox.showinfo(
-                "Haqiqiy fayl tanlanmagan", "Etalon ro‘yxatidagi haqiqiy faylni tanlang.",
-                parent=self.root,
-            )
-            return
-        try:
-            record = self.database.get_baseline(path)
-            if record is None:
-                raise FileNotFoundError("Tanlangan fayl etalon bazasida topilmadi.")
-            expected = str(record.get("sha256") or "")
-            if len(expected) != 64:
-                raise PermissionError("Etalondagi SHA-256 qiymati noto‘g‘ri.")
-        except Exception as exc:
-            messagebox.showerror(
-                "Etalonni tekshirib bo‘lmadi", str(exc), parent=self.root,
-            )
-            return
-
+        path = values[0]
         self._file_verify_active = True
+        self._scan_active = True
+        self._start_scan_progress()
         self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
         self.status.set(f"Faylning SHA-256 xeshi tekshirilmoqda: {path}")
 
         def worker() -> None:
+            expected: str | None = None
+            actual: str | None = None
+            error: str | None = None
+            journal_error: str | None = None
             try:
+                record = self.database.get_baseline(path)
+                if record is None:
+                    raise FileNotFoundError("Tanlangan fayl etalon bazasida topilmadi.")
+                expected = str(record.get("sha256") or "")
+                if len(expected) != 64:
+                    raise PermissionError("Etalondagi SHA-256 qiymati noto‘g‘ri.")
                 actual = calculate_sha256(path)
-                error = None
             except Exception as exc:
-                actual, error = None, str(exc)
+                error = str(exc)
+            if error is None and expected is not None and actual is not None and actual != expected:
+                journal_error = self._record_file_mismatch(path, expected, actual)
             try:
                 self.root.after(
-                    0, self._finish_file_verification, path, expected, actual, error,
+                    0, self._finish_file_verification,
+                    path, expected, actual, error, journal_error,
                 )
             except (tk.TclError, RuntimeError):
                 pass
@@ -1320,24 +1320,48 @@ class FIMDashboard:
             ).start()
         except RuntimeError as exc:
             self._file_verify_active = False
+            self._scan_active = False
+            self._stop_scan_progress()
             self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
             self.status.set("Fayl tekshiruv oqimini boshlash muvaffaqiyatsiz")
             messagebox.showerror(
                 "Tekshiruv boshlanmadi", str(exc), parent=self.root,
             )
 
+    def _record_file_mismatch(self, path: str, expected: str, actual: str) -> str | None:
+        """Fayl farqini HMAC bilan himoyalangan audit jurnaliga yozadi."""
+        try:
+            self.database.add_event(
+                "FILE_INTEGRITY_MISMATCH", path,
+                old_sha256=expected, new_sha256=actual,
+                details=(
+                    "Foydalanuvchi faylni qo‘lda tekshirganda joriy SHA-256 etalon bilan mos kelmadi. "
+                    + self._operator_context()
+                ),
+            )
+            return None
+        except Exception as exc:
+            return str(exc)
+
     def _finish_file_verification(
-        self, path: str, expected: str, actual: str | None, error: str | None,
+        self, path: str, expected: str | None, actual: str | None,
+        error: str | None, journal_error: str | None = None,
     ) -> None:
         self._file_verify_active = False
+        self._scan_active = False
+        self._stop_scan_progress()
         if not self.root.winfo_exists():
             return
         self.file_verify_button.config(state="normal")
-        if error is not None:
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None or expected is None or actual is None:
             self.status.set("Fayl yaxlitligini tekshirish muvaffaqiyatsiz")
             messagebox.showerror(
                 "Faylni tekshirib bo‘lmadi",
-                f"Fayl xavfsiz o‘qilmadi yoki tekshiruv davomida o‘zgardi.\n\n{path}\n\n{error}",
+                f"Fayl xavfsiz o‘qilmadi yoki tekshiruv davomida o‘zgardi.\\n\\n{path}\\n\\n{error or 'SHA-256 natijasi olinmadi.'}",
                 parent=self.root,
             )
             return
@@ -1345,29 +1369,20 @@ class FIMDashboard:
             self.status.set("Fayl etalon bilan mos — yaxlitlik tasdiqlandi")
             messagebox.showinfo(
                 "Fayl yaxlitligi tasdiqlandi",
-                f"Faylning joriy SHA-256 xeshi etalon bilan bir xil.\n\n{path}\n\nSHA-256: {actual}",
+                f"Faylning joriy SHA-256 xeshi etalon bilan bir xil.\\n\\n{path}\\n\\nSHA-256: {actual}",
                 parent=self.root,
             )
         else:
             self.status.set("Fayl etalondan farq qiladi — xavfsizlik hodisasi")
-            journal_error = None
-            try:
-                self.database.add_event(
-                    "FILE_INTEGRITY_MISMATCH", path,
-                    old_sha256=expected, new_sha256=actual,
-                    details="Foydalanuvchi faylni qo‘lda tekshirganda joriy SHA-256 etalon bilan mos kelmadi.",
-                )
-                self._refresh_events()
-                self._update_metrics()
-            except Exception as exc:
-                journal_error = str(exc)
+            self._refresh_events()
+            self._update_metrics()
             message = (
-                f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\n\n{path}\n\n"
-                f"Etalon: {expected}\nJoriy: {actual}\n\n"
+                f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\\n\\n{path}\\n\\n"
+                f"Etalon: {expected}\\nJoriy: {actual}\\n\\n"
                 "Etalonni shoshilinch yangilamang. Avval fayl o‘zgarishining sababini tekshiring."
             )
             if journal_error:
-                message += f"\n\nDIQQAT: hodisani himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
+                message += f"\\n\\nDIQQAT: hodisani himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
             messagebox.showwarning(
                 "Fayl etalondan farq qiladi", message, parent=self.root,
             )
