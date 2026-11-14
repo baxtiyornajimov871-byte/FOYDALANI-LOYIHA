@@ -1,0 +1,12 @@
+"""Foydalanuvchi amallari xavf darajasini to‘g‘ri ko‘rsatish sinovlari."""
+from fim_app.core.risk import classify_event_risk
+
+
+def test_successful_export_and_backup_restore_are_low_risk() -> None:
+    assert classify_event_risk("REPORT_EXPORTED") == "PAST"
+    assert classify_event_risk("BACKUP_RESTORED") == "PAST"
+
+
+def test_integrity_tampering_remains_critical() -> None:
+    assert classify_event_risk("BASELINE_TAMPERED") == "KRITIK"
+    assert classify_event_risk("JOURNAL_INTEGRITY_ERROR") == "KRITIK"
