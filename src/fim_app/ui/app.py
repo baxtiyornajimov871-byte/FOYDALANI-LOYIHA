@@ -1330,8 +1330,14 @@ class FIMDashboard:
                     return
             try:
                 background_active, _pid = background_worker_status()
-            except Exception:
-                background_active = False
+            except Exception as exc:
+                messagebox.showwarning(
+                    "Fon kuzatuvi holati aniqlanmadi",
+                    "Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Xavfsizlik uchun jild tanlovi o‘zgartirilmadi.\\n\\n"
+                    f"Texnik ma’lumot: {exc}",
+                    parent=self.root,
+                )
+                return
             if background_active:
                 messagebox.showinfo(
                     "Fon kuzatuvi haqida",
