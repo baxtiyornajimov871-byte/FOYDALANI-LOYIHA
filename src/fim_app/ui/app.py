@@ -1745,7 +1745,7 @@ class FIMDashboard:
                 ("Tiklashdan oldin",
                  "Tiklash faqat etalon yaratilgan paytda zaxiraga olingan fayllar uchun ishlaydi. Tanlangan jild etalon bilan mos bo‘lishi, nazorat jurnali ishonchli bo‘lishi va zaxira nusxasining SHA-256 xeshi to‘g‘ri chiqishi shart."),
                 ("Tiklash tartibi",
-                 "1) Nazorat jadvalidan o‘zgargan, o‘chirilgan yoki ko‘chirilgan fayl hodisasini tanlang. 2) «Tanlangan faylni tiklash» tugmasini bosing. 3) Ko‘rsatilgan manzilni tekshiring. 4) Tasdiqlash oynasida «Ha» desangiz, zaxira nusxasi faylga qayta yoziladi. 5) Amal alohida «Fayl qayta tiklandi» hodisasi sifatida jurnalga qo‘shiladi."),
+                 "1) Nazorat jadvalidan o‘zgargan, o‘chirilgan, ko‘chirilgan yoki qo‘lda tekshirishda farqi aniqlangan fayl hodisasini tanlang. 2) «Tanlangan faylni tiklash» tugmasini bosing. 3) Ko‘rsatilgan manzilni tekshiring. 4) Tasdiqlash oynasida «Ha» desangiz, zaxira nusxasi faylga qayta yoziladi. 5) Amal alohida «Fayl qayta tiklandi» hodisasi sifatida jurnalga qo‘shiladi."),
                 ("Muhim ogohlantirish",
                  "Tiklash faylning hozirgi mazmunini almashtiradi. Agar hozirgi mazmun ham kerak bo‘lsa, avval uni boshqa joyga nusxalang. Dastur faqat kuzatilayotgan jild ichiga tiklaydi; tashqi manzilga tiklashga ruxsat bermaydi."),
                 ("Zaxira nusxalari qayerda?",
