@@ -675,7 +675,11 @@ class Database:
         self, directory: str | Path, patterns: Iterable[str], *,
         include_signature: bool = False,
     ) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], str]:
-        """Etalon yozuvlari, root va istisnolarni bitta SQLite snapshot ichida tasdiqlaydi."""
+        """Etalon yozuvlari, root va istisnolarni bitta SQLite snapshot ichida tasdiqlaydi.
+
+        include_signature=True bo‘lsa, tekshirilgan HMAC imzosi ham qaytariladi;
+        undan keyingi audit tranzaksiyasida aynan shu etalon o‘zgarmaganini kafolatlash mumkin.
+        """
         expected_root = self._normalize_root(directory)
         expected_exclusions = tuple(str(item) for item in patterns)
         with self._connect() as connection:
@@ -719,7 +723,7 @@ class Database:
         self, events: Iterable[Mapping[str, Any]], *,
         expected_baseline_signature: str | None = None,
     ) -> list[int]:
-        """Bir tranzaksiyada bir nechta HMAC-imzolangan hodisani atomik qo‘shadi."""
+        """Hodisalarni atomik qo‘shadi; berilgan etalon imzosini shu tranzaksiyada qayta tasdiqlaydi."""
         prepared: list[dict[str, Any]] = []
         for item in events:
             event_type = str(item.get("event_type") or "").strip()
