@@ -2815,8 +2815,16 @@ class FIMDashboard:
                     )
                 if self.exclusion_policy.load() != patterns:
                     raise RuntimeError("Tekshiruv davomida istisno qoidalari o‘zgardi; natija bekor qilindi.")
-                if not self.database.verify_baseline_integrity() or not self.database.verify_baseline_root(folder):
-                    raise PermissionError("Tekshiruv davomida etalonning imzosi yoki jild bog‘lanishi o‘zgardi.")
+                baseline_after = self.database.get_all_baseline()
+                if (
+                    baseline_after != baseline_rows
+                    or not self.database.verify_baseline_integrity()
+                    or not self.database.verify_baseline_root(folder)
+                    or not self.database.verify_baseline_exclusions(patterns)
+                ):
+                    raise PermissionError(
+                        "Tekshiruv davomida etalon, uning jild bog‘lanishi yoki istisno siyosati o‘zgardi."
+                    )
                 expected: dict[str, tuple[str, str]] = {}
                 for row in baseline_rows:
                     path = os.path.abspath(os.fspath(row["path"]))
