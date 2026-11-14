@@ -1942,6 +1942,8 @@ class FIMDashboard:
         excluded_patterns = self.exclusion_patterns
         self._scan_active = True
         self._start_scan_progress()
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
         self.status.set("Jild tekshirilmoqda…")
         def worker() -> None:
             try:
@@ -1991,7 +1993,7 @@ class FIMDashboard:
             except Exception as exc:
                 try:
                     self.root.after(0, lambda error=str(exc): self._scan_failed(error))
-                except tk.TclError:
+                except (tk.TclError, RuntimeError):
                     pass
         try:
             threading.Thread(target=worker, daemon=True, name="fim-baseline-scan").start()
@@ -2003,11 +2005,15 @@ class FIMDashboard:
     def _scan_failed(self, error: str) -> None:
         self._scan_active = False
         self._stop_scan_progress()
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
         self._show_error(error)
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
         self._scan_active = False
         self._stop_scan_progress()
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
         self.status.set(
             f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
         )
