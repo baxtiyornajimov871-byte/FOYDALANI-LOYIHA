@@ -1412,6 +1412,8 @@ class FIMDashboard:
             self.status.set("Fayl etalondan farq qiladi — xavfsizlik hodisasi")
             self._refresh_events()
             self._update_metrics()
+            if getattr(self, "current_page", None) == "dashboard":
+                self._refresh_dashboard_activity()
             message = (
                 f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\n\n{path}\n\n"
                 f"Etalon: {expected}\nJoriy: {actual}\n\n"
