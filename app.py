@@ -88,6 +88,16 @@ def _public_state() -> dict[str, Any]:
     raw_monitoring = raw.get("monitoring") if isinstance(raw.get("monitoring"), dict) else {}
     safe_statuses = {"SAFE", "OK", "NORMAL", "CHANGED", "MODIFIED", "NEW", "ADDED", "PENDING"}
     safe_risks = {"KRITIK", "JIDDIY", "YUQORI", "O'RTA", "O‘RTA", "PAST", "UNKNOWN"}
+    safe_event_types = {
+        "CREATED", "MODIFIED", "DELETED", "MOVED", "FILE_CREATED",
+        "FILE_MODIFIED", "FILE_DELETED", "FILE_MOVED", "DIRECTORY_CREATED",
+        "DIRECTORY_DELETED", "DIRECTORY_MOVED", "FILE_INTEGRITY_MISMATCH",
+        "RANSOMWARE_ALERT", "RANSOMWARE_SUSPECTED", "SECURITY_ERROR",
+        "JOURNAL_INTEGRITY_ERROR", "JOURNAL_WRITE_ERROR", "FULL_SCAN_COMPLETED",
+        "MONITOR_STARTED", "MONITOR_STOPPED", "ROOT_UNAVAILABLE",
+        "BASELINE_CREATED", "DATABASE_TAMPERED", "BACKUP_CREATED",
+        "BACKUP_VERIFIED", "BACKUP_RESTORED", "REPORT_EXPORTED",
+    }
 
     files = []
     raw_files = raw.get("files", [])
@@ -111,6 +121,8 @@ def _public_state() -> dict[str, Any]:
             continue
         raw_type = str(item.get("event_type") or item.get("type") or item.get("event") or "HODISA")
         event_type = re.sub(r"[^A-Za-z0-9_]", "", raw_type).upper()[:48] or "HODISA"
+        if event_type not in safe_event_types:
+            event_type = "HODISA"
         risk = str(item.get("severity") or item.get("risk") or "UNKNOWN").strip().upper()
         risk = risk if risk in safe_risks else "UNKNOWN"
         events.append({
@@ -133,8 +145,12 @@ def _public_state() -> dict[str, Any]:
         sources.append({
             "name": f"Kuzatuv manbasi {index + 1:03d}",
             "path": "Himoyalangan jild",
-            "type": str(item.get("type") or "Fayl")[:24],
-            "status": str(item.get("status") or "active")[:24],
+            "type": str(item.get("type") or "Fayl").strip().upper()
+            if str(item.get("type") or "FAYL").strip().upper() in {"FILE", "DIRECTORY", "FOLDER"}
+            else "MANBA",
+            "status": str(item.get("status") or "active").strip().lower()
+            if str(item.get("status") or "active").strip().lower() in {"active", "inactive", "error", "pending"}
+            else "unknown",
             "added_at": safe_timestamp(item.get("added_at")),
         })
 
@@ -155,7 +171,9 @@ def _public_state() -> dict[str, Any]:
         "host": "Windows qurilma",
         "agent_id": "Maxfiy",
         "platform": "Windows",
-        "version": str(raw.get("version") or "")[:32],
+        "version": str(raw.get("version") or "")[:32]
+        if re.fullmatch(r"\\d+(?:\\.\\d+){1,3}", str(raw.get("version") or ""))
+        else "—",
         "last_seen": last_seen,
         "metrics": {
             key: safe_count(raw_metrics.get(key))
