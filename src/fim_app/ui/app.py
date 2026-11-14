@@ -4081,7 +4081,9 @@ class FIMDashboard:
             self.status.set("Faol hodisalar xavfsiz yakunlanmoqda; oyna avtomatik yopilish uchun kutmoqda…")
             self.root.after(1000, self._on_close)
             return
-        for callback_id in (self._event_refresh_after, self._search_refresh_after):
+        for callback_id in (
+            self._event_refresh_after, self._search_refresh_after, self._file_search_after,
+        ):
             if callback_id is not None:
                 try:
                     self.root.after_cancel(callback_id)
