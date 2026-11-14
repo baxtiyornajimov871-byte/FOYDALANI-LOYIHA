@@ -49,15 +49,15 @@ def _enable_windows_dpi_awareness() -> None:
 class FIMDashboard:
     BG = "#0A0F1C"
     PANEL = "#111A2E"
-    PANEL_ALT = "#172238"
-    BORDER = "#26354F"
-    TEXT = "#eef3ff"
-    MUTED = "#8d9bb5"
-    ACCENT = "#43d6a0"
+    PANEL_ALT = "#17243B"
+    BORDER = "#263650"
+    TEXT = "#F2F5FC"
+    MUTED = "#91A0B8"
+    ACCENT = "#43D6A0"
     BLUE = "#5B8DEF"
-    PURPLE = "#9a7bff"
-    RED = "#ff7188"
-    YELLOW = "#f5c66a"
+    PURPLE = "#8B7CFF"
+    RED = "#FF7188"
+    YELLOW = "#F5C66A"
 
     def __init__(self, database: Database) -> None:
         self.database = database
