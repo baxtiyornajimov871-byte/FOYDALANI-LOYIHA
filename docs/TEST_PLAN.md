@@ -300,3 +300,20 @@ Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira a
 
 | 202 | Collector DB katalogi ichida begona fayl bo'lishi | ACL/mode o'zgartirilishidan oldin collector fail-closed rad etadi; umumiy katalog ruxsatlari buzilmaydi |
 | 203 | Collector TLS private key fayli ruxsatlari keng yoki symlink bo'lishi | Private key Windows ACL/POSIX 0600 bilan cheklanadi; reparse/symlink rad etiladi |
+
+## 14. To‘liq fayl solishtiruvi va ommaviy jurnal yozuvi
+
+| № | Sinov holati | Kutiladigan natija |
+|---|---|---|
+| 204 | Barcha fayllar etalon bilan bir xil bo‘lgan jildni to‘liq tekshirish | Farq topilmaydi; FULL_SCAN_COMPLETED hodisasi past xavf bilan HMAC jurnaliga yoziladi; etalon o‘zgarmaydi |
+| 205 | Etalondagi fayl mazmunini o‘zgartirib to‘liq tekshirish | FILE_INTEGRITY_MISMATCH hodisasi yuqori xavf bilan yoziladi; eski va yangi SHA-256 qiymatlari saqlanadi |
+| 206 | Etalondagi faylni o‘chirish va to‘liq tekshirish | DELETED hodisasi yuqori xavf bilan yoziladi; etalon yozuvi avtomatik o‘chirilmaydi |
+| 207 | Etalonda bo‘lmagan fayl yaratib to‘liq tekshirish | CREATED hodisasi yoziladi; etalon avtomatik kengaytirilmaydi |
+| 208 | Skanerlash paytida o‘qish xatosi yuz berishi | Qisman natija asosida hodisalar yozilmaydi; tekshiruv to‘liq emas deb ko‘rsatiladi |
+| 209 | To‘liq tekshiruv paytida kuzatuv root katalogi almashtirilishi | Root identity tekshiruvi natijani bekor qiladi; noto‘g‘ri katalog etalon bilan solishtirilmaydi |
+| 210 | Mahalliy yoki fon monitoringi faol paytda to‘liq tekshiruvni boshlash | Takroriy hodisalar oldini olish uchun tekshiruv boshlanmaydi |
+| 211 | Bir tranzaksiyada ko‘p hodisani HMAC bilan yozish | Barcha hodisalar bitta SQLite tranzaksiyasida yoziladi; yakuniy anchor yangilanadi va zanjir tekshiruvdan o‘tadi |
+| 212 | Ommaviy yozuvdan oldin mavjud jurnalni buzish | add_events yozishni rad etadi; mavjud jurnalga yangi qator qo‘shilmaydi |
+| 213 | Fayllar ro‘yxatida 501 yoki undan ko‘p yozuv bo‘lishi | Jadval 500 tadan sahifalanadi; oldingi/keyingi tugmalari to‘g‘ri holatga o‘tadi |
+| 214 | Foydalanuvchi bitta faylni alohida tekshirishi | SHA-256 fon oqimida hisoblanadi; farq aniqlansa alohida yuqori xavfli hodisa jurnalga yoziladi |
+
