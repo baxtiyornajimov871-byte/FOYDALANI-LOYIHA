@@ -2008,7 +2008,7 @@ class FIMDashboard:
 
     def _start_monitor(self) -> None:
         if self._scan_active:
-            messagebox.showwarning("Tekshiruv bajarilmoqda", "Etalon yaratish yakunlangandan keyin monitoringni boshlang.", parent=self.root)
+            messagebox.showwarning("Tekshiruv bajarilmoqda", "Joriy tekshiruv yakunlangandan keyin monitoringni boshlang.", parent=self.root)
             return
         try:
             current_exclusions = self.exclusion_policy.load()
@@ -3214,7 +3214,7 @@ class FIMDashboard:
 
     def _start_background(self) -> None:
         if self._scan_active:
-            messagebox.showwarning("Tekshiruv bajarilmoqda", "Etalon yaratish yakunlangandan keyin fon monitoringini boshlang.", parent=self.root)
+            messagebox.showwarning("Tekshiruv bajarilmoqda", "Joriy tekshiruv yakunlangandan keyin fon kuzatuvini boshlang.", parent=self.root)
             return
         folder = self.folder.get().strip()
         if not folder:
