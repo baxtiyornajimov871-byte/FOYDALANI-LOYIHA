@@ -3353,33 +3353,79 @@ class FIMDashboard:
         self._update_monitor_state_metric()
 
     def _verify_secure_backup(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda", "Avval joriy tekshiruv yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
         source = filedialog.askopenfilename(
             title="Tekshiriladigan himoyalangan zaxira arxivini tanlang",
             filetypes=[("INTEGRIX himoyalangan zaxirasi", "*.fimbackup")],
         )
         if not source:
             return
+        self._scan_active = True
+        self._start_scan_progress()
+        self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        self.status.set("Himoyalangan zaxira arxivi tekshirilmoqda…")
+
+        def worker() -> None:
+            payload = None
+            error = None
+            try:
+                payload = self.database.verify_secure_backup_bundle(source)
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(0, self._finish_backup_verification, source, payload, error)
+            except (tk.TclError, RuntimeError):
+                pass
+
         try:
-            payload = self.database.verify_secure_backup_bundle(source)
-            self._set_security_status("backup", "Tasdiqlandi", self.ACCENT)
-            self._record_ui_action(
-                "BACKUP_VERIFIED", source,
-                "Himoyalangan zaxira arxivining imzosi, xeshlari, DPAPI kaliti va ma'lumotlar bazasi tekshirildi",
-            )
-            created_at = str(payload.get("created_at") or "Noma'lum")
-            original_path = str(payload.get("original_database_path") or "Manzil ko‘rsatilmagan")
-            file_count = len(payload.get("files", {}))
-            messagebox.showinfo(
-                "Zaxira arxivi ishonchli",
-                f"Arxivning barcha tekshiruvlari muvaffaqiyatli o‘tdi.\n\n"
-                f"Yaratilgan vaqt: {created_at}\n"
-                f"Arxiv fayllari: {file_count} ta\n"
-                f"Asl ma'lumotlar bazasi: {original_path}",
-                parent=self.root,
-            )
-        except Exception as exc:
+            threading.Thread(
+                target=worker, name="fim-backup-verification", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"Zaxira tekshiruv oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_backup_verification(self, source: str, payload, error: str | None) -> None:
+        self._scan_active = False
+        self._stop_scan_progress()
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None or payload is None:
             self._set_security_status("backup", "XATO", self.RED)
-            self._show_error(f"Zaxira arxivi ishonchli emas yoki tekshirib bo‘lmadi: {exc}")
+            self.status.set("Zaxira arxivi tekshiruvdan o‘tmadi")
+            self._show_error(f"Zaxira arxivi ishonchli emas yoki tekshirib bo‘lmadi: {error or 'Natija olinmadi.'}")
+            return
+        self._set_security_status("backup", "Tasdiqlandi", self.ACCENT)
+        self._record_ui_action(
+            "BACKUP_VERIFIED", source,
+            "Himoyalangan zaxira arxivining imzosi, xeshlari, DPAPI kaliti va ma'lumotlar bazasi tekshirildi",
+        )
+        created_at = str(payload.get("created_at") or "Noma'lum")
+        original_path = str(payload.get("original_database_path") or "Manzil ko‘rsatilmagan")
+        file_count = len(payload.get("files", {}))
+        self.status.set("Himoyalangan zaxira arxivi ishonchli")
+        messagebox.showinfo(
+            "Zaxira arxivi ishonchli",
+            f"Arxivning barcha tekshiruvlari muvaffaqiyatli o‘tdi.\\n\\n"
+            f"Yaratilgan vaqt: {created_at}\\n"
+            f"Arxiv fayllari: {file_count} ta\\n"
+            f"Asl ma'lumotlar bazasi: {original_path}",
+            parent=self.root,
+        )
 
     def _restore_secure_backup(self) -> None:
         """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
@@ -3487,22 +3533,63 @@ class FIMDashboard:
         )
         if not destination:
             return
+        self._scan_active = True
+        self._start_scan_progress()
+        self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        self.status.set("Shifrlangan zaxira yaratilmoqda va tekshirilmoqda…")
+
+        def worker() -> None:
+            archive = None
+            error = None
+            try:
+                archive = self.database.export_secure_backup(destination)
+                self.database.verify_secure_backup_bundle(archive)
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(0, self._finish_backup_export, destination, archive, error)
+            except (tk.TclError, RuntimeError):
+                pass
+
         try:
-            archive = self.database.export_secure_backup(destination)
-            self.database.verify_secure_backup_bundle(archive)
-            self._set_security_status("backup", "Yaratildi va tekshirildi", self.ACCENT)
-            self._record_ui_action(
-                "BACKUP_EXPORTED", str(archive),
-                "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi alohida arxivga saqlandi",
-            )
-            messagebox.showinfo(
-                "Himoyalangan zaxira tayyor",
-                f"Zaxira arxivi saqlandi:\n{archive}\n\nArxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvchisi ochishi mumkin.",
-                parent=self.root,
-            )
-        except Exception as exc:
+            threading.Thread(
+                target=worker, name="fim-backup-export", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"Zaxira yaratish oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_backup_export(self, destination: str, archive, error: str | None) -> None:
+        self._scan_active = False
+        self._stop_scan_progress()
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None or archive is None:
             self._set_security_status("backup", "XATO", self.RED)
-            self._show_error(f"Himoyalangan zaxira yaratilmadi: {exc}")
+            self.status.set("Himoyalangan zaxira yaratilmadi")
+            self._show_error(f"Himoyalangan zaxira yaratilmadi: {error or 'Arxiv yaratilmagan.'}")
+            return
+        self._set_security_status("backup", "Yaratildi va tekshirildi", self.ACCENT)
+        self._record_ui_action(
+            "BACKUP_EXPORTED", str(archive),
+            "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi alohida arxivga saqlandi",
+        )
+        self.status.set("Himoyalangan zaxira yaratildi va tekshirildi")
+        messagebox.showinfo(
+            "Himoyalangan zaxira tayyor",
+            f"Zaxira arxivi saqlandi:\\n{archive}\\n\\n"
+            "Arxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvchisi ochishi mumkin.",
+            parent=self.root,
+        )
 
     def _export(self) -> None:
         if self._scan_active:
