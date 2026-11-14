@@ -3153,7 +3153,7 @@ class FIMDashboard:
         if self._scan_active:
             messagebox.showwarning(
                 "Tekshiruv bajarilmoqda",
-                "To‘liq tekshiruv yakunlanmaguncha zaxiradan tiklash boshlanmaydi.",
+                "Joriy fayl tekshiruvi yakunlanmaguncha zaxiradan tiklash boshlanmaydi.",
                 parent=self.root,
             )
             return
