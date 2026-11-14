@@ -1265,7 +1265,7 @@ class FIMDashboard:
 
         hero = tk.Frame(window, bg="#123b38", padx=24, pady=19)
         hero.pack(fill="x", padx=18, pady=(18, 12))
-        tk.Label(hero, text="INTEGRIX  /  FOYDALANISh QO‘LLANMASI",
+        tk.Label(hero, text="INTEGRIX  /  FOYDALANISH QO‘LLANMASI",
                  bg="#123b38", fg=self.ACCENT,
                  font=("Segoe UI Semibold", 10)).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
@@ -1281,6 +1281,28 @@ class FIMDashboard:
         notebook.pack(fill="both", expand=True)
 
         pages = [
+            ("Interfeys", [
+                ("Boshqaruv paneli",
+                 "Umumiy himoya holati, etalon fayllari soni, hodisalar soni, monitoring holati, so‘nggi fayllar va yetti kunlik faollik grafigini ko‘rsatadi."),
+                ("Real vaqt monitoringi",
+                 "Kuzatuv jildini tanlash, etalon yaratish, oyna ichidagi monitoringni va mustaqil fon monitoringini boshqarish uchun ishlatiladi. Mahalliy va fon rejimlarini bir vaqtda yoqmang."),
+                ("Fayllar va papkalar",
+                 "Etalondagi fayllarning manzili, hajmi va SHA-256 xeshini ko‘rsatadi. Qidiruv maydoni orqali fayl manzilining bir qismini toping."),
+                ("Hodisalar jurnali",
+                 "So‘nggi 500 ta hodisani ko‘rsatadi. Matn bo‘yicha qidiring, xavf darajasini tanlang, tafsilotlarni oching, mos faylni tiklang yoki CSV hisobotini saqlang."),
+                ("Xavfsizlik markazi",
+                 "Etalon HMAC imzosi va jurnal HMAC zanjiri holatini ko‘rsatadi. Zaxira arxivi va Windows ruxsatlari faqat tegishli tekshiruv bajarilgandan keyin tasdiqlanadi."),
+                ("Zaxira nusxalari",
+                 "AES-256-GCM bilan shifrlangan to‘liq arxiv yarating, tekshiring yoki tasdiqlangan nusxadan tiklang. Oldingi zaxira amallari tarixi ham shu yerda ko‘rinadi."),
+                ("Hisobotlar",
+                 "Hodisalar jurnalini va HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini alohida CSV faylga eksport qiladi."),
+                ("Sozlamalar",
+                 "Imzolangan istisno qoidalarini boshqaring va Windows tizimiga kirishda avtomatik ishga tushirish vazifasini yoqing yoki o‘chiring."),
+                ("Dastur haqida",
+                 "INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari haqida ma’lumot beradi."),
+                ("Oynani boshqarish",
+                 "Sahifa balandligi oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g‘ildiragidan foydalaning. Jadvallarda uzun manzil va xeshlar uchun gorizontal aylantirish mavjud.")
+            ]),
             ("Boshlash", [
                 ("Dastur nima qiladi?",
                  "INTEGRIX tanlangan jilddagi fayllarni tekshiradi, ularning SHA-256 xeshlarini etalon sifatida saqlaydi va keyingi o‘zgarishlarni aniqlaydi. Fayl o‘zgartirilsa, o‘chirilsa yoki joyi almashtirilsa, hodisa nazorat jurnaliga yoziladi. Dastur o‘zgarishni o‘zi bloklamaydi."),
