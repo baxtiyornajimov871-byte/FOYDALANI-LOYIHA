@@ -593,13 +593,34 @@ class Database:
     def replace_baseline(
         self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None,
         exclusions: Iterable[str] | None = None,
+        audit_event: Mapping[str, Any] | None = None,
     ) -> int:
-        """Faqat to'liq skan natijasini bitta atomik tranzaksiyada almashtirish uchun."""
+        """Etalonni, ixtiyoriy audit hodisasi bilan bir SQLite tranzaksiyasida almashtiradi."""
         normalized = []
+        prepared_event = None
+        if audit_event is not None:
+            event_type = str(audit_event.get("event_type") or "").strip()
+            event_path = str(audit_event.get("path") or "")
+            if not event_type or not event_path:
+                raise ValueError("Audit hodisasi turi va manzili bo‘sh bo‘lmasligi kerak.")
+            prepared_event = {
+                "event_type": event_type,
+                "path": event_path,
+                "old_sha256": audit_event.get("old_sha256"),
+                "new_sha256": audit_event.get("new_sha256"),
+                "details": audit_event.get("details"),
+            }
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             if not self.verify_baseline_integrity():
                 raise PermissionError("Etalon bazasi işonçli emas; almaştiriş taqiqlandi.")
+            if prepared_event is not None and (
+                not self._verify_event_guard()
+                or not self._verify_event_integrity_connection(connection)
+            ):
+                raise PermissionError(
+                    "Nazorat jurnali ishonchsiz; audit hodisasi bilan atomik etalon almashtirish bloklandi."
+                )
             current_root = self._baseline_root(connection)
             effective_root = self._normalize_root(root) if root is not None else current_root
             for item in records:
@@ -632,6 +653,26 @@ class Database:
                 VALUES (?, ?, ?, ?)
             """, normalized)
             self._write_signature(connection)
+            if prepared_event is not None:
+                previous = connection.execute(
+                    "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
+                ).fetchone()
+                previous_hmac = str(previous["event_hmac"]) if previous else "GENESIS"
+                created_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+                cursor = connection.execute(
+                    """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac,created_at)
+                       VALUES (?,?,?,?,?,?,?)""",
+                    (
+                        prepared_event["event_type"], prepared_event["path"],
+                        prepared_event["old_sha256"], prepared_event["new_sha256"],
+                        prepared_event["details"], previous_hmac, created_at,
+                    ),
+                )
+                event_id = int(cursor.lastrowid)
+                row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+                signature = self.integrity.sign_payload(self._event_payload(dict(row)))
+                connection.execute("UPDATE events SET event_hmac=? WHERE id=?", (signature, event_id))
+                self._write_event_anchor(connection, event_id, signature)
         return len(normalized)
 
     def set_baseline(self, path: str, sha256: str, size: int = 0, mtime_ns: int = 0) -> None:
