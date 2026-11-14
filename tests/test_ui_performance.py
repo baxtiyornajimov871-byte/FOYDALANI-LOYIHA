@@ -258,3 +258,11 @@ def test_file_list_paginates_large_baselines_and_keeps_navigation_in_sync():
     assert dashboard.file_next_button.state == "disabled"
     assert dashboard.file_page_label.value == "2 / 2"
 
+    dashboard.file_search.value = "0500"
+    dashboard._refresh_files()
+
+    assert dashboard._file_page == 0
+    assert len(dashboard.file_table.items) == 1
+    assert dashboard.file_table.rows[-1][0][0].endswith("0500.txt")
+    assert dashboard.file_page_label.value == "1 / 1"
+
