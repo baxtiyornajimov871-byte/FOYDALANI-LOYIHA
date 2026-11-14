@@ -2441,8 +2441,14 @@ class FIMDashboard:
             selected_folder = self.folder.get().strip()
             if baseline_valid is True and selected_folder:
                 baseline_matches_selected = self.database.verify_baseline_root(selected_folder)
-            self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
-            self.metric_events.config(text=str(event_count), fg=self.TEXT)
+            self.metric_files.config(
+                text=str(baseline_count) if baseline_valid is not False else "—",
+                fg=self.TEXT if baseline_valid is not False else self.RED,
+            )
+            self.metric_events.config(
+                text=str(event_count) if journal_valid else "—",
+                fg=self.TEXT if journal_valid else self.RED,
+            )
             if not journal_valid or baseline_valid is False:
                 integrity_text, integrity_color = "XATO", self.RED
             elif baseline_valid is None:
@@ -2453,8 +2459,14 @@ class FIMDashboard:
                 integrity_text, integrity_color = "Ishonchli", self.ACCENT
             self.metric_integrity.config(text=integrity_text, fg=integrity_color)
             if hasattr(self, "report_metric_files"):
-                self.report_metric_files.config(text=str(baseline_count), fg=self.TEXT)
-                self.report_metric_events.config(text=str(event_count), fg=self.TEXT)
+                self.report_metric_files.config(
+                    text=str(baseline_count) if baseline_valid is not False else "—",
+                    fg=self.TEXT if baseline_valid is not False else self.RED,
+                )
+                self.report_metric_events.config(
+                    text=str(event_count) if journal_valid else "—",
+                    fg=self.TEXT if journal_valid else self.RED,
+                )
                 baseline_label = "Ishonchli" if baseline_valid is True else "Etalon yo‘q" if baseline_valid is None else "XATO"
                 baseline_color = self.ACCENT if baseline_valid is True else self.MUTED if baseline_valid is None else self.RED
                 self.report_metric_baseline.config(text=baseline_label, fg=baseline_color)
@@ -2518,8 +2530,14 @@ class FIMDashboard:
             baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
             # Dashboard, hisobotlar va himoya markazi bir xil tekshirilgan holatni ko‘rsatsin.
             self._update_metrics()
-            self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
-            self.metric_events.config(text=str(event_count), fg=self.TEXT)
+            self.metric_files.config(
+                text=str(baseline_count) if baseline_valid is not False else "—",
+                fg=self.TEXT if baseline_valid is not False else self.RED,
+            )
+            self.metric_events.config(
+                text=str(event_count) if journal_valid else "—",
+                fg=self.TEXT if journal_valid else self.RED,
+            )
             if baseline_valid is None:
                 self.metric_integrity.config(text="Etalon yo‘q", fg=self.MUTED)
                 self.status.set("Etalon yaratilmagan; nazorat jurnali tekshirildi")
