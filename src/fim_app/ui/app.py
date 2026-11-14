@@ -794,6 +794,11 @@ class FIMDashboard:
         ttk.Button(startup_row, text="Yoqish", command=self._install_autostart).pack(side="left")
         ttk.Button(startup_row, text="O‘chirish", command=self._remove_autostart).pack(
             side="left", padx=8)
+        self.autostart_status_label = tk.Label(
+            startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
+            bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8),
+        )
+        self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 12))
 
         # About
         about = page("about", "INTEGRIX HAQIDA",
@@ -2604,6 +2609,11 @@ class FIMDashboard:
             messagebox.showwarning("Etalon mos emas", "Avval aynan shu jild uchun to‘liq etalon yarating.")
             return
         ok, message = install_logon_task(folder)
+        if hasattr(self, "autostart_status_label"):
+            self.autostart_status_label.config(
+                text="Oxirgi amal: vazifa yaratildi" if ok else "Oxirgi amal: vazifa yaratilmadi",
+                fg=self.ACCENT if ok else self.RED,
+            )
         if ok:
             self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
         self.status.set(message)
@@ -2611,6 +2621,11 @@ class FIMDashboard:
 
     def _remove_autostart(self) -> None:
         ok, message = remove_logon_task()
+        if hasattr(self, "autostart_status_label"):
+            self.autostart_status_label.config(
+                text="Oxirgi amal: vazifa olib tashlandi" if ok else "Oxirgi amal: vazifa topilmadi yoki o‘chirilmadi",
+                fg=self.MUTED if ok else self.YELLOW,
+            )
         if ok:
             self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
         self.status.set(message)
