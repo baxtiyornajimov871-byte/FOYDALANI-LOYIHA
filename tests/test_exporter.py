@@ -341,3 +341,21 @@ def test_get_events_page_refuses_to_show_tampered_journal(tmp_path: Path) -> Non
     with pytest.raises(PermissionError):
         database.get_events_page(limit=1, offset=0)
 
+def test_display_counts_are_fast_but_do_not_claim_journal_integrity(tmp_path: Path) -> None:
+    import sqlite3
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "trusted.txt")
+
+    assert database.get_display_counts() == (0, 1)
+    assert database.verify_event_integrity()
+
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+
+    # UI sonlarni tez ko‘rsatishi mumkin, ammo xavfsizlik holati alohida HMAC tekshiruviga tayanadi.
+    assert database.get_display_counts() == (0, 1)
+    assert database.verify_event_integrity() is False
+
