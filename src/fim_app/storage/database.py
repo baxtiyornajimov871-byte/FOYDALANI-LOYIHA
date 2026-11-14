@@ -1095,6 +1095,19 @@ class Database:
             ).fetchall()
             return [dict(row) for row in rows]
 
+    def get_display_counts(self) -> tuple[int, int]:
+        """UI son ko‘rsatkichlari uchun tezkor COUNT; bu metod yaxlitlikni tasdiqlamaydi.
+
+        Xavfsizlik qarori yoki "Ishonchli" holatini belgilash uchun ishlatmang.
+        Chaqiruvchi baseline/jurnal imzolarini alohida tekshirgan bo‘lishi kerak.
+        """
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT (SELECT COUNT(*) FROM baseline) AS baseline_count, "
+                "(SELECT COUNT(*) FROM events) AS event_count"
+            ).fetchone()
+            return int(row["baseline_count"]), int(row["event_count"])
+
     def count_events(self) -> int:
         """Jurnal yaxlitligini tekshirib, hodisalar sonini xotiraga yuklamasdan qaytaradi."""
         with self._connect() as connection:
