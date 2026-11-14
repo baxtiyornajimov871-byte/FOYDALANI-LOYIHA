@@ -181,6 +181,11 @@ class FIMDashboard:
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT,
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
+        style.configure(
+            "INTEGRIX.Horizontal.TProgressbar", background=self.BLUE,
+            troughcolor=self.PANEL_ALT, bordercolor=self.BORDER,
+            lightcolor=self.BLUE, darkcolor=self.BLUE, thickness=6,
+        )
         style.configure("TNotebook", background=self.BG, borderwidth=0)
         style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
                         padding=(15, 10), font=("Segoe UI Semibold", 9))
@@ -888,6 +893,7 @@ class FIMDashboard:
         self.status_bar.pack(side="left", fill="x", expand=True)
         self.scan_progress = ttk.Progressbar(
             status_row, mode="indeterminate", length=128,
+            style="INTEGRIX.Horizontal.TProgressbar",
         )
         self.root.bind("<F1>", lambda _event: self._show_help())
         self.root.bind("<F2>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
