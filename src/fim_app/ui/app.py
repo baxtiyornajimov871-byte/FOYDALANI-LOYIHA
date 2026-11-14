@@ -2705,6 +2705,13 @@ class FIMDashboard:
         messagebox.showinfo("Hodisa tafsilotlari", details, parent=self.root)
 
     def _restore_selected_event(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Boshqa amal bajarilmoqda",
+                "Faylni tiklashdan oldin joriy tekshiruv yoki eksport yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
         selection = self.table.selection()
         if not selection:
             messagebox.showinfo("Hodisa tanlanmagan", "Tiklash uchun nazorat jadvalidan hodisani tanlang.")
