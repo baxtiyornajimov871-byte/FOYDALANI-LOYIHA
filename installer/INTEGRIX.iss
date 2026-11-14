@@ -1,6 +1,6 @@
 #define MyAppName "INTEGRIX"
 #define MyAppVersion "0.6.0"
-#define MyAppPublisher "INTEGRIX"
+#define MyAppPublisher "BAXTIYOR NAJIMOV"
 #define MyAppExeName "INTEGRIX.exe"
 
 [Setup]
@@ -26,13 +26,13 @@ RestartApplications=no
 Uninstallable=yes
 VersionInfoVersion=0.6.0.0
 VersionInfoProductName=INTEGRIX
-VersionInfoDescription=Secure file integrity and threat monitoring
+VersionInfoDescription=Fayl yaxlitligi va tahdidlar nazorati
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+Name: "desktopicon"; Description: "Ish stolida yorliq yaratish"; GroupDescription: "Qo‘shimcha yorliqlar:"; Flags: unchecked
 
 [Files]
 Source: "..\dist\INTEGRIX.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -42,5 +42,5 @@ Name: "{autoprograms}\INTEGRIX"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\INTEGRIX"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch INTEGRIX"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "INTEGRIX dasturini ishga tushirish"; Flags: postinstall nowait skipifsilent
 
