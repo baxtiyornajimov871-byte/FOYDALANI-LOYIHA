@@ -798,26 +798,15 @@ class Database:
 
     def add_event(self, event_type: str, path: str, old_sha256: str | None = None,
                   new_sha256: str | None = None, details: str | None = None) -> int:
-        with self._lock, self._connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
-                raise PermissionError("Nazorat jurnali yoki uning alohida himoya belgisi buzilgan; yangi yozuv qöşiş taqiqlandi.")
-            previous = connection.execute(
-                "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
-            ).fetchone()
-            previous_hmac = str(previous["event_hmac"]) if previous else "GENESIS"
-            created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            cursor = connection.execute(
-                """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac,created_at)
-                   VALUES (?,?,?,?,?,?,?)""",
-                (event_type, path, old_sha256, new_sha256, details, previous_hmac, created_at),
-            )
-            event_id = int(cursor.lastrowid)
-            row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
-            signature = self.integrity.sign_payload(self._event_payload(dict(row)))
-            connection.execute("UPDATE events SET event_hmac=? WHERE id=?", (signature, event_id))
-            self._write_event_anchor(connection, event_id, signature)
-            return event_id
+        """Bitta hodisani umumiy atomik HMAC yozuv mexanizmi orqali qo‘shadi."""
+        event_ids = self.add_events([{
+            "event_type": event_type,
+            "path": path,
+            "old_sha256": old_sha256,
+            "new_sha256": new_sha256,
+            "details": details,
+        }])
+        return event_ids[0]
 
     @staticmethod
     def _anchor_payload(last_id: int, last_hmac: str) -> dict[str, Any]:
