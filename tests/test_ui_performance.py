@@ -155,7 +155,7 @@ def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch
     assert warnings
 
 
-def test_manual_file_match_does_not_create_security_event(monkeypatch):
+def test_manual_file_match_shows_success_without_audit_warning(monkeypatch):
     from fim_app.ui import app as ui_module
 
     class FakeButton:
@@ -166,13 +166,6 @@ def test_manual_file_match_does_not_create_security_event(monkeypatch):
         def set(self, _value):
             pass
 
-    class FakeDatabase:
-        def __init__(self):
-            self.events = []
-
-        def add_event(self, *args, **kwargs):
-            self.events.append((args, kwargs))
-
     dashboard = FIMDashboard.__new__(FIMDashboard)
     dashboard.root = FakeRoot()
     dashboard._file_verify_active = True
@@ -180,14 +173,17 @@ def test_manual_file_match_does_not_create_security_event(monkeypatch):
     dashboard.file_verify_button = FakeButton()
     dashboard.full_scan_buttons = []
     dashboard.status = FakeStatus()
-    dashboard.database = FakeDatabase()
     infos = []
+    warnings = []
     monkeypatch.setattr(ui_module.messagebox, "showinfo", lambda *args, **kwargs: infos.append(args))
+    monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
 
     dashboard._finish_file_verification("C:/watched/file.txt", "a" * 64, "a" * 64, None)
 
-    assert dashboard.database.events == []
+    assert dashboard._file_verify_active is False
+    assert dashboard._scan_active is False
     assert infos
+    assert warnings == []
 
 def test_file_list_paginates_large_baselines_and_keeps_navigation_in_sync():
     class FakeTable:
