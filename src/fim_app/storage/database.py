@@ -651,17 +651,29 @@ class Database:
             """, (path, digest, size, mtime_ns))
             self._write_signature(connection)
 
-    def get_baseline(self, path: str) -> dict[str, Any] | None:
-        self._require_trusted_baseline()
+    def get_baseline_with_signature(
+        self, path: str,
+    ) -> tuple[dict[str, Any] | None, str]:
+        """Bitta SQLite snapshot ichida fayl etalonini va uning HMAC imzosini qaytaradi."""
         with self._connect() as connection:
-            normalized_path = self._normalize_baseline_path(
-                path, self._baseline_root(connection)
-            )
+            connection.execute("BEGIN")
+            signature = self._signature(connection)
+            if not signature:
+                raise PermissionError("Etalon HMAC imzosi mavjud emas.")
+            context = self._baseline_signature_context(connection)
+            if not self.integrity.verify_value(self._records(connection), signature, context=context):
+                raise PermissionError("Etalon HMAC imzosi tekshiruvdan o‘tmadi.")
+            root = self._baseline_root(connection)
+            normalized_path = self._normalize_baseline_path(path, root)
             row = connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline WHERE path=?",
                 (normalized_path,),
             ).fetchone()
-            return dict(row) if row else None
+            return (dict(row) if row else None), signature
+
+    def get_baseline(self, path: str) -> dict[str, Any] | None:
+        record, _signature = self.get_baseline_with_signature(path)
+        return record
 
     def get_all_baseline(self) -> list[dict[str, Any]]:
         self._require_trusted_baseline()
