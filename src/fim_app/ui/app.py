@@ -430,6 +430,13 @@ class FIMDashboard:
                           "Ma’lumotlar bazasidagi haqiqiy yozuvlar")
         file_tools = tk.Frame(files_box, bg=self.PANEL)
         file_tools.pack(fill="x", padx=17, pady=(0, 10))
+        self.file_search = tk.StringVar(value="")
+        file_search_entry = ttk.Entry(file_tools, textvariable=self.file_search, width=32)
+        file_search_entry.pack(side="left", padx=(0, 8))
+        file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
+        file_search_entry.bind("<FocusIn>", lambda _event: file_search_entry.delete(0, "end")
+                               if file_search_entry.get() == "Fayl yoki manzilni qidirish..." else None)
+        file_search_entry.bind("<KeyRelease>", lambda _event: self._refresh_files())
         ttk.Button(file_tools, text="Ro‘yxatni yangilash",
                    command=self._refresh_files).pack(side="left")
         ttk.Button(file_tools, text="Etalonni qayta yaratish",
@@ -662,16 +669,24 @@ class FIMDashboard:
         try:
             rows = self.database.get_all_baseline()
             self.file_table.delete(*self.file_table.get_children())
+            query = self.file_search.get().strip().lower() if hasattr(self, "file_search") else ""
+            if query == "fayl yoki manzilni qidirish...":
+                query = ""
+            visible = 0
             for item in rows:
                 path = str(item.get("path", ""))
+                if query and query not in path.lower():
+                    continue
                 size = item.get("size", 0)
                 digest = str(item.get("sha256", ""))
                 self.file_table.insert(
                     "", "end",
                     values=(path, f"{int(size):,} B" if str(size).isdigit() else size, digest),
                 )
+                visible += 1
             if hasattr(self, "status"):
-                self.status.set(f"Etalon ro‘yxati yangilandi: {len(rows)} ta fayl")
+                suffix = f" · qidiruv: {visible} / {len(rows)}" if query else ""
+                self.status.set(f"Etalon ro‘yxati yangilandi: {len(rows)} ta fayl{suffix}")
         except Exception as exc:
             self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
 
@@ -1131,8 +1146,15 @@ class FIMDashboard:
             messagebox.showerror("Nazorat jurnali ishonchsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
             return
         try:
-            existing_count = self.database.count_baseline()
-            has_existing_root = self.database.verify_baseline_root(folder)
+            if self.database.has_baseline_signature():
+                # Imzosi mavjud bo‘lsa, count_baseline uning haqiqiyligini tekshiradi.
+                # Buzilgan imzoni yangi etalon bilan ustidan yozishga yo‘l qo‘ymaymiz.
+                existing_count = self.database.count_baseline()
+                has_existing_root = self.database.verify_baseline_root(folder)
+            else:
+                # Birinchi etalon: hali imzo yo‘qligi xato emas, boshlang‘ich holat.
+                existing_count = 0
+                has_existing_root = False
         except Exception as exc:
             self._show_error(f"Etalon holatini tekshirib bo‘lmadi: {exc}")
             return
