@@ -183,13 +183,13 @@ def test_bulk_event_insert_revalidates_the_exact_baseline_snapshot(tmp_path: Pat
         root=root,
         exclusions=(),
     )
-    _rows, trusted_signature = database.get_trusted_baseline_snapshot(
+    trusted_rows, trusted_signature = database.get_trusted_baseline_snapshot(
         root, (), include_signature=True,
     )
     with sqlite3.connect(database_path) as connection:
         connection.execute(
             "UPDATE baseline SET sha256=? WHERE path=?",
-            ("b" * 64, str(file_path)),
+            ("b" * 64, trusted_rows[0]["path"]),
         )
 
     with pytest.raises(PermissionError):
