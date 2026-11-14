@@ -1587,7 +1587,7 @@ class FIMDashboard:
         pages = [
             ("Interfeys", [
                 ("Boshqaruv paneli",
-                 "Umumiy himoya holati, etalon fayllari soni, hodisalar soni, monitoring holati, so‘nggi fayllar va yetti kunlik faollik grafigini ko‘rsatadi."),
+                 "Etalon va jurnal imzolari holati, fayllar soni, hodisalar soni, monitoring holati, so‘nggi 24 soatdagi yuqori xavfli hodisalar, so‘nggi fayllar va yetti kunlik faollik grafigini ko‘rsatadi."),
                 ("Real vaqt monitoringi",
                  "Kuzatuv jildini tanlash, etalon yaratish, oyna ichidagi monitoringni va mustaqil fon monitoringini boshqarish uchun ishlatiladi. Mahalliy va fon rejimlarini bir vaqtda yoqmang."),
                 ("Fayllar va papkalar",
