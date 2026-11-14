@@ -16,3 +16,17 @@ def test_file_content_mismatch_is_high_risk_but_not_baseline_signature_tampering
     assert classify_event_risk("FILE_INTEGRITY_MISMATCH") == "YUQORI"
     assert classify_event_risk("BASELINE_TAMPERED") == "KRITIK"
 
+def test_manual_file_integrity_mismatch_triggers_high_risk_alert() -> None:
+    from fim_app.core.alerts import AlertManager
+
+    alert = AlertManager(cooldown_seconds=0).evaluate({
+        "event_type": "FILE_INTEGRITY_MISMATCH",
+        "path": "C:/watched/changed.txt",
+        "old_sha256": "a" * 64,
+        "new_sha256": "b" * 64,
+    })
+
+    assert alert is not None
+    assert alert.severity == "YUQORI"
+    assert alert.title == "Fayl yaxlitligi etalon bilan mos kelmadi"
+
