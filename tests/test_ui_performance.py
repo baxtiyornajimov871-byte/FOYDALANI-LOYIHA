@@ -269,3 +269,22 @@ def test_file_list_paginates_large_baselines_and_keeps_navigation_in_sync():
     assert dashboard.file_table.rows[-1][0][0].endswith("0500.txt")
     assert dashboard.file_page_label.value == "1 / 1"
 
+def test_file_search_refresh_debounces_rapid_keystrokes():
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._file_search_after = None
+    dashboard.refresh_calls = 0
+    dashboard._refresh_files = lambda: setattr(dashboard, "refresh_calls", dashboard.refresh_calls + 1)
+
+    dashboard._schedule_file_refresh()
+    first = dashboard._file_search_after
+    dashboard._schedule_file_refresh()
+
+    assert dashboard.root.cancelled == [first]
+    assert len(dashboard.root.callbacks) == 2
+    delay, callback = dashboard.root.callbacks[-1]
+    assert delay == 180
+    callback()
+    assert dashboard.refresh_calls == 1
+    assert dashboard._file_search_after is None
+
