@@ -689,7 +689,20 @@ class FIMDashboard:
             self.backup_history_table.heading(col, text=label)
             self.backup_history_table.column(col, width=width, minwidth=80,
                                              stretch=col == "path")
-        self.backup_history_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        backup_history_wrap = tk.Frame(backup_history_box, bg=self.PANEL)
+        backup_history_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        backup_history_y = ttk.Scrollbar(
+            backup_history_wrap, orient="vertical", command=self.backup_history_table.yview,
+        )
+        backup_history_x = ttk.Scrollbar(
+            backup_history_wrap, orient="horizontal", command=self.backup_history_table.xview,
+        )
+        self.backup_history_table.configure(
+            yscrollcommand=backup_history_y.set, xscrollcommand=backup_history_x.set,
+        )
+        backup_history_x.pack(side="bottom", fill="x")
+        self.backup_history_table.pack(side="left", fill="both", expand=True)
+        backup_history_y.pack(side="right", fill="y")
 
         # Reports
         reports = page("reports", "HISOBOTLAR",
