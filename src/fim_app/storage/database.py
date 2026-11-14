@@ -752,9 +752,10 @@ class Database:
                     raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
             elif stored_exclusions != expected_exclusions:
                 raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
-            return [dict(row) for row in connection.execute(
+            rows = [dict(row) for row in connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
             ).fetchall()]
+            return (rows, signature) if include_signature else rows
 
     def remove_baseline(self, path: str) -> None:
         with self._lock, self._connect() as connection:
