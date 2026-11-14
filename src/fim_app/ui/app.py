@@ -2192,14 +2192,21 @@ class FIMDashboard:
     def _update_monitor_state_metric(self) -> None:
         """Monitoring holatini DB xeshlarini qayta hisoblamasdan tez yangilaydi."""
         local_active = self.monitor is not None and not self.monitor._closed
+        local_stopping = self.monitor is not None and self.monitor._closed
         try:
             background_active, _pid = background_worker_status()
             status_known = True
         except Exception:
             background_active, status_known = False, False
-        if local_active or background_active:
+        if local_active or (background_active and not self._background_stop_requested):
             state_text, state_color = "FAOL", self.ACCENT
             sidebar_text = "●  Himoya faol"
+        elif background_active and self._background_stop_requested:
+            state_text, state_color = "TO‘XTATILMOQDA", self.YELLOW
+            sidebar_text = "●  Fon kuzatuvi to‘xtatilmoqda"
+        elif local_stopping:
+            state_text, state_color = "KUTISH", self.YELLOW
+            sidebar_text = "●  Hodisalar yakunlanmoqda"
         elif self._local_monitor_failure_reported or self._background_failure_reported:
             state_text, state_color = "XATO", self.RED
             sidebar_text = "●  Kuzatuv xatosi"
