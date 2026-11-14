@@ -2177,14 +2177,20 @@ class FIMDashboard:
     def _update_metrics(self) -> None:
         baseline_valid: bool | None = False
         journal_valid = False
+        baseline_matches_selected: bool | None = None
         try:
             baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
+            selected_folder = self.folder.get().strip()
+            if baseline_valid is True and selected_folder:
+                baseline_matches_selected = self.database.verify_baseline_root(selected_folder)
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
             self.metric_events.config(text=str(event_count), fg=self.TEXT)
             if not journal_valid or baseline_valid is False:
                 integrity_text, integrity_color = "XATO", self.RED
             elif baseline_valid is None:
                 integrity_text, integrity_color = "Etalon yo‘q", self.MUTED
+            elif baseline_matches_selected is False:
+                integrity_text, integrity_color = "Jild mos emas", self.YELLOW
             else:
                 integrity_text, integrity_color = "Ishonchli", self.ACCENT
             self.metric_integrity.config(text=integrity_text, fg=integrity_color)
@@ -2201,8 +2207,9 @@ class FIMDashboard:
             if hasattr(self, "security_status_labels"):
                 baseline_state = (
                     ("Etalon yo‘q", self.MUTED) if baseline_valid is None
-                    else ("Ishonchli", self.ACCENT) if baseline_valid
-                    else ("XATO", self.RED)
+                    else ("XATO", self.RED) if baseline_valid is False
+                    else ("Boshqa jild", self.YELLOW) if baseline_matches_selected is False
+                    else ("Ishonchli", self.ACCENT)
                 )
                 journal_state = ("Ishonchli", self.ACCENT) if journal_valid else ("XATO", self.RED)
                 for key, (label, color) in (("baseline", baseline_state), ("journal", journal_state)):
@@ -2229,6 +2236,10 @@ class FIMDashboard:
                 banner_bg, banner_border = "#2a1824", "#633147"
                 icon_bg, icon_fg, icon_text = "#452033", self.RED, "!"
                 banner_title, badge_text, badge_fg = "Xavfsizlik tekshiruvida xato", "XAVFSIZLIK XATOSI", self.RED
+            elif baseline_matches_selected is False:
+                banner_bg, banner_border = "#2a271c", "#5b4a28"
+                icon_bg, icon_fg, icon_text = "#3b321e", self.YELLOW, "!"
+                banner_title, badge_text, badge_fg = "Tanlangan jild etalon bilan mos emas", "JILDNI TEKSHIRING", self.YELLOW
             elif baseline_valid is None:
                 banner_bg, banner_border = "#2a271c", "#5b4a28"
                 icon_bg, icon_fg, icon_text = "#3b321e", self.YELLOW, "!"
