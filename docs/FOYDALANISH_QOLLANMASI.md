@@ -67,7 +67,7 @@ Bu tugma dastur oynasi ochiq turganida ishlaydi. Oynani yopsangiz, shu oynaga bo
 4. **Hodisalar jurnali** — so‘nggi 500 ta qaydni izlash, xavf darajasi bo‘yicha filtrlash, tafsilotlarni ko‘rish, tiklash va CSV eksport.
 5. **Xavfsizlik markazi** — etalon va jurnal HMAC imzolarini tekshirish hamda tanlangan jilddagi barcha fayllarni etalon bilan to‘liq solishtirish. To‘liq solishtirishdan oldin mahalliy va fon kuzatuvini to‘xtating. Farqlar avtomatik yangi etalon bilan yopilmaydi, himoyalangan jurnalga yoziladi. Zaxira va Windows ruxsatlari holati faqat tegishli tekshiruv bajarilgandan keyin ko‘rsatiladi.
 6. **Zaxira nusxalari** — AES-256-GCM bilan shifrlangan himoyalangan arxiv yaratish, tekshirish, to‘liq tiklash va zaxira amallari tarixini ko‘rish.
-7. **Hisobotlar** — hodisalar jurnalini va HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini alohida CSV fayllarga eksport qilish.
+7. **Hisobotlar** — HMAC bilan tekshirilgan hodisalar jurnalini CSV yoki JSON formatida, etalon fayllari ro‘yxatini esa CSV formatida eksport qilish.
 8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish, Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish va Vazifalar rejalashtirgichidagi haqiqiy holatni ko‘rish. Holat tekshiruvi ruxsat yoki tizim xatosi sababli bajarilmasa, dastur uni noto‘g‘ri ravishda «O‘chiq» deb ko‘rsatmaydi.
 9. **Dastur haqida** — INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari.
 
@@ -115,7 +115,7 @@ JIDDIY va YUQORI hodisalarda ekranga alohida ogohlantirish chiqadi. Bir xil hodi
 
 ### Jadval hisobotini saqlash
 
-Hisobot CSV jadval fayli sifatida saqlanadi. Uni Microsoft Excel yoki boshqa elektron jadval dasturida ochish mumkin. Hisobot ustunlari o‘zbek tilida beriladi.
+Hodisalar hisobotini CSV jadval fayli sifatida saqlash mumkin: uni Microsoft Excel yoki boshqa elektron jadval dasturida oching. JSON varianti mashina o‘qiydigan tuzilgan ma’lumot beradi va har bir hodisaning HMAC yaxlitligi eksportdan oldin tekshiriladi. Etalon fayllari ro‘yxati CSV formatida saqlanadi.
 
 ## 6. Faylni zaxira nusxasidan tiklash
 
