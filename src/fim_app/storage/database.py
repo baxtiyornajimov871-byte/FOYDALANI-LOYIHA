@@ -722,7 +722,7 @@ class Database:
             rows = [dict(row) for row in connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
             ).fetchall()]
-            return (rows, signature) if include_signature else rows
+            return rows
 
     def get_trusted_baseline_snapshot(
         self, directory: str | Path, patterns: Iterable[str], *,
