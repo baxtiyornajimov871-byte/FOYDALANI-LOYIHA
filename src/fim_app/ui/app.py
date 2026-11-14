@@ -676,7 +676,7 @@ class FIMDashboard:
         search.bind("<KeyRelease>", self._schedule_search_refresh)
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=17,
-            values=("Barcha darajalar", "JIDDIY", "YUQORI", "O‘RTA", "PAST", "ANIQLANMAGAN"),
+            values=("Barcha darajalar", "JIDDIY", "YUQORI", "ÖRTA", "PAST", "ANIQLANMAGAN"),
         )
         risk_select.pack(side="left", padx=(0, 8))
         risk_select.bind("<<ComboboxSelected>>",
@@ -1534,13 +1534,13 @@ class FIMDashboard:
             "JOURNAL_WRITE_ERROR": "Nazorat jurnaliga yozish xatosi",
             "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
             "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
-            "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
+            "RANSOMWARE_SUSPECTED": "Tölov dasturi hujumi alomati",
             "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
             "REPORT_EXPORTED": "Hisobot eksport qilindi",
             "FULL_SCAN_COMPLETED": "Fayllarni to‘liq solishtirish yakunlandi",
             "UNKNOWN": "Noma'lum hodisa",
         }
-        return labels.get(str(event_type or "UNKNOWN").upper(), "BOSHQA HODISA")
+        return labels.get(str(event_type or "UNKNOWN").upper(), "BOŞQA HODISA")
 
     @staticmethod
     def _display_timestamp(value: object) -> str:
@@ -1572,7 +1572,7 @@ class FIMDashboard:
 
     @staticmethod
     def _risk_label(risk: str) -> str:
-        return {"KRITIK": "JIDDIY", "O'RTA": "O‘RTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk)
+        return {"KRITIK": "JIDDIY", "O'RTA": "ÖRTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk)
 
     @staticmethod
     def _operator_context() -> str:
@@ -1708,7 +1708,7 @@ class FIMDashboard:
                  "Kuzatilayotgan fayl o‘zgartirilgan, o‘chirilgan yoki joyi almashtirilgan. Hodisani ochib, manzil va xeshlarni tekshiring. O‘zgarish sizga tegishli bo‘lmasa, faylni ishonchli zaxiradan tiklashni ko‘rib chiqing."),
                 ("To‘lov dasturi hujumi alomati",
                  "20 soniya ichida kamida 25 ta hodisa va 15 ta alohida fayl manzili o‘zgartirilishi, o‘chirilishi yoki ko‘chirilishi aniqlansa, JIDDIY ogohlantirish yoziladi. Bu ehtimoliy alomat, aniq tashxis emas; katta hajmdagi qonuniy fayl amallari ham signal berishi mumkin. Dastur fayllarni avtomatik bloklamaydi; kompyuterni tarmoqdan uzish va muhim fayllarni tekshirishni ko‘rib chiqing. Bir xil signal 120 soniya davomida takroran chiqarilmaydi."),
-                ("O‘RTA",
+                ("ÖRTA",
                  "Qayta urinish yoki vaqtinchalik muammo kabi e'tibor talab qiladigan, ammo darhol jiddiy xavf bo‘lmagan hodisa."),
                 ("PAST",
                  "Yangi fayl yaratilishi yoki foydalanuvchi tasdig‘i bilan muvaffaqiyatli tiklash kabi odatiy hodisa."),
@@ -2470,7 +2470,7 @@ class FIMDashboard:
             query = ""
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
         selected_risk = {
-            "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "O‘RTA": "O'RTA",
+            "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "ÖRTA": "O'RTA",
             "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
         }.get(selected_risk_label, selected_risk_label)
         visible_count = 0
@@ -2496,7 +2496,7 @@ class FIMDashboard:
                 continue
             risk_tag = {
                 "KRITIK": "critical", "YUQORI": "high",
-                "O‘RTA": "medium", "PAST": "low",
+                "ÖRTA": "medium", "PAST": "low",
             }.get(risk, "unknown")
             event_id = int(event.get("id") or 0)
             self._event_rows[event_id] = event
