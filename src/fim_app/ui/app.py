@@ -442,7 +442,7 @@ class FIMDashboard:
 
         activity_box = panel(
             dash, "Monitoring faolligi",
-            "Oxirgi 7 kun · nazorat jurnalidagi haqiqiy hodisalar",
+            "Oxirgi 7 kun · nazorat jurnalidagi so‘nggi 500 ta yozuv asosida",
         )
         self.dashboard_activity_chart = tk.Canvas(
             activity_box, height=156, bg=self.PANEL, highlightthickness=0, bd=0,
@@ -928,7 +928,7 @@ class FIMDashboard:
                 self.backup_history_table.insert(
                     "", "end",
                     values=(
-                        str(row.get("created_at") or "—"),
+                        self._display_timestamp(row.get("created_at")),
                         labels[str(row.get("event_type"))],
                         str(row.get("path") or "—"),
                     ),
@@ -975,7 +975,7 @@ class FIMDashboard:
                 self.dashboard_event_table.insert(
                     "", "end",
                     values=(
-                        str(event.get("created_at") or "—"),
+                        self._display_timestamp(event.get("created_at")),
                         self._event_label(str(event.get("event_type") or "UNKNOWN")),
                         str(event.get("path") or "—"),
                     ),
@@ -1138,7 +1138,7 @@ class FIMDashboard:
             "RESTORED": "Fayl qayta tiklandi",
             "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
             "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
-            "BACKUP_RESTORED": "To'liq zaxira tiklandi",
+            "BACKUP_RESTORED": "To‘liq zaxira tiklandi",
             "BASELINE_CREATED": "Etalon yaratildi",
             "MONITOR_STARTED": "Oyna kuzatuvi boshlandi",
             "MONITOR_STOPPED": "Oyna kuzatuvi to‘xtatildi",
@@ -1161,7 +1161,21 @@ class FIMDashboard:
             "REPORT_EXPORTED": "Hisobot eksport qilindi",
             "UNKNOWN": "Noma'lum hodisa",
         }
-        return labels.get(str(event_type or "UNKNOWN").upper(), "BOShQA HODISA")
+        return labels.get(str(event_type or "UNKNOWN").upper(), "BOSHQA HODISA")
+
+    @staticmethod
+    def _display_timestamp(value: object) -> str:
+        """ISO vaqtni foydalanuvchining mahalliy vaqtiga ixcham formatda o‘giradi."""
+        raw = str(value or "")
+        if not raw:
+            return "—"
+        try:
+            stamp = datetime.fromisoformat(raw)
+            if stamp.tzinfo is not None:
+                stamp = stamp.astimezone()
+            return stamp.strftime("%d.%m.%Y %H:%M:%S")
+        except (TypeError, ValueError, OverflowError):
+            return raw
 
     @staticmethod
     def _risk_label(risk: str) -> str:
@@ -1976,7 +1990,7 @@ class FIMDashboard:
             event_id = int(event.get("id") or 0)
             self._event_rows[event_id] = event
             self.table.insert("", "end", values=(
-                event_id, created_at, event_type_label, risk_label, path, digest
+                event_id, self._display_timestamp(created_at), event_type_label, risk_label, path, digest
             ), tags=(risk_tag,))
             visible_count += 1
         if visible_count == 0:
