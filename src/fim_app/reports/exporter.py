@@ -80,6 +80,7 @@ class ReportExporter:
                     "MOVED_PENDING": "Ko‘chirish tekshirilmoqda",
                     "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
                     "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
+                    "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
                     "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
                     "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
                     "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
