@@ -2148,6 +2148,12 @@ class FIMDashboard:
                 for key in ("baseline", "journal"):
                     self.security_status_labels[key].config(text="TEKSHIRUV XATOSI", fg=self.RED)
                     getattr(self, f"_security_dot_{key}").config(fg=self.RED)
+            if hasattr(self, "report_metric_files"):
+                for label in (
+                    self.report_metric_files, self.report_metric_events,
+                    self.report_metric_baseline, self.report_metric_journal,
+                ):
+                    label.config(text="XATO", fg=self.RED)
         local_active = self.monitor is not None and not self.monitor._closed
         background_status_known = True
         try:
