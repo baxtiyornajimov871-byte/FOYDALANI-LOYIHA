@@ -102,21 +102,24 @@ def test_manual_file_mismatch_is_written_to_protected_audit_journal():
         def __init__(self):
             self.events = []
 
-        def add_event(self, *args, **kwargs):
-            self.events.append((args, kwargs))
+        def add_events(self, events, **kwargs):
+            self.events.append((events, kwargs))
 
     dashboard = FIMDashboard.__new__(FIMDashboard)
     dashboard.database = FakeDatabase()
     dashboard._operator_context = lambda: "foydalanuvchi=test"
 
     error = dashboard._record_file_mismatch(
-        "C:/watched/file.txt", "a" * 64, "b" * 64,
+        "C:/watched/file.txt", "a" * 64, "b" * 64, "trusted-signature",
     )
 
     assert error is None
-    assert dashboard.database.events[0][0] == ("FILE_INTEGRITY_MISMATCH", "C:/watched/file.txt")
-    assert dashboard.database.events[0][1]["old_sha256"] == "a" * 64
-    assert dashboard.database.events[0][1]["new_sha256"] == "b" * 64
+    event = dashboard.database.events[0][0][0]
+    assert event["event_type"] == "FILE_INTEGRITY_MISMATCH"
+    assert event["path"] == "C:/watched/file.txt"
+    assert event["old_sha256"] == "a" * 64
+    assert event["new_sha256"] == "b" * 64
+    assert dashboard.database.events[0][1]["expected_baseline_signature"] == "trusted-signature"
 
 
 def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch):
