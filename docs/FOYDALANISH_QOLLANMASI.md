@@ -65,7 +65,7 @@ Bu tugma dastur oynasi ochiq turganida ishlaydi. Oynani yopsangiz, shu oynaga bo
 2. **Real vaqt monitoringi** — jild tanlash, etalon yaratish, oyna ichidagi yoki alohida fon kuzatuvini boshlash/to‘xtatish.
 3. **Fayllar va papkalar** — etalondagi fayllar manzili, hajmi va SHA-256 xeshini ko‘rish hamda manzil bo‘yicha izlash. Katta ro‘yxatlar 500 tadan sahifalarga bo‘lingan. Faylni tanlab «Tanlangan faylni tekshirish» tugmasini bosing yoki qator ustiga ikki marta bosing: dastur joriy xeshni etalon bilan solishtiradi. Mos kelmasa, xavfsizlik hodisasi HMAC bilan himoyalangan jurnalga yoziladi.
 4. **Hodisalar jurnali** — so‘nggi 500 ta qaydni izlash, xavf darajasi bo‘yicha filtrlash, tafsilotlarni ko‘rish, tiklash va CSV eksport.
-5. **Xavfsizlik markazi** — etalon HMAC imzosi va jurnal HMAC zanjirini tekshirish; zaxira va Windows ruxsatlari holatini tekshiruv bajarilgandagina ko‘rsatish.
+5. **Xavfsizlik markazi** — etalon va jurnal HMAC imzolarini tekshirish hamda tanlangan jilddagi barcha fayllarni etalon bilan to‘liq solishtirish. Farqlar avtomatik yangi etalon bilan yopilmaydi, himoyalangan jurnalga yoziladi. Zaxira va Windows ruxsatlari holati faqat tegishli tekshiruv bajarilgandan keyin ko‘rsatiladi.
 6. **Zaxira nusxalari** — AES-256-GCM bilan shifrlangan himoyalangan arxiv yaratish, tekshirish, to‘liq tiklash va zaxira amallari tarixini ko‘rish.
 7. **Hisobotlar** — hodisalar jurnalini va HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini alohida CSV fayllarga eksport qilish.
 8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish va Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish.
