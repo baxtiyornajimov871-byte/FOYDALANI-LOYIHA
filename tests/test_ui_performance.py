@@ -288,3 +288,75 @@ def test_file_search_refresh_debounces_rapid_keystrokes():
     assert dashboard.refresh_calls == 1
     assert dashboard._file_search_after is None
 
+def test_async_report_export_completion_releases_busy_controls(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def __init__(self):
+            self.states = []
+
+        def config(self, **kwargs):
+            self.states.append(kwargs)
+
+    class FakeStatus:
+        def __init__(self):
+            self.value = ""
+
+        def set(self, value):
+            self.value = value
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._scan_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.full_scan_buttons = [FakeButton()]
+    dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
+    actions = []
+    dashboard._record_ui_action = lambda *args: actions.append(args)
+    messages = []
+    monkeypatch.setattr(ui_module.messagebox, "showinfo", lambda *args, **kwargs: messages.append(args))
+
+    dashboard._finish_report_export("events_json", "audit.json", None)
+
+    assert dashboard._scan_active is False
+    assert dashboard.file_verify_button.states[-1] == {"state": "normal"}
+    assert dashboard.full_scan_buttons[0].states[-1] == {"state": "normal"}
+    assert actions[0][0] == "REPORT_EXPORTED"
+    assert actions[0][1] == "audit.json"
+    assert messages
+
+
+def test_async_backup_export_failure_releases_busy_controls(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def __init__(self):
+            self.states = []
+
+        def config(self, **kwargs):
+            self.states.append(kwargs)
+
+    class FakeStatus:
+        def set(self, _value):
+            pass
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._scan_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.full_scan_buttons = [FakeButton()]
+    dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
+    dashboard.RED = "#ff0000"
+    dashboard._set_security_status = lambda *args: None
+    errors = []
+    dashboard._show_error = lambda error: errors.append(error)
+
+    dashboard._finish_backup_export("backup.fimbackup", None, "disk full")
+
+    assert dashboard._scan_active is False
+    assert dashboard.file_verify_button.states[-1] == {"state": "normal"}
+    assert dashboard.full_scan_buttons[0].states[-1] == {"state": "normal"}
+    assert errors and "disk full" in errors[0]
+
