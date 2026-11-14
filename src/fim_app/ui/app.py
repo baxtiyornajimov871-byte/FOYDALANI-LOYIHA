@@ -2842,11 +2842,7 @@ class FIMDashboard:
                 root_identity = (root_before.st_dev, root_before.st_ino)
                 # Katta bazalarda kriptografik tekshiruvlar ham UI'ni bloklamasligi uchun
                 # barcha og‘ir DB amallari ishchi oqimida bajariladi.
-                baseline_rows = self.database.get_all_baseline()
-                if not self.database.verify_baseline_root(folder):
-                    raise PermissionError("Tanlangan jild etalon yaratilgan jild bilan mos emas.")
-                if not self.database.verify_baseline_exclusions(patterns):
-                    raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
+                baseline_rows = self.database.get_trusted_baseline_snapshot(folder, patterns)
                 if not self.database.verify_event_integrity():
                     raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi haqiqiy emas.")
                 current, errors = scan_directory_detailed(
@@ -2870,13 +2866,8 @@ class FIMDashboard:
                     )
                 if self.exclusion_policy.load() != patterns:
                     raise RuntimeError("Tekshiruv davomida istisno qoidalari o‘zgardi; natija bekor qilindi.")
-                baseline_after = self.database.get_all_baseline()
-                if (
-                    baseline_after != baseline_rows
-                    or not self.database.verify_baseline_integrity()
-                    or not self.database.verify_baseline_root(folder)
-                    or not self.database.verify_baseline_exclusions(patterns)
-                ):
+                baseline_after = self.database.get_trusted_baseline_snapshot(folder, patterns)
+                if baseline_after != baseline_rows:
                     raise PermissionError(
                         "Tekshiruv davomida etalon, uning jild bog‘lanishi yoki istisno siyosati o‘zgardi."
                     )
