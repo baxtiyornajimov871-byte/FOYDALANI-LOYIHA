@@ -2388,7 +2388,28 @@ class FIMDashboard:
 
     def _run_search_refresh(self) -> None:
         self._search_refresh_after = None
+        query = self.event_search.get().strip().casefold()
+        if query in {"hodisani qidirish...", "hodisani izlash..."}:
+            query = ""
+        if query != self._last_event_query:
+            self._event_page = 0
+            self._last_event_query = query
         self._refresh_events()
+
+    def _reset_event_page_and_refresh(self) -> None:
+        self._event_page = 0
+        self._last_event_query = self.event_search.get().strip().casefold()
+        self._refresh_events()
+
+    def _previous_event_page(self) -> None:
+        if self._event_page > 0:
+            self._event_page -= 1
+            self._refresh_events()
+
+    def _next_event_page(self) -> None:
+        if self._event_page + 1 < getattr(self, "_event_page_count", 1):
+            self._event_page += 1
+            self._refresh_events()
 
     def _on_event(self, event: dict[str, str | None], *, refresh: bool = True) -> None:
         if refresh:
@@ -2473,21 +2494,43 @@ class FIMDashboard:
         popup.after(8000, lambda: popup.destroy() if popup.winfo_exists() else None)
 
     def _refresh_events(self) -> None:
-        # Clear both the visible rows and backing selection cache together;
-        # otherwise a failed journal read could leave stale event details actionable.
+        # Jurnal sahifasi, filtrlar va tanlangan hodisa keshi birga yangilanadi.
         for item in self.table.get_children():
             self.table.delete(item)
         self._event_rows = {}
+        query = self.event_search.get().strip().casefold() if hasattr(self, "event_search") else ""
+        if query in {"hodisani qidirish...", "hodisani izlash..."}:
+            query = ""
+        if query != self._last_event_query:
+            self._event_page = 0
+            self._last_event_query = query
         try:
-            events = self.database.get_events(500)
+            offset = self._event_page * self._event_page_size
+            events, total = self.database.get_events_page(
+                limit=self._event_page_size, offset=offset,
+            )
+            page_count = max(1, (total + self._event_page_size - 1) // self._event_page_size)
+            if self._event_page >= page_count:
+                self._event_page = page_count - 1
+                events, total = self.database.get_events_page(
+                    limit=self._event_page_size,
+                    offset=self._event_page * self._event_page_size,
+                )
+            self._event_page_count = page_count
         except Exception as exc:
             if hasattr(self, "event_summary"):
                 self.event_summary.config(text="Jurnal o‘qilmadi", fg=self.RED)
-            self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o‘qib bo‘lmadi: " + str(exc), "—"), tags=("critical",))
+            if hasattr(self, "event_page_label"):
+                self.event_page_label.config(text="—")
+                self.event_prev_button.config(state="disabled")
+                self.event_next_button.config(state="disabled")
+            self.table.insert(
+                "", "end",
+                values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o‘qib bo‘lmadi: " + str(exc), "—"),
+                tags=("critical",),
+            )
             return
-        query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
-        if query in {"hodisani izlash...", "hodisani qidirish..."}:
-            query = ""
+
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
         selected_risk = {
             "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "ÖRTA": "O'RTA",
@@ -2511,12 +2554,12 @@ class FIMDashboard:
             searchable = " ".join((str(created_at), str(event_type), str(event_type_label),
                                    str(risk), str(risk_label), str(path), str(digest),
                                    str(event.get("old_sha256") or ""),
-                                   str(event.get("details") or ""))).lower()
+                                   str(event.get("details") or ""))).casefold()
             if query and query not in searchable:
                 continue
             risk_tag = {
                 "KRITIK": "critical", "YUQORI": "high",
-                "ÖRTA": "medium", "PAST": "low",
+                "O'RTA": "medium", "PAST": "low",
             }.get(risk, "unknown")
             event_id = int(event.get("id") or 0)
             self._event_rows[event_id] = event
@@ -2524,14 +2567,23 @@ class FIMDashboard:
                 event_id, self._display_timestamp(created_at), event_type_label, risk_label, path, digest
             ), tags=(risk_tag,))
             visible_count += 1
+
         if visible_count == 0:
-            self.table.insert("", "end", values=(
-                0, "—", "HODISA TOPILMADI", "—",
-                "Izlash yoki xavf darajasi bo‘yicha natija topilmadi", "—"
-            ), tags=("unknown",))
+            empty_label = "JURNAL BO‘SH" if total == 0 else "HODISA TOPILMADI"
+            empty_detail = (
+                "Hozircha nazorat jurnalida qayd yo‘q"
+                if total == 0 else "Bu sahifada qidiruv yoki xavf filtri bo‘yicha natija topilmadi"
+            )
+            self.table.insert(
+                "", "end", values=(0, "—", empty_label, "—", empty_detail, "—"),
+                tags=("unknown",),
+            )
+        self.event_prev_button.config(state="normal" if self._event_page > 0 else "disabled")
+        self.event_next_button.config(state="normal" if self._event_page + 1 < self._event_page_count else "disabled")
+        self.event_page_label.config(text=f"{self._event_page + 1} / {self._event_page_count}")
         if hasattr(self, "event_summary"):
             self.event_summary.config(
-                text=f"{visible_count} / {len(events)} ta ko‘rsatilmoqda",
+                text=f"{visible_count} / {len(events)} ta · jami {total} · sahifa {self._event_page + 1}/{self._event_page_count}",
                 fg=self.MUTED,
             )
 
@@ -2616,8 +2668,16 @@ class FIMDashboard:
         self.status.set("Fayl manzili buferga nusxalandi")
 
     def _clear_event_filters(self) -> None:
+        if self._search_refresh_after is not None:
+            try:
+                self.root.after_cancel(self._search_refresh_after)
+            except tk.TclError:
+                pass
+            self._search_refresh_after = None
         self.event_search.set("")
         self.risk_filter.set("Barcha darajalar")
+        self._event_page = 0
+        self._last_event_query = ""
         self._refresh_events()
 
     def _show_selected_event(self, _event=None) -> None:
