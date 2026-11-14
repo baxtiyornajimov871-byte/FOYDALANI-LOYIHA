@@ -3166,6 +3166,13 @@ class FIMDashboard:
                 baseline_label="Tekshirish kerak", baseline_color=self.YELLOW,
                 journal_label="Tekshirish kerak", journal_color=self.YELLOW,
             )
+        elif total_differences:
+            self._apply_integrity_metrics(
+                self.database.count_baseline(), self.database.count_events(),
+                integrity_label="FAYLLARDA FARQ BOR", integrity_color=self.YELLOW,
+                baseline_label="Ishonchli", baseline_color=self.ACCENT,
+                journal_label="Ishonchli", journal_color=self.ACCENT,
+            )
         else:
             self._apply_integrity_metrics(
                 self.database.count_baseline(), self.database.count_events(),
