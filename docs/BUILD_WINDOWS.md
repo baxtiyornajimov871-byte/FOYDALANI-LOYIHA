@@ -43,7 +43,7 @@ So'ng:
 .\scripts\build_windows.ps1
 ```
 
-Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi, to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 topilsa `dist\installer\INTEGRIX-Setup-0.6.0.exe` ham yaratiladi. EXE va mavjud installer uchun SHA-256 checksum fayllari yoziladi.
+Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi, to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 topilsa `dist\installer\INTEGRIX-Setup-0.7.0.exe` ham yaratiladi. EXE va mavjud installer uchun SHA-256 checksum fayllari yoziladi.
 
 Testlardan bittasi muvaffaqiyatsiz bo'lsa, skript EXE yaratishni davom ettirmaydi. Xatoni tuzatib, to'liq skriptni qayta ishga tushiring.
 
@@ -65,8 +65,8 @@ Faqat ishlab chiqish/debug uchun. Testlarni o'tkazib yuboradi; bunday artefakt t
 
 - `dist\INTEGRIX.exe`
 - `dist\INTEGRIX.exe.sha256`
-- Agar Inno Setup 6 mavjud bo'lsa: `dist\installer\INTEGRIX-Setup-0.6.0.exe`
-- Agar installer yaratilgan bo'lsa: `dist\installer\INTEGRIX-Setup-0.6.0.exe.sha256`
+- Agar Inno Setup 6 mavjud bo'lsa: `dist\installer\INTEGRIX-Setup-0.7.0.exe`
+- Agar installer yaratilgan bo'lsa: `dist\installer\INTEGRIX-Setup-0.7.0.exe.sha256`
 
 Checksum'ni qayta hisoblab solishtiring:
 
