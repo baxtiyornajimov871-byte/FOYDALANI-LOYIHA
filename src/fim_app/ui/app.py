@@ -2102,11 +2102,15 @@ class FIMDashboard:
             active, pid = background_worker_status()
             if active:
                 suffix = f" · PID {pid}" if pid else ""
-                self.background_status.set(f"Fon kuzatuvi: FAOL{suffix}")
-                self.background_status_label.config(fg=self.ACCENT)
+                if self._background_stop_requested:
+                    self.background_status.set(f"Fon kuzatuvi: TO‘XTATILMOQDA{suffix}")
+                    self.background_status_label.config(fg=self.YELLOW)
+                else:
+                    self.background_status.set(f"Fon kuzatuvi: FAOL{suffix}")
+                    self.background_status_label.config(fg=self.ACCENT)
                 self._background_was_active = True
                 self._background_start_requested_at = None
-                self._background_stop_requested = False
+                # Stop so‘rovi worker haqiqatan yopilmaguncha saqlanadi.
                 self._background_failure_reported = False
             else:
                 self.background_status.set("Fon kuzatuvi: O‘CHIQ")
@@ -2545,6 +2549,8 @@ class FIMDashboard:
             self._background_stop_requested = False
             self._background_failure_reported = False
             self._background_start_requested_at = time.monotonic()
+            self.background_status.set("Fon kuzatuvi: ISHGA TUSHMOQDA")
+            self.background_status_label.config(fg=self.YELLOW)
             self._record_ui_action("BACKGROUND_START_REQUESTED", folder, "Alohida fon kuzatuvini ishga tushirish buyrug‘i yuborildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
@@ -2554,6 +2560,8 @@ class FIMDashboard:
         if ok:
             self._background_stop_requested = True
             self._background_start_requested_at = None
+            self.background_status.set("Fon kuzatuvi: TO‘XTATILMOQDA")
+            self.background_status_label.config(fg=self.YELLOW)
             self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga to‘xtash buyrug‘i yuborildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
