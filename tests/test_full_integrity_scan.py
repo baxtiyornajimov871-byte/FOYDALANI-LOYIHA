@@ -76,7 +76,7 @@ def test_full_scan_does_not_log_partial_results_when_any_file_cannot_be_read(tmp
     database.replace_baseline(
         [{
             "path": str(sample),
-            "sha256": hashes[str(sample)],
+            "sha256": next(iter(hashes.values())),
             "size": info.st_size,
             "mtime_ns": info.st_mtime_ns,
         }],
