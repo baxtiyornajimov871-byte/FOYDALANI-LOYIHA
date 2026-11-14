@@ -1361,7 +1361,7 @@ class FIMDashboard:
             self.status.set("Fayl yaxlitligini tekshirish muvaffaqiyatsiz")
             messagebox.showerror(
                 "Faylni tekshirib bo‘lmadi",
-                f"Fayl xavfsiz o‘qilmadi yoki tekshiruv davomida o‘zgardi.\\n\\n{path}\\n\\n{error or 'SHA-256 natijasi olinmadi.'}",
+                f"Fayl xavfsiz o‘qilmadi yoki tekshiruv davomida o‘zgardi.\n\n{path}\n\n{error or 'SHA-256 natijasi olinmadi.'}",
                 parent=self.root,
             )
             return
@@ -1369,7 +1369,7 @@ class FIMDashboard:
             self.status.set("Fayl etalon bilan mos — yaxlitlik tasdiqlandi")
             messagebox.showinfo(
                 "Fayl yaxlitligi tasdiqlandi",
-                f"Faylning joriy SHA-256 xeshi etalon bilan bir xil.\\n\\n{path}\\n\\nSHA-256: {actual}",
+                f"Faylning joriy SHA-256 xeshi etalon bilan bir xil.\n\n{path}\n\nSHA-256: {actual}",
                 parent=self.root,
             )
         else:
@@ -1377,12 +1377,12 @@ class FIMDashboard:
             self._refresh_events()
             self._update_metrics()
             message = (
-                f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\\n\\n{path}\\n\\n"
-                f"Etalon: {expected}\\nJoriy: {actual}\\n\\n"
+                f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\n\n{path}\n\n"
+                f"Etalon: {expected}\nJoriy: {actual}\n\n"
                 "Etalonni shoshilinch yangilamang. Avval fayl o‘zgarishining sababini tekshiring."
             )
             if journal_error:
-                message += f"\\n\\nDIQQAT: hodisani himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
+                message += f"\n\nDIQQAT: hodisani himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
             messagebox.showwarning(
                 "Fayl etalondan farq qiladi", message, parent=self.root,
             )
