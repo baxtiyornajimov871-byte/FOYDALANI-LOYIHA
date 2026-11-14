@@ -2114,17 +2114,20 @@ class FIMDashboard:
                 # Zaxiralash xatosi bo'lsa, eski baseline o'zgarmaydi.
                 for record in records:
                     self.backup_store.store_file(record["path"], record["sha256"])
-                self.database.replace_baseline(records, root=folder, exclusions=excluded_patterns)
-                audit_warning = None
-                try:
-                    self.database.add_event(
-                        "BASELINE_CREATED", folder,
-                        details=f"Etalon yaratildi; fayllar soni={len(records)}; {self._operator_context()}",
-                    )
-                except Exception as audit_error:
-                    audit_warning = str(audit_error)
-                self.root.after(0, lambda warning=audit_warning: self._scan_done(
-                    len(records), len(errors), warning
+                # Etalon va BASELINE_CREATED hodisasi bitta tranzaksiyada saqlanadi.
+                # Jurnal buzilgan yoki yozib bo‘lmaydigan bo‘lsa, etalon ham almashtirilmaydi.
+                self.database.replace_baseline(
+                    records,
+                    root=folder,
+                    exclusions=excluded_patterns,
+                    audit_event={
+                        "event_type": "BASELINE_CREATED",
+                        "path": folder,
+                        "details": f"Etalon yaratildi; fayllar soni={len(records)}; {self._operator_context()}",
+                    },
+                )
+                self.root.after(0, lambda: self._scan_done(
+                    len(records), len(errors), None
                 ))
             except Exception as exc:
                 try:
