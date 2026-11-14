@@ -657,7 +657,7 @@ class FIMDashboard:
                       "Hodisalar jurnali",
                       "Fayl faoliyati, xavfsizlik ogohlantirishlari va tizim amallari.")
         events_box = panel(events, "Hodisalar jurnali",
-                           "So‘nggi 500 ta hodisa · eng yangi yozuvlar birinchi ko‘rsatiladi · qidiruv va xavf filtri")
+                           "Barcha jurnal yozuvlari · 500 tadan sahifalar · eng yangi yozuvlar birinchi ko‘rsatiladi · qidiruv va xavf filtri")
         tools = tk.Frame(events_box, bg=self.PANEL)
         tools.pack(fill="x", padx=14, pady=(0, 7))
         self.event_search = tk.StringVar(value="")
@@ -685,7 +685,7 @@ class FIMDashboard:
         risk_select.bind("<<ComboboxSelected>>",
                          lambda _event: self._reset_event_page_and_refresh())
         self.event_summary = tk.Label(
-            tools, text="So‘nggi 500 ta yozuv yuklanadi", bg=self.PANEL,
+            tools, text="Jurnal yuklanadi…", bg=self.PANEL,
             fg=self.MUTED, font=("Segoe UI", 8),
         )
         self.event_summary.pack(side="right", padx=(8, 0))
@@ -1671,7 +1671,7 @@ class FIMDashboard:
                 ("Fayllar va papkalar",
                  "Etalondagi fayllarning manzili, hajmi va SHA-256 xeshini ko‘rsatadi. Qidiruv maydoni orqali fayl manzilining bir qismini toping; katta ro‘yxatlar 500 tadan sahifalarga bo‘lingan. Fayl ustida o‘ng tugmani bosib manzil yoki SHA-256 xeshini nusxalang; faylni tanlab «Tanlangan faylni tekshirish» tugmasini bosing yoki qator ustiga ikki marta bosing — joriy xesh etalon bilan solishtiriladi."),
                 ("Hodisalar jurnali",
-                 "So‘nggi 500 ta hodisani ko‘rsatadi. Matn bo‘yicha qidiring, xavf darajasini tanlang, tafsilotlarni oching, mos faylni tiklang yoki CSV hisobotini saqlang."),
+                 "Jurnalning barcha yozuvlarini 500 tadan sahifalab ko‘rsatadi. Matn bo‘yicha qidiring, xavf darajasini tanlang, tafsilotlarni oching, mos faylni tiklang yoki CSV hisobotini saqlang."),
                 ("Xavfsizlik markazi",
                  "Etalon va jurnal HMAC imzolarini alohida tekshiring yoki tanlangan jilddagi barcha fayllarni etalon bilan to‘liq solishtiring. To‘liq solishtirishdan oldin mahalliy va fon kuzatuvini to‘xtating. Farqlar yangi etalon bilan yashirilmaydi, HMAC himoyalangan jurnalga yoziladi."),
                 ("Zaxira nusxalari",
