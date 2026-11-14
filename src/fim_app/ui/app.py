@@ -553,23 +553,30 @@ class FIMDashboard:
                    style="Accent.TButton", command=self._verify_integrity).pack(
                        anchor="w", padx=17, pady=(0, 15))
         modules_box = panel(security, "Himoya qatlamlari",
-                            "INTEGRIX xavfsizlik komponentlari")
-        for label, detail in (
-            ("Etalon imzosi", "HMAC bilan tasdiqlanadigan SHA-256 bazasi"),
-            ("Audit jurnali", "HMAC zanjiri va alohida himoya belgisi"),
-            ("Zaxira shifrlashi", "AES-256-GCM va Windows DPAPI kaliti"),
-            ("Windows ruxsatlari", "Himoyalangan kataloglar va ACL tekshiruvlari"),
+                            "Holatlar haqiqiy tekshiruv natijasiga ko‘ra yangilanadi")
+        self.security_status_labels: dict[str, tk.Label] = {}
+        for key, label, detail, initial_status in (
+            ("baseline", "Etalon imzosi", "HMAC bilan tasdiqlanadigan SHA-256 bazasi", "Tekshirilmoqda"),
+            ("journal", "Audit jurnali", "HMAC zanjiri va alohida himoya belgisi", "Tekshirilmoqda"),
+            ("backup", "Zaxira shifrlashi", "AES-256-GCM va Windows DPAPI kaliti", "Arxiv tanlanganda tekshiriladi"),
+            ("acl", "Windows ruxsatlari", "Himoyalangan kataloglar va ACL tekshiruvlari", "Jild tanlanganda tekshiriladi"),
         ):
             line = tk.Frame(modules_box, bg=self.PANEL)
             line.pack(fill="x", padx=17, pady=6)
-            tk.Label(line, text="●", bg=self.PANEL, fg=self.ACCENT,
-                     font=("Segoe UI", 10)).pack(side="left", padx=(0, 10))
+            dot = tk.Label(line, text="●", bg=self.PANEL, fg=self.MUTED,
+                           font=("Segoe UI", 10))
+            dot.pack(side="left", padx=(0, 10))
             text_block = tk.Frame(line, bg=self.PANEL)
             text_block.pack(side="left", fill="x", expand=True)
             tk.Label(text_block, text=label, bg=self.PANEL, fg=self.TEXT,
                      font=("Segoe UI Semibold", 9)).pack(anchor="w")
             tk.Label(text_block, text=detail, bg=self.PANEL, fg=self.MUTED,
                      font=("Segoe UI", 8)).pack(anchor="w", pady=(2, 0))
+            state = tk.Label(line, text=initial_status, bg=self.PANEL, fg=self.MUTED,
+                             font=("Segoe UI Semibold", 8))
+            state.pack(side="right", padx=(8, 0))
+            self.security_status_labels[key] = state
+            setattr(self, f"_security_dot_{key}", dot)
         ttk.Button(modules_box, text="Istisnolarni boshqarish",
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
 
@@ -1784,10 +1791,24 @@ class FIMDashboard:
             else:
                 integrity_text, integrity_color = "XATO", self.RED
             self.metric_integrity.config(text=integrity_text, fg=integrity_color)
-        except Exception:
+            if hasattr(self, "security_status_labels"):
+                baseline_state = (
+                    ("Etalon yo‘q", self.MUTED) if baseline_valid is None
+                    else ("Ishonchli", self.ACCENT) if baseline_valid
+                    else ("XATO", self.RED)
+                )
+                journal_state = ("Ishonchli", self.ACCENT) if journal_valid else ("XATO", self.RED)
+                for key, (label, color) in (("baseline", baseline_state), ("journal", journal_state)):
+                    self.security_status_labels[key].config(text=label, fg=color)
+                    getattr(self, f"_security_dot_{key}").config(fg=color)
+        except Exception as exc:
             self.metric_integrity.config(text="TEKSHIRUV XATOSI", fg=self.RED)
             self.metric_files.config(text="—", fg=self.RED)
             self.metric_events.config(text="—", fg=self.RED)
+            if hasattr(self, "security_status_labels"):
+                for key in ("baseline", "journal"):
+                    self.security_status_labels[key].config(text="TEKSHIRUV XATOSI", fg=self.RED)
+                    getattr(self, f"_security_dot_{key}").config(fg=self.RED)
         local_active = self.monitor is not None and not self.monitor._closed
         background_status_known = True
         try:
