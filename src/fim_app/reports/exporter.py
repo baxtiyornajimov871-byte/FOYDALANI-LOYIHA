@@ -87,6 +87,7 @@ class ReportExporter:
                     "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
                     "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
                     "REPORT_EXPORTED": "Hisobot eksport qilindi",
+                    "FULL_SCAN_COMPLETED": "Fayllarni to‘liq solishtirish yakunlandi",
                 }
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
