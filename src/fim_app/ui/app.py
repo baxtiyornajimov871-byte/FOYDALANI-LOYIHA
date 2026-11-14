@@ -2023,6 +2023,7 @@ class FIMDashboard:
         self._start_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="disabled")
+        self.file_verify_button.config(state="disabled")
         self.status.set("Jild tekshirilmoqda…")
         def worker() -> None:
             try:
@@ -2086,6 +2087,7 @@ class FIMDashboard:
         self._stop_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="normal")
+        self.file_verify_button.config(state="normal")
         self._show_error(error)
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
@@ -2093,6 +2095,7 @@ class FIMDashboard:
         self._stop_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="normal")
+        self.file_verify_button.config(state="normal")
         self.status.set(
             f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
         )
@@ -2908,6 +2911,7 @@ class FIMDashboard:
         self._start_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="disabled")
+        self.file_verify_button.config(state="disabled")
         self.status.set("Jilddagi fayllar etalon bilan to‘liq solishtirilmoqda…")
 
         def worker() -> None:
@@ -3013,6 +3017,7 @@ class FIMDashboard:
             self._stop_scan_progress()
             for button in self.full_scan_buttons:
                 button.config(state="normal")
+            self.file_verify_button.config(state="normal")
             self._show_error(f"To‘liq tekshiruv oqimini boshlash imkonsiz: {exc}")
 
     def _finish_full_scan(
@@ -3022,6 +3027,7 @@ class FIMDashboard:
         self._stop_scan_progress()
         for button in self.full_scan_buttons:
             button.config(state="normal")
+        self.file_verify_button.config(state="normal")
         if not self.root.winfo_exists():
             return
         if error is not None or result is None:
