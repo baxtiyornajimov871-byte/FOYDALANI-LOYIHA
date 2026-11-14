@@ -29,7 +29,9 @@ from fim_app.background import (
     start_background_worker, stop_background_worker,
     background_worker_status, WORKER_LOG,
 )
-from fim_app.security.scheduler import install_logon_task, remove_logon_task
+from fim_app.security.scheduler import (
+    install_logon_task, remove_logon_task, get_logon_task_status,
+)
 from fim_app.config.settings import APP_NAME, APP_VERSION, EXCLUSIONS_PATH
 
 
@@ -114,6 +116,7 @@ class FIMDashboard:
         self._background_start_requested_at: float | None = None
         self._local_monitor_failure_reported = False
         self._file_verify_active = False
+        self._autostart_check_active = False
         self._build_styles()
         self._build_layout()
         self._refresh_events()
@@ -972,6 +975,7 @@ class FIMDashboard:
             self._refresh_backup_history()
         elif key == "settings":
             self._update_exclusion_summary()
+            self._refresh_autostart_status()
 
     def _on_page_mousewheel(self, event) -> str | None:
         """Sahifa bo‘sh joyida g‘ildirak bilan aylantiradi; jadval va maydonlarga xalaqit bermaydi."""
@@ -3588,6 +3592,45 @@ class FIMDashboard:
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
+    def _refresh_autostart_status(self) -> None:
+        if self._autostart_check_active:
+            return
+        self._autostart_check_active = True
+        self.autostart_status_label.config(
+            text="Holat tekshirilmoqda…", fg=self.YELLOW,
+        )
+
+        def worker() -> None:
+            status, detail = get_logon_task_status()
+            try:
+                self.root.after(0, self._finish_autostart_status, status, detail)
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(
+                target=worker, name="fim-autostart-status", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._autostart_check_active = False
+            self.autostart_status_label.config(
+                text=f"Holat aniqlanmadi: {exc}", fg=self.YELLOW,
+            )
+
+    def _finish_autostart_status(self, status: bool | None, detail: str) -> None:
+        self._autostart_check_active = False
+        if not self.root.winfo_exists():
+            return
+        if status is True:
+            label = "Yoqilgan" if detail == "INTEGRIX Fon Kuzatuvi" else f"Eski vazifa topildi: {detail}"
+            self.autostart_status_label.config(text=f"Holat: {label}", fg=self.ACCENT)
+        elif status is False:
+            self.autostart_status_label.config(text="Holat: O‘chiq", fg=self.MUTED)
+        else:
+            self.autostart_status_label.config(
+                text=f"Holat aniqlanmadi: {detail}", fg=self.YELLOW,
+            )
+
     def _install_autostart(self) -> None:
         if self.exclusion_load_error:
             messagebox.showerror(
@@ -3653,6 +3696,7 @@ class FIMDashboard:
         if ok:
             self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
         self.status.set(message)
+        self._refresh_autostart_status()
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
 
     def _remove_autostart(self) -> None:
@@ -3665,6 +3709,7 @@ class FIMDashboard:
         if ok:
             self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
         self.status.set(message)
+        self._refresh_autostart_status()
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
 
     def _open_worker_log(self) -> None:
