@@ -882,6 +882,15 @@ class FIMDashboard:
                 self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
             self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
 
+    def _set_security_status(self, key: str, label: str, color: str) -> None:
+        """Xavfsizlik markazidagi holatni faqat bajarilgan tekshiruv natijasiga ko‘ra yangilaydi."""
+        state = getattr(self, "security_status_labels", {}).get(key)
+        if state is not None:
+            state.config(text=label, fg=color)
+            dot = getattr(self, f"_security_dot_{key}", None)
+            if dot is not None:
+                dot.config(fg=color)
+
     def _update_exclusion_summary(self) -> None:
         if not hasattr(self, "exclusion_summary"):
             return
@@ -1363,6 +1372,10 @@ class FIMDashboard:
             messagebox.showwarning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
+        self._set_security_status(
+            "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
+            self.ACCENT if accessible else self.RED,
+        )
         if not accessible:
             messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
@@ -1500,6 +1513,10 @@ class FIMDashboard:
             messagebox.showwarning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
+        self._set_security_status(
+            "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
+            self.ACCENT if accessible else self.RED,
+        )
         if not accessible:
             messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
@@ -2094,6 +2111,7 @@ class FIMDashboard:
             return
         try:
             payload = self.database.verify_secure_backup_bundle(source)
+            self._set_security_status("backup", "Tasdiqlandi", self.ACCENT)
             self._record_ui_action(
                 "BACKUP_VERIFIED", source,
                 "Himoyalangan zaxira arxivining imzosi, xeshlari, DPAPI kaliti va ma'lumotlar bazasi tekshirildi",
@@ -2110,6 +2128,7 @@ class FIMDashboard:
                 parent=self.root,
             )
         except Exception as exc:
+            self._set_security_status("backup", "XATO", self.RED)
             self._show_error(f"Zaxira arxivi ishonchli emas yoki tekshirib bo‘lmadi: {exc}")
 
     def _restore_secure_backup(self) -> None:
@@ -2153,6 +2172,7 @@ class FIMDashboard:
 
             payload = self.database.restore_secure_backup_bundle(source)
             restore_completed = True
+            self._set_security_status("backup", "Tiklandi", self.ACCENT)
             # Restore kalit va imzolangan istisno faylini almashtirdi; GUI keshini
             # eski siyosat bilan qoldirmasdan yangi, tekshirilgan holatni qayta yuklaymiz.
             self.exclusion_patterns = self.exclusion_policy.load()
@@ -2205,6 +2225,8 @@ class FIMDashboard:
             return
         try:
             archive = self.database.export_secure_backup(destination)
+            self.database.verify_secure_backup_bundle(archive)
+            self._set_security_status("backup", "Yaratildi va tekshirildi", self.ACCENT)
             self._record_ui_action(
                 "BACKUP_EXPORTED", str(archive),
                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi alohida arxivga saqlandi",
@@ -2215,6 +2237,7 @@ class FIMDashboard:
                 parent=self.root,
             )
         except Exception as exc:
+            self._set_security_status("backup", "XATO", self.RED)
             self._show_error(f"Himoyalangan zaxira yaratilmadi: {exc}")
 
     def _export(self) -> None:
@@ -2277,6 +2300,10 @@ class FIMDashboard:
             messagebox.showwarning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
+        self._set_security_status(
+            "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
+            self.ACCENT if accessible else self.RED,
+        )
         if not accessible:
             messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
