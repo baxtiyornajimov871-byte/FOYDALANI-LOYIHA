@@ -3035,66 +3035,155 @@ class FIMDashboard:
             )
 
     def _verify_integrity(self) -> None:
+        """Etalon va jurnal imzolarini UI'ni bloklamasdan fon oqimida tekshiradi."""
+        if self._scan_active:
+            messagebox.showinfo(
+                "Tekshiruv bajarilmoqda", "Joriy tekshiruv yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
+        selected_folder = self.folder.get().strip()
+        self._scan_active = True
+        self._start_scan_progress()
+        self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        self.status.set("Etalon va nazorat jurnali imzolari tekshirilmoqda…")
+
+        def worker() -> None:
+            result: tuple[int, int, bool | None, bool, bool] | None = None
+            error: str | None = None
+            try:
+                baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
+                folder_matches = True
+                if baseline_valid is True and selected_folder:
+                    folder_matches = self.database.verify_baseline_root(selected_folder)
+                result = (
+                    baseline_count, event_count, baseline_valid,
+                    journal_valid, folder_matches,
+                )
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(0, self._finish_integrity_verification, result, error)
+            except (tk.TclError, RuntimeError):
+                pass
+
         try:
-            baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
-            # Dashboard, hisobotlar va himoya markazi bir xil tekshirilgan holatni ko‘rsatsin.
-            self._update_metrics()
-            self.metric_files.config(
-                text=str(baseline_count) if baseline_valid is not False else "—",
-                fg=self.TEXT if baseline_valid is not False else self.RED,
-            )
-            self.metric_events.config(
-                text=str(event_count) if journal_valid else "—",
-                fg=self.TEXT if journal_valid else self.RED,
-            )
-            if baseline_valid is None:
-                self.metric_integrity.config(text="Etalon yo‘q", fg=self.MUTED)
-                self.status.set("Etalon yaratilmagan; nazorat jurnali tekshirildi")
-                if journal_valid:
-                    messagebox.showwarning(
-                        "Etalon hali yaratilmagan",
-                        "Nazorat jurnalining HMAC zanjiri va himoya belgisi tekshiruvdan o‘tdi. "
-                        "Fayllar yaxlitligini tasdiqlash uchun avval kuzatiladigan jildni tanlab, etalon yarating.",
-                        parent=self.root,
-                    )
-                else:
-                    raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi tekshiruvdan o‘tmadi.")
-                return
-            selected_folder = self.folder.get().strip()
-            if baseline_valid and selected_folder and not self.database.verify_baseline_root(selected_folder):
-                self.metric_integrity.config(text="JILD MOS EMAS", fg=self.YELLOW)
-                self.status.set("Etalon boshqa jildga tegishli; tanlangan jild uchun monitoring bloklanadi")
-                messagebox.showwarning(
-                    "Etalon boshqa jildga tegishli",
-                    "Etalonning HMAC imzosi va jurnal yaxlitligi haqiqiy, ammo tanlangan jild etalon bilan bog‘lanmagan. "
-                    "Monitoringni boshlashdan oldin to‘g‘ri jildni tanlang yoki yangi etalon yarating.",
-                    parent=self.root,
-                )
-                return
-            valid = baseline_valid and journal_valid
-            self.metric_integrity.config(
-                text="Ishonchli" if valid else "XATO",
-                fg=self.ACCENT if valid else self.RED,
-            )
-            if valid:
-                self.status.set("Etalon HMAC imzosi va nazorat jurnali HMAC zanjiri tasdiqlandi")
-                messagebox.showinfo(
-                    "Yaxlitlik tasdiqlandi",
-                    "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi haqiqiy.",
-                    parent=self.root,
-                )
-            else:
-                raise PermissionError("Etalon HMAC imzosi yoki nazorat jurnalining HMAC zanjiri / himoya belgisi noto‘g‘ri.")
-        except Exception as exc:
-            self.metric_integrity.config(text="XATO", fg=self.RED)
+            threading.Thread(
+                target=worker, name="fim-signature-verification", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"Imzo tekshiruv oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_integrity_verification(
+        self,
+        result: tuple[int, int, bool | None, bool, bool] | None,
+        error: str | None,
+    ) -> None:
+        self._scan_active = False
+        self._stop_scan_progress()
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None or result is None:
+            self.metric_integrity.config(text="TEKSHIRUV XATOSI", fg=self.RED)
+            self.metric_files.config(text="—", fg=self.RED)
+            self.metric_events.config(text="—", fg=self.RED)
+            for key in ("baseline", "journal"):
+                self.security_status_labels[key].config(text="TEKSHIRUV XATOSI", fg=self.RED)
+                getattr(self, f"_security_dot_{key}").config(fg=self.RED)
+            for label in (
+                self.report_metric_files, self.report_metric_events,
+                self.report_metric_baseline, self.report_metric_journal,
+            ):
+                label.config(text="XATO", fg=self.RED)
             self.status.set("Yaxlitlik tekshiruvida xato aniqlandi")
+            self._update_monitor_state_metric()
             messagebox.showerror(
                 "Yaxlitlik tasdiqlanmadi",
                 "Etalon yoki nazorat jurnalining kriptografik tekshiruvi muvaffaqiyatsiz. "
-                "Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin sababini aniqlang.\n\n"
-                f"Texnik ma’lumot: {exc}",
+                "Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin sababini aniqlang.\\n\\n"
+                f"Texnik ma’lumot: {error or 'Tekshiruv natijasi olinmadi.'}",
                 parent=self.root,
             )
+            return
+
+        baseline_count, event_count, baseline_valid, journal_valid, folder_matches = result
+        self.metric_files.config(
+            text=str(baseline_count) if baseline_valid is not False else "—",
+            fg=self.TEXT if baseline_valid is not False else self.RED,
+        )
+        self.metric_events.config(
+            text=str(event_count) if journal_valid else "—",
+            fg=self.TEXT if journal_valid else self.RED,
+        )
+        baseline_label = (
+            "Etalon yo‘q" if baseline_valid is None
+            else "Ishonchli" if baseline_valid
+            else "XATO"
+        )
+        baseline_color = (
+            self.MUTED if baseline_valid is None
+            else self.ACCENT if baseline_valid
+            else self.RED
+        )
+        journal_label = "Ishonchli" if journal_valid else "XATO"
+        journal_color = self.ACCENT if journal_valid else self.RED
+        self.security_status_labels["baseline"].config(text=baseline_label, fg=baseline_color)
+        self._security_dot_baseline.config(fg=baseline_color)
+        self.security_status_labels["journal"].config(text=journal_label, fg=journal_color)
+        self._security_dot_journal.config(fg=journal_color)
+        self.report_metric_files.config(text=str(baseline_count), fg=self.TEXT)
+        self.report_metric_events.config(
+            text=str(event_count) if journal_valid else "XATO",
+            fg=self.TEXT if journal_valid else self.RED,
+        )
+        self.report_metric_baseline.config(text=baseline_label, fg=baseline_color)
+        self.report_metric_journal.config(text=journal_label, fg=journal_color)
+
+        if baseline_valid is False or not journal_valid:
+            self.metric_integrity.config(text="XATO", fg=self.RED)
+            self.status.set("Etalon yoki nazorat jurnalining yaxlitligi tasdiqlanmadi")
+            messagebox.showerror(
+                "Yaxlitlik tasdiqlanmadi",
+                "Etalon HMAC imzosi yoki nazorat jurnalining HMAC zanjiri / himoya belgisi noto‘g‘ri.",
+                parent=self.root,
+            )
+        elif baseline_valid is None:
+            self.metric_integrity.config(text="Etalon yo‘q", fg=self.MUTED)
+            self.status.set("Etalon yaratilmagan; nazorat jurnali tekshirildi")
+            messagebox.showwarning(
+                "Etalon hali yaratilmagan",
+                "Nazorat jurnalining HMAC zanjiri va himoya belgisi tekshiruvdan o‘tdi. "
+                "Fayllar yaxlitligini tasdiqlash uchun avval kuzatiladigan jildni tanlab, etalon yarating.",
+                parent=self.root,
+            )
+        elif not folder_matches:
+            self.metric_integrity.config(text="JILD MOS EMAS", fg=self.YELLOW)
+            self.status.set("Etalon boshqa jildga tegishli; tanlangan jild uchun monitoring bloklanadi")
+            messagebox.showwarning(
+                "Etalon boshqa jildga tegishli",
+                "Etalonning HMAC imzosi va jurnal yaxlitligi haqiqiy, ammo tanlangan jild etalon bilan bog‘lanmagan. "
+                "Monitoringni boshlashdan oldin to‘g‘ri jildni tanlang yoki yangi etalon yarating.",
+                parent=self.root,
+            )
+        else:
+            self.metric_integrity.config(text="Ishonchli", fg=self.ACCENT)
+            self.status.set("Etalon HMAC imzosi va nazorat jurnali HMAC zanjiri tasdiqlandi")
+            messagebox.showinfo(
+                "Yaxlitlik tasdiqlandi",
+                "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi haqiqiy.",
+                parent=self.root,
+            )
+        self._update_monitor_state_metric()
 
     def _verify_secure_backup(self) -> None:
         source = filedialog.askopenfilename(
