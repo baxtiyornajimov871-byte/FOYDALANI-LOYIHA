@@ -670,6 +670,30 @@ class Database:
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
             ).fetchall()]
 
+    def get_trusted_baseline_snapshot(
+        self, directory: str | Path, patterns: Iterable[str],
+    ) -> list[dict[str, Any]]:
+        """Etalon yozuvlari, root va istisnolarni bitta SQLite snapshot ichida tasdiqlaydi."""
+        expected_root = self._normalize_root(directory)
+        expected_exclusions = tuple(str(item) for item in patterns)
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            signature = self._signature(connection)
+            if not signature:
+                raise PermissionError("Etalon HMAC imzosi mavjud emas.")
+            context = self._baseline_signature_context(connection)
+            if not self.integrity.verify_value(self._records(connection), signature, context=context):
+                raise PermissionError("Etalon HMAC imzosi tekshiruvdan o‘tmadi.")
+            stored_root = self._baseline_root(connection)
+            if not stored_root or stored_root != expected_root:
+                raise PermissionError("Tanlangan jild etalon bilan kriptografik bog‘lanmagan.")
+            stored_exclusions = self._baseline_exclusions(connection)
+            if stored_exclusions != expected_exclusions if stored_exclusions is not None else bool(expected_exclusions):
+                raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
+            return [dict(row) for row in connection.execute(
+                "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
+            ).fetchall()]
+
     def remove_baseline(self, path: str) -> None:
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
