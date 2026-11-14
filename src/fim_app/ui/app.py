@@ -2497,6 +2497,17 @@ class FIMDashboard:
                 else:
                     raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi tekshiruvdan o‘tmadi.")
                 return
+            selected_folder = self.folder.get().strip()
+            if baseline_valid and selected_folder and not self.database.verify_baseline_root(selected_folder):
+                self.metric_integrity.config(text="JILD MOS EMAS", fg=self.YELLOW)
+                self.status.set("Etalon boshqa jildga tegishli; tanlangan jild uchun monitoring bloklanadi")
+                messagebox.showwarning(
+                    "Etalon boshqa jildga tegishli",
+                    "Etalonning HMAC imzosi va jurnal yaxlitligi haqiqiy, ammo tanlangan jild etalon bilan bog‘lanmagan. "
+                    "Monitoringni boshlashdan oldin to‘g‘ri jildni tanlang yoki yangi etalon yarating.",
+                    parent=self.root,
+                )
+                return
             valid = baseline_valid and journal_valid
             self.metric_integrity.config(
                 text="Ishonchli" if valid else "XATO",
