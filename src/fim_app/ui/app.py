@@ -3428,11 +3428,11 @@ class FIMDashboard:
         )
 
     def _restore_secure_backup(self) -> None:
-        """Tasdiqlangan arxivni kuzatuvchilar to'xtatilgach to'liq tiklaydi."""
+        """Tasdiqlangan zaxirani UI'ni uzoq bloklamasdan to‘liq tiklaydi."""
         if self._scan_active:
             messagebox.showwarning(
                 "Tekshiruv bajarilmoqda",
-                "Joriy fayl tekshiruvi yakunlanmaguncha zaxiradan tiklash boshlanmaydi.",
+                "Joriy amal yakunlanmaguncha zaxiradan tiklash boshlanmaydi.",
                 parent=self.root,
             )
             return
@@ -3442,80 +3442,129 @@ class FIMDashboard:
         )
         if not source:
             return
-        confirmed = messagebox.askyesno(
-            "To'liq tiklashni tasdiqlang",
-            "Tanlangan arxivdagi ma'lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari "
-            "joriy holat bilan almashtiriladi.\n\n"
-            "Tiklashdan oldin arxiv to'liq tekshiriladi. Davom etasizmi?",
+        if not messagebox.askyesno(
+            "To‘liq tiklashni tasdiqlang",
+            "Tanlangan arxivdagi ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari "
+            "joriy holat bilan almashtiriladi.\\n\\nTiklashdan oldin arxiv to‘liq tekshiriladi. Davom etasizmi?",
             icon="warning", parent=self.root,
-        )
-        if not confirmed:
+        ):
+            return
+        try:
+            # Tk vidjetlariga tegadigan mahalliy kuzatuv to‘xtatish UI oqimida bajariladi.
+            self._stop_monitor(require_drained=True)
+        except Exception as exc:
+            self._show_error(f"Mahalliy kuzatuv xavfsiz to‘xtamadi; tiklash boshlanmadi: {exc}")
             return
 
-        restore_completed = False
-        try:
-            # Noto'g'ri arxiv sababli kuzatuvni behuda to'xtatmaslik uchun avval tekshiramiz.
-            # Backend tiklashdan oldin yana tekshiradi: bu ikki bosqich orasidagi almashtirishni aniqlaydi.
-            self.database.verify_secure_backup_bundle(source)
-            # Mahalliy watcher va uning barcha faol event workerlarini tugatamiz.
-            self._stop_monitor(require_drained=True)
-            active, _pid = background_worker_status()
-            if active:
-                stopped, message = stop_background_worker()
-                if not stopped:
-                    raise RuntimeError(f"Fon kuzatuvini to'xtatib bo'lmadi: {message}")
-                deadline = time.monotonic() + 15.0
-                while time.monotonic() < deadline:
-                    active, _pid = background_worker_status()
-                    if not active:
-                        break
-                    time.sleep(0.1)
-                if active:
-                    raise TimeoutError("Fon kuzatuvi 15 soniyada to'xtamadi. Ma'lumotlar bazasiga tegilmadi.")
+        self._scan_active = True
+        self._start_scan_progress()
+        self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        self.status.set("Zaxira tekshirilmoqda, kuzatuvlar to‘xtatilmoqda va tiklanmoqda…")
 
-            payload = self.database.restore_secure_backup_bundle(source)
-            restore_completed = True
+        def worker() -> None:
+            payload = None
+            error = None
+            restore_completed = False
+            try:
+                # Noto‘g‘ri arxiv uchun fon kuzatuvini behuda to‘xtatmaymiz.
+                self.database.verify_secure_backup_bundle(source)
+                active, _pid = background_worker_status()
+                if active:
+                    stopped, message = stop_background_worker()
+                    if not stopped:
+                        raise RuntimeError(f"Fon kuzatuvini to‘xtatib bo‘lmadi: {message}")
+                    deadline = time.monotonic() + 15.0
+                    while time.monotonic() < deadline:
+                        active, _pid = background_worker_status()
+                        if not active:
+                            break
+                        time.sleep(0.1)
+                    if active:
+                        raise TimeoutError(
+                            "Fon kuzatuvi 15 soniyada to‘xtamadi. Ma’lumotlar bazasiga tegilmadi."
+                        )
+                payload = self.database.restore_secure_backup_bundle(source)
+                restore_completed = True
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(
+                    0, self._finish_secure_restore, source, payload, error, restore_completed,
+                )
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(
+                target=worker, name="fim-secure-backup-restore", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"Tiklash oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_secure_restore(
+        self, source: str, payload, error: str | None, restore_completed: bool,
+    ) -> None:
+        self._scan_active = False
+        self._stop_scan_progress()
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None or payload is None:
+            if restore_completed:
+                self._show_error(
+                    "Zaxira tiklash amali bazada muvaffaqiyatli yakunlandi, ammo dastur oynasini "
+                    "yangilashda xato yuz berdi. Tiklangan ma’lumotlar avtomatik rollback qilinmadi.\\n\\n"
+                    f"Sabab: {error or 'Natija olinmadi.'}\\n\\n"
+                    "Dastur oynasini yoping va qayta oching. Kuzatuv xavfsizlik uchun qayta yoqilmadi."
+                )
+            else:
+                self._set_security_status("backup", "XATO", self.RED)
+                self._show_error(
+                    "To‘liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\\n\\n"
+                    f"Sabab: {error or 'Natija olinmadi.'}\\n\\n"
+                    "Agar kuzatuv to‘xtatilgan bo‘lsa, xavfsizlik uchun u qayta yoqilmadi. "
+                    "Ma’lumotlar holatini tekshirib, kuzatuvni qo‘lda boshlang."
+                )
+            return
+        try:
             self._set_security_status("backup", "Tiklandi", self.ACCENT)
-            # Restore kalit va imzolangan istisno faylini almashtirdi; GUI keshini
-            # eski siyosat bilan qoldirmasdan yangi, tekshirilgan holatni qayta yuklaymiz.
             self.exclusion_patterns = self.exclusion_policy.load()
             self.exclusion_load_error = None
             self._refresh_events()
             self._update_metrics()
             self._record_ui_action(
                 "BACKUP_RESTORED", source,
-                "Foydalanuvchi tasdig'i bilan tekshirilgan zaxiradan baza, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari tiklandi",
+                "Foydalanuvchi tasdig‘i bilan tekshirilgan zaxiradan baza, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari tiklandi",
             )
-            self.status.set("To'liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan")
-            backup_created_at = payload.get("created_at") or "Noma'lum"
+            self.status.set("To‘liq zaxira tiklandi; kuzatuv qayta ishga tushirilmagan")
+            backup_created_at = payload.get("created_at") or "Noma’lum"
             messagebox.showinfo(
                 "Tiklash yakunlandi",
-                "Ma'lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari muvaffaqiyatli tiklandi.\n\n"
-                f"Zaxira yaratilgan vaqt: {backup_created_at}\n"
+                "Ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari muvaffaqiyatli tiklandi.\\n\\n"
+                f"Zaxira yaratilgan vaqt: {backup_created_at}\\n\\n"
                 + (
-                    f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\n\n"
+                    f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\\n\\n"
                     if payload.get("pre_restore_recovery")
-                    else "Joriy baza ishonchli bo'lmagani uchun favqulodda arxiv yaratilmadi; tiklash xatolarida vaqtinchalik rollback nusxalari ishlatildi.\n\n"
+                    else "Joriy baza ishonchli bo‘lmagani uchun favqulodda arxiv yaratilmadi; tiklash xatolarida vaqtinchalik rollback nusxalari ishlatildi.\\n\\n"
                 )
                 + "Xavfsizlik uchun kuzatuv avtomatik qayta yoqilmadi. Etalon jildi va istisnolarni "
-                "tekshirib, kerak bo'lsa kuzatuvni qo'lda boshlang.",
+                "tekshirib, kerak bo‘lsa kuzatuvni qo‘lda boshlang.",
                 parent=self.root,
             )
         except Exception as exc:
-            if restore_completed:
-                self._show_error(
-                    "Zaxira tiklash amali bazada muvaffaqiyatli yakunlandi, ammo dastur oynasini "
-                    "yangilashda xato yuz berdi. Tiklangan ma'lumotlar avtomatik rollback qilinmadi.\n\n"
-                    f"Sabab: {exc}\n\n"
-                    "Dastur oynasini yoping va qayta oching. Kuzatuv xavfsizlik uchun qayta yoqilmadi."
-                )
-            else:
-                self._show_error(
-                    "To'liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\n\n"
-                    f"Sabab: {exc}\n\n"
-                    "Agar kuzatuv to'xtatilgan bo'lsa, xavfsizlik uchun u qayta yoqilmadi. "
-                    "Ma'lumotlar holatini tekshirib, kuzatuvni qo'lda boshlang."
-                )
+            self._show_error(
+                "Zaxira tiklash bazada yakunlandi, ammo oynani yangilashda xato yuz berdi. "
+                "Dastur oynasini yoping va qayta oching.\\n\\n" + str(exc)
+            )
 
     def _export_secure_backup(self) -> None:
         if self._scan_active:
