@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 APP_NAME = "INTEGRIX — Fayl yaxlitligi va tahdidlar nazorati"
-APP_VERSION = "0.6.0"
+APP_VERSION = "0.7.0"
 DEFAULT_HASH_ALGORITHM = "sha256"
 DEFAULT_SCAN_CHUNK_SIZE = 1024 * 1024
 
