@@ -54,8 +54,24 @@ Bu tugma dastur oynasi oçiq turganida işlaydi. Oynani yopsangiz, şu oynaga bo
 | Baza yaxlitligi | Etalon ma'lumotlari imzo tekşiruvidan ötgan yoki ötmaganligi |
 | Kuzatuv holati | Oyna içidagi kuzatuv faol yoki öçiqligi |
 
-**Işonçli** — etalon imzosi tekşiruvdan ötgan.  
-**XATO** — yaxlitlik tasdiqlanmadi. Bunday holatda şubhali ma'lumotga tayanmang va sababini aniqlang.
+**Ishonchli** — etalonning HMAC imzosi va jildga bog‘lanishi tekshiruvdan o‘tgan.  
+**Jild mos emas** — tanlangan manzil avvalgi etalon yaratilgan jilddan farq qiladi; monitoringni boshlashdan oldin to‘g‘ri jildni tanlang.  
+**Etalon yo‘q** — hali kuzatuv jildi uchun etalon yaratilmagan.  
+**XATO** — etalon yoki nazorat jurnalining yaxlitligi tasdiqlanmadi. Bunday holatda shubhali ma'lumotga tayanmang va sababini aniqlang.
+
+### 3.1. Boshqaruv oynasining 9 bo‘limi
+
+1. **Boshqaruv paneli** — umumiy himoya holati, etalon fayllari soni, hodisalar, monitoring holati va so‘nggi qaydlar.
+2. **Real vaqt monitoringi** — jild tanlash, etalon yaratish, oyna ichidagi yoki alohida fon kuzatuvini boshlash/to‘xtatish.
+3. **Fayllar va papkalar** — etalondagi fayllar manzili, hajmi va SHA-256 xeshini ko‘rish hamda manzil bo‘yicha izlash.
+4. **Hodisalar jurnali** — so‘nggi 500 ta qaydni izlash, xavf darajasi bo‘yicha filtrlash, tafsilotlarni ko‘rish, tiklash va CSV eksport.
+5. **Xavfsizlik markazi** — etalon HMAC imzosi va jurnal HMAC zanjirini tekshirish; zaxira va Windows ruxsatlari holatini tekshiruv bajarilgandagina ko‘rsatish.
+6. **Zaxira nusxalari** — AES-256-GCM bilan shifrlangan himoyalangan arxiv yaratish, tekshirish, to‘liq tiklash va zaxira amallari tarixini ko‘rish.
+7. **Hisobotlar** — hodisalar jurnalini va HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini alohida CSV fayllarga eksport qilish.
+8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish va Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish.
+9. **Dastur haqida** — INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari.
+
+Sahifa oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g‘ildiragidan foydalaning. Fayl va hodisa jadvallarida uzun manzil/xeshlarni ko‘rish uchun gorizontal aylantirish paneli mavjud. Dastur oxirgi ishonchli etalon jildini qayta ochilganda avtomatik eslab qoladi.
 
 ## 4. Tugmalar vazifasi
 
