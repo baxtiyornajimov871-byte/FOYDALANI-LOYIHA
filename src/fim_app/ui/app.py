@@ -1814,19 +1814,24 @@ class FIMDashboard:
             messagebox.showwarning("Jildga kirish imkoni yo‘q", access_error or "Jildni o‘qib bo‘lmadi.")
             return
         try:
-            try:
-                background_active, background_pid = background_worker_status()
-            except Exception as exc:
-                raise RuntimeError(f"Fon kuzatuvi holatini ishonchli aniqlab bo‘lmadi: {exc}") from exc
-            if background_active:
-                suffix = f" (PID {background_pid})" if background_pid else ""
-                messagebox.showwarning(
-                    "Fon kuzatuvi allaqachon faol",
-                    "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\n\n"
-                    f"Avval fon kuzatuvini to‘xtating{suffix}, keyin mahalliy rejimni boshlang.",
-                    parent=self.root,
-                )
-                return
+            background_active, background_pid = background_worker_status()
+        except Exception as exc:
+            messagebox.showwarning(
+                "Fon kuzatuvi holati aniqlanmadi",
+                f"Fon jarayoni holatini ishonchli tekshirib bo‘lmadi. Mahalliy monitoring xavfsizlik uchun boshlanmadi.\\n\\n{exc}",
+                parent=self.root,
+            )
+            return
+        if background_active:
+            suffix = f" (PID {background_pid})" if background_pid else ""
+            messagebox.showwarning(
+                "Fon kuzatuvi allaqachon faol",
+                "Bir jildni mahalliy va fon rejimida bir vaqtda kuzatish takroriy hodisalar keltirib chiqarishi mumkin.\\n\\n"
+                f"Avval fon kuzatuvini to‘xtating{suffix}, keyin mahalliy rejimni boshlang.",
+                parent=self.root,
+            )
+            return
+        try:
             if self.monitor is not None:
                 same_folder = (
                     not self.monitor._closed
