@@ -1564,13 +1564,18 @@ class FIMDashboard:
     def _record_ui_action(self, event_type: str, path: str, details: str) -> None:
         try:
             self.database.add_event(event_type, path, details=f"{details}; {self._operator_context()}")
-            self._refresh_events()
-            self._update_metrics()
-            if getattr(self, "current_page", None) == "dashboard":
+            current_page = getattr(self, "current_page", None)
+            if current_page == "events":
+                self._refresh_events()
+            elif current_page == "dashboard":
                 self._refresh_dashboard_activity()
-            elif getattr(self, "current_page", None) == "backup":
+            elif current_page == "backup":
                 self._refresh_backup_history()
+            self._update_event_counts_fast()
         except Exception as exc:
+            self.metric_integrity.config(text="TEKSHIRISH KERAK", fg=self.YELLOW)
+            self._set_security_status("journal", "Yozish xatosi", self.YELLOW)
+            self.report_metric_journal.config(text="Tekshirish kerak", fg=self.YELLOW)
             self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
             messagebox.showwarning(
                 "Nazorat jurnaliga yozilmadi",
