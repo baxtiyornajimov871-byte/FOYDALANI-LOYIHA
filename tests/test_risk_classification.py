@@ -10,3 +10,8 @@ def test_successful_export_and_backup_restore_are_low_risk() -> None:
 def test_integrity_tampering_remains_critical() -> None:
     assert classify_event_risk("BASELINE_TAMPERED") == "KRITIK"
     assert classify_event_risk("JOURNAL_INTEGRITY_ERROR") == "KRITIK"
+
+def test_file_content_mismatch_is_high_risk_but_not_baseline_signature_tampering() -> None:
+    assert classify_event_risk("FILE_INTEGRITY_MISMATCH") == "YUQORI"
+    assert classify_event_risk("BASELINE_TAMPERED") == "KRITIK"
+
