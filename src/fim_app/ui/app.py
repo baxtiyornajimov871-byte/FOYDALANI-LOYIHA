@@ -2150,9 +2150,26 @@ class FIMDashboard:
         self.status.set(
             f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
         )
-        self._update_metrics()
-        self._refresh_events()
-        self._refresh_dashboard_activity()
+        baseline_count = self.database.count_baseline()
+        event_count = self.database.count_events()
+        if audit_warning:
+            self._apply_integrity_metrics(
+                baseline_count, event_count,
+                integrity_label="TEKSHIRISH KERAK", integrity_color=self.YELLOW,
+                baseline_label="Ishonchli", baseline_color=self.ACCENT,
+                journal_label="Yozish xatosi", journal_color=self.YELLOW,
+            )
+        else:
+            self._apply_integrity_metrics(
+                baseline_count, event_count,
+                integrity_label="Ishonchli", integrity_color=self.ACCENT,
+                baseline_label="Ishonchli", baseline_color=self.ACCENT,
+                journal_label="Ishonchli", journal_color=self.ACCENT,
+            )
+        if getattr(self, "current_page", None) == "events":
+            self._refresh_events()
+        elif getattr(self, "current_page", None) == "dashboard":
+            self._refresh_dashboard_activity()
         if errors:
             messagebox.showwarning(
                 "Etalon qisman tekshirildi",
