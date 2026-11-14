@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import csv
+import json
 import os
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 from fim_app.storage.database import Database
 from fim_app.core.risk import classify_event_risk
@@ -19,9 +21,90 @@ def _safe_spreadsheet_cell(value):
     return value
 
 
+EVENT_LABELS = {
+    "CREATED": "Yangi fayl yaratildi",
+    "MODIFIED": "Fayl o‘zgartirildi",
+    "DELETED": "Fayl o‘chirildi",
+    "MOVED": "Fayl joyi o‘zgartirildi",
+    "DIRECTORY_CREATED": "Yangi ichki jild yaratildi",
+    "DIRECTORY_DELETED": "Ichki jild o‘chirildi",
+    "DIRECTORY_MOVED": "Jild joyi o‘zgartirildi",
+    "RESTORED": "Fayl qayta tiklandi",
+    "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
+    "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
+    "BACKUP_RESTORED": "To‘liq zaxira tiklandi",
+    "BASELINE_CREATED": "Etalon yaratildi",
+    "MONITOR_STARTED": "Oyna kuzatuvi boshlandi",
+    "MONITOR_STOPPED": "Oyna kuzatuvi to‘xtatildi",
+    "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boshlash so‘raldi",
+    "BACKGROUND_STARTED": "Fon kuzatuvi boshlandi",
+    "BACKGROUND_STOPPED": "Fon kuzatuvi to‘xtatildi",
+    "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini to‘xtatish so‘raldi",
+    "AUTOSTART_ENABLED": "Avtomatik boshlash yoqildi",
+    "AUTOSTART_DISABLED": "Avtomatik boshlash o‘chirildi",
+    "ERROR": "Dastur xatoligi",
+    "RETRY": "Qayta urinish",
+    "MOVED_PENDING": "Ko‘chirish tekshirilmoqda",
+    "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
+    "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
+    "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
+    "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
+    "JOURNAL_WRITE_ERROR": "Nazorat jurnaliga yozish xatosi",
+    "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
+    "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
+    "RANSOMWARE_SUSPECTED": "Tölov dasturi hujumi alomati",
+    "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
+    "REPORT_EXPORTED": "Hisobot eksport qilindi",
+    "FULL_SCAN_COMPLETED": "Fayllarni to‘liq solishtirish yakunlandi",
+}
+
+
 class ReportExporter:
     def __init__(self, database: Database) -> None:
         self.database = database
+
+    def export_json(self, destination: str | Path) -> None:
+        """HMAC bilan tekshirilgan hodisalar jurnalini mashina o‘qiydigan JSONga eksport qiladi."""
+        target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
+        if target.exists() and target.is_dir():
+            raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
+        if target.is_symlink():
+            raise OSError(f"Hisobot manzili ramziy havola bo‘lishi mumkin emas: {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        temporary = Path(temporary_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+                stream.write('{"format":"INTEGRIX-AUDIT-1","generated_at":')
+                json.dump(datetime.now(timezone.utc).isoformat(timespec="seconds"), stream, ensure_ascii=False)
+                stream.write(',"events":[\\n')
+                first = True
+                for row in self.database.iter_events(batch_size=512):
+                    event_type = str(row.get("event_type") or "")
+                    item = {
+                        "id": row.get("id"),
+                        "created_at": row.get("created_at"),
+                        "event_type": event_type,
+                        "event_type_label": EVENT_LABELS.get(event_type, "BOŞQA HODISA"),
+                        "risk_level": classify_event_risk(event_type),
+                        "path": row.get("path"),
+                        "old_sha256": row.get("old_sha256"),
+                        "new_sha256": row.get("new_sha256"),
+                        "details": row.get("details"),
+                        "integrity_status": row.get("integrity_status"),
+                    }
+                    if not first:
+                        stream.write(",\\n")
+                    json.dump(item, stream, ensure_ascii=False, separators=(",", ":"))
+                    first = False
+                stream.write("\\n]}\\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def export_csv(self, destination: str | Path) -> None:
         """Hisobotni vaqtinchalik faylga yozib, muvaffaqiyatli bo‘lgach atomik almashtiradi."""
@@ -54,42 +137,7 @@ class ReportExporter:
                     lineterminator="\r\n",
                 )
                 writer.writeheader()
-                event_labels = {
-                    "CREATED": "Yangi fayl yaratildi",
-                    "MODIFIED": "Fayl o‘zgartirildi",
-                    "DELETED": "Fayl o‘chirildi",
-                    "MOVED": "Fayl joyi o‘zgartirildi",
-                    "DIRECTORY_CREATED": "Yangi ichki jild yaratildi",
-                    "DIRECTORY_DELETED": "Ichki jild o‘chirildi",
-                    "DIRECTORY_MOVED": "Jild joyi o‘zgartirildi",
-                    "RESTORED": "Fayl qayta tiklandi",
-                    "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
-                    "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
-                    "BACKUP_RESTORED": "To‘liq zaxira tiklandi",
-                    "BASELINE_CREATED": "Etalon yaratildi",
-                    "MONITOR_STARTED": "Oyna kuzatuvi boshlandi",
-                    "MONITOR_STOPPED": "Oyna kuzatuvi to‘xtatildi",
-                    "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boshlash so‘raldi",
-                    "BACKGROUND_STARTED": "Fon kuzatuvi boshlandi",
-                    "BACKGROUND_STOPPED": "Fon kuzatuvi to‘xtatildi",
-                    "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini to‘xtatish so‘raldi",
-                    "AUTOSTART_ENABLED": "Avtomatik boshlash yoqildi",
-                    "AUTOSTART_DISABLED": "Avtomatik boshlash o‘chirildi",
-                    "ERROR": "Dastur xatoligi",
-                    "RETRY": "Qayta urinish",
-                    "MOVED_PENDING": "Ko‘chirish tekshirilmoqda",
-                    "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
-                    "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
-                    "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
-                    "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
-                    "JOURNAL_WRITE_ERROR": "Nazorat jurnaliga yozish xatosi",
-                    "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
-                    "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
-                    "RANSOMWARE_SUSPECTED": "Tölov dasturi hujumi alomati",
-                    "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
-                    "REPORT_EXPORTED": "Hisobot eksport qilindi",
-                    "FULL_SCAN_COMPLETED": "Fayllarni to‘liq solishtirish yakunlandi",
-                }
+                event_labels = EVENT_LABELS
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
                     risk = classify_event_risk(event_type)
