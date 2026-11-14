@@ -2320,10 +2320,12 @@ class FIMDashboard:
 
     def _on_event(self, event: dict[str, str | None], *, refresh: bool = True) -> None:
         if refresh:
-            self._refresh_events()
-            self._update_metrics()
-            if getattr(self, "current_page", None) == "dashboard":
+            current_page = getattr(self, "current_page", None)
+            if current_page == "events":
+                self._refresh_events()
+            elif current_page == "dashboard":
                 self._refresh_dashboard_activity()
+            self._update_event_counts_fast()
         event_type = str(event.get("event_type") or "UNKNOWN")
         if event_type in {"JOURNAL_INTEGRITY_ERROR", "JOURNAL_WRITE_ERROR"}:
             self._local_monitor_failure_reported = True
