@@ -1194,12 +1194,20 @@ class FIMDashboard:
                 self.root.after(
                     0, self._finish_file_verification, path, expected, actual, error,
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
-        threading.Thread(
-            target=worker, name="fim-file-integrity-check", daemon=True,
-        ).start()
+        try:
+            threading.Thread(
+                target=worker, name="fim-file-integrity-check", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._file_verify_active = False
+            self.file_verify_button.config(state="normal")
+            self.status.set("Fayl tekshiruv oqimini boshlash muvaffaqiyatsiz")
+            messagebox.showerror(
+                "Tekshiruv boshlanmadi", str(exc), parent=self.root,
+            )
 
     def _finish_file_verification(
         self, path: str, expected: str, actual: str | None, error: str | None,
