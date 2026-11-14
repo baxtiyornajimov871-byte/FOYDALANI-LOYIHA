@@ -968,10 +968,29 @@ class FIMDashboard:
         except Exception as exc:
             self.dashboard_file_table.insert("", "end", values=("Etalon o‘qilmadi", str(exc)[:48]))
         try:
-            events = self.database.get_events(500)
-            self.dashboard_activity_events = events
+            today = datetime.now().astimezone().date()
+            days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+            activity_counts = {day: 0 for day in days}
+            recent_events = []
+            # Iteratsiya HMAC zanjirini bitta SQLite snapshot ichida tekshiradi;
+            # 500 qator chegarasi sababli yetti kunlik grafik endi kam hisoblamaydi.
+            for event in self.database.iter_events(batch_size=512):
+                if len(recent_events) < 5:
+                    recent_events.append(event)
+                raw_time = str(event.get("created_at") or "")
+                try:
+                    stamp = datetime.fromisoformat(raw_time)
+                    if stamp.tzinfo is not None:
+                        stamp = stamp.astimezone()
+                    day = stamp.date()
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                if day in activity_counts:
+                    activity_counts[day] += 1
+            self.dashboard_activity_events = recent_events
+            self.dashboard_activity_counts = activity_counts
             self.dashboard_activity_error = None
-            for event in events[:5]:
+            for event in recent_events:
                 self.dashboard_event_table.insert(
                     "", "end",
                     values=(
@@ -980,10 +999,11 @@ class FIMDashboard:
                         str(event.get("path") or "—"),
                     ),
                 )
-            if not events:
+            if not recent_events:
                 self.dashboard_event_table.insert("", "end", values=("—", "Hozircha hodisa yo‘q", "—"))
         except Exception as exc:
             self.dashboard_activity_events = []
+            self.dashboard_activity_counts = {}
             self.dashboard_activity_error = str(exc)
             self.dashboard_event_table.insert("", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]))
         self._draw_dashboard_activity_chart()
@@ -1005,18 +1025,10 @@ class FIMDashboard:
             return
         today = datetime.now().astimezone().date()
         days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
-        counts = {day: 0 for day in days}
-        for event in self.dashboard_activity_events:
-            raw_time = str(event.get("created_at") or "")
-            try:
-                stamp = datetime.fromisoformat(raw_time)
-                if stamp.tzinfo is not None:
-                    stamp = stamp.astimezone()
-                day = stamp.date()
-            except (TypeError, ValueError, OverflowError):
-                continue
-            if day in counts:
-                counts[day] += 1
+        counts = {
+            day: int(getattr(self, "dashboard_activity_counts", {}).get(day, 0))
+            for day in days
+        }
         left, right, top, bottom = 34, width - 14, 12, height - 28
         plot_height = max(40, bottom - top)
         max_value = max(counts.values(), default=0)
