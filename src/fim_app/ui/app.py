@@ -1588,7 +1588,7 @@ class FIMDashboard:
         host = str(host).replace("\n", " ").replace("\r", " ")[:128]
         return f"Foydalanuvchi={user}; kompyuter={host}; PID={os.getpid()}"
 
-    def _record_ui_action(self, event_type: str, path: str, details: str) -> None:
+    def _record_ui_action(self, event_type: str, path: str, details: str) -> bool:
         try:
             self.database.add_event(event_type, path, details=f"{details}; {self._operator_context()}")
             current_page = getattr(self, "current_page", None)
@@ -1599,6 +1599,7 @@ class FIMDashboard:
             elif current_page == "backup":
                 self._refresh_backup_history()
             self._update_event_counts_fast()
+            return True
         except Exception as exc:
             self.metric_integrity.config(text="TEKSHIRISH KERAK", fg=self.YELLOW)
             self._set_security_status("journal", "Yozish xatosi", self.YELLOW)
@@ -1609,6 +1610,7 @@ class FIMDashboard:
                 f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekshiring.\n\n{exc}",
                 parent=self.root,
             )
+            return False
 
     def _show_help(self) -> None:
         """Dastur ichidagi batafsil, bo‘limlarga ajratilgan o‘zbekcha qo‘llanma."""
