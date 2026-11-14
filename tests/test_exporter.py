@@ -133,3 +133,21 @@ def test_bulk_event_insert_rejects_invalid_item_without_partial_writes(tmp_path:
     assert database.count_events() == before
     assert database.verify_event_integrity()
 
+def test_file_integrity_mismatch_is_exported_as_high_risk(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event(
+        "FILE_INTEGRITY_MISMATCH",
+        "C:/watched/changed.txt",
+        old_sha256="a" * 64,
+        new_sha256="b" * 64,
+    )
+    destination = tmp_path / "file-mismatch.csv"
+
+    ReportExporter(database).export_csv(destination)
+
+    with destination.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows[0]["Hodisa turi"] == "Fayl yaxlitligi etalonga mos emas"
+    assert rows[0]["Xavf darajasi"] == "YUQORI"
+
