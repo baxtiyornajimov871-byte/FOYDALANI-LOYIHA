@@ -88,8 +88,11 @@ def test_failed_event_refresh_clears_stale_selection_cache():
     dashboard.table = FakeTable()
     dashboard.table.items = ["old-row"]
     dashboard._event_rows = {17: {"id": 17, "path": "stale.txt"}}
+    dashboard._event_page = 0
+    dashboard._event_page_size = 500
+    dashboard._last_event_query = ""
     dashboard.database = type("BrokenDatabase", (), {
-        "get_events": lambda self, _limit: (_ for _ in ()).throw(OSError("journal unavailable"))
+        "get_events_page": lambda self, **_kwargs: (_ for _ in ()).throw(OSError("journal unavailable"))
     })()
 
     dashboard._refresh_events()
