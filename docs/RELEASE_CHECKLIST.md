@@ -17,6 +17,12 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] INTEGRIX oddiy foydalanuvchi sifatida ochiladi; per-user o'rnatish UAC talab qilmaydi.
 - [ ] Birinchi ochilish, yopish, qayta ochish va bitta instance cheklovi ishlaydi.
 - [ ] Yuqori DPI va turli ekran o'lchamlarida oyna to'g'ri joylashadi, logotip ko'rinadi.
+- [ ] Tasdiqlangan maketdagi barcha 9 bo‘lim, ranglar, faol menyu belgisi va vertikal aylantirish tekshiriladi.
+- [ ] Fayllar ro‘yxatida izlash, 500 tadan sahifalash, gorizontal aylantirish va o‘ng tugma menyusi tekshiriladi.
+- [ ] Bitta faylni alohida SHA-256 tekshirish va to‘liq jild solishtiruvi sinovdan o‘tkaziladi.
+- [ ] To‘liq solishtirishda yangi/o‘zgargan/o‘chirilgan fayllar qayd etiladi; qisman skan natijasi yozilmaydi va etalon avtomatik yangilanmaydi.
+- [ ] Uzoq tekshiruvlar vaqtida progress ko‘rsatkichi ishlaydi, oyna javob beradi va tekshiruv tugamaguncha xavfli amallar bloklanadi.
+- [ ] Boshqaruv panelidagi so‘nggi 24 soat yuqori xavfli hodisalar hisoblagichi tekshiriladi.
 - [ ] Fayl yaratish, o'zgartirish, append, o'chirish va ko'chirish to'g'ri qayd etiladi.
 - [ ] Yangi katalog, ichidagi mavjud fayllar, katalog ko'chishi va o'chishi tekshiriladi.
 - [ ] 1 000+ faylli burst, queue overflow, qayta reconciliation va UI yopilishidagi worker drain tekshiriladi.
@@ -32,6 +38,8 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Security 4663 audit policy va tanlangan katalog SACL sozlang; Event Viewer'da hodisani ko'ring.
 - [ ] Mos 4663 hodisasi bo'lganda jarayon nomi/PID aniqlanadi; mos hodisa bo'lmasa dastur taxmin qilmaydi.
 - [ ] INTEGRIX logon task yaratish, eski FIM task'larini migratsiya qilish va o'chirish tekshiriladi.
+- [ ] Avtomatik boshlash holati Windows Task Scheduler'dan haqiqiy o‘qiladi; ruxsat xatosi «O‘chiq» deb ko‘rsatilmaydi.
+- [ ] Audit jurnaliga yozish xatosida monitoring to‘xtaydi va JOURNAL_WRITE_ERROR kritik ogohlantirishi ko‘rsatiladi.
 - [ ] Setup uninstall/reinstall'dan keyin `%LOCALAPPDATA%\FIM` DB, DPAPI kaliti va audit tarixi saqlanadi.
 
 ## 4. Remote audit collector
@@ -62,5 +70,6 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - GitHub Actions hosted runner'lari oldingi urinishlarda job step'larini boshlamadi; workflow manual-only optional portable testga o'tkazilgan.
 - Windows DPAPI, haqiqiy ACL, Security 4663/SACL va installer amaliy sinovi hali mahalliy Windows 11'da bajarilishi kerak.
 - Collector alohida deploy qilinadi; repo o'zi server hosting, service manager, to'liq rate limiter/DDoS protection, backup retention yoki code-signing sertifikatini bermaydi.
+- Render'dagi web panel hozircha ko‘rish maketi; Windows agent bilan jonli telemetriya ko‘prigi hali ulanmagan. Ommaviy preview'ga haqiqiy fayl manzillari yoki xavfsizlik hodisalarini yubormang; avval agent token autentifikatsiyasi va TLS oqimi to‘liq sinovdan o‘tkazilishi shart.
 - HTTP worker soni va request body hajmi cheklangan, ammo internetga ochiq deploy uchun reverse proxy/firewall darajasida IP rate limit, connection limits, monitoring va DDoS himoyasi baribir talab qilinadi.
 - Process attribution faqat Windows audit/SACL sozlanganida ishlaydi. Faqat ACL o'zgarishlarini monitoring qilish alohida kelgusi imkoniyatdir.
