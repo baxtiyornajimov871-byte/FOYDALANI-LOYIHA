@@ -91,6 +91,7 @@ class FIMDashboard:
             )
         )
         self.monitor: FileMonitor | None = None
+        self._baseline_scan_active = False
         self.alert_manager = AlertManager(cooldown_seconds=30.0)
         self.backup_store = BackupStore()
         self._event_rows: dict[int, dict[str, object]] = {}
@@ -1097,6 +1098,13 @@ class FIMDashboard:
         return label
 
     def _choose_folder(self) -> None:
+        if self._baseline_scan_active:
+            messagebox.showinfo(
+                "Etalon tekshirilmoqda",
+                "Skanerlash tugamaguncha kuzatuv jildini almashtirib bo‘lmaydi.",
+                parent=self.root,
+            )
+            return
         selected = filedialog.askdirectory(title="Kuzatiladigan jildni tanlang")
         if not selected:
             return
@@ -1220,6 +1228,16 @@ class FIMDashboard:
         ttk.Button(buttons, text="Saqlash", style="Accent.TButton", command=save).pack(side="right", padx=(0, 8))
 
     def _scan_baseline(self) -> None:
+        if self._baseline_scan_active:
+            messagebox.showinfo("Etalon tekshirilmoqda", "Joriy skanerlash tugashini kuting.", parent=self.root)
+            return
+        if self.monitor is not None and not self.monitor._closed:
+            messagebox.showwarning(
+                "Mahalliy monitoringni to‘xtating",
+                "Etalonni yangilashdan oldin mahalliy monitoring va uning faol hodisa ishlovchilari to‘liq yakunlanishi kerak.",
+                parent=self.root,
+            )
+            return
         if self.exclusion_load_error:
             messagebox.showerror("Istisnolar fayli xatosi", "Istisnolarni F10 orqali tekshirib, qayta saqlang.\n\n" + self.exclusion_load_error, parent=self.root)
             return
@@ -1272,6 +1290,7 @@ class FIMDashboard:
         ):
             return
         excluded_patterns = self.exclusion_patterns
+        self._baseline_scan_active = True
         self.status.set("Jild tekshirilmoqda…")
         def worker() -> None:
             try:
@@ -1319,10 +1338,18 @@ class FIMDashboard:
                     len(records), len(errors), warning
                 ))
             except Exception as exc:
-                self.root.after(0, lambda error=str(exc): self._show_error(error))
-        threading.Thread(target=worker, daemon=True).start()
+                try:
+                    self.root.after(0, lambda error=str(exc): self._scan_failed(error))
+                except tk.TclError:
+                    pass
+        threading.Thread(target=worker, daemon=True, name="fim-baseline-scan").start()
+
+    def _scan_failed(self, error: str) -> None:
+        self._baseline_scan_active = False
+        self._show_error(error)
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
+        self._baseline_scan_active = False
         self.status.set(f"Tekshirish tugadi: {count} ta fayl; xatolar yo‘q")
         self._update_metrics()
         self._refresh_events()
@@ -1340,6 +1367,9 @@ class FIMDashboard:
             )
 
     def _start_monitor(self) -> None:
+        if self._baseline_scan_active:
+            messagebox.showwarning("Etalon tekshirilmoqda", "Etalon yaratish yakunlangandan keyin monitoringni boshlang.", parent=self.root)
+            return
         try:
             current_exclusions = self.exclusion_policy.load()
             self.exclusion_load_error = None
@@ -2084,6 +2114,9 @@ class FIMDashboard:
         messagebox.showerror("Dastur xatoligi", error)
 
     def _start_background(self) -> None:
+        if self._baseline_scan_active:
+            messagebox.showwarning("Etalon tekshirilmoqda", "Etalon yaratish yakunlangandan keyin fon monitoringini boshlang.", parent=self.root)
+            return
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
@@ -2163,6 +2196,10 @@ class FIMDashboard:
             self._show_error(f"Fon qaydlarini ochib bo‘lmadi: {exc}")
 
     def _on_close(self) -> None:
+        if self._baseline_scan_active:
+            self.status.set("Etalon skanerlashi xavfsiz yakunlanmoqda; dastur yopilishi kutilyapti…")
+            self.root.after(1000, self._on_close)
+            return
         if not self._stop_monitor():
             self.status.set("Faol hodisalar xavfsiz yakunlanmoqda; oyna avtomatik yopilish uchun kutmoqda…")
             self.root.after(1000, self._on_close)
