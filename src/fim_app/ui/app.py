@@ -3141,7 +3141,10 @@ class FIMDashboard:
         self._security_dot_baseline.config(fg=baseline_color)
         self.security_status_labels["journal"].config(text=journal_label, fg=journal_color)
         self._security_dot_journal.config(fg=journal_color)
-        self.report_metric_files.config(text=str(baseline_count), fg=self.TEXT)
+        self.report_metric_files.config(
+            text=str(baseline_count) if baseline_valid is not False else "XATO",
+            fg=self.TEXT if baseline_valid is not False else self.RED,
+        )
         self.report_metric_events.config(
             text=str(event_count) if journal_valid else "XATO",
             fg=self.TEXT if journal_valid else self.RED,
