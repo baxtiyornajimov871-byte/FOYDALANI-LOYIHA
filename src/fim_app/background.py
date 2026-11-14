@@ -1,4 +1,4 @@
-"""Dastur oynasidan mustaqil işlaydigan fon kuzatuvi."""
+"""Dastur oynasidan mustaqil ishlaydigan fon kuzatuvi."""
 from __future__ import annotations
 
 import ctypes
@@ -9,10 +9,12 @@ import socket
 import subprocess
 import sys
 import time
+from ctypes import wintypes
 from contextlib import contextmanager
 from pathlib import Path
 
-from fim_app.config.settings import APP_DATA_DIR, DATABASE_PATH
+from fim_app.config.settings import APP_DATA_DIR, DATABASE_PATH, EXCLUSIONS_PATH
+from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.hash_engine import has_reparse_component
 from fim_app.core.monitor import FileMonitor
 from fim_app.security.baseline import _restrict_acl
@@ -25,15 +27,15 @@ _WORKER_MUTEX_HANDLE = None
 
 
 def _validate_control_path(path: Path) -> None:
-    """Fon jarayonini boşqariş fayllari havola orqali boşqa manzilga yönaltirilmasin."""
+    """Fon jarayonini boshqarish fayllari havola orqali boshqa manzilga yo‘naltirilmasin."""
     if has_reparse_component(path):
         raise PermissionError(
-            f"Fon jarayonini boşqariş yölida ramziy havola yoki maxsus yönaltiriş mavjud: {path}"
+            f"Fon jarayonini boshqarish yo‘lida ramziy havola yoki maxsus yo‘naltirish mavjud: {path}"
         )
 
 
 def _acquire_worker_mutex() -> bool:
-    """Bir foydalanuvçi sessiyasida faqat bitta fon jarayoniga ruxsat beradi."""
+    """Bir foydalanuvchi sessiyasida faqat bitta fon jarayoniga ruxsat beradi."""
     global _WORKER_MUTEX_HANDLE
     if os.name != "nt":
         return False
@@ -45,7 +47,7 @@ def _acquire_worker_mutex() -> bool:
     kernel32.CloseHandle.restype = ctypes.c_bool
     handle = kernel32.CreateMutexW(None, True, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
     if not handle:
-        raise OSError(ctypes.get_last_error(), "FIM fon jarayoni uçun qulf yaratilmadi")
+        raise OSError(ctypes.get_last_error(), "FIM fon jarayoni uchun qulf yaratilmadi")
     if ctypes.get_last_error() == 183:
         kernel32.CloseHandle(handle)
         return False
@@ -53,8 +55,26 @@ def _acquire_worker_mutex() -> bool:
     return True
 
 
+def _release_worker_mutex() -> None:
+    """Fon workeri to'xtaganda Windows mutex tutqichini aniq bo'shatadi."""
+    global _WORKER_MUTEX_HANDLE
+    handle = _WORKER_MUTEX_HANDLE
+    if handle is None or os.name != "nt":
+        return
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.ReleaseMutex.argtypes = [wintypes.HANDLE]
+    kernel32.ReleaseMutex.restype = wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel32.CloseHandle.restype = wintypes.BOOL
+    try:
+        kernel32.ReleaseMutex(handle)
+    finally:
+        kernel32.CloseHandle(handle)
+        _WORKER_MUTEX_HANDLE = None
+
+
 def _worker_mutex_is_active() -> bool:
-    """Haqiqiy fon jarayoni qulfini tekşiradi."""
+    """Haqiqiy fon jarayoni qulfini tekshiradi."""
     if os.name != "nt":
         return False
     ctypes.set_last_error(0)
@@ -65,14 +85,14 @@ def _worker_mutex_is_active() -> bool:
     kernel32.CloseHandle.restype = ctypes.c_bool
     handle = kernel32.CreateMutexW(None, False, "Local\\FOYDALANISH_LOYIHA_FIM_WORKER")
     if not handle:
-        raise OSError(ctypes.get_last_error(), "FIM fon jarayoni qulfini tekşirib bölmadi")
+        raise OSError(ctypes.get_last_error(), "FIM fon jarayoni qulfini tekshirib bo‘lmadi")
     already_exists = ctypes.get_last_error() == 183
     kernel32.CloseHandle(handle)
     return already_exists
 
 
 def background_worker_status() -> tuple[bool, int | None]:
-    """Fon jarayoni haqiqatan işlayotganini nomlangan qulf orqali tekşiradi."""
+    """Fon jarayoni haqiqatan ishlayotganini nomlangan qulf orqali tekshiradi."""
     if os.name != "nt":
         return False, None
     active = _worker_mutex_is_active()
@@ -80,12 +100,14 @@ def background_worker_status() -> tuple[bool, int | None]:
         return False, None
     pid = _read_worker_pid()
     if pid is not None and not _pid_is_running(pid):
-        return False, None
+        # Mutex faol bo'lsa, PID fayli ishonchsiz yoki eskirgan bo'lishi mumkin.
+        # Worker'ni to'xtagan deb noto'g'ri xulosa qilmaymiz.
+        return True, None
     return True, pid
 
 
 def _read_worker_pid() -> int | None:
-    """Jarayon raqami faylini xavfsiz öqiydi."""
+    """Jarayon raqami faylini xavfsiz o‘qiydi."""
     try:
         _validate_control_path(PID_FILE)
         pid = int(PID_FILE.read_text(encoding="ascii").strip())
@@ -108,6 +130,34 @@ def _worker_logger() -> logging.Logger:
 
 
 def _pid_is_running(pid: int) -> bool:
+    """Windows'da PID holatini SYNCHRONIZE tutqichi bilan tekshiradi.
+
+    Access denied bo'lsa ham jarayon faol deb hisoblanadi: noto'g'ri ravishda
+    worker to'xtagan deb xulosa qilib, DB tiklashga ruxsat bermaslik kerak.
+    """
+    if os.name == "nt":
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.WaitForSingleObject.restype = wintypes.DWORD
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        handle = kernel32.OpenProcess(0x00100000, False, int(pid))  # SYNCHRONIZE
+        if not handle:
+            # Faqat ERROR_INVALID_PARAMETER PID mavjud emasligini bildiradi.
+            # Access denied va boshqa noma'lum xatolar xavfsiz tomonga og'ib faol deb olinadi.
+            return ctypes.get_last_error() != 87
+        try:
+            wait_result = kernel32.WaitForSingleObject(handle, 0)
+            if wait_result == 0x00000000:  # WAIT_OBJECT_0: jarayon tugagan
+                return False
+            if wait_result == 0x00000102:  # WAIT_TIMEOUT: jarayon hali ishlayapti
+                return True
+            return True  # WAIT_FAILED yoki noma'lum holat — xavfsiz tomonga og'ish
+        finally:
+            kernel32.CloseHandle(handle)
+
     try:
         os.kill(pid, 0)
         return True
@@ -117,11 +167,12 @@ def _pid_is_running(pid: int) -> bool:
 
 @contextmanager
 def _worker_control_lock():
-    """Işga tuşiriş va töxtatiş buyruqlarini jarayonlararo qulf bilan ketma-ket bajaradi."""
+    """Ishga tushirish va to‘xtatish buyruqlarini jarayonlararo qulf bilan ketma-ket bajaradi."""
     APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
     lock_path = APP_DATA_DIR / "worker.control.lock"
     _validate_control_path(lock_path)
     with lock_path.open("a+b") as lock_file:
+        _restrict_acl(lock_path)
         lock_file.seek(0, os.SEEK_END)
         if lock_file.tell() == 0:
             lock_file.write(b"x")
@@ -138,7 +189,7 @@ def _worker_control_lock():
                 except OSError:
                     time.sleep(0.05)
             if not acquired:
-                raise TimeoutError("Fon jarayonini boşqariş qulfini 10 soniyada olib bölmadi")
+                raise TimeoutError("Fon jarayonini boshqarish qulfini 10 soniyada olib bo‘lmadi")
             try:
                 yield
             finally:
@@ -154,9 +205,9 @@ def _worker_control_lock():
 
 
 def start_background_worker(directory: str | Path) -> tuple[bool, str]:
-    """Fon kuzatuvini mustaqil jarayonda işga tuşiradi."""
+    """Fon kuzatuvini mustaqil jarayonda ishga tushiradi."""
     if os.name != "nt":
-        return False, "Fon rejimi hozirça faqat Windows tizimida işlaydi."
+        return False, "Fon rejimi hozircha faqat Windows tizimida ishlaydi."
     try:
         with _worker_control_lock():
             _validate_control_path(DATABASE_PATH)
@@ -165,15 +216,18 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
             database = Database(DATABASE_PATH)
             if not database.verify_baseline_integrity():
                 return False, (
-                    "Etalon bazasining HMAC imzosi tekşiruvdan ötmadi. "
-                    "Xavfsizlik sababli fon kuzatuvi töxtatildi."
+                    "Etalon bazasining HMAC imzosi tekshiruvdan o‘tmadi. "
+                    "Xavfsizlik sababli fon kuzatuvi to‘xtatildi."
                 )
             if not database.verify_baseline_root(directory):
-                return False, "Tanlangan jild etalon yaratilgan jildga mos emas. Töğri jildni tanlang."
+                return False, "Tanlangan jild etalon yaratilgan jildga mos emas. To‘g‘ri jildni tanlang."
+            exclusion_patterns = ExclusionPolicy(EXCLUSIONS_PATH).load()
+            if not database.verify_baseline_exclusions(exclusion_patterns):
+                return False, "Etalon istisno qoidalariga mos emas. Yangi istisnolar bilan qayta etalon yarating."
             pid = _read_worker_pid()
             if _worker_mutex_is_active():
                 suffix = f" (jarayon raqami {pid})" if pid and _pid_is_running(pid) else ""
-                return False, f"Fon kuzatuvi allaqaçon işlayapti{suffix}."
+                return False, f"Fon kuzatuvi allaqachon ishlayapti{suffix}."
 
             _validate_control_path(PID_FILE)
             PID_FILE.unlink(missing_ok=True)
@@ -195,72 +249,78 @@ def start_background_worker(directory: str | Path) -> tuple[bool, str]:
             process = subprocess.Popen(
                 command, cwd=str(project_root), creationflags=flags, close_fds=True
             )
-            return True, f"Fon kuzatuvini işga tuşiriş buyruği yuborildi (PID {process.pid}); pastdagi holat satrini tekşiring."
+            return True, f"Fon kuzatuvini ishga tushirish buyrug‘i yuborildi (PID {process.pid}); pastdagi holat satrini tekshiring."
     except Exception as exc:
-        return False, f"Fon kuzatuvini işga tuşirib bölmadi: {exc}"
+        return False, f"Fon kuzatuvini ishga tushirib bo‘lmadi: {exc}"
 
 
 def stop_background_worker() -> tuple[bool, str]:
-    """Fon jarayoniga xavfsiz töxtaş signalini beradi."""
+    """Fon jarayoniga xavfsiz to‘xtash signalini beradi."""
     if os.name != "nt":
-        return False, "Fon rejimi hozirça faqat Windows tizimida işlaydi."
+        return False, "Fon rejimi hozircha faqat Windows tizimida ishlaydi."
     try:
         with _worker_control_lock():
             _validate_control_path(STOP_FILE)
             STOP_FILE.write_text("stop", encoding="ascii")
             _restrict_acl(STOP_FILE)
-        return True, "Fon kuzatuviga xavfsiz töxtaş buyruği yuborildi."
+        return True, "Fon kuzatuviga xavfsiz to‘xtash buyrug‘i yuborildi."
     except Exception as exc:
-        return False, f"Fon kuzatuvini töxtatib bölmadi: {exc}"
+        return False, f"Fon kuzatuvini to‘xtatib bo‘lmadi: {exc}"
 
 
 def run_background_worker(directory: str | Path) -> int:
-    """Fon jarayoni; töxtaş belgisi kelgunça kuzatuvni davom ettiradi."""
+    """Fon jarayoni; to‘xtash belgisi kelguncha kuzatuvni davom ettiradi."""
     logger = logging.getLogger("fim.worker")
     database = Database(DATABASE_PATH)
-    monitor = FileMonitor(directory, database)
+    monitor: FileMonitor | None = None
     owns_worker = False
     try:
+        policy = ExclusionPolicy(EXCLUSIONS_PATH)
+        monitor = FileMonitor(directory, database, exclude_patterns=policy.load())
         APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if not _acquire_worker_mutex():
-            logger.info("Ikkinçi fon jarayonining işga tuşişi töxtatildi; boşqa jarayon allaqaçon faol.")
-            return 0
-        owns_worker = True
-        # Töxtatish belgisi işga tuşirişdan oldin yuborilgan bölişi mumkin.
-        _validate_control_path(PID_FILE)
-        PID_FILE.write_text(str(os.getpid()), encoding="ascii")
-        _restrict_acl(PID_FILE)
-        logger = _worker_logger()
-        if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
-            raise PermissionError("Etalon bazasi mavjud emas yoki HMAC imzosi tekşiruvdan ötmadi.")
-        if not database.verify_baseline_root(directory):
-            raise PermissionError("Fon jarayoni uçun tanlangan jild etalon bilan mos emas.")
-        logger.info("Fon kuzatuvi işga tuşmoqda: %s", directory)
-        monitor.start()
-        try:
-            user = getpass.getuser()
-        except Exception:
-            user = os.environ.get("USERNAME") or "noma'lum"
-        try:
-            host = socket.gethostname()
-        except OSError:
-            host = "noma'lum"
-        database.add_event(
-            "BACKGROUND_STARTED", str(directory),
-            details=f"Fon kuzatuvi işga tuşdi; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}",
-        )
+        # Tiklash jarayoni bilan worker startini bitta OS qulfida ketma-ket bajaramiz.
+        # Mutex olinmaguncha qulf bo'shatilmaydi: restore endi "worker yo'q" deb
+        # tekshirib, ayni vaqtda yangi worker DBga kirib ketishiga yo'l qo'ymaydi.
+        with _worker_control_lock():
+            if not _acquire_worker_mutex():
+                logger.info("Ikkinchi fon jarayonining ishga tushishi to‘xtatildi; boshqa jarayon allaqachon faol.")
+                return 0
+            owns_worker = True
+            # To‘xtatish belgisi ishga tushirishdan oldin yuborilgan bo‘lishi mumkin.
+            _validate_control_path(PID_FILE)
+            PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+            _restrict_acl(PID_FILE)
+            logger = _worker_logger()
+            if not DATABASE_PATH.is_file() or not database.verify_baseline_integrity():
+                raise PermissionError("Etalon bazasi mavjud emas yoki HMAC imzosi tekshiruvdan o‘tmadi.")
+            if not database.verify_baseline_root(directory):
+                raise PermissionError("Fon jarayoni uchun tanlangan jild etalon bilan mos emas.")
+            logger.info("Fon kuzatuvi ishga tushmoqda: %s", directory)
+            monitor.start()
+            try:
+                user = getpass.getuser()
+            except Exception:
+                user = os.environ.get("USERNAME") or "noma'lum"
+            try:
+                host = socket.gethostname()
+            except OSError:
+                host = "noma'lum"
+            database.add_event(
+                "BACKGROUND_STARTED", str(directory),
+                details=f"Fon kuzatuvi ishga tushdi; foydalanuvchi={user}; kompyuter={host}; PID={os.getpid()}",
+            )
         while True:
             _validate_control_path(STOP_FILE)
             if STOP_FILE.exists():
                 break
             observer = monitor._observer
             if monitor._closed or observer is None or not observer.is_alive():
-                raise RuntimeError("Fon kuzatuvi ichki himoya yoki kuzatuv nosozligi sababli töxtadi.")
+                raise RuntimeError("Fon kuzatuvi ichki himoya yoki kuzatuv nosozligi sababli to‘xtadi.")
             time.sleep(0.5)
-        logger.info("Fon kuzatuvi foydalanuvçi buyruği bilan töxtatildi.")
+        logger.info("Fon kuzatuvi foydalanuvchi buyrug‘i bilan to‘xtatildi.")
         database.add_event(
             "BACKGROUND_STOPPED", str(directory),
-            details=f"Fon kuzatuvi xavfsiz töxtatildi; PID={os.getpid()}",
+            details=f"Fon kuzatuvi xavfsiz to‘xtatildi; PID={os.getpid()}",
         )
         return 0
     except Exception as exc:
@@ -271,7 +331,11 @@ def run_background_worker(directory: str | Path) -> int:
             pass
         return 1
     finally:
-        monitor.stop()
+        if monitor is not None:
+            monitor.stop()
         if owns_worker:
-            PID_FILE.unlink(missing_ok=True)
-            STOP_FILE.unlink(missing_ok=True)
+            try:
+                PID_FILE.unlink(missing_ok=True)
+                STOP_FILE.unlink(missing_ok=True)
+            finally:
+                _release_worker_mutex()

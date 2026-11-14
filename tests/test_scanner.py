@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import pytest
 
 from fim_app.core import scanner
@@ -18,8 +19,8 @@ def test_detailed_scan_reports_unreadable_files(tmp_path: Path, monkeypatch) -> 
 
     monkeypatch.setattr(scanner, "calculate_sha256", fake_hash)
     hashes, errors = scanner.scan_directory_detailed(tmp_path)
-    assert str(good.resolve()) in hashes
-    assert str(bad.resolve()) not in hashes
+    assert os.path.normcase(str(good.resolve())) in hashes
+    assert __import__("os").path.normcase(str(bad.resolve())) not in hashes
     assert len(errors) == 1
     assert errors[0].path == str(bad)
 
@@ -41,7 +42,7 @@ def test_scan_retries_when_file_changes_during_hash(tmp_path: Path, monkeypatch)
     hashes, errors = scanner.scan_directory_detailed(tmp_path)
     assert not errors
     assert calls["count"] >= 2
-    assert hashes[str(target.resolve())] == real_hash(target)
+    assert hashes[__import__("os").path.normcase(str(target.resolve()))] == real_hash(target)
 
 
 

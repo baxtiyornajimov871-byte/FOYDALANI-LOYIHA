@@ -83,6 +83,29 @@ def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+def _handle_matches_path(handle_info: os.stat_result, path_info: os.stat_result) -> bool:
+    """Ochilgan handle aynan shu yo'lga tegishli ekanini platformaga mos tekshiradi.
+
+    Windows'da fstat(handle).st_ctime_ns va stat(path).st_ctime_ns turli
+    vaqt atributlarini aks ettirishi mumkin. Shu sabab ctime faqat handle
+    ichidagi oldin/keyin tekshiruvda solishtiriladi; handle va path orasida
+    volume/file ID, hajm va oxirgi yozish vaqti solishtiriladi.
+    """
+    if os.name == "nt":
+        return (
+            handle_info.st_dev,
+            handle_info.st_ino,
+            handle_info.st_size,
+            handle_info.st_mtime_ns,
+        ) == (
+            path_info.st_dev,
+            path_info.st_ino,
+            path_info.st_size,
+            path_info.st_mtime_ns,
+        )
+    return _identity(handle_info) == _identity(path_info)
+
+
 def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> str:
     """Faylni bo'laklab xeshlaydi; yo'l linklari va xeshlash paytidagi o'zgarishni rad etadi."""
     if chunk_size < 1:
@@ -114,7 +137,7 @@ def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> st
         if has_reparse_component(path):
             raise OSError(f"Xeşlaş davomida manzil maxsus yönaltirilgan manzil bilan almaştirildi: {path}")
         current_path = path.stat()
-        if _identity(before) != _identity(after) or _identity(after) != _identity(current_path):
+        if _identity(before) != _identity(after) or not _handle_matches_path(after, current_path):
             raise OSError(f"Fayl xeşlaş vaqtida özgardi yoki boşqa fayl bilan almaştirildi: {path}")
         return digest.hexdigest()
     finally:

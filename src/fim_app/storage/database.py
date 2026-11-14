@@ -6,7 +6,8 @@ import json
 import os
 import shutil
 import sqlite3
-import subprocess
+import stat
+import struct
 import tempfile
 import threading
 import zipfile
@@ -14,7 +15,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from fim_app.security.baseline import BaselineIntegrity, _restrict_acl
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+from fim_app.security.baseline import BaselineIntegrity, _restrict_directory_acl, _restrict_acl
+from fim_app.config.settings import DATABASE_PATH, EXCLUSIONS_PATH
+from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.hash_engine import has_reparse_component
 
 
@@ -29,11 +37,278 @@ def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def _copy_file_durable(source: Path, destination: Path) -> str:
+    """Faylni yangi manzilga nusxalaydi, diskka flush qiladi va SHA-256 qaytaradi."""
+    source = Path(source)
+    destination = Path(destination)
+    digest = hashlib.sha256()
+    with source.open("rb") as input_stream, destination.open("xb") as output_stream:
+        while True:
+            chunk = input_stream.read(1024 * 1024)
+            if not chunk:
+                break
+            output_stream.write(chunk)
+            digest.update(chunk)
+        output_stream.flush()
+        os.fsync(output_stream.fileno())
+    return digest.hexdigest()
+
+
+_BACKUP_ENCRYPTED_MAGIC = b"FIMENC1\x00"
+_BACKUP_SALT_SIZE = 16
+_BACKUP_NONCE_SIZE = 12
+_BACKUP_TAG_SIZE = 16
+_BACKUP_MAX_KEY_BLOB = 64 * 1024
+_BACKUP_MAX_TOTAL_UNCOMPRESSED = 8 * 1024 * 1024 * 1024 + 4 * 1024 * 1024
+_BACKUP_MAX_COMPRESSION_RATIO = 1000
+
+
+def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
+    """ZIP ichidagi yo'llar, fayl turlari va ochiladigan hajmni tekshiradi."""
+    infos = archive.infolist()
+    names = [info.filename for info in infos]
+    if len(names) != len(set(names)):
+        raise ValueError("Zaxira ZIP arxivida takroriy fayl nomlari mavjud.")
+    total_size = 0
+    for info in infos:
+        name = info.filename
+        if (
+            not name
+            or name.startswith(("/", "\\"))
+            or "\\" in name
+            or any(part in {"", ".", ".."} for part in name.split("/"))
+            or ":" in name
+            or info.is_dir()
+        ):
+            raise ValueError(f"Zaxira ZIP arxivida xavfsiz bo'lmagan fayl yo'li mavjud: {name!r}")
+        mode = (info.external_attr >> 16) & 0xFFFF
+        file_type = stat.S_IFMT(mode)
+        if file_type not in (0, stat.S_IFREG):
+            raise ValueError(f"Zaxira ZIP arxivida oddiy fayl bo'lmagan obyekt mavjud: {name!r}")
+        if info.flag_bits & 0x1:
+            raise ValueError("Ichki ZIP shifrlashi qo'llab-quvvatlanmaydi.")
+        if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            raise ValueError(f"Zaxira ZIP arxivida qo'llab-quvvatlanmaydigan siqish turi bor: {name!r}")
+        if info.file_size < 0 or info.compress_size < 0:
+            raise ValueError("Zaxira ZIP arxivida noto'g'ri fayl hajmi mavjud.")
+        total_size += info.file_size
+        if total_size > _BACKUP_MAX_TOTAL_UNCOMPRESSED:
+            raise ValueError("Zaxira ZIP arxivining jami ochiladigan hajmi 8 GiB chegarasidan katta.")
+        if info.file_size:
+            if info.compress_size == 0 or info.file_size / info.compress_size > _BACKUP_MAX_COMPRESSION_RATIO:
+                raise ValueError(f"Zaxira ZIP arxivida haddan tashqari siqilgan fayl aniqlandi: {name!r}")
+
+
+
+def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
+    """DPAPI bilan saqlangan 256-bit kalitdan arxiv uchun alohida AES-256 kalit hosil qiladi."""
+    if len(key_material) != 32:
+        raise ValueError("AES-256 uchun asosiy kalit aynan 32 bayt bo'lishi kerak.")
+    if len(salt) != _BACKUP_SALT_SIZE:
+        raise ValueError("AES-GCM salt uzunligi noto'g'ri.")
+    return HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        info=b"FOYDALANISH-LOYIHA FIM secure backup AES-256-GCM v1",
+    ).derive(key_material)
+
+
+def _encrypt_backup_file(
+    source: Path, destination: Path, key_material: bytes, key_blob: bytes
+) -> None:
+    """ZIP arxivini xotiraga to'liq yuklamasdan AES-256-GCM bilan shifrlaydi."""
+    source = Path(source)
+    destination = Path(destination)
+    if source.resolve(strict=False) == destination.resolve(strict=False):
+        raise ValueError("Shifrlash manbasi va natija fayli bir xil bo'lishi mumkin emas.")
+    if source.exists() and destination.exists():
+        try:
+            if os.path.samefile(source, destination):
+                raise ValueError("Shifrlash manbasi va natijasi bir xil faylga ishora qilmoqda.")
+        except OSError:
+            pass
+    if not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
+        raise ValueError("DPAPI kalit bloki ruxsat etilgan hajmda emas.")
+    salt = os.urandom(_BACKUP_SALT_SIZE)
+    nonce = os.urandom(_BACKUP_NONCE_SIZE)
+    header = (
+        _BACKUP_ENCRYPTED_MAGIC + salt + nonce
+        + struct.pack(">I", len(key_blob)) + key_blob
+    )
+    encryptor = Cipher(
+        algorithms.AES(_derive_backup_key(key_material, salt)),
+        modes.GCM(nonce),
+    ).encryptor()
+    encryptor.authenticate_additional_data(header)
+    with Path(source).open("rb") as input_stream, Path(destination).open("wb") as output_stream:
+        output_stream.write(header)
+        while True:
+            chunk = input_stream.read(1024 * 1024)
+            if not chunk:
+                break
+            encrypted = encryptor.update(chunk)
+            if encrypted:
+                output_stream.write(encrypted)
+        final = encryptor.finalize()
+        if final:
+            output_stream.write(final)
+        output_stream.write(encryptor.tag)
+        output_stream.flush()
+        os.fsync(output_stream.fileno())
+
+
+def _materialize_backup_zip(source: Path, destination: Path) -> Path:
+    """Yangi AES-GCM arxivini vaqtinchalik ZIPga ochadi; eski ZIP formatini ham o'qiydi."""
+    source = Path(source)
+    if source.stat().st_size > 9 * 1024 * 1024 * 1024:
+        raise ValueError("Zaxira arxivi 9 GiB xavfsizlik chegarasidan katta.")
+    with source.open("rb") as stream:
+        prefix = stream.read(len(_BACKUP_ENCRYPTED_MAGIC))
+    if prefix != _BACKUP_ENCRYPTED_MAGIC:
+        # Avvalgi versiyadagi shifrlanmagan ZIP arxivlari bilan moslik saqlanadi.
+        if zipfile.is_zipfile(source):
+            return source
+        raise ValueError("Zaxira arxivi tanilmagan yoki shifrlangan sarlavhasi buzilgan.")
+
+    with source.open("rb") as stream:
+        magic = stream.read(len(_BACKUP_ENCRYPTED_MAGIC))
+        salt = stream.read(_BACKUP_SALT_SIZE)
+        nonce = stream.read(_BACKUP_NONCE_SIZE)
+        raw_length = stream.read(4)
+        if len(magic) != len(_BACKUP_ENCRYPTED_MAGIC) or len(salt) != _BACKUP_SALT_SIZE \
+                or len(nonce) != _BACKUP_NONCE_SIZE or len(raw_length) != 4:
+            raise ValueError("AES-GCM zaxira sarlavhasi to'liq emas.")
+        key_blob_length = struct.unpack(">I", raw_length)[0]
+        if not 1 <= key_blob_length <= _BACKUP_MAX_KEY_BLOB:
+            raise ValueError("AES-GCM zaxira sarlavhasidagi DPAPI kalit bloki noto'g'ri.")
+        key_blob = stream.read(key_blob_length)
+        if len(key_blob) != key_blob_length:
+            raise ValueError("AES-GCM zaxira sarlavhasidagi DPAPI kaliti kesilgan.")
+        header = magic + salt + nonce + raw_length + key_blob
+        ciphertext_start = stream.tell()
+        total_size = source.stat().st_size
+        ciphertext_size = total_size - ciphertext_start - _BACKUP_TAG_SIZE
+        if ciphertext_size < 0:
+            raise ValueError("AES-GCM zaxira arxivi hajmi noto'g'ri.")
+        stream.seek(total_size - _BACKUP_TAG_SIZE)
+        tag = stream.read(_BACKUP_TAG_SIZE)
+        if len(tag) != _BACKUP_TAG_SIZE:
+            raise ValueError("AES-GCM autentifikatsiya belgisi topilmadi.")
+
+    # DPAPI bloki faqat shu Windows foydalanuvchisi tomonidan ochilishi mumkin.
+    key_file = destination.with_name(destination.name + ".key.dpapi")
+    key_file_created = False
+    temporary_plaintext: Path | None = None
+    try:
+        with key_file.open("xb") as key_stream:
+            key_file_created = True
+            # Fayl bo'sh turganida ACL'ni cheklaymiz; DPAPI kalit bloki
+            # himoyalanmagan standart meros ruxsatlari ostida yozilmasin.
+            _restrict_acl(key_file)
+            key_stream.write(key_blob)
+            key_stream.flush()
+            os.fsync(key_stream.fileno())
+        key_material = BaselineIntegrity(key_file)._load_existing_key()
+        decryptor = Cipher(
+            algorithms.AES(_derive_backup_key(key_material, salt)),
+            modes.GCM(nonce, tag),
+        ).decryptor()
+        decryptor.authenticate_additional_data(header)
+        # Faqat ochiladigan faylning o'ziga ACL qo'llanadi; foydalanuvchining
+        # tanlagan ota jildi ruxsatsiz o'zgartirilmaydi.
+
+        # Autentifikatsiya finalize() bilan tasdiqlanmaguncha ochilgan ZIP
+        # yakuniy nomda ko'rinmasin. Jarayon majburan to'xtasa, faqat ACL bilan
+        # himoyalangan vaqtinchalik fayl qoladi va keyingi ishga tushishda uni
+        # yakuniy zaxira deb adashtirib bo'lmaydi.
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{destination.name}.", suffix=".decrypting", dir=destination.parent
+        )
+        temporary_plaintext = Path(temporary_name)
+        try:
+            _restrict_acl(temporary_plaintext)
+            with source.open("rb") as input_stream, os.fdopen(fd, "wb") as output_stream:
+                input_stream.seek(ciphertext_start)
+                remaining = ciphertext_size
+                while remaining:
+                    chunk = input_stream.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        raise ValueError("AES-GCM shifrlangan ma'lumotlar kutilmaganda tugadi.")
+                    remaining -= len(chunk)
+                    plain = decryptor.update(chunk)
+                    if plain:
+                        output_stream.write(plain)
+                final = decryptor.finalize()
+                if final:
+                    output_stream.write(final)
+                output_stream.flush()
+                os.fsync(output_stream.fileno())
+            if not zipfile.is_zipfile(temporary_plaintext):
+                raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
+            _restrict_acl(temporary_plaintext)
+            # Hard-link yakuniy nomni atomik va mavjud faylni ustidan yozmasdan
+            # yaratadi. Manba va manzil bir jildda, demak bir fayl tizimida.
+            os.link(temporary_plaintext, destination)
+            try:
+                _restrict_acl(destination)
+            except Exception:
+                destination.unlink(missing_ok=True)
+                raise
+            temporary_plaintext.unlink(missing_ok=True)
+            temporary_plaintext = None
+            return destination
+        except Exception:
+            # mkstemp FDsi fdopen orqali yopilgan; ochilishdan oldin xato bo'lsa
+            # descriptorni ham yopishga harakat qilamiz.
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            raise
+    except InvalidTag as exc:
+        raise PermissionError("AES-GCM autentifikatsiyasi tasdiqlanmadi; arxiv o'zgartirilgan yoki kalit mos emas.") from exc
+    finally:
+        if temporary_plaintext is not None:
+            temporary_plaintext.unlink(missing_ok=True)
+        if key_file_created:
+            key_file.unlink(missing_ok=True)
+
+
+class _ClosingSQLiteConnection(sqlite3.Connection):
+    """Close SQLite handles after a context block; sqlite3's default __exit__ only commits."""
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.close()
+
+
 class Database:
     def __init__(self, database_path: str | Path = "data/fim.db",
-                 integrity: BaselineIntegrity | None = None) -> None:
+                 integrity: BaselineIntegrity | None = None,
+                 exclusions_path: str | Path | None = None) -> None:
         self.database_path = Path(os.path.abspath(os.path.expanduser(os.fspath(database_path))))
         self.integrity = integrity or BaselineIntegrity()
+        if exclusions_path is not None:
+            self.exclusions_path = Path(os.path.abspath(os.path.expanduser(os.fspath(exclusions_path))))
+        elif self.database_path == Path(DATABASE_PATH).resolve():
+            self.exclusions_path = Path(
+                os.path.abspath(os.path.expanduser(os.fspath(EXCLUSIONS_PATH)))
+            )
+        else:
+            self.exclusions_path = self.database_path.parent / "exclusions.json"
+        protected_paths = (
+            self.database_path.resolve(),
+            self.integrity.key_path.resolve(),
+            self.database_path.with_suffix(self.database_path.suffix + ".event.guard").resolve(),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor").resolve(),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.device").resolve(),
+            self.exclusions_path.resolve(),
+        )
+        if len(set(protected_paths)) != len(protected_paths):
+            raise ValueError("Ma'lumotlar bazasi, DPAPI kaliti, jurnal guardi va istisno fayli alohida manzillarda bo'lishi kerak.")
         self._storage_acl_ready = os.name != "nt"
         self._acl_lock = threading.Lock()
         # Eski versiyadagi tashqi imzo faylini migratsiya uchun saqlab qolamiz.
@@ -45,14 +320,31 @@ class Database:
         if has_reparse_component(self.database_path.parent):
             raise PermissionError("Ma'lumotlar bazasi jildi ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        if has_reparse_component(self.database_path):
-            raise PermissionError("Ma'lumotlar bazasi fayli ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas.")
+        protected_files = (
+            self.database_path,
+            Path(str(self.database_path) + "-wal"),
+            Path(str(self.database_path) + "-shm"),
+            Path(str(self.database_path) + "-journal"),
+            self.integrity.key_path,
+            self.exclusions_path,
+            self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor"),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.device"),
+            self.signature_path,
+        )
+        for protected_file in protected_files:
+            if has_reparse_component(protected_file):
+                raise PermissionError(
+                    f"FIM himoyalangan saqlash fayli symlink/junction/reparse-point bo'lishi mumkin emas: {protected_file}"
+                )
         if not self._storage_acl_ready:
             with self._acl_lock:
                 if not self._storage_acl_ready:
                     self._secure_storage_acl()
                     self._storage_acl_ready = True
-        connection = sqlite3.connect(self.database_path, timeout=15)
+        connection = sqlite3.connect(
+            self.database_path, timeout=15, factory=_ClosingSQLiteConnection
+        )
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 15000")
@@ -69,22 +361,25 @@ class Database:
         """Windows'da FIM ma'lumotlar katalogi va DB faylini foydalanuvchi/SYSTEM bilan cheklaydi."""
         if os.name != "nt":
             return
-        user = os.environ.get("USERNAME")
-        domain = os.environ.get("USERDOMAIN")
-        if not user:
-            raise PermissionError("Windows foydalanuvçisi aniqlanmadi; ma'lumotlar bazasiga kiriş ruxsatlari örnatilmadi.")
-        account = f"{domain}\\{user}" if domain else user
-        subprocess.run(
-            ["icacls", str(self.database_path.parent), "/inheritance:r", "/grant:r",
-             f"{account}:(OI)(CI)(F)", "*S-1-5-18:(OI)(CI)(F)"],
-            check=True, capture_output=True, text=True,
+        if self.integrity.key_path.parent != self.database_path.parent:
+            self.integrity.key_path.parent.mkdir(parents=True, exist_ok=True)
+            _restrict_directory_acl(self.integrity.key_path.parent)
+        _restrict_directory_acl(self.database_path.parent)
+        protected_files = (
+            self.database_path,
+            Path(str(self.database_path) + "-wal"),
+            Path(str(self.database_path) + "-shm"),
+            Path(str(self.database_path) + "-journal"),
+            self.integrity.key_path,
+            self.exclusions_path,
+            self.database_path.with_suffix(self.database_path.suffix + ".event.guard"),
+            self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor"),
+            self.remote_audit_device_path,
+            self.signature_path,
         )
-        if self.database_path.exists():
-            subprocess.run(
-                ["icacls", str(self.database_path), "/inheritance:r", "/grant:r",
-                 f"{account}:(F)", "*S-1-5-18:(F)"],
-                check=True, capture_output=True, text=True,
-            )
+        for protected_file in protected_files:
+            if protected_file.exists():
+                _restrict_acl(protected_file)
 
     def initialize(self) -> None:
         database_was_present = self.database_path.is_file()
@@ -165,6 +460,32 @@ class Database:
             raise ValueError(f"Etalon fayli asosiy jild içida bölişi kerak: {candidate}")
         return os.path.normcase(str(candidate))
 
+    def has_baseline_root(self) -> bool:
+        """HMAC bilan bog‘langan kuzatuv jildi belgilanganini tekshiradi.
+
+        Saqlash qatlamidagi xatolar False sifatida yashirilmaydi: chaqiruvchi
+        ularni tekshiruv xatosi sifatida ko‘rsatishi va xavfsiz to‘xtashi kerak.
+        """
+        with self._connect() as connection:
+            return bool(self._baseline_root(connection))
+
+    def get_baseline_root(self) -> str | None:
+        """Bitta SQLite snapshot ichida HMAC bilan tasdiqlangan etalon jildini qaytaradi."""
+        try:
+            with self._connect() as connection:
+                connection.execute("BEGIN")
+                signature = self._signature(connection)
+                if not signature:
+                    return None
+                context = self._baseline_signature_context(connection)
+                if not self.integrity.verify_value(
+                    self._records(connection), signature, context=context
+                ):
+                    return None
+                return self._baseline_root(connection)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            return None
+
     def verify_baseline_root(self, directory: str | Path) -> bool:
         try:
             with self._connect() as connection:
@@ -173,11 +494,54 @@ class Database:
         except (OSError, sqlite3.Error, ValueError):
             return False
 
+    def _baseline_exclusions(self, connection: sqlite3.Connection) -> tuple[str, ...] | None:
+        row = connection.execute(
+            "SELECT value FROM security_metadata WHERE key='baseline_exclusions'"
+        ).fetchone()
+        if not row:
+            return None
+        values = json.loads(str(row["value"]))
+        if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
+            raise ValueError("Etalon istisnolari metama'lumoti noto'g'ri.")
+        return tuple(values)
+
+    def _baseline_signature_context(self, connection: sqlite3.Connection) -> dict[str, Any] | None:
+        context: dict[str, Any] = {}
+        root = self._baseline_root(connection)
+        if root:
+            context["root"] = root
+        exclusions = self._baseline_exclusions(connection)
+        if exclusions is not None:
+            context["exclusions"] = list(exclusions)
+        return context or None
+
+    def verify_baseline_exclusions(self, patterns: Iterable[str]) -> bool:
+        """Etalon va istisno siyosatini bitta SQLite snapshot ichida tekshiradi."""
+        expected = tuple(str(item) for item in patterns)
+        try:
+            with self._connect() as connection:
+                connection.execute("BEGIN")
+                signature = self._signature(connection)
+                if not signature:
+                    return False
+                context = self._baseline_signature_context(connection)
+                if not self.integrity.verify_value(self._records(connection), signature, context=context):
+                    return False
+                stored = self._baseline_exclusions(connection)
+                return stored == expected if stored is not None else not expected
+        except (OSError, ValueError, TypeError, sqlite3.Error):
+            return False
+
     def _signature(self, connection: sqlite3.Connection) -> str | None:
         row = connection.execute(
             "SELECT value FROM security_metadata WHERE key='baseline_hmac'"
         ).fetchone()
         return str(row["value"]) if row else None
+
+    def has_baseline_signature(self) -> bool:
+        """Etalon imzosi mavjudligini tekshiradi; bo‘sh, ammo imzolangan etalonni ham taniydi."""
+        with self._connect() as connection:
+            return self._signature(connection) is not None
 
     def verify_baseline_integrity(self) -> bool:
         try:
@@ -186,8 +550,7 @@ class Database:
                 signature = self._signature(connection)
                 if not signature:
                     return False
-                root = self._baseline_root(connection)
-                context = {"root": root} if root else None
+                context = self._baseline_signature_context(connection)
                 return self.integrity.verify_value(self._records(connection), signature, context=context)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
@@ -199,8 +562,7 @@ class Database:
             signature = self._signature(connection)
             if not signature:
                 raise PermissionError("Etalon imzosi mavjud emas; fayllar sonini işonçli aniqlab bölmaydi.")
-            root = self._baseline_root(connection)
-            context = {"root": root} if root else None
+            context = self._baseline_signature_context(connection)
             if not self.integrity.verify_value(self._records(connection), signature, context=context):
                 raise PermissionError("Etalon yaxlitligi tasdiqlanmadi; fayllar soni körsatilmaydi.")
             row = connection.execute("SELECT COUNT(*) AS total FROM baseline").fetchone()
@@ -220,8 +582,7 @@ class Database:
         return sha256.lower()
 
     def _write_signature(self, connection: sqlite3.Connection) -> None:
-        root = self._baseline_root(connection)
-        context = {"root": root} if root else None
+        context = self._baseline_signature_context(connection)
         signature = self.integrity.sign_value(self._records(connection), context=context)
         connection.execute(
             """INSERT INTO security_metadata(key,value) VALUES('baseline_hmac',?)
@@ -229,7 +590,10 @@ class Database:
             (signature,),
         )
 
-    def replace_baseline(self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None) -> int:
+    def replace_baseline(
+        self, records: Iterable[Mapping[str, Any]], root: str | Path | None = None,
+        exclusions: Iterable[str] | None = None,
+    ) -> int:
         """Faqat to'liq skan natijasini bitta atomik tranzaksiyada almashtirish uchun."""
         normalized = []
         with self._lock, self._connect() as connection:
@@ -251,6 +615,16 @@ class Database:
                     "INSERT INTO security_metadata(key,value) VALUES('baseline_root',?) "
                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                     (effective_root,),
+                )
+            if exclusions is not None:
+                exclusions_payload = json.dumps(
+                    [str(item) for item in exclusions], ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+                connection.execute(
+                    "INSERT INTO security_metadata(key,value) VALUES('baseline_exclusions',?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (exclusions_payload,),
                 )
             connection.execute("DELETE FROM baseline")
             connection.executemany("""
@@ -280,9 +654,12 @@ class Database:
     def get_baseline(self, path: str) -> dict[str, Any] | None:
         self._require_trusted_baseline()
         with self._connect() as connection:
+            normalized_path = self._normalize_baseline_path(
+                path, self._baseline_root(connection)
+            )
             row = connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline WHERE path=?",
-                (path,),
+                (normalized_path,),
             ).fetchone()
             return dict(row) if row else None
 
@@ -319,10 +696,11 @@ class Database:
                 "SELECT event_hmac FROM events WHERE event_hmac IS NOT NULL ORDER BY id DESC LIMIT 1"
             ).fetchone()
             previous_hmac = str(previous["event_hmac"]) if previous else "GENESIS"
+            created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
             cursor = connection.execute(
-                """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac)
-                   VALUES (?,?,?,?,?,?)""",
-                (event_type, path, old_sha256, new_sha256, details, previous_hmac),
+                """INSERT INTO events(event_type,path,old_sha256,new_sha256,details,previous_hmac,created_at)
+                   VALUES (?,?,?,?,?,?,?)""",
+                (event_type, path, old_sha256, new_sha256, details, previous_hmac, created_at),
             )
             event_id = int(cursor.lastrowid)
             row = connection.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
@@ -535,6 +913,47 @@ class Database:
                     row["integrity_status"] = "HMAC bilan tasdiqlangan" if row.get("event_hmac") else "Eski yozuv — imzosiz"
                     yield row
 
+    @property
+    def remote_audit_cursor_path(self) -> Path:
+        return self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.cursor")
+
+    @property
+    def remote_audit_device_path(self) -> Path:
+        return self.database_path.with_suffix(self.database_path.suffix + ".remote-audit.device")
+
+    def get_event_hmac(self, event_id: int) -> str | None:
+        """Bitta event ID uchun HMAC qiymatini qaytaradi; to'liq tekshiruv uzatishdan oldin bajariladi."""
+        if event_id < 1:
+            return None
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT event_hmac FROM events WHERE id=?",
+                (int(event_id),),
+            ).fetchone()
+            return str(row["event_hmac"] or "") if row else None
+
+    def get_event_head(self) -> tuple[int, str]:
+        """Oxirgi event ID/HMAC juftligini kichik so'rov bilan qaytaradi."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT id, event_hmac FROM events ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            return (int(row["id"]), str(row["event_hmac"] or "")) if row else (0, "GENESIS")
+
+    def iter_events_after(self, event_id: int, *, limit: int = 50) -> list[dict[str, Any]]:
+        """Remote uzatish uchun jurnal yaxlitligini tekshirib, keyingi kichik partiyani qaytaradi."""
+        if event_id < 0 or not 1 <= limit <= 100:
+            raise ValueError("Remote audit cursor yoki partiya hajmi yaroqsiz")
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Remote auditdan oldin mahalliy jurnal yaxlitligi tasdiqlanmadi")
+            rows = connection.execute(
+                "SELECT * FROM events WHERE id>? ORDER BY id ASC LIMIT ?",
+                (int(event_id), int(limit)),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
     def count_events(self) -> int:
         """Jurnal yaxlitligini tekshirib, hodisalar sonini xotiraga yuklamasdan qaytaradi."""
         with self._connect() as connection:
@@ -557,7 +976,7 @@ class Database:
             raise IsADirectoryError(f"Zaxira manzili jild bölişi mumkin emas: {target}")
         if has_reparse_component(target) or has_reparse_component(target.parent):
             raise PermissionError("Zaxira manzili ramziy havola yoki maxsus yönaltirilgan jild orqali ötmasligi kerak.")
-        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path)
+        protected_files = (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.remote_audit_device_path, self.exclusions_path)
         normalized_target = os.path.normcase(os.path.abspath(str(target)))
         for protected in protected_files:
             normalized_protected = os.path.normcase(os.path.abspath(str(protected)))
@@ -580,6 +999,10 @@ class Database:
         key_blob = self.integrity.key_path.read_bytes()
         if has_reparse_component(self._event_guard_path) or not self._event_guard_path.is_file():
             raise PermissionError("Nazorat jurnalining alohida himoya belgisi topilmadi.")
+        exclusion_policy = ExclusionPolicy(self.exclusions_path, integrity=self.integrity)
+        exclusion_patterns = exclusion_policy.load()
+        if not self.verify_baseline_exclusions(exclusion_patterns):
+            raise PermissionError("Zaxira paytida istisno siyosati etalon bilan mos emas.")
 
         target.parent.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(target.parent):
@@ -591,6 +1014,7 @@ class Database:
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
             snapshot_guard = work / "fim.db.event.guard"
+            snapshot_exclusions = work / "exclusions.json"
 
             # SQLite online backup WAL ichidagi tasdiqlangan tranzaksiyalarni ham oladi.
             source = self._connect()
@@ -600,17 +1024,24 @@ class Database:
                 check = backup.execute("PRAGMA integrity_check").fetchone()
                 if not check or str(check[0]).lower() != "ok":
                     raise sqlite3.DatabaseError("Zaxira ma'lumotlar bazasi SQLite yaxlitlik tekşiruvidan ötmadi.")
+                if snapshot_db.stat().st_size > 8 * 1024 * 1024 * 1024:
+                    raise ValueError("Ma'lumotlar bazasi 8 GiB xavfsizlik chegarasidan katta; zaxira yaratilmadi.")
             finally:
                 backup.close()
                 source.close()
 
             _restrict_acl(snapshot_db)
-            snapshot_database = Database(snapshot_db, integrity=self.integrity)
+            ExclusionPolicy(snapshot_exclusions, integrity=self.integrity).save(exclusion_patterns)
+            snapshot_database = Database(
+                snapshot_db, integrity=self.integrity, exclusions_path=snapshot_exclusions
+            )
             snapshot_database._write_event_guard()
             if not snapshot_database.verify_baseline_integrity():
                 raise PermissionError("Zaxira nusxasidagi etalon imzosi tasdiqlanmadi.")
             if not snapshot_database.verify_event_integrity():
                 raise PermissionError("Zaxira nusxasidagi nazorat jurnali tasdiqlanmadi.")
+            if not snapshot_database.verify_baseline_exclusions(exclusion_patterns):
+                raise PermissionError("Zaxira nusxasidagi istisno siyosati etalon bilan mos emas.")
 
             shutil.copyfile(self.integrity.key_path, snapshot_key)
             shutil.copyfile(self._event_guard_path, snapshot_guard)
@@ -620,13 +1051,19 @@ class Database:
                 raise PermissionError("Zaxira vaqtida DPAPI kalit fayli özgardi; arxiv yaratiş bekor qilindi.")
             if BaselineIntegrity(snapshot_key)._load_existing_key() != key_material:
                 raise PermissionError("Zaxiradagi DPAPI kaliti asl kalit bilan mos kelmadi.")
-            if not self.verify_baseline_integrity() or not self.verify_event_integrity():
-                raise PermissionError("Zaxira tayyorlanayotgan vaqtda manba yaxlitligi özgardi.")
+            if (
+                not self.verify_baseline_integrity()
+                or not self.verify_event_integrity()
+                or not self.verify_baseline_exclusions(exclusion_patterns)
+                or ExclusionPolicy(self.exclusions_path, integrity=self.integrity).load() != exclusion_patterns
+            ):
+                raise PermissionError("Zaxira tayyorlanayotgan vaqtda manba yaxlitligi yoki istisno siyosati özgardi.")
 
             entries = {
                 "database/fim.db": snapshot_db,
                 "security/security.key.dpapi": snapshot_key,
                 "integrity/fim.db.event.guard": snapshot_guard,
+                "settings/exclusions.json": snapshot_exclusions,
             }
             file_hashes = {
                 archive_name: _sha256_file(file_path)
@@ -634,7 +1071,7 @@ class Database:
             }
             payload = {
                 "format": "FIM-SECURE-BACKUP",
-                "version": 1,
+                "version": 2,
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "original_database_path": str(self.database_path.resolve()),
                 "original_key_path": str(self.integrity.key_path.resolve()),
@@ -655,6 +1092,7 @@ class Database:
             )
             os.close(fd)
             temporary_archive = Path(temporary_name)
+            _restrict_acl(temporary_archive)
             try:
                 with zipfile.ZipFile(
                     temporary_archive, "w",
@@ -685,12 +1123,19 @@ class Database:
                         if digest.hexdigest() != expected_hash:
                             raise OSError(f"Zaxira arxivida fayl xeşi mos emas: {archive_name}")
 
-                with temporary_archive.open("rb+") as archive_stream:
-                    archive_stream.flush()
-                    os.fsync(archive_stream.fileno())
-                _restrict_acl(temporary_archive)
-                os.replace(temporary_archive, target)
-                return target
+                encrypted_fd, encrypted_name = tempfile.mkstemp(
+                    prefix=f".{target.name}.", suffix=".enc.tmp", dir=target.parent
+                )
+                os.close(encrypted_fd)
+                encrypted_archive = Path(encrypted_name)
+                try:
+                    _restrict_acl(encrypted_archive)
+                    _encrypt_backup_file(temporary_archive, encrypted_archive, key_material, key_blob)
+                    _restrict_acl(encrypted_archive)
+                    os.replace(encrypted_archive, target)
+                    return target
+                finally:
+                    encrypted_archive.unlink(missing_ok=True)
             finally:
                 temporary_archive.unlink(missing_ok=True)
 
@@ -703,13 +1148,13 @@ class Database:
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
         before = archive_path.stat()
-        expected_entries = {
+        legacy_entries = {
             "database/fim.db",
             "security/security.key.dpapi",
             "integrity/fim.db.event.guard",
             "manifest.json",
         }
-        required_files = expected_entries - {"manifest.json"}
+        current_entries = legacy_entries | {"settings/exclusions.json"}
 
         # Kalitni arxivning o'zidan olamiz: joriy kalit yo'qolgan bo'lsa ham,
         # ayni Windows foydalanuvchisi DPAPI nusxasini tekshira oladi.
@@ -718,18 +1163,27 @@ class Database:
             _restrict_acl(work)
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
+            snapshot_exclusions = work / "exclusions.json"
+            plain_archive = work / "verified-backup.zip"
+            archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
 
-            with zipfile.ZipFile(archive_path, "r") as archive:
+            with zipfile.ZipFile(archive_to_read, "r") as archive:
+                _validate_backup_zip_members(archive)
                 names = archive.namelist()
-                if len(names) != len(set(names)) or set(names) != expected_entries:
+                if set(names) not in (legacy_entries, current_entries):
                     raise ValueError("Zaxira arxivi tarkibi kutilgan tuzilişga mos emas.")
                 manifest_info = archive.getinfo("manifest.json")
                 key_info = archive.getinfo("security/security.key.dpapi")
                 guard_info = archive.getinfo("integrity/fim.db.event.guard")
+                database_info = archive.getinfo("database/fim.db")
+                if database_info.file_size > 8 * 1024 * 1024 * 1024:
+                    raise ValueError("Zaxira ma'lumotlar bazasi 8 GiB xavfsizlik chegarasidan katta.")
                 if manifest_info.file_size > 1024 * 1024:
                     raise ValueError("Zaxira arxivi tavsifi ruxsat etilgan hajmdan katta.")
                 if key_info.file_size > 64 * 1024 or guard_info.file_size > 1024 * 1024:
                     raise ValueError("Zaxira arxivining kalit yoki jurnal himoya fayli hajmi me'yordan katta.")
+                if "settings/exclusions.json" in names and archive.getinfo("settings/exclusions.json").file_size > 1024 * 1024:
+                    raise ValueError("Zaxira istisno sozlamalari ruxsat etilgan hajmdan katta.")
                 with archive.open("security/security.key.dpapi", "r") as source_stream, snapshot_key.open("wb") as target_stream:
                     shutil.copyfileobj(source_stream, target_stream, length=64 * 1024)
                     target_stream.flush()
@@ -739,12 +1193,40 @@ class Database:
                 archived_integrity._load_existing_key()
 
                 manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
-                payload = manifest["payload"]
-                signature = str(manifest["signature"])
-                if payload.get("format") != "FIM-SECURE-BACKUP" or payload.get("version") != 1:
+                if not isinstance(manifest, dict) or set(manifest) != {"payload", "signature"}:
+                    raise ValueError("Zaxira manifesti noto'g'ri tuzilgan.")
+                payload = manifest.get("payload")
+                signature = manifest.get("signature")
+                if not isinstance(payload, dict) or not isinstance(signature, str):
+                    raise ValueError("Zaxira manifestida payload yoki imzo turi noto'g'ri.")
+                if len(signature) != 64 or any(char not in "0123456789abcdefABCDEF" for char in signature):
+                    raise ValueError("Zaxira manifestining HMAC imzosi formati noto'g'ri.")
+                version = payload.get("version")
+                expected_entries = (
+                    legacy_entries if version == 1 else current_entries
+                    if version == 2 and type(version) is int else None
+                )
+                if type(version) is not int or payload.get("format") != "FIM-SECURE-BACKUP" or expected_entries is None:
                     raise ValueError("Zaxira arxivi formati yoki talqini qöllab-quvvatlanmaydi.")
-                if set(payload.get("files", {})) != required_files:
+                if set(names) != expected_entries:
+                    raise ValueError("Zaxira arxivi versiyasiga mos tarkibga ega emas.")
+                required_files = expected_entries - {"manifest.json"}
+                file_hashes = payload.get("files")
+                if not isinstance(file_hashes, dict) or set(file_hashes) != required_files:
                     raise ValueError("Zaxira tavsifida kerakli fayllar röyxati töliq emas.")
+                for entry_name, expected_digest in file_hashes.items():
+                    if (
+                        not isinstance(expected_digest, str)
+                        or len(expected_digest) != 64
+                        or any(char not in "0123456789abcdefABCDEF" for char in expected_digest)
+                    ):
+                        raise ValueError(f"Zaxira tavsifida noto'g'ri SHA-256 qiymati bor: {entry_name}")
+                if not isinstance(payload.get("original_database_path"), str) or not payload["original_database_path"]:
+                    raise ValueError("Zaxira tavsifida asl ma'lumotlar bazasi manzili ko'rsatilmagan.")
+                if not isinstance(payload.get("original_key_path"), str) or not payload["original_key_path"]:
+                    raise ValueError("Zaxira tavsifida DPAPI kalit manzili ko'rsatilmagan.")
+                if not isinstance(payload.get("created_at"), str) or not payload["created_at"]:
+                    raise ValueError("Zaxira tavsifida yaratilgan vaqt ko'rsatilmagan.")
                 if not archived_integrity.verify_payload(payload, signature):
                     raise PermissionError("Zaxira arxivining HMAC imzosi notöğri yoki boşqa kalit bilan yaratilgan.")
 
@@ -776,12 +1258,36 @@ class Database:
                     target_stream.flush()
                     os.fsync(target_stream.fileno())
                 _restrict_acl(snapshot_db)
-                snapshot_database = Database(snapshot_db, integrity=archived_integrity)
+                if version == 2:
+                    with archive.open("settings/exclusions.json", "r") as source_stream, snapshot_exclusions.open("wb") as target_stream:
+                        shutil.copyfileobj(source_stream, target_stream, length=64 * 1024)
+                        target_stream.flush()
+                        os.fsync(target_stream.fileno())
+                    _restrict_acl(snapshot_exclusions)
+                    exclusion_patterns = ExclusionPolicy(
+                        snapshot_exclusions, integrity=archived_integrity
+                    ).load()
+                else:
+                    # Eski V1 arxivlarida alohida sozlama fayli bo'lmagan.
+                    # Baseline HMAC bilan himoyalangan siyosatni DBdan tiklaymiz.
+                    legacy_database = Database(snapshot_db, integrity=archived_integrity)
+                    with legacy_database._connect() as connection:
+                        connection.execute("BEGIN")
+                        exclusion_patterns = legacy_database._baseline_exclusions(connection) or ()
+                    ExclusionPolicy(
+                        snapshot_exclusions, integrity=archived_integrity
+                    ).save(exclusion_patterns)
+                snapshot_database = Database(
+                    snapshot_db, integrity=archived_integrity,
+                    exclusions_path=snapshot_exclusions,
+                )
                 snapshot_database._write_event_guard()
                 if not snapshot_database.verify_baseline_integrity():
                     raise PermissionError("Arxivdagi ma'lumotlar bazasining etalon imzosi tasdiqlanmadi.")
                 if not snapshot_database.verify_event_integrity():
                     raise PermissionError("Arxivdagi ma'lumotlar bazasining nazorat jurnali tasdiqlanmadi.")
+                if not snapshot_database.verify_baseline_exclusions(exclusion_patterns):
+                    raise PermissionError("Arxivdagi istisno sozlamalari baseline bilan mos emas.")
 
         after = archive_path.stat()
         before_state = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
@@ -789,3 +1295,402 @@ class Database:
         if before_state != after_state:
             raise OSError("Tekşiriş vaqtida zaxira arxivi özgardi yoki almaştirildi.")
         return payload
+
+
+    def restore_secure_backup_bundle(self, source: str | Path) -> dict[str, Any]:
+        """Worker ishga tushishi va tiklash o'rtasida jarayonlararo qulfni saqlaydi."""
+        if os.name != "nt":
+            raise OSError("Himoyalangan zaxirani tiklash Windows DPAPI bilan bajariladi.")
+        # Worker mutexini tekshirishning o'zi yetarli emas: tekshiruvdan keyin
+        # yangi worker start bo'lishi mumkin. Start/restore bir xil OS qulfidan foydalanadi.
+        from fim_app.background import _worker_control_lock, background_worker_status
+        with _worker_control_lock():
+            worker_active, worker_pid = background_worker_status()
+            if worker_active:
+                pid_label = worker_pid if worker_pid else "noma'lum"
+                raise RuntimeError(
+                    f"Fon kuzatuvi faol (PID {pid_label}); to'liq tiklashdan oldin uni to'xtating."
+                )
+            return self._restore_secure_backup_bundle_locked(source)
+
+    def _restore_secure_backup_bundle_locked(self, source: str | Path) -> dict[str, Any]:
+        """Tekshirilgan zaxirani DB, DPAPI kaliti va event guard bilan qaytaradi.
+
+        Chaqiruvchi mahalliy watcher va worker oqimlarini to'xtatishi kerak.
+        Fayllar staging orqali almashtiriladi va xatoda rollback qilinadi.
+        """
+        archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
+        if has_reparse_component(archive_path) or not archive_path.is_file():
+            raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
+        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.remote_audit_device_path, self.exclusions_path):
+            if os.path.normcase(str(archive_path)) == os.path.normcase(str(protected)):
+                raise ValueError("Zaxira arxivini tiklash manbasi himoyalangan faol fayllardan biri bo'lishi mumkin emas.")
+            if protected.exists():
+                try:
+                    if os.path.samefile(archive_path, protected):
+                        raise ValueError("Zaxira arxivi himoyalangan faol fayl bilan bir xil fayl.")
+                except OSError:
+                    pass
+        archive_initial = archive_path.stat()
+
+        # Boshqa tekshiruvlar ExclusionPolicy yoki baseline tekshiruvi orqali
+        # SQLite ulanishini ochishi mumkin. Shu sabab stale rollback journal
+        # barcha bunday amallardan oldin tekshirilishi shart.
+        rollback_journal_path = Path(str(self.database_path) + "-journal")
+        if rollback_journal_path.exists():
+            raise RuntimeError(
+                "SQLite rollback jurnal (journal) fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
+            )
+
+        # Arxivni almashtirishdan oldin uning imzosi, xeshlari, DPAPI kaliti,
+        # SQLite bazasi va jurnal zanjiri to'liq tekshiriladi.
+        payload = self.verify_secure_backup_bundle(archive_path)
+        database_target = self.database_path
+        key_target = self.integrity.key_path
+
+        # Joriy baza va jurnal ishonchli bo'lsa, tiklashdan oldin alohida
+        # AES-256-GCM favqulodda arxiv yaratamiz. Joriy holat buzilgan bo'lsa,
+        # tiklashga to'sqinlik qilmaymiz: xatoda vaqtinchalik rollback nusxalari ishlatiladi.
+        recovery_archive: Path | None = None
+        exclusions_trusted = False
+        try:
+            current_patterns = ExclusionPolicy(
+                self.exclusions_path, integrity=self.integrity
+            ).load()
+            exclusions_trusted = self.verify_baseline_exclusions(current_patterns)
+        except (OSError, ValueError, TypeError):
+            # Buzilgan sozlama tiklashni to'xtatmasin; faqat favqulodda arxivni o'tkazib yuboramiz.
+            exclusions_trusted = False
+        if (
+            database_target.is_file()
+            and self.verify_baseline_integrity()
+            and self.verify_event_integrity()
+            and exclusions_trusted
+        ):
+            recovery_dir = database_target.parent / "recovery"
+            if has_reparse_component(recovery_dir):
+                raise PermissionError("Favqulodda zaxira jildi havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
+            recovery_dir.mkdir(parents=True, exist_ok=True)
+            if has_reparse_component(recovery_dir):
+                raise PermissionError("Favqulodda zaxira jildi yaratilgandan keyin yo'naltirilgan manzilga aylandi.")
+            # Zaxira shifrlangan bo'lsa ham, katalogning o'zini ACL bilan cheklaymiz:
+            # faylni o'chirish yoki almashtirish huquqi ham himoyalangan bo'lishi kerak.
+            _restrict_directory_acl(recovery_dir)
+            if has_reparse_component(recovery_dir):
+                raise PermissionError("Favqulodda zaxira jildi ACL o'rnatilayotganda o'zgardi.")
+            recovery_name = datetime.now(timezone.utc).strftime("fim-pre-restore-%Y%m%dT%H%M%S%fZ.fimbackup")
+            recovery_archive = recovery_dir / recovery_name
+            # Joriy holat ishonchli bo'lsa-yu, favqulodda nusxa yaratilmasa, tiklashni boshlamaymiz.
+            self.export_secure_backup(recovery_archive)
+        guard_target = self._event_guard_path
+        exclusions_target = self.exclusions_path
+        remote_cursor_target = self.remote_audit_cursor_path
+        remote_device_target = self.remote_audit_device_path
+        for target in (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
+            if has_reparse_component(target) or has_reparse_component(target.parent):
+                raise PermissionError(f"Tiklash manzili havola yoki maxsus yo'naltirilgan jild ichida: {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if has_reparse_component(target.parent):
+                raise PermissionError(f"Tiklash jildi tekshiruv vaqtida o'zgardi: {target.parent}")
+
+        wal_path = Path(str(database_target) + "-wal")
+        shm_path = Path(str(database_target) + "-shm")
+        rollback_journal_path = Path(str(database_target) + "-journal")
+        # Tekshiruv SQLite faylini ochishdan oldin bajarilishi shart:
+        # sqlite3.connect stale journalni hot-journal deb hisoblab avtomatik
+        # qayta qo'llashi yoki o'chirishi mumkin.
+        if rollback_journal_path.exists():
+            raise RuntimeError(
+                "SQLite rollback jurnal (journal) fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi."
+            )
+        for sidecar in (wal_path, shm_path, rollback_journal_path):
+            if has_reparse_component(sidecar):
+                raise PermissionError(f"SQLite yordamchi fayli ramziy havola yoki maxsus yo'naltirilgan manzil: {sidecar}")
+        with self._lock:
+            # Mavjud DB bo'lsa WAL checkpoint qilamiz. Baza yo'q bo'lsa _connect()
+            # orqali tasodifan bo'sh baza yaratmaymiz.
+            if database_target.exists():
+                connection = self._connect()
+                try:
+                    try:
+                        checkpoint = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+                    except sqlite3.DatabaseError as exc:
+                        # Buzilgan DBni ham tiklash mumkin, ammo unda checkpoint qilinmagan
+                        # WAL bo'lsa eski holatni xavfsiz saqlash kafolatlanmaydi.
+                        if wal_path.exists() and wal_path.stat().st_size > 0:
+                            raise RuntimeError("Baza buzilgan va WAL bo'sh emas; xavfsiz tiklash uchun avval alohida nusxa oling.") from exc
+                    else:
+                        if not checkpoint or int(checkpoint[0]) != 0:
+                            raise RuntimeError("SQLite WAL checkpoint band: boshqa ulanishlar hali bazadan foydalanmoqda.")
+                finally:
+                    connection.close()
+            elif wal_path.exists() or shm_path.exists() or rollback_journal_path.exists():
+                raise RuntimeError("Ma'lumotlar bazasi yo'q, ammo SQLite WAL/SHM yoki rollback jurnal fayli qolgan; tiklash bekor qilindi.")
+            if rollback_journal_path.exists():
+                # Eski rollback journal yangi tiklangan DB bilan birga qolsa,
+                # SQLite keyingi ochilishda undagi eski sahifalarni qayta qo'llashi mumkin.
+                raise RuntimeError("SQLite rollback jurnal (journal) fayli hali mavjud; uni xavfsiz yakunlash mumkin bo'lmadi. Tiklash bekor qilindi.")
+
+            # Har bir maqsad jildida staging ishlatiladi: os.replace bir disk ichida atomik.
+            with tempfile.TemporaryDirectory(prefix=".fim-restore-db-", dir=database_target.parent) as db_work_name, \
+                 tempfile.TemporaryDirectory(prefix=".fim-restore-key-", dir=key_target.parent) as key_work_name, \
+                 tempfile.TemporaryDirectory(prefix=".fim-restore-exclusions-", dir=exclusions_target.parent) as exclusions_work_name:
+                db_work = Path(db_work_name)
+                key_work = Path(key_work_name)
+                exclusions_work = Path(exclusions_work_name)
+                staged_db = db_work / "fim.db"
+                staged_key = key_work / "security.key.dpapi"
+                staged_guard = db_work / "fim.db.event.guard"
+                staged_exclusions = exclusions_work / "exclusions.json"
+                plain_archive = db_work / "restore-source.zip"
+                archive_to_read = _materialize_backup_zip(archive_path, plain_archive)
+
+                # Tekshiruvdan keyin arxiv o'zgartirilmaganini qayta tekshirish uchun
+                # boshlang'ich fayl holatini saqlaymiz.
+                with zipfile.ZipFile(archive_to_read, "r") as archive:
+                    with archive.open("database/fim.db", "r") as src, staged_db.open("wb") as dst:
+                        shutil.copyfileobj(src, dst, length=1024 * 1024)
+                        dst.flush()
+                        os.fsync(dst.fileno())
+                    with archive.open("security/security.key.dpapi", "r") as src, staged_key.open("wb") as dst:
+                        shutil.copyfileobj(src, dst, length=64 * 1024)
+                        dst.flush()
+                        os.fsync(dst.fileno())
+
+                _restrict_acl(staged_db)
+                _restrict_acl(staged_key)
+                restored_integrity = BaselineIntegrity(staged_key)
+                restored_integrity._load_existing_key()
+
+                # Event guard asl yo'lga bog'langan. Zaxira boshqa katalogdan
+                # tiklanayotgan bo'lsa, shu kalit bilan joriy yo'l uchun qayta imzolanadi.
+                guard_payload = {
+                    "version": 1,
+                    "database": str(database_target.resolve()),
+                }
+                guard_record = {
+                    **guard_payload,
+                    "signature": restored_integrity.sign_payload(guard_payload),
+                }
+                with staged_guard.open("w", encoding="utf-8", newline="") as stream:
+                    stream.write(json.dumps(guard_record, sort_keys=True, separators=(",", ":")))
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                _restrict_acl(staged_guard)
+
+                # Fayl tizimi darajasidagi va FIM darajasidagi tekshiruvlar.
+                check_db = sqlite3.connect(staged_db)
+                try:
+                    integrity_result = check_db.execute("PRAGMA integrity_check").fetchone()
+                    if not integrity_result or str(integrity_result[0]).lower() != "ok":
+                        raise sqlite3.DatabaseError("Tiklanadigan SQLite bazasi integrity_check tekshiruvidan o'tmadi.")
+                    foreign_key_errors = check_db.execute("PRAGMA foreign_key_check").fetchall()
+                    if foreign_key_errors:
+                        raise sqlite3.DatabaseError("Tiklanadigan bazada tashqi kalit bog'lanishlari buzilgan.")
+                finally:
+                    check_db.close()
+
+                if payload.get("version") == 2:
+                    with zipfile.ZipFile(archive_to_read, "r") as archive:
+                        with archive.open("settings/exclusions.json", "r") as src, staged_exclusions.open("wb") as dst:
+                            shutil.copyfileobj(src, dst, length=64 * 1024)
+                            dst.flush()
+                            os.fsync(dst.fileno())
+                    _restrict_acl(staged_exclusions)
+                else:
+                    # V1 arxivida sozlama fayli bo'lmagan; baseline ichidagi
+                    # HMAC bilan himoyalangan istisno ro'yxatini qayta imzolaymiz.
+                    legacy_database = Database(staged_db, integrity=restored_integrity)
+                    with legacy_database._connect() as connection:
+                        connection.execute("BEGIN")
+                        legacy_patterns = legacy_database._baseline_exclusions(connection) or ()
+                    ExclusionPolicy(
+                        staged_exclusions, integrity=restored_integrity
+                    ).save(legacy_patterns)
+
+                staged_policy = ExclusionPolicy(
+                    staged_exclusions, integrity=restored_integrity
+                )
+                staged_patterns = staged_policy.load()
+                staged_database = Database(
+                    staged_db, integrity=restored_integrity,
+                    exclusions_path=staged_exclusions,
+                )
+                # Guard staging yo'liga mos bo'lishi kerak; yuqoridagi guard maqsad yo'liga
+                # bog'langan, shuning uchun baseline/jurnal tekshiruvi alohida bajariladi.
+                if not staged_database.verify_baseline_integrity():
+                    raise PermissionError("Tiklanadigan bazaning etalon HMAC imzosi tasdiqlanmadi.")
+                if not staged_database._verify_event_integrity_connection_for_restore():
+                    raise PermissionError("Tiklanadigan bazaning jurnal HMAC zanjiri tasdiqlanmadi.")
+                if not staged_database.verify_baseline_exclusions(staged_patterns):
+                    raise PermissionError("Tiklanadigan istisno sozlamalari baseline bilan mos emas.")
+
+                archive_after = archive_path.stat()
+                before_state = (
+                    archive_initial.st_dev, archive_initial.st_ino, archive_initial.st_size,
+                    archive_initial.st_mtime_ns, archive_initial.st_ctime_ns,
+                )
+                after_state = (
+                    archive_after.st_dev, archive_after.st_ino, archive_after.st_size,
+                    archive_after.st_mtime_ns, archive_after.st_ctime_ns,
+                )
+                if before_state != after_state:
+                    raise OSError("Tiklash davomida zaxira arxivi o'zgardi.")
+
+                # WAL checkpointdan keyin eski yordamchi fayllar qolmasligi kerak.
+                for sidecar in (wal_path, shm_path):
+                    if sidecar.exists():
+                        try:
+                            sidecar.unlink()
+                        except OSError as exc:
+                            raise RuntimeError(f"SQLite yordamchi faylini yopib bo'lmadi: {sidecar}") from exc
+
+                # O'zgarishdan oldingi holatni rollback uchun saqlaymiz.
+                rollback_dir = db_work / "rollback"
+                rollback_dir.mkdir()
+                old_paths = (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target)
+                old_snapshots: dict[Path, Path | None] = {}
+                for index, old_path in enumerate(old_paths):
+                    if old_path.exists():
+                        snapshot = (key_work if old_path == key_target else rollback_dir) / f"old-{index}.bin"
+                        _copy_file_durable(old_path, snapshot)
+                        _restrict_acl(snapshot)
+                        old_snapshots[old_path] = snapshot
+                    else:
+                        old_snapshots[old_path] = None
+
+                staged_targets = (
+                    (staged_key, key_target),
+                    (staged_db, database_target),
+                    (staged_guard, guard_target),
+                    (staged_exclusions, exclusions_target),
+                )
+                try:
+                    # Kalit, DB, guard va istisno sozlamalari shu tartibda o'rnatiladi.
+                    for staged, target in staged_targets:
+                        os.replace(staged, target)
+                    # Cursor eski bazaning event ID'lariga bog'langan. Tiklashdan so'ng
+                    # uni olib tashlaymiz: remote collector eski hodisalarni idempotent qabul qiladi.
+                    remote_cursor_target.unlink(missing_ok=True)
+                    remote_device_target.unlink(missing_ok=True)
+                    self._storage_acl_ready = False
+                    self._secure_storage_acl()
+                    self._storage_acl_ready = True
+                    _restrict_acl(key_target)
+                    _restrict_acl(guard_target)
+                    _restrict_acl(exclusions_target)
+                    restored_patterns = ExclusionPolicy(exclusions_target, integrity=self.integrity).load()
+                    if not self.verify_baseline_integrity() or not self.verify_event_integrity() or not self.verify_baseline_exclusions(restored_patterns):
+                        raise PermissionError("O'rnatilgan tiklash nusxasining HMAC tekshiruvi muvaffaqiyatsiz.")
+                    with self._connect() as restored_connection:
+                        result = restored_connection.execute("PRAGMA integrity_check").fetchone()
+                        if not result or str(result[0]).lower() != "ok":
+                            raise sqlite3.DatabaseError("Tiklangan baza yakuniy SQLite tekshiruvidan o'tmadi.")
+                except Exception as restore_error:
+                    # Himoyalangan fayllarni birgalikda almashtirish OS darajasida atomik emas.
+                    # Har bir rollback amali alohida himoyalanadi: bitta faylni qaytarish
+                    # xatosi qolgan eski nusxalarni tiklashga urinishni to'xtatmasin.
+                    rollback_errors: list[str] = []
+                    for old_path in reversed(old_paths):
+                        snapshot = old_snapshots[old_path]
+                        try:
+                            if snapshot is None:
+                                old_path.unlink(missing_ok=True)
+                            elif snapshot.exists():
+                                rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
+                                rollback_temp.unlink(missing_ok=True)
+                                _copy_file_durable(snapshot, rollback_temp)
+                                if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
+                                    _restrict_acl(rollback_temp)
+                                os.replace(rollback_temp, old_path)
+                        except Exception as rollback_error:
+                            rollback_errors.append(f"{old_path}: {rollback_error}")
+                    try:
+                        self._storage_acl_ready = False
+                        self._secure_storage_acl()
+                        self._storage_acl_ready = True
+                        for protected_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
+                            if protected_path.exists():
+                                _restrict_acl(protected_path)
+                    except Exception as acl_error:
+                        rollback_errors.append(f"Windows ACL: {acl_error}")
+                    if rollback_errors:
+                        # TemporaryDirectory tugaganda staging snapshotlari o'chib ketmasligi
+                        # kerak: rollback chala qolgan bo'lsa, eski fayllarning nusxasi
+                        # foydalanuvchi qo'lda tiklay oladigan doimiy joyda saqlanadi.
+                        recovery_root = database_target.parent / "recovery"
+                        if has_reparse_component(recovery_root):
+                            raise RuntimeError(
+                                "Rollback to'liq bajarilmadi va favqulodda nusxa jildi xavfsiz emas. "
+                                "Dastur katalogini o'zgartirmang; qo'lda tekshirish zarur."
+                            ) from restore_error
+                        recovery_root.mkdir(parents=True, exist_ok=True)
+                        if has_reparse_component(recovery_root):
+                            raise RuntimeError(
+                                "Rollback to'liq bajarilmadi va favqulodda nusxa jildi yo'naltirilgan manzilga aylandi."
+                            ) from restore_error
+                        _restrict_directory_acl(recovery_root)
+                        if has_reparse_component(recovery_root):
+                            raise RuntimeError(
+                                "Rollback favqulodda nusxasi ACL o'rnatilayotganda katalog o'zgardi."
+                            ) from restore_error
+                        recovery_dir = Path(tempfile.mkdtemp(
+                            prefix="fim-rollback-failure-", dir=recovery_root
+                        ))
+                        try:
+                            _restrict_directory_acl(recovery_dir)
+                            recovery_manifest: dict[str, Any] = {
+                                "format": "FIM-ROLLBACK-RECOVERY",
+                                "created_at": datetime.now(timezone.utc).isoformat(),
+                                "restore_error": str(restore_error),
+                                "rollback_errors": rollback_errors,
+                                "files": {},
+                            }
+                            for index, old_path in enumerate(old_paths):
+                                snapshot = old_snapshots[old_path]
+                                entry: dict[str, Any] = {
+                                    "target": str(old_path),
+                                    "existed_before_restore": snapshot is not None,
+                                }
+                                if snapshot is not None:
+                                    if not snapshot.is_file():
+                                        raise OSError(f"Rollback snapshoti topilmadi: {snapshot}")
+                                    preserved = recovery_dir / f"old-{index}.bin"
+                                    snapshot_digest = _copy_file_durable(snapshot, preserved)
+                                    _restrict_acl(preserved)
+                                    entry["snapshot"] = preserved.name
+                                    entry["sha256"] = snapshot_digest
+                                    entry["size"] = preserved.stat().st_size
+                                recovery_manifest["files"][old_path.name] = entry
+                            manifest_path = recovery_dir / "recovery.json"
+                            with manifest_path.open("x", encoding="utf-8") as manifest_stream:
+                                json.dump(recovery_manifest, manifest_stream, ensure_ascii=False, indent=2)
+                                manifest_stream.flush()
+                                os.fsync(manifest_stream.fileno())
+                            _restrict_acl(manifest_path)
+                        except Exception as preserve_error:
+                            raise RuntimeError(
+                                "Rollback to'liq bajarilmadi; eski nusxalarni doimiy joyga saqlash ham "
+                                f"muvaffaqiyatsiz bo'ldi: {preserve_error}. Tekshirish zarur: {recovery_dir}"
+                            ) from restore_error
+                        details = "; ".join(rollback_errors)
+                        raise RuntimeError(
+                            "Tiklash jarayonida xato yuz berdi va oldingi holatni to'liq qaytarish "
+                            f"muvaffaqiyatsiz bo'ldi. Eski fayllarning qutqaruv nusxalari saqlandi: "
+                            f"{recovery_dir}. Qo'lda tekshirish zarur: {details}"
+                        ) from restore_error
+                    raise
+
+        result_payload = dict(payload)
+        result_payload["pre_restore_recovery"] = str(recovery_archive) if recovery_archive else None
+        return result_payload
+
+
+    def _verify_event_integrity_connection_for_restore(self) -> bool:
+        """Tiklash staging bazasida guard manzili vaqtinchalik bo'lgani uchun HMAC zanjirini tekshiradi."""
+        try:
+            with self._connect() as connection:
+                connection.execute("BEGIN")
+                return self._verify_event_integrity_connection(connection)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            return False

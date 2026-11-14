@@ -1,4 +1,4 @@
-"""Windows Task Sçeduler orqali tizimga kirişda worker'ni işga tuşiriş."""
+"""Windows Task Scheduler orqali tizimga kirishda worker'ni ishga tushirish."""
 from __future__ import annotations
 
 import os
@@ -7,9 +7,10 @@ import sys
 from pathlib import Path
 
 from fim_app.core.hash_engine import has_reparse_component
+from fim_app.security.windows import is_windows_admin
 
-TASK_NAME = "FIM Fon Kuzatuvi"
-LEGACY_TASK_NAME = "FIM Background Monitor"
+TASK_NAME = "INTEGRIX Fon Kuzatuvi"
+LEGACY_TASK_NAMES = ("FIM Fon Kuzatuvi", "FIM Background Monitor")
 
 
 def _validated_directory(directory: str | Path) -> Path:
@@ -17,59 +18,72 @@ def _validated_directory(directory: str | Path) -> Path:
     if not path.is_dir():
         raise NotADirectoryError(f"Kuzatiladigan jild topilmadi: {path}")
     if has_reparse_component(path):
-        raise PermissionError("Ramziy havola, ulaniş jildi yoki maxsus yönaltirilgan jildni avtomatik kuzatiş xavfsizlik sababli taqiqlangan.")
+        raise PermissionError("Ramziy havola, ulanish jildi yoki maxsus yo‘naltirilgan jildni avtomatik kuzatish xavfsizlik sababli taqiqlangan.")
     return path
 
 
 def install_logon_task(directory: str | Path) -> tuple[bool, str]:
-    """Joriy foydalanuvçi tizimga kirganda FIM worker'ini işga tuşiradi."""
+    """Joriy foydalanuvchi tizimga kirganda INTEGRIX worker'ini ishga tushiradi."""
     if os.name != "nt":
-        return False, "Windows vazifalar rejalaştirgiçi bilan boğlaniş faqat Windows tizimida mavjud."
+        return False, "Windows vazifalar rejalashtirgichi bilan bog‘lanish faqat Windows tizimida mavjud."
     try:
         target = _validated_directory(directory)
-        project_root = Path(__file__).resolve().parents[2]
+        project_root = Path(__file__).resolve().parents[3]
         entry = project_root / "run.py"
         if getattr(sys, "frozen", False):
-            action = f'"{sys.executable}" --worker "{target}"'
+            action = f'"{sys.executable}" --fon-kuzatuvi "{target}"'
         else:
             python = Path(sys.executable)
             pythonw = python.with_name("pythonw.exe")
             executable = pythonw if pythonw.exists() else python
-            action = f'"{executable}" "{entry}" --worker "{target}"'
-        # Avvalgi inglizcha nomdagi vazifa qolib ketmasligi uchun uni yangisini
-        # yaratishdan oldin imkon qadar olib tashlaymiz.
-        subprocess.run(
-            ["sçtasks", "/Delete", "/TN", LEGACY_TASK_NAME, "/F"],
-            capture_output=True, text=True, check=False, timeout=30,
-        )
+            action = f'"{executable}" "{entry}" --fon-kuzatuvi "{target}"'
+        # Yangi vazifa muvaffaqiyatli yaratilmaguncha eski FIM vazifasini o'chirmaymiz.
+        # Yangilash xatosi fon kuzatuvini tasodifan yo'qotmaydi.
+        run_level = "HIGHEST" if is_windows_admin() else "LIMITED"
         result = subprocess.run(
-            ["sçtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
-             "/TR", action, "/RL", "LIMITED", "/F"],
+            ["schtasks.exe", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
+             "/TR", action, "/RL", run_level, "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
     except subprocess.TimeoutExpired:
-        return False, "Windows vazifalar rejalaştirgiçi 30 soniyada javob bermadi; vazifa holatini tekşiring."
+        return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except (OSError, ValueError) as exc:
-        return False, f"Avtomatik boşlaşni sozlab bölmadi: {exc}"
+        return False, f"Avtomatik boshlashni sozlab bo‘lmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifa yaratilmadi."
-    return True, "Windows tizimiga kirilganda FIM fon kuzatuvini boşlaydigan vazifa yaratildi."
+    cleanup_warnings = []
+    for old_name in LEGACY_TASK_NAMES:
+        try:
+            cleanup = subprocess.run(
+                ["schtasks.exe", "/Delete", "/TN", old_name, "/F"],
+                capture_output=True, text=True, check=False, timeout=10,
+            )
+            if cleanup.returncode:
+                cleanup_warnings.append(old_name)
+        except (OSError, subprocess.TimeoutExpired):
+            cleanup_warnings.append(old_name)
+    if cleanup_warnings:
+        return True, (
+            "INTEGRIX avtomatik ishga tushirish vazifasi yaratildi. "
+            "Eski vazifa(lar)ni qo'lda tekshiring: " + ", ".join(cleanup_warnings)
+        )
+    return True, "Windows tizimiga kirilganda INTEGRIX fon kuzatuvini boshlaydigan vazifa yaratildi."
 
 
 def remove_logon_task() -> tuple[bool, str]:
     if os.name != "nt":
-        return False, "Windows vazifalar rejalaştirgiçi bilan boğlaniş faqat Windows tizimida mavjud."
+        return False, "Windows vazifalar rejalashtirgichi bilan bog‘lanish faqat Windows tizimida mavjud."
     try:
         results = []
-        for task_name in (TASK_NAME, LEGACY_TASK_NAME):
+        for task_name in (TASK_NAME, *LEGACY_TASK_NAMES):
             results.append(subprocess.run(
-                ["sçtasks", "/Delete", "/TN", task_name, "/F"],
+                ["schtasks.exe", "/Delete", "/TN", task_name, "/F"],
                 capture_output=True, text=True, check=False, timeout=30,
             ))
     except subprocess.TimeoutExpired:
-        return False, "Windows vazifalar rejalaştirgiçi 30 soniyada javob bermadi; vazifa holatini tekşiring."
+        return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except OSError as exc:
-        return False, f"Avtomatik boşlaş vazifasini öçirib bölmadi: {exc}"
+        return False, f"Avtomatik boshlash vazifasini o‘chirib bo‘lmadi: {exc}"
     if all(result.returncode for result in results):
-        return False, "Avtomatik boşlaş vazifasi topilmadi yoki öçirilmadi."
-    return True, "Avtomatik boşlaş vazifasi öçirildi."
+        return False, "Avtomatik boshlash vazifasi topilmadi yoki o‘chirilmadi."
+    return True, "Avtomatik boshlash vazifasi o‘chirildi."

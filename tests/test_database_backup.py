@@ -6,7 +6,7 @@ import zipfile
 import pytest
 
 from fim_app.security.baseline import BaselineIntegrity
-from fim_app.storage.database import Database
+from fim_app.storage.database import Database, _materialize_backup_zip
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Secure backup bundle requires Windows DPAPI")
@@ -30,14 +30,18 @@ def test_secure_backup_contains_signed_database_key_and_event_guard(tmp_path) ->
     assert verified["format"] == "FIM-SECURE-BACKUP"
     assert verified["original_database_path"] == str(database_path)
 
-    with zipfile.ZipFile(destination, "r") as archive:
+    # Tashqi arxiv AES-GCM bilan shifrlangan; tekshiruv uchun faqat vaqtinchalik himoyalangan ZIP ochiladi.
+    plain_archive = _materialize_backup_zip(destination, tmp_path / "opened-backup.zip")
+    with zipfile.ZipFile(plain_archive, "r") as archive:
         names = set(archive.namelist())
         assert "database/fim.db" in names
         assert "security/security.key.dpapi" in names
         assert "integrity/fim.db.event.guard" in names
+        assert "settings/exclusions.json" in names
         manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
 
         payload = manifest["payload"]
+        assert payload["version"] == 2
         assert payload["original_database_path"] == str(database_path)
         assert payload["original_key_path"] == str(key_path)
         assert payload["key_protection"].startswith("Windows DPAPI")
@@ -62,12 +66,9 @@ def test_secure_backup_verifier_rejects_changed_archive_payload(tmp_path) -> Non
     database.export_secure_backup(destination)
 
     tampered = tmp_path / "tampered.fimbackup"
-    with zipfile.ZipFile(destination, "r") as source, zipfile.ZipFile(tampered, "w") as target:
-        for name in source.namelist():
-            data = source.read(name)
-            if name == "database/fim.db":
-                data += b"tampered"
-            target.writestr(name, data)
+    damaged = bytearray(destination.read_bytes())
+    damaged[-1] ^= 0x01
+    tampered.write_bytes(damaged)
 
     with pytest.raises(PermissionError):
         database.verify_secure_backup_bundle(tampered)

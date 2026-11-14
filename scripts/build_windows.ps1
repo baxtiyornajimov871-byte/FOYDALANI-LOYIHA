@@ -1,0 +1,143 @@
+[CmdletBinding()]
+param(
+    [switch]$SkipTests,
+    [switch]$SkipInstaller
+)
+
+$ErrorActionPreference = "Stop"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $ProjectRoot
+
+if ($env:OS -ne "Windows_NT") {
+    throw "INTEGRIX release builds must run on Windows."
+}
+
+$Python = Get-Command python -ErrorAction SilentlyContinue
+if (-not $Python) {
+    throw "Python 3.13 was not found. Install 64-bit Python 3.13 and retry."
+}
+$PythonInfo = & python -c "import struct,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}|{struct.calcsize(chr(80))*8}')"
+$PythonParts = $PythonInfo -split '\|'
+$PythonVersion = $PythonParts[0]
+$PythonBits = $PythonParts[1]
+if ($PythonVersion -ne "3.13" -or $PythonBits -ne "64") {
+    throw "64-bit Python 3.13 is required for the supported Windows release build; found $PythonInfo."
+}
+
+$VenvPath = Join-Path $ProjectRoot ".venv"
+$BuildPython = Join-Path $VenvPath "Scripts\python.exe"
+if (-not (Test-Path $BuildPython)) {
+    & python -m venv $VenvPath
+    if ($LASTEXITCODE -ne 0) { throw "Could not create the isolated release virtual environment." }
+    if (-not (Test-Path $BuildPython)) { throw "Release virtual environment Python was not created." }
+}
+$BuildPythonInfo = & $BuildPython -c "import struct,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}|{struct.calcsize(chr(80))*8}')"
+$BuildPythonParts = $BuildPythonInfo -split '\|'
+if ($BuildPythonParts[0] -ne "3.13" -or $BuildPythonParts[1] -ne "64") {
+    throw "The .venv environment must use 64-bit Python 3.13; found $BuildPythonInfo. Remove .venv and recreate it."
+}
+
+Write-Host "[1/5] Installing build and test dependencies in .venv..." -ForegroundColor Cyan
+& $BuildPython -m pip install --upgrade pip
+if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
+& $BuildPython -m pip install -e ".[dev]"
+if ($LASTEXITCODE -ne 0) { throw "INTEGRIX dependencies could not be installed." }
+
+if (-not $SkipTests) {
+    Write-Host "[2/5] Running the complete test suite..." -ForegroundColor Cyan
+    $env:PYTHONPATH = "src"
+    & $BuildPython -m pytest -q
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed. No release artifact was produced." }
+} else {
+    Write-Warning "Tests were explicitly skipped; release is NOT verified."
+}
+
+Write-Host "[3/5] Creating the INTEGRIX application icon..." -ForegroundColor Cyan
+$BuildDir = Join-Path $ProjectRoot "build"
+New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
+Add-Type -AssemblyName System.Drawing
+$Bitmap = [System.Drawing.Bitmap]::new(256, 256)
+$Graphics = [System.Drawing.Graphics]::FromImage($Bitmap)
+$Graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+$Graphics.Clear([System.Drawing.Color]::FromArgb(11, 18, 32))
+$Circle = [System.Drawing.Rectangle]::new(12, 12, 232, 232)
+$Brush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(18, 59, 56))
+$Graphics.FillEllipse($Brush, $Circle)
+$Font = [System.Drawing.Font]::new("Segoe UI", 142, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+$TextBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(54, 199, 160))
+$Format = [System.Drawing.StringFormat]::new()
+$Format.Alignment = [System.Drawing.StringAlignment]::Center
+$Format.LineAlignment = [System.Drawing.StringAlignment]::Center
+$Graphics.DrawString("I", $Font, $TextBrush, [System.Drawing.RectangleF]::new(0, -4, 256, 256), $Format)
+$IconHandle = $Bitmap.GetHicon()
+$Icon = [System.Drawing.Icon]::FromHandle($IconHandle)
+$IconPath = Join-Path $BuildDir "INTEGRIX.ico"
+$IconStream = [System.IO.File]::Create($IconPath)
+try { $Icon.Save($IconStream) } finally { $IconStream.Dispose() }
+$Icon.Dispose()
+$Graphics.Dispose()
+$Bitmap.Dispose()
+$Brush.Dispose()
+$Font.Dispose()
+$TextBrush.Dispose()
+$Format.Dispose()
+if (-not ("INTEGRIXNativeIcon" -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class INTEGRIXNativeIcon {
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool DestroyIcon(IntPtr hIcon);
+}
+"@
+}
+[INTEGRIXNativeIcon]::DestroyIcon($IconHandle) | Out-Null
+
+Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundColor Cyan
+$DistDir = Join-Path $ProjectRoot "dist"
+$ExePath = Join-Path $DistDir "INTEGRIX.exe"
+$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.6.0.exe"
+Remove-Item -LiteralPath $ExePath -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $InstallerPath -Force -ErrorAction SilentlyContinue
+& $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
+if (-not (Test-Path $ExePath)) { throw "Expected executable was not created: $ExePath" }
+$Exe = Get-Item $ExePath
+if ($Exe.Length -lt 5MB) { throw "Executable is unexpectedly small; refusing to package it." }
+
+if (-not $SkipInstaller) {
+    Write-Host "[5/5] Building the per-user Windows installer..." -ForegroundColor Cyan
+    $ISCC = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    if (-not $ISCC) {
+        $Candidates = @(
+            "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+        )
+        $ISCCPath = $Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    } else {
+        $ISCCPath = $ISCC.Source
+    }
+    if ($ISCCPath) {
+        & $ISCCPath "installer\INTEGRIX.iss"
+        if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer build failed." }
+        if (-not (Test-Path $InstallerPath)) { throw "Inno Setup reported success but did not create the expected installer." }
+    } else {
+        Write-Warning "Inno Setup 6 was not found. The portable EXE is ready; install Inno Setup 6 to create Setup.exe."
+    }
+}
+
+Write-Host ""
+Write-Host "INTEGRIX build completed." -ForegroundColor Green
+Write-Host "Portable EXE: $ExePath"
+$ExeHash = (Get-FileHash -LiteralPath $ExePath -Algorithm SHA256).Hash.ToLowerInvariant()
+$ChecksumPath = "$ExePath.sha256"
+Set-Content -LiteralPath $ChecksumPath -Value "$ExeHash  INTEGRIX.exe" -Encoding ascii
+Write-Host "SHA-256: $ExeHash"
+Write-Host "Checksum: $ChecksumPath"
+if (Test-Path $InstallerPath) {
+    $InstallerHash = (Get-FileHash -LiteralPath $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $InstallerChecksumPath = "$InstallerPath.sha256"
+    Set-Content -LiteralPath $InstallerChecksumPath -Value "$InstallerHash  INTEGRIX-Setup-0.6.0.exe" -Encoding ascii
+    Write-Host "Installer: $InstallerPath"
+    Write-Host "Installer SHA-256: $InstallerHash"
+}

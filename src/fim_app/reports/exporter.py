@@ -1,4 +1,4 @@
-"""Monitoring hodisalarini xavfsiz, atomik UTF-8 CSV hisobotga eksport qiliş."""
+"""Monitoring hodisalarini xavfsiz, atomik UTF-8 CSV hisobotga eksport qilish."""
 from __future__ import annotations
 
 import csv
@@ -10,7 +10,7 @@ from fim_app.core.risk import classify_event_risk
 
 
 def _safe_spreadsheet_cell(value):
-    """Excel/LibreOffice formula injection'ni oldini oliş uçun xavfli matnni neytrallaydi."""
+    """Excel/LibreOffice formula injection'ni oldini olish uchun xavfli matnni neytrallaydi."""
     if not isinstance(value, str):
         return value
     stripped = value.lstrip()
@@ -24,12 +24,12 @@ class ReportExporter:
         self.database = database
 
     def export_csv(self, destination: str | Path) -> None:
-        """Hisobotni vaqtinçalik faylga yozib, muvaffaqiyatli bölgaç atomik almaştiradi."""
+        """Hisobotni vaqtinchalik faylga yozib, muvaffaqiyatli bo‘lgach atomik almashtiradi."""
         target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
         if target.exists() and target.is_dir():
             raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
         if target.is_symlink():
-            raise OSError(f"Hisobot manzili symlink bölişi mumkin emas: {target}")
+            raise OSError(f"Hisobot manzili symlink bo‘lishi mumkin emas: {target}")
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
@@ -43,8 +43,8 @@ class ReportExporter:
                     ("Hodisa turi", "event_type"),
                     ("Xavf darajasi", "risk_level"),
                     ("Fayl manzili", "path"),
-                    ("Oldingi SHA-256 xeşi", "old_sha256"),
-                    ("Yangi SHA-256 xeşi", "new_sha256"),
+                    ("Oldingi SHA-256 xeshi", "old_sha256"),
+                    ("Yangi SHA-256 xeshi", "new_sha256"),
                     ("Izoh", "details"),
                 ]
                 writer = csv.DictWriter(
@@ -56,31 +56,37 @@ class ReportExporter:
                 writer.writeheader()
                 event_labels = {
                     "CREATED": "Yangi fayl yaratildi",
-                    "MODIFIED": "Fayl özgartirildi",
-                    "DELETED": "Fayl öçirildi",
-                    "MOVED": "Fayl joyi özgartirildi",
-                    "DIRECTORY_DELETED": "Içki jild öçirildi",
-                    "DIRECTORY_MOVED": "Jild joyi özgartirildi",
+                    "MODIFIED": "Fayl o‘zgartirildi",
+                    "DELETED": "Fayl o‘chirildi",
+                    "MOVED": "Fayl joyi o‘zgartirildi",
+                    "DIRECTORY_CREATED": "Yangi ichki jild yaratildi",
+                    "DIRECTORY_DELETED": "Ichki jild o‘chirildi",
+                    "DIRECTORY_MOVED": "Jild joyi o‘zgartirildi",
                     "RESTORED": "Fayl qayta tiklandi",
                     "BACKUP_EXPORTED": "Himoyalangan zaxira arxivi saqlandi",
-                    "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekşirildi",
+                    "BACKUP_VERIFIED": "Himoyalangan zaxira arxivi tekshirildi",
+                    "BACKUP_RESTORED": "To‘liq zaxira tiklandi",
                     "BASELINE_CREATED": "Etalon yaratildi",
-                    "MONITOR_STARTED": "Oyna kuzatuvi boşlandi",
-                    "MONITOR_STOPPED": "Oyna kuzatuvi töxtatildi",
-                    "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boşlaş söraldi",
-                    "BACKGROUND_STARTED": "Fon kuzatuvi boşlandi",
-                    "BACKGROUND_STOPPED": "Fon kuzatuvi töxtatildi",
-                    "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini töxtatiş söraldi",
-                    "AUTOSTART_ENABLED": "Avtomatik boşlaş yoqildi",
-                    "AUTOSTART_DISABLED": "Avtomatik boşlaş öçirildi",
+                    "MONITOR_STARTED": "Oyna kuzatuvi boshlandi",
+                    "MONITOR_STOPPED": "Oyna kuzatuvi to‘xtatildi",
+                    "BACKGROUND_START_REQUESTED": "Fon kuzatuvini boshlash so‘raldi",
+                    "BACKGROUND_STARTED": "Fon kuzatuvi boshlandi",
+                    "BACKGROUND_STOPPED": "Fon kuzatuvi to‘xtatildi",
+                    "BACKGROUND_STOP_REQUESTED": "Fon kuzatuvini to‘xtatish so‘raldi",
+                    "AUTOSTART_ENABLED": "Avtomatik boshlash yoqildi",
+                    "AUTOSTART_DISABLED": "Avtomatik boshlash o‘chirildi",
                     "ERROR": "Dastur xatoligi",
-                    "RETRY": "Qayta uriniş",
-                    "MOVED_PENDING": "Köçiriş tekşirilmoqda",
+                    "RETRY": "Qayta urinish",
+                    "MOVED_PENDING": "Ko‘chirish tekshirilmoqda",
                     "SECURITY_ERROR": "Xavfsizlik qoidasi buzildi",
                     "BASELINE_TAMPERED": "Etalon ma'lumotlari buzilgan",
+                    "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalonga mos emas",
                     "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
-                    "DATABASE_TAMPERED": "Ma'lumotlar bazasi özgartirilgan",
+                    "DATABASE_TAMPERED": "Ma'lumotlar bazasi o‘zgartirilgan",
                     "EVENT_GUARD_ERROR": "Jurnal himoyasi xatoligi",
+                    "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
+                    "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
+                    "REPORT_EXPORTED": "Hisobot eksport qilindi",
                 }
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
@@ -88,8 +94,8 @@ class ReportExporter:
                     values = {
                         "id": row.get("id"),
                         "created_at": row.get("created_at"),
-                        "event_type": event_labels.get(event_type, "BOŞQA HODISA"),
-                        "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "ÖRTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
+                        "event_type": event_labels.get(event_type, "BOShQA HODISA"),
+                        "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "O‘RTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
                         "path": row.get("path"),
                         "old_sha256": row.get("old_sha256"),
                         "new_sha256": row.get("new_sha256"),
@@ -98,6 +104,43 @@ class ReportExporter:
                     writer.writerow({
                         label: _safe_spreadsheet_cell(values.get(key))
                         for label, key in columns
+                    })
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def export_baseline_csv(self, destination: str | Path) -> None:
+        """HMAC bilan tasdiqlangan etalon fayllarini xavfsiz CSV ko‘rinishida eksport qiladi."""
+        target = Path(os.path.abspath(os.path.expanduser(os.fspath(destination))))
+        if target.exists() and target.is_dir():
+            raise IsADirectoryError(f"Hisobot manzili katalog: {target}")
+        if target.is_symlink():
+            raise OSError(f"Hisobot manzili ramziy havola bo‘lishi mumkin emas: {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        temporary = Path(temporary_name)
+        try:
+            with os.fdopen(fd, "w", newline="", encoding="utf-8-sig") as stream:
+                columns = (
+                    "Fayl manzili", "Hajmi (bayt)", "SHA-256 xeshi", "Yangilangan vaqt",
+                )
+                writer = csv.DictWriter(
+                    stream, fieldnames=columns, lineterminator="\r\n",
+                )
+                writer.writeheader()
+                # get_all_baseline() eksportdan oldin HMAC imzosini tekshiradi.
+                for row in self.database.get_all_baseline():
+                    values = (
+                        row.get("path"), row.get("size"), row.get("sha256"),
+                        row.get("updated_at"),
+                    )
+                    writer.writerow({
+                        label: _safe_spreadsheet_cell(value)
+                        for label, value in zip(columns, values)
                     })
                 stream.flush()
                 os.fsync(stream.fileno())

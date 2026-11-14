@@ -1,4 +1,4 @@
-# FIM arxitekturasi
+# INTEGRIX arxitekturasi
 
 ## Ma'lumotlar oqimi
 1. Foydalanuvçi kuzatiladigan jildni tanlaydi.
@@ -55,6 +55,10 @@
 - Eski versiyadagi hodisalar HMAC imzosiz bölişi mumkin; ular boşqaruv oynasida alohida belgilanadi.
 - Jurnal boşining tayanç imzosi ma'lumotlar bazasi içida saqlanadi. Ma'lumotlar bazasi va tayanç imzo metama'lumotlari birgalikda eski nusxaga qaytarilsa, masofaviy mustaqil tayanç imzo bölmagani uçun eski nusxaga qaytariş töliq aniqlanişi kafolatlanmaydi.
 - Windows vazifalar rejalaştirgiçidagi vazifa foydalanuvçi tizimga kirganda fon jarayonini işga tuşiradi; fon jarayoni Windows xizmati emas.
+- Grafik boshqaruv oynasi `Local\\FOYDALANISH_LOYIHA_FIM_GUI` nomli Windows mutex bilan bitta nusxaga cheklanadi. Ikkinchi GUI nusxasi ma'lumotlar bazasiga parallel yozish yoki tiklash vaqtida raqobat qilish o'rniga ogohlantirish bilan yopiladi. Fon workerining alohida mutex'i saqlanadi.
+- Fon workerini ishga tushirish va to'liq zaxira tiklash bir xil jarayonlararo `worker.control.lock` qulfidan foydalanadi. Worker mutexni olmaguncha qulfni bo'shatmaydi; tiklash ham qulfni butun operatsiya davomida ushlab, worker holatini qayta tekshiradi. Bu tekshiruvdan keyingi worker-start poygasini yopadi.
+- Fon workerining tartibli yakunida PID/stop fayllari tozalanib, Windows mutex `ReleaseMutex` va `CloseHandle` bilan aniq bo'shatiladi.
+- Faylni o'zgartirgan tashqi jarayon oddiy Watchdog hodisasidan aniqlanmaydi. Ixtiyoriy `WindowsAuditProcessResolver` Security Event 4663 yozuvlarini `wevtutil` orqali o'qiydi va faqat yaqindagi aniq yo'l mosligi hamda yozish/o'chirish AccessMask'i topilganda PID va jarayon nomini qo'shadi. Audit File System siyosati va kuzatiladigan papka SACL'i administrator tomonidan sozlanmagan bo'lsa, natija `aniqlanmadi`; dastur siyosat yoki SACL'ni avtomatik o'zgartirmaydi.
 
 
 ### Nazorat jurnalining taşqi himoya fayliga kiriş ruxsatlari
@@ -111,6 +115,60 @@ Hozirça eski zaxira nusxalarini avtomatik öçiriş mexanizmi mavjud emas. Zaxi
 - Boşqaruv oynasi fon jarayonining nomlangan qulfini muntazam tekşiradi; fon jarayoni kutilmaganda yöqolsa, holat jurnalga yoziladi va foydalanuvçi ogohlantiriladi.
 - Hodisalar ustidagi siçqonçaning öng tugmasi manzil va xeşni nusxalaş, tafsilotlarni oçiş va tiklaş buyruqlarini beradi. F1, F2, F5, F6, F7 hamda Ctrl kombinatsiyalari qöllanmada körsatilgan.
 
-- Himoyalangan zaxira yaratiş SQLite onlayn nusxalaş usulidan foydalanadi; WAL içidagi tasdiqlangan tranzaksiyalar ham olinadi. Arxivga ma'lumotlar bazasi, DPAPI bilan himoyalangan kalit, jurnal himoya belgisi va HMAC imzoli tavsif qöşiladi. Saqlaşdan oldin zaxira bazasi, fayl xeşlari va arxiv imzosi qayta tekşiriladi.
+- Himoyalangan zaxira yaratiş SQLite onlayn nusxalaş usulidan foydalanadi; WAL içidagi tasdiqlangan tranzaksiyalar ham olinadi. V2 arxiv DB, DPAPI kaliti, event guard va HMAC imzoli istisno sozlamalarini saqlaydi; V1 eski arxivlari bilan o'qish mosligi saqlanadi. ZIP mazmuni AES-256-GCM bilan oqimli şifrlanadi. Kalit DPAPI bilan himoyalangan HMAC kalitidan HKDF-SHA256 orqali hosil qilinadi; DPAPI kalit bloki, salt, nonce va GCM tag arxiv sarlavhasida saqlanadi, sarlavhaning özi autentifikatsiya qilinadi. Ichki manifest HMAC bilan imzolanadi, har bir fayl SHA-256 bilan nazorat qilinadi. Eski shifrlanmagan ZIP-format arxivlar bilan öqiş mosligi saqlanadi.
 
-- Zaxira arxivini tekshirishda arxivdagi DPAPI kaliti vaqtinchalik xavfsiz jildga olinadi; HMAC tavsifi, har bir fayl xeshi, jurnal himoya belgisi va SQLite nusxasi shu kalit bilan tekshiriladi. `--zaxirani-tekşir` buyruği joriy ma'lumotlar bazasi yoki uning kalit faylini ochmasdan ham ishlaydi; DPAPI sababli ayni Windows foydalanuvchisi talab qilinadi.
+- Zaxira arxivini tekshirishda avval AES-GCM autentifikatsiyasi tasdiqlanadi, so'ng vaqtinchalik himoyalangan jildda ZIP ochiladi. HMAC tavsifi, har bir fayl xeshi, jurnal himoya belgisi va SQLite nusxasi shu kalit bilan tekshiriladi. `--zaxirani-tekşir` buyruği joriy ma'lumotlar bazasi yoki uning kalit faylini ochmasdan ham ishlaydi; DPAPI sababli ayni Windows foydalanuvchisi talab qilinadi.
+
+- To'liq tiklash GUI orqali bajariladi: arxiv kuzatuvni to'xtatishdan oldin tekshiriladi, mahalliy watcher to'xtatiladi, uning event/reconciliation workerlarining barchasi tugagani tasdiqlanadi, fon workeriga stop signali yuboriladi va 15 soniyalik kutish chegarasi qo'llanadi. Birorta worker yoki observer tugamasa, DB almashtirilmaydi. Joriy baza va jurnal ishonchli bo'lsa, `%LOCALAPPDATA%/FIM/recovery` ichida favqulodda AES-256-GCM arxiv yaratiladi. ZIP arxivida takroriy nomlar, xavfli yo'llar, ramziy havolalar, qo'llab-quvvatlanmaydigan siqish turi, 8 GiB dan ortiq ochiladigan tarkib va haddan tashqari siqish rad etiladi. Arxiv staging katalogiga ochiladi. AES-GCM ochishida autentifikatsiya `finalize()` bilan tasdiqlanmaguncha yakuniy ZIP nomi yaratilmaydi: ma'lumotlar ACL bilan cheklangan vaqtinchalik faylga yoziladi, so'ng mavjud fayl ustidan yozmaydigan hard-link amali bilan e'lon qilinadi. Noto'g'ri tag/kalit yoki ACL xatosida ochiq vaqtinchalik nusxa o'chiriladi. HKDF uchun kalit aynan 32 bayt, salt esa belgilangan uzunlikda bo'lishi shart. DB integrity/foreign-key tekshiruvlari, HMAC zanjiri va istisno siyosati tekshiriladi. WAL checkpointdan so'ng kalit, DB, path-bound event guard va HMAC imzoli exclusions sozlamasi ketma-ket atomik fayl almashtirish bilan o'rnatiladi; stale SQLite rollback journal mavjud bo'lsa almashtirish rad etiladi. Keyingi tekshiruv yoki almashtirish muvaffaqiyatsiz bo'lsa, oldingi fayllarning barchasini qaytarishga alohida-alohida urinish bajariladi; rollbackning bir qismi ham xato bersa, qolgan fayllarni qaytarish davom etadi va mavjud eski snapshotlar ACL bilan cheklangan doimiy `recovery/fim-rollback-failure-*` katalogiga ko'chirilib, `recovery.json` orqali tavsiflanadi; foydalanuvchiga qo'lda tiklash zarurligi bildiriladi. To'rt faylning almashtirilishi OS darajasida bitta tranzaksiya emas, shuning uchun rollback kafolati emas; Windows sinovlari bilan tasdiqlanishi shart.
+
+
+## Istisnolar va tahdid alomatlarini aniqlash
+
+- `core/exclusions.py` nisbiy yo'l naqshlarini tekshiradi. Mutlaq yo'l, disk harfi, `..` va 256 tadan ortiq qoida rad etiladi. Sozlamalar atomik almashtirish orqali foydalanuvchi profilidagi himoyalangan JSON faylga yoziladi va mavjud DPAPI/HMAC kaliti bilan imzolanadi; imzo mos kelmasa, monitoring fail-closed tartibida boshlanmaydi.
+- Skaner, oyna kuzatuvi va mustaqil fon jarayoni bir xil istisno qoidalaridan foydalanadi. Etalon HMAC kontekstiga istisno qoidalarining aniq ro'yxati ham kiritiladi; siyosat o'zgarsa, eski etalon bilan kuzatuv boshlanmaydi va ishlayotgan worker nomuvofiqlikni sezganda to'xtaydi.
+- `core/threat_detection.py` cheklangan xotirali vaqt oynasida fayl o'zgarishlari oqimini tahlil qiladi. 20 soniyada kamida 25 hodisa va 15 alohida manzil kuzatilsa, `RANSOMWARE_SUSPECTED` JIDDIY hodisasi yaratiladi. Takroriy signal 120 soniya bilan cheklanadi.
+- Bu xulq-atvoriy alomat detektori bo'lib, zararli dastur tashxisi emas. U jarayonni to'xtatmaydi, fayllarni bloklamaydi va avtomatik karantinga olmaydi; ommaviy qonuniy fayl amallari noto'g'ri ogohlantirish berishi mumkin.
+
+- Fayl tizimi kuzatuvchisi xabarni o'tkazib yuborgan bo'lishi mumkin bo'lgan holatlarni aniqlash uchun har 15 daqiqada etalon bilan to'liq solishtirish bajariladi. Boshlang'ich, davriy va navbat to'lib ketgandan keyingi solishtirishlar o'zaro qulflanadi; kuzatuv to'xtaganda davriy oqim ham bekor qilinadi.
+
+
+### Windows NT device yo'llarini jarayon auditiga bog'lash
+Security 4663 ObjectName ba'zi tizimlarda DOS drive harfi o'rniga NT device yo'li sifatida qaytadi. Resolver QueryDosDeviceW orqali mavjud drive harflari xaritasini oladi va uni 30 soniya keshlaydi; eng uzun device prefix tanlanib, faqat aniq normallashtirilgan yo'l mos kelganda jarayon bog'lanadi. Mos xarita bo'lmasa, jarayon taxmin qilinmaydi.
+
+### Windows FIM ma'lumotlarining o'zini himoyalash
+FIM ma'lumotlar katalogi va kalit fayllarida ACL merosi o'chiriladi; Everyone, Authenticated Users va BUILTIN Users guruhlarining grant ACE'lari olib tashlanadi. To'liq nazorat joriy foydalanuvchi va SYSTEM SID'lariga beriladi. HMAC kalit fayli va uning ota yo'llari symlink/junction/reparse-point bo'lsa, kalit o'qish yoki yaratish amali fail-closed rad etiladi. Bu oddiy foydalanuvchi huquqlari bilan ruxsatsiz o'zgartirishni kamaytiradi, lekin administrator hujumiga qarshi mutlaq kafolat bermaydi.
+
+
+## Masofaviy himoyalangan audit uzatish
+Ixtiyoriy remote audit forwarder mahalliy HMAC zanjiri tekshirilgan hodisalarni HTTPS collector'ga 100 tagacha bo'lgan kichik partiyalarda yuboradi. So'rov bearer token bilan autentifikatsiya qilinadi va JSON tanasi shu token asosida HMAC-SHA256 bilan imzolanadi. Redirect'lar taqiqlangan, TLS sertifikat tekshiruvi standart holatda yoqilgan va so'rov timeout bilan cheklangan. Server faqat qabul qilgan oxirgi event ID'ni accepted_through sifatida tasdiqlasa, lokal cursor atomik yoziladi; cursor mahalliy DPAPI/HMAC kaliti bilan imzolanadi va ACL bilan himoyalanadi. Tarmoq uzilishi mahalliy kuzatuvni to'xtatmaydi, partiya keyingi siklda qayta yuboriladi. Collector event ID diapazoni bo'yicha idempotent qabul qilish va token HMAC tekshiruvini amalga oshirishi shart. Dastur collector serverini o'zi joylashtirmaydi.
+
+
+### HMAC kaliti katalogining ACL himoyasi
+HMAC kaliti ma'lumotlar bazasi katalogidan alohida joyda sozlangan bo'lsa, uning ota katalogi ham kalit yaratilishidan oldin va Windows saqlash ACL'i tayyorlanayotganda alohida qattiqlashtiriladi. Bu faqat fayl ACL'iga tayanib qolmaslik va boshqa oddiy foydalanuvchi katalog orqali kalitni almashtirish xavfini kamaytirish uchun qo'shilgan. Remote audit cursor fayli ham DB katalogidagi himoyalangan fayllar ro'yxatiga kiritilgan.
+
+
+### Masofaviy audit collector qabul qiluvchi xizmati
+`fim_app.security.remote_audit_collector.RemoteAuditCollector` HTTPS sender partiyalarini Bearer token va request-body HMAC-SHA256 orqali tekshiradi. TLS server factory TLS 1.2 yoki undan yuqori versiyani talab qiladi. Collector event ID'larni device bo'yicha SQLite'da saqlaydi, `BEGIN IMMEDIATE` tranzaksiyasi va `synchronous=FULL` bilan yozadi, takroriy aynan bir xil batchni idempotent qabul qiladi, bir xil ID bilan boshqa mazmunni rad etadi va keyingi partiyalarni oldingi event HMAC zanjiriga bog'laydi. Birinchi qabul qilingan batch mavjud lokal tarixning boshlang'ich checkpointi hisoblanadi: collector senderning DPAPI/HMAC maxfiy kalitiga ega bo'lmagani uchun tarixning birinchi eventidan oldingi zanjirni mustaqil tekshira olmaydi. Birinchi checkpointdan keyingi zanjir uzluksizligi tekshiriladi.
+
+Collector serveri sender dasturidan alohida jarayon va alohida HTTPS hostda ishga tushiriladi. TLS sertifikati, maxfiy token, tarmoq firewall'i, DB backup/retention va device identifikatorlarining noyobligi administrator zimmasida.
+
+
+Windows ACL hardening PowerShell/.NET orqali bitta DACL yangilash operatsiyasida bajariladi: inheritance himoyalanadi va meros ACE'lari olib tashlanadi, mavjud explicit ACE'lar tozalanadi, so'ng faqat joriy foydalanuvchi hamda SYSTEM uchun Full Control qayta beriladi. Bu ikki bosqichli icacls o'zgarishidagi vaqtinchalik ruxsat oynasini yo'q qiladi. Bu oddiy boshqa foydalanuvchilarning oldindan qo'shilgan explicit ACE'lari saqlanib qolishining oldini oladi. Bu administrator yoki SYSTEM darajasidagi hujumchiga qarshi himoya emas.
+
+Collector qabul qilgan yozuvlar alohida lokal 32-baytli integrity key bilan ikkinchi HMAC zanjiriga ulanadi. Kalit DB yonidagi .hmac.key faylida saqlanadi, ACL/chmod bilan himoyalanadi va har DB ulanishida o'zgarmagani tekshiriladi. Collector DB ichidagi event JSON, sender HMAC va collector HMAC bog'lanishi o'zgartirilsa, keyingi qabul/verify_integrity tekshiruvi fail-closed ishlaydi. Kalit yo'qolsa yoki o'zgarsa, eski jurnalni yangi kalit bilan avtomatik imzolashga urinilmaydi.
+
+Collector HMAC zanjiri alohida imzolangan head checkpoint bilan yakunlanadi. Head event ID, sender HMAC va collector HMAC qiymatlarini tasdiqlaydi; event jadvalidan oxirgi yozuvlar o'chirilsa yoki head jadvali yo'qolsa, nomuvofiqlik aniqlanadi. Butun DB va head birgalikda eski, avvalgi to'g'ri snapshot bilan almashtirilishini faqat lokal DB/key juftligi aniqlay olmaydi; buning uchun alohida tashqi backup yoki mustaqil checkpoint saqlash kerak.
+
+Remote audit device identity sidecar (DB yonidagi .remote-audit.device) zaxira arxiviga kiritilmaydi. Muvaffaqiyatli full restore cursor bilan birga ushbu sidecar'ni ham o'chiradi; keyingi uzatish yangi imzolangan UUID bilan alohida collector device sifatida boshlanadi. Restore rollback bo'lsa eski identity sidecar qayta tiklanadi.
+
+
+## INTEGRIX watch-root health guard
+
+Monitoring now runs a lightweight five-second root health check in addition to Watchdog and periodic reconciliation. If the selected root disappears, its path becomes a reparse-point route, or the OS-visible volume/file identity changes at the same path, INTEGRIX records a SECURITY_ERROR and stops the observer and worker lifecycle instead of silently following a replacement directory. The user must verify the mount/path and restart monitoring. This detects a missing/replaced path, not every possible storage-controller or volume identity change.
+
+
+### Collector concurrency boundary
+The HTTPS collector uses a bounded threaded server: at most 16 request workers are active at once, with a 32-connection accept backlog. Excess concurrent requests receive HTTP 503 instead of creating unbounded Python threads. Each accepted connection has a 10-second socket timeout and each request body is limited to 1 MiB. This is a basic resource bound, not a substitute for an upstream firewall, reverse proxy rate limits, or denial-of-service protection.
+
+### Desktop UI burst handling
+Watchdog event callbacks are coalesced on the Tk event loop: the audit table and metrics refresh once per 140 ms burst, while each retained event still passes through alert evaluation. Search redraws are debounced by 180 ms. Window close waits for active file jobs to drain before destroying Tk and cancels pending UI callbacks.

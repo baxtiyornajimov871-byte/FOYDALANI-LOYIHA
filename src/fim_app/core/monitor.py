@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import getpass
+import math
 import socket
 from collections import OrderedDict
 import threading
@@ -15,7 +16,11 @@ from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
+from fim_app.core.exclusions import is_path_excluded
+from fim_app.core.threat_detection import RansomwareDetector
 from fim_app.storage.database import Database
+from fim_app.security.process_attribution import WindowsAuditProcessResolver
+from fim_app.security.remote_audit import RemoteAuditForwarder
 
 EventCallback = Callable[[dict[str, str | None]], None]
 
@@ -25,7 +30,9 @@ class _Handler(FileSystemEventHandler):
         self.owner = owner
 
     def on_created(self, event: FileSystemEvent) -> None:
-        if not event.is_directory:
+        if event.is_directory:
+            self.owner._created_directory(event.src_path)
+        else:
             self.owner._queue("CREATED", event.src_path)
 
     def on_modified(self, event: FileSystemEvent) -> None:
@@ -48,10 +55,25 @@ class _Handler(FileSystemEventHandler):
 class FileMonitor:
     """Fayl hodisalarini qayd etadi; etalon xeşlarni avtomatik özgartirmaydi."""
     def __init__(self, directory: str | Path, database: Database | None = None,
-                 callback: EventCallback | None = None, debounce_seconds: float = 0.5) -> None:
+                 callback: EventCallback | None = None, debounce_seconds: float = 0.5,
+                 exclude_patterns: tuple[str, ...] = (),
+                 reconcile_interval_seconds: float = 900.0) -> None:
         self.directory = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
         self.database, self.callback = database, callback
-        self.debounce_seconds = max(0.1, debounce_seconds)
+        self.exclude_patterns = tuple(exclude_patterns)
+        if isinstance(reconcile_interval_seconds, bool) or isinstance(debounce_seconds, bool):
+            raise ValueError("Monitoring interval sozlamalari noto'g'ri.")
+        try:
+            reconcile_interval_seconds = float(reconcile_interval_seconds)
+            debounce_seconds = float(debounce_seconds)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Monitoring interval sozlamalari noto'g'ri.") from exc
+        if not math.isfinite(reconcile_interval_seconds) or not math.isfinite(debounce_seconds):
+            raise ValueError("Monitoring interval qiymatlari chekli son bo'lishi kerak.")
+        self.reconcile_interval_seconds = min(86400.0, max(30.0, reconcile_interval_seconds))
+        self._threat_detector = RansomwareDetector()
+        self._process_attribution = WindowsAuditProcessResolver()
+        self.debounce_seconds = min(60.0, max(0.1, debounce_seconds))
         self._observer: Observer | None = None
         self._timers: dict[str, threading.Timer] = {}
         self._lock = threading.RLock()
@@ -66,12 +88,22 @@ class FileMonitor:
         self._reconcile_cancel = threading.Event()
         self._process_cancel = threading.Event()
         self._reconcile_thread: threading.Thread | None = None
+        self._periodic_reconcile_thread: threading.Thread | None = None
+        self._root_health_thread: threading.Thread | None = None
+        self._root_failure_reported = False
+        self._root_identity: tuple[int, int] | None = None
+        self._remote_audit_thread: threading.Thread | None = None
+        self._remote_audit_cancel = threading.Event()
+        self._remote_audit_forwarder: RemoteAuditForwarder | None = None
+        self._reconcile_lock = threading.Lock()
         self._max_pending_events = 256
         # Watchdog timer'lari faqat debounce qiladi; xeshlash cheklangan worker hovuzida.
         self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fim-event")
         self._executor_shutdown = False
         self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
         self._active_jobs = 0
+        self._jobs_drained = threading.Event()
+        self._jobs_drained.set()
         self._overflow_reported = False
         self._recovery_thread: threading.Thread | None = None
         self._recovery_lock = threading.Lock()
@@ -88,7 +120,7 @@ class FileMonitor:
             host = "noma'lum"
         user = str(user).replace("\n", " ").replace("\r", " ")[:128]
         host = str(host).replace("\n", " ").replace("\r", " ")[:128]
-        return f"Kuzatuv muhiti: foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
+        return f"Kuzatuv muhiti: FIM jarayoni; foydalanuvçi={user}; kompyuter={host}; PID={os.getpid()}"
 
     def start(self) -> None:
         if not self.directory.is_dir():
@@ -101,11 +133,34 @@ class FileMonitor:
             raise PermissionError("Etalonning HMAC imzosi tekşiruvdan ötmadi. Kuzatuv işga tuşirilmadi.")
         if self.database and not self.database.verify_baseline_root(self.directory):
             raise PermissionError("Etalon boşqa jildga tegişli yoki jild bilan boğlanmagan. Şu jild uçun qayta etalon yarating.")
+        if self.database and not self.database.verify_baseline_exclusions(self.exclude_patterns):
+            raise PermissionError("Etalon istisno qoidalariga mos emas. Yangi istisnolar bilan qayta etalon yarating.")
         if self.database and not self.database.verify_event_integrity():
             raise PermissionError("Nazorat jurnali yaxlitligi tasdiqlanmadi. Xavfsizlik sababli kuzatuv işga tuşirilmadi.")
         with self._lock:
-            if self._observer and self._observer.is_alive():
+            if self._observer and self._observer.is_alive() and not self._closed:
                 return
+            lifecycle_threads = (
+                self._reconcile_thread,
+                self._periodic_reconcile_thread,
+                self._root_health_thread,
+                self._remote_audit_thread,
+                self._recovery_thread,
+            )
+            if any(thread and thread.is_alive() for thread in lifecycle_threads):
+                raise RuntimeError("Oldingi kuzatuv yoki qayta tiklash oqimi hali tugamagan; yangi kuzatuv xavfsiz emas.")
+            if self._observer and self._observer.is_alive():
+                raise RuntimeError("Oldingi fayl kuzatuvchisi hali to'xtamagan; yangi kuzatuv xavfsiz emas.")
+            if self._executor_shutdown and not self._jobs_drained.is_set():
+                raise RuntimeError("Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas.")
+            self._root_identity = self._directory_identity()
+            self._observer = None
+            self._reconcile_thread = None
+            self._periodic_reconcile_thread = None
+            self._root_health_thread = None
+            self._root_failure_reported = False
+            self._remote_audit_thread = None
+            self._recovery_thread = None
             self._closed = False
             self._process_cancel = threading.Event()
             if self._executor_shutdown:
@@ -113,6 +168,7 @@ class FileMonitor:
                 self._executor_shutdown = False
                 self._processing_slots = threading.BoundedSemaphore(self._max_pending_events)
                 self._active_jobs = 0
+                self._jobs_drained.set()
             observer = Observer()
             self._observer = observer
             try:
@@ -128,26 +184,131 @@ class FileMonitor:
         self._reconcile_cancel.clear()
         self._reconcile_thread = threading.Thread(target=self._reconcile_startup_state, name="fim-startup-reconcile", daemon=True)
         self._reconcile_thread.start()
+        self._periodic_reconcile_thread = threading.Thread(
+            target=self._periodic_reconciliation,
+            name="fim-periodic-reconcile",
+            daemon=True,
+        )
+        self._periodic_reconcile_thread.start()
+        self._root_health_thread = threading.Thread(
+            target=self._watch_root_health,
+            name="fim-root-health",
+            daemon=True,
+        )
+        self._root_health_thread.start()
+        self._remote_audit_cancel.clear()
+        try:
+            self._remote_audit_forwarder = RemoteAuditForwarder.from_environment(self.database) if self.database else None
+        except (ValueError, OSError) as exc:
+            self._remote_audit_forwarder = None
+            self._record("ERROR", str(self.directory), None, details=f"Masofaviy audit sozlamasi noto'g'ri: {exc}")
+        if self._remote_audit_forwarder is not None:
+            self._remote_audit_thread = threading.Thread(
+                target=self._remote_audit_loop,
+                name="fim-remote-audit",
+                daemon=True,
+            )
+            self._remote_audit_thread.start()
 
-    def stop(self) -> None:
+    def _directory_identity(self) -> tuple[int, int] | None:
+        """Return volume/device and directory file identity where the OS exposes it."""
+        try:
+            info = self.directory.stat()
+        except OSError:
+            return None
+        inode = int(getattr(info, "st_ino", 0) or 0)
+        if inode <= 0:
+            return None
+        return int(getattr(info, "st_dev", 0) or 0), inode
+    def _watch_root_health(self) -> None:
+        """Detect a removed/replaced watch root and stop instead of silently following it."""
+        while not self._reconcile_cancel.wait(5.0):
+            with self._lock:
+                if self._closed:
+                    return
+            try:
+                available = self.directory.is_dir() and not has_reparse_component(self.directory)
+                current_identity = self._directory_identity() if available else None
+                if (
+                    available
+                    and self._root_identity is not None
+                    and current_identity is not None
+                    and current_identity != self._root_identity
+                ):
+                    available = False
+            except OSError:
+                available = False
+            if available:
+                continue
+            with self._lock:
+                if self._closed or self._root_failure_reported:
+                    return
+                self._root_failure_reported = True
+            self._record(
+                "SECURITY_ERROR",
+                str(self.directory),
+                None,
+                details=(
+                    "Kuzatilayotgan asosiy jild yo'qoldi, reparse/mount yo'li bilan yoki boshqa katalog bilan almashtirildi. "
+                    "Noto'g'ri yangi manzilni kuzatmaslik uchun monitor xavfsiz to'xtatildi; "
+                    "jildni tekshirib, kuzatuvni qayta ishga tushiring."
+                ),
+            )
+            self.stop(wait_timeout=10.0)
+            return
+
+    def _remote_audit_loop(self) -> None:
+        """Remote auditni fon oqimida yuboradi; tarmoq xatosi fayl kuzatuvini to'xtatmaydi."""
+        last_reported = 0.0
+        while not self._remote_audit_cancel.is_set():
+            forwarder = self._remote_audit_forwarder
+            if forwarder is None:
+                return
+            try:
+                result = forwarder.sync_once()
+                if result["sent"]:
+                    last_reported = 0.0
+            except Exception as exc:
+                now = time.monotonic()
+                if now - last_reported >= 300.0:
+                    last_reported = now
+                    self._record(
+                        "ERROR", str(self.directory), None,
+                        details=f"Masofaviy audit vaqtincha yuborilmadi; keyingi urinishda qayta yuboriladi: {exc}",
+                    )
+            self._remote_audit_cancel.wait(15.0)
+
+    def stop(self, *, wait_timeout: float = 10.0) -> bool:
+        deadline = time.monotonic() + max(0.0, float(wait_timeout))
         with self._lock:
             self._closed = True
             self._reconcile_cancel.set()
+            self._remote_audit_cancel.set()
             self._process_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
-            observer, self._observer = self._observer, None
+            observer = self._observer
             reconcile_thread = self._reconcile_thread
+            periodic_thread = self._periodic_reconcile_thread
+            root_health_thread = self._root_health_thread
+            remote_audit_thread = self._remote_audit_thread
             recovery_thread = self._recovery_thread
-            self._reconcile_thread = None
         for timer in timers:
             timer.cancel()
+
+        threads = (
+            observer, reconcile_thread, periodic_thread, root_health_thread,
+            remote_audit_thread, recovery_thread,
+        )
         if observer:
             observer.stop()
-            observer.join(timeout=5)
-        if reconcile_thread and reconcile_thread.is_alive() and reconcile_thread is not threading.current_thread():
-            reconcile_thread.join(timeout=5)
-        if recovery_thread and recovery_thread.is_alive() and recovery_thread is not threading.current_thread():
-            recovery_thread.join(timeout=5)
+        for thread in threads:
+            if (
+                thread is not None
+                and thread is not threading.current_thread()
+                and thread.is_alive()
+            ):
+                thread.join(timeout=max(0.0, deadline - time.monotonic()))
+
         with self._lock:
             if not self._executor_shutdown:
                 self._executor_shutdown = True
@@ -156,6 +317,49 @@ class FileMonitor:
                 executor = None
         if executor is not None:
             executor.shutdown(wait=False, cancel_futures=True)
+
+        jobs_drained = self._jobs_drained.wait(
+            timeout=max(0.0, deadline - time.monotonic())
+        )
+        threads_stopped = all(
+            thread is None or not thread.is_alive()
+            for thread in threads
+        )
+        with self._lock:
+            if observer is self._observer and (observer is None or not observer.is_alive()):
+                self._observer = None
+            if reconcile_thread is self._reconcile_thread and (
+                reconcile_thread is None or not reconcile_thread.is_alive()
+            ):
+                self._reconcile_thread = None
+            if periodic_thread is self._periodic_reconcile_thread and (
+                periodic_thread is None or not periodic_thread.is_alive()
+            ):
+                self._periodic_reconcile_thread = None
+            if root_health_thread is self._root_health_thread and (
+                root_health_thread is None or not root_health_thread.is_alive()
+            ):
+                self._root_health_thread = None
+            if remote_audit_thread is self._remote_audit_thread and (
+                remote_audit_thread is None or not remote_audit_thread.is_alive()
+            ):
+                self._remote_audit_thread = None
+            if recovery_thread is self._recovery_thread and (
+                recovery_thread is None or not recovery_thread.is_alive()
+            ):
+                self._recovery_thread = None
+        return jobs_drained and threads_stopped
+
+    def _is_excluded_path(self, path: str | Path, *, is_directory: bool = False) -> bool:
+        absolute = os.path.abspath(os.fspath(path))
+        root = os.path.abspath(str(self.directory))
+        try:
+            if os.path.normcase(os.path.commonpath((root, absolute))) != os.path.normcase(root):
+                return True
+            relative = os.path.relpath(absolute, root).replace(os.sep, "/")
+        except ValueError:
+            return True
+        return is_path_excluded(relative, self.exclude_patterns, is_directory=is_directory)
 
     def _path_is_within_root(self, path: str | Path) -> bool:
         """Symlinklarni yeçmasdan, hodisa yöli kuzatiladigan root içida ekanini tekşiradi."""
@@ -167,6 +371,10 @@ class FileMonitor:
             return False
 
 
+    def _is_reparse_or_symlink(self, path: str | Path) -> bool:
+        """Compatibility helper: identify links/reparse points inside the watched root."""
+        return self._path_has_reparse_component(path)
+
     def _path_has_reparse_component(self, path: str | Path) -> bool:
         """Butun yöl, jumladan root va uning ota kataloglari reparse emasligini tekşiradi."""
         candidate = Path(os.path.abspath(os.fspath(path)))
@@ -176,7 +384,11 @@ class FileMonitor:
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))
-        if not self._path_is_within_root(key):
+        if (
+            not self._path_is_within_root(key)
+            or self._is_excluded_path(key)
+            or self._path_has_reparse_component(key)
+        ):
             return
         with self._lock:
             if self._closed:
@@ -223,12 +435,15 @@ class FileMonitor:
                     self._timers.pop(path, None)
                     return
                 self._active_jobs += 1
+                self._jobs_drained.clear()
                 cancel_event = self._process_cancel
                 future = self._executor.submit(self._process, event_type, path, cancel_event)
             future.add_done_callback(lambda _future, semaphore=slots: self._processing_finished(semaphore))
         except RuntimeError:
             with self._lock:
                 self._active_jobs = max(0, self._active_jobs - 1)
+                if self._active_jobs == 0:
+                    self._jobs_drained.set()
             slots.release()
             with self._lock:
                 self._timers.pop(path, None)
@@ -238,28 +453,77 @@ class FileMonitor:
     def _processing_finished(self, semaphore: threading.BoundedSemaphore) -> None:
         with self._lock:
             self._active_jobs = max(0, self._active_jobs - 1)
+            if self._active_jobs == 0:
+                self._jobs_drained.set()
         semaphore.release()
 
-    def _reconcile_startup_state(self) -> None:
+    def _reconcile_startup_state(self) -> bool:
+        """Bir vaqtda faqat bitta töliq soliştiriş bajarilishiga ruxsat beradi."""
+        if not self._reconcile_lock.acquire(blocking=False):
+            return False
+        try:
+            self._reconcile_once()
+            return True
+        finally:
+            self._reconcile_lock.release()
+
+    def _periodic_reconciliation(self) -> None:
+        """Watchdog ötkazib yuborgan hodisalarni davriy töliq soliştiriş bilan qoplaydi."""
+        while not self._reconcile_cancel.wait(self.reconcile_interval_seconds):
+            with self._lock:
+                if self._closed:
+                    return
+                startup = self._reconcile_thread
+            if startup and startup.is_alive() and startup is not threading.current_thread():
+                continue
+            try:
+                self._reconcile_startup_state()
+            except Exception as exc:
+                self._record(
+                    "ERROR", str(self.directory), None,
+                    details=f"Davriy yaxlitlik solishtiruvida kutilmagan xato: {exc}",
+                )
+
+    def _reconcile_once(self) -> None:
         if not self.database or not self._trusted(str(self.directory)):
             return
         try:
             from fim_app.core.scanner import scan_directory_detailed
             baseline_rows = self.database.get_all_baseline()
-            current, errors = scan_directory_detailed(self.directory)
+            current, errors = scan_directory_detailed(
+                self.directory, excluded_patterns=self.exclude_patterns
+            )
             if errors:
                 self._record("ERROR", str(self.directory), None,
                              details=f"Boşlanğiç taqqoslaş töliq bajarilmadi: {len(errors)} ta skan xatosi")
                 return
-            expected = {row["path"]: row["sha256"] for row in baseline_rows}
-            for old_path in sorted(expected.keys() - current.keys()):
+            # Dastlabki baseline bilan birga joriy sessiyada kuzatilgan yangi
+            # fayllar va hali debounce navbatida turgan yo'llar ham reconciliation
+            # holatiga kiradi. Aks holda overflow Watchdog o'tkazgan yangi faylni
+            # keyingi davriy tekshiruv ham ko'rmay qolishi mumkin.
+            expected: dict[str, tuple[str, str | None]] = {}
+            for row in baseline_rows:
+                original = os.path.abspath(os.fspath(row["path"]))
+                expected[os.path.normcase(original)] = (original, row["sha256"])
+            with self._lock:
+                observed = dict(self._last_seen_hashes)
+                pending_paths = tuple(self._timers)
+            for observed_path, digest in observed.items():
+                original = os.path.abspath(os.fspath(observed_path))
+                expected[os.path.normcase(original)] = (original, digest)
+            for pending_path in pending_paths:
+                original = os.path.abspath(os.fspath(pending_path))
+                expected.setdefault(os.path.normcase(original), (original, None))
+
+            for missing_key in sorted(expected.keys() - current.keys()):
                 if self._reconcile_cancel.is_set():
                     return
-                self._deleted(old_path)
+                self._deleted(expected[missing_key][0])
             for path, digest in current.items():
                 if self._reconcile_cancel.is_set():
                     return
-                old_digest = expected.get(path)
+                previous = expected.get(os.path.normcase(path))
+                old_digest = previous[1] if previous else None
                 if old_digest is None:
                     self._queue("CREATED", path)
                 elif old_digest != digest:
@@ -285,7 +549,7 @@ class FileMonitor:
 
     def _recover_after_overflow(self) -> None:
         # Har bir qayta solishtirishdan oldin navbatning bo'shashini kutamiz.
-        # Katta kataloglarda bir necha sikl kerak bo'lishi mumkin.
+        # Katta kataloglarda bir necha sikl kerak bölişi mumkin.
         while not self._reconcile_cancel.is_set():
             while not self._reconcile_cancel.is_set():
                 with self._lock:
@@ -303,13 +567,39 @@ class FileMonitor:
                 self._overflow_reported = False
             self._record("INFO", str(self.directory), None,
                          details="Navbatdagi yuk kamaydi; ötkazib yuborilgan bölişi mumkin bölgan hodisalarni aniqlaş uçun qayta taqqoslaş boşlandi")
-            self._reconcile_startup_state()
+            reconciled = self._reconcile_startup_state()
+            retry_busy_reconcile = False
             with self._lock:
                 if self._closed:
                     return
-                if not self._overflow_reported:
+                if reconciled is False:
+                    self._overflow_reported = True
+                    retry_busy_reconcile = True
+                elif not self._overflow_reported:
                     return
+            if retry_busy_reconcile:
+                self._reconcile_cancel.wait(0.5)
+                continue
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
+
+    def _halt_for_exclusion_policy_mismatch(self, path: str) -> None:
+        """Etalon istisno siyosati o'zgarsa, eski qoidalar bilan kuzatuvni davom ettirmaydi."""
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            self._process_cancel.set()
+            self._reconcile_cancel.set()
+            timers, self._timers = list(self._timers.values()), {}
+            observer = self._observer
+        for timer in timers:
+            timer.cancel()
+        if observer:
+            observer.stop()
+        self._record(
+            "SECURITY_ERROR", path, None,
+            details="Etalon bilan bog'langan istisno siyosati o'zgargan. Eski kuzatuv xavfsizlik sababli to'xtatildi; yangi etalon yarating.",
+        )
 
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni töxtatadi; buzilgan etalondan foydalanmaydi."""
@@ -346,6 +636,9 @@ class FileMonitor:
     def _trusted(self, path: str) -> bool:
         if self.database and not self.database.verify_baseline_integrity():
             self._halt_for_integrity_error(path)
+            return False
+        if self.database and not self.database.verify_baseline_exclusions(self.exclude_patterns):
+            self._halt_for_exclusion_policy_mismatch(path)
             return False
         return True
 
@@ -449,12 +742,51 @@ class FileMonitor:
                     self._retry_counts.pop(path, None)
                 self._record("ERROR", path, None, details=str(exc))
 
+    def _created_directory(self, directory: str) -> None:
+        """Yangi katalogni alohida qayd etadi va ichidagi mavjud fayllarni navbatga qo'shadi."""
+        normalized = os.path.abspath(os.fspath(directory))
+        if not self._path_is_within_root(normalized) or self._is_excluded_path(normalized, is_directory=True):
+            return
+        if not self._trusted(normalized):
+            return
+        target = Path(normalized)
+        if self._path_has_reparse_component(target):
+            self._record(
+                "SECURITY_ERROR", normalized, None,
+                details="Yangi katalog ramziy havola yoki Windows reparse-point; ichki fayllar skanerlanmadi",
+            )
+            return
+        try:
+            from fim_app.core.scanner import scan_directory_detailed
+            current, errors = scan_directory_detailed(
+                target, excluded_patterns=self.exclude_patterns
+            )
+            for path in current:
+                self._queue("CREATED", path)
+            self._record(
+                "DIRECTORY_CREATED", normalized, None,
+                details=(
+                    f"Yangi katalog aniqlandi; {len(current)} ta mavjud fayl tekshiruv navbatiga qo'shildi"
+                    + (f"; {len(errors)} ta skan xatosi bor" if errors else "")
+                ),
+            )
+            if errors:
+                self._record(
+                    "ERROR", normalized, None,
+                    details=f"Yangi katalog ichini to'liq tekshirib bo'lmadi: {len(errors)} ta xato",
+                )
+        except (OSError, ValueError) as exc:
+            self._record("ERROR", normalized, None, details=f"Yangi katalogni tekshirishda xato: {exc}")
+
     def _deleted(self, path: str) -> None:
         resolved = os.path.abspath(os.fspath(path))
-        if not self._path_is_within_root(resolved):
+        if not self._path_is_within_root(resolved) or self._is_excluded_path(resolved):
             return
         with self._lock:
             self._retry_counts.pop(resolved, None)
+            pending_timer = self._timers.pop(resolved, None)
+            if pending_timer:
+                pending_timer.cancel()
             old = self._last_seen_hashes.pop(resolved, None)
         if not self._trusted(resolved):
             return
@@ -464,29 +796,37 @@ class FileMonitor:
             self._halt_for_integrity_error(resolved)
             return
         old = old or (baseline["sha256"] if baseline else None)
-        # Muhim: o'chirilgan faylning baseline yozuvi saqlanadi.
+        # Muhim: öçirilgan faylning baseline yozuvi saqlanadi.
         # Aks holda o'chirish hodisasi keyingi tekshiruvlardan yashirinib qoladi.
         self._record("DELETED", resolved, None, old)
 
     def _paths_under(self, directory: str) -> list[str]:
-        if not self.database:
-            return []
         root = os.path.normcase(os.path.abspath(os.fspath(directory)))
+        candidates: set[str] = set()
+        if self.database:
+            candidates.update(
+                os.path.abspath(os.fspath(row["path"]))
+                for row in self.database.get_all_baseline()
+            )
+        # Baseline'dan keyin yaratilgan/ko'chirilgan fayllar ham joriy sessiyada
+        # kuzatilgan bo'lishi mumkin; katalog o'chirilganda ularni yo'qotmaymiz.
+        with self._lock:
+            candidates.update(self._last_seen_hashes)
+            candidates.update(self._timers)
         matches = []
-        for row in self.database.get_all_baseline():
-            stored_path = os.path.abspath(os.fspath(row["path"]))
-            candidate = os.path.normcase(stored_path)
+        for stored_path in candidates:
+            candidate = os.path.normcase(os.path.abspath(stored_path))
             try:
                 common = os.path.normcase(os.path.commonpath((root, candidate)))
-                if common == root and candidate != root:
-                    matches.append(stored_path)
+                if common == root and candidate != root and not self._is_excluded_path(stored_path):
+                    matches.append(os.path.abspath(stored_path))
             except ValueError:
                 continue
-        return sorted(matches)
+        return sorted(set(matches))
 
     def _deleted_directory(self, directory: str) -> None:
         normalized = os.path.abspath(os.fspath(directory))
-        if not self._path_is_within_root(normalized) or not self._trusted(normalized):
+        if not self._path_is_within_root(normalized) or self._is_excluded_path(normalized, is_directory=True) or not self._trusted(normalized):
             return
         for path in self._paths_under(normalized):
             self._deleted(path)
@@ -496,10 +836,10 @@ class FileMonitor:
     def _moved_directory(self, source: str, destination: str) -> None:
         src_path = os.path.abspath(os.fspath(source))
         dst_root = Path(os.path.abspath(os.fspath(destination)))
-        source_inside = self._path_is_within_root(src_path)
-        destination_inside = self._path_is_within_root(dst_root)
+        source_inside = self._path_is_within_root(src_path) and not self._is_excluded_path(src_path, is_directory=True)
+        destination_inside = self._path_is_within_root(dst_root) and not self._is_excluded_path(dst_root, is_directory=True)
 
-        # Tashqi katalog root ichiga ko'chirilsa, OS faqat directory move hodisasini
+        # Tashqi katalog root ichiga köçirilsa, OS faqat directory move hodisasini
         # yuborishi mumkin. Yangi subtree'ni skan qilib, har bir faylni navbatga qo'shamiz.
         if not source_inside and destination_inside:
             if not self._trusted(str(dst_root)):
@@ -510,15 +850,22 @@ class FileMonitor:
                                  details="Asosiy jild içiga köçirilgan jild ramziy havola yoki maxsus yönaltirilgan manzil; tekşiriş rad etildi")
                     return
                 from fim_app.core.scanner import scan_directory_detailed
-                current, errors = scan_directory_detailed(dst_root)
-                if errors:
-                    self._record("ERROR", str(dst_root), None,
-                                 details=f"Köçirilgan jildni töliq tekşirib bölmadi: {len(errors)} ta xato")
-                    return
+                current, errors = scan_directory_detailed(
+                    dst_root, excluded_patterns=self.exclude_patterns
+                )
                 for path in current:
                     self._queue("CREATED", path)
-                self._record("DIRECTORY_MOVED", str(dst_root), None,
-                             details=f"Taşqi jild kuzatiladigan asosiy jild içiga köçirildi: {src_path}")
+                self._record(
+                    "DIRECTORY_MOVED", str(dst_root), None,
+                    details=(
+                        f"Tashqi jild kuzatiladigan asosiy jild ichiga ko'chirildi: {src_path}; "
+                        f"{len(current)} ta mavjud fayl navbatga qo'shildi"
+                        + (f"; {len(errors)} ta skan xatosi bor" if errors else "")
+                    ),
+                )
+                if errors:
+                    self._record("ERROR", str(dst_root), None,
+                                 details=f"Ko'chirilgan jildni to'liq tekshirib bo'lmadi: {len(errors)} ta xato")
             except (OSError, ValueError) as exc:
                 self._record("ERROR", str(dst_root), None,
                              details=f"Köçirilgan jildni tekşirişda xato: {exc}")
@@ -543,10 +890,19 @@ class FileMonitor:
             return
         src = os.path.abspath(os.fspath(source))
         dst = os.path.abspath(os.fspath(destination))
-        if not self._path_is_within_root(src):
+        source_inside = self._path_is_within_root(src)
+        destination_inside = self._path_is_within_root(dst)
+        source_excluded = source_inside and self._is_excluded_path(src)
+        destination_excluded = destination_inside and self._is_excluded_path(dst)
+        if not source_inside or source_excluded:
+            if destination_inside and not destination_excluded:
+                self._queue("CREATED", dst)
             return
         with self._lock:
             self._retry_counts.pop(src, None)
+            pending_timer = self._timers.pop(src, None)
+            if pending_timer:
+                pending_timer.cancel()
             old = self._last_seen_hashes.pop(src, None)
         if not self._trusted(src):
             return
@@ -560,7 +916,7 @@ class FileMonitor:
         new_hash = None
         try:
             destination = Path(dst)
-            if self._path_is_within_root(dst) and destination.is_file():
+            if destination_inside and not destination_excluded and destination.is_file():
                 if self._path_has_reparse_component(destination):
                     self._record("SECURITY_ERROR", dst, None,
                                  details="Köçirilgan fayl ramziy havola yoki maxsus yönaltirilgan manzil; mazmuni öqilmadi")
@@ -603,14 +959,15 @@ class FileMonitor:
                     self._last_seen_hashes[dst] = new_hash
         except OSError as exc:
             self._record("ERROR", dst, None, old, details=f"Köçirilgan fayl xeşini hisoblaşda xato: {exc}")
-        self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}")
+        self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}", process_path=dst)
 
     def _record(self, event_type: str, path: str, new_hash: str | None,
-                old_hash: str | None = None, details: str | None = None) -> None:
+                old_hash: str | None = None, details: str | None = None,
+                process_path: str | None = None) -> None:
         # Directory-level Watchdog events va reconciliation child events bir xil
         # fayl hodisasini alohida yuborishi mumkin. Faqat aynan bir xil operatsiyani
         # qisqa vaqt ichida bitta audit yozuviga birlashtiramiz.
-        deduplicated_types = {"DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
+        deduplicated_types = {"DELETED", "MOVED", "DIRECTORY_CREATED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
         if event_type in deduplicated_types:
             normalized_path = os.path.normcase(os.path.abspath(os.fspath(path)))
             key = (event_type, normalized_path, details)
@@ -633,6 +990,24 @@ class FileMonitor:
         # Bu maydon hodisani kuzatgan dastur jarayonini qayd etadi; faylni o'zgartirgan
         # tashqi jarayonni Windows audit sozlamalarisiz ishonchli aniqlab bo'lmaydi.
         audit_details = (f"{details}\n" if details else "") + self._observer_context
+        if event_type in {"CREATED", "MODIFIED", "DELETED", "MOVED"}:
+            process_info = self._process_attribution.resolve(process_path or path)
+            if process_info:
+                audit_details += (
+                    "\nFaylga yozish/o'chirish jarayoni: "
+                    f"{process_info['process_name']}; PID={process_info['process_id']}; "
+                    f"AccessMask={process_info['access_mask']}; "
+                    f"manba={process_info['source']}; vaqt={process_info['event_time']}; "
+                    f"audit yozuvi={process_info.get('event_record_id') or 'noma’lum'}"
+                )
+            elif os.name == "nt":
+                audit_details += (
+                    "\nFaylni o'zgartirgan jarayon: aniqlanmadi "
+                    "(Windows Security 4663 hodisasi topilmadi yoki Audit File System/SACL sozlanmagan)."
+                )
+                audit_error = self._process_attribution.last_error
+                if audit_error:
+                    audit_details += f" Audit xabari: {audit_error}"
         payload = {"event_type": event_type, "path": path, "old_sha256": old_hash,
                    "new_sha256": new_hash, "details": audit_details}
         if self.database:
@@ -656,3 +1031,18 @@ class FileMonitor:
                 self.callback(payload)
             except Exception:
                 pass
+        if event_type in RansomwareDetector.WATCHED_EVENTS:
+            signal = self._threat_detector.observe(event_type, path)
+            if signal is not None:
+                extension_text = ", ".join(signal.changed_extensions[:12]) or "aniqlanmadi"
+                self._record(
+                    "RANSOMWARE_SUSPECTED", str(self.directory), None, None,
+                    details=(
+                        f"Qisqa vaqt ichida {signal.event_count} ta fayl hodisasi, "
+                        f"{signal.unique_paths} ta alohida manzil aniqlandi. "
+                        f"Vaqt oralig'i: {signal.window_seconds:g} soniya. "
+                        f"Kengaytmalar: {extension_text}. "
+                        "Bu tölov dasturi alomati bölişi mumkin; avtomatik bloklash bajarilmadi. "
+                        "Tarmoqdan uzish va muhim ma'lumotlarni tekshirishni körib çiqing."
+                    ),
+                )

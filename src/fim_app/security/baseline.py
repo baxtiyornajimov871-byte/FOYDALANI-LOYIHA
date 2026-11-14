@@ -1,6 +1,7 @@
 """Etalon baseline HMAC-SHA256 va Windows DPAPI bilan himoyalangan kalit."""
 from __future__ import annotations
 
+import base64
 import ctypes
 import hashlib
 import hmac
@@ -13,6 +14,8 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+
+from fim_app.core.hash_engine import has_reparse_component
 
 
 def default_key_path() -> Path:
@@ -59,20 +62,83 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
         kernel.LocalFree(ctypes.cast(output.pbData, ctypes.c_void_p))
 
 
+def _apply_restricted_acl(path: Path, *, directory: bool) -> None:
+    """Build a fresh least-privilege DACL for the actual Windows token identity."""
+    target = str(Path(path))
+    quote = lambda value: "'" + str(value).replace("'", "''") + "'"
+    script = f"""
+$ErrorActionPreference = 'Stop'
+$targetPath = {quote(target)}
+$isDirectory = {"$true" if directory else "$false"}
+$identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+$user = $identity.User
+if ($null -eq $user) {{ throw 'Current Windows token has no user SID.' }}
+$acl = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
+$acl.SetAccessRuleProtection($true, $false)
+foreach ($existingRule in @($acl.Access)) {{
+    [void]$acl.RemoveAccessRuleAll($existingRule)
+}}
+$inheritance = [System.Security.AccessControl.InheritanceFlags]::None
+if ($isDirectory) {{
+    $inheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+}}
+$propagation = [System.Security.AccessControl.PropagationFlags]::None
+$rights = [System.Security.AccessControl.FileSystemRights]::FullControl
+$allow = [System.Security.AccessControl.AccessControlType]::Allow
+$system = [System.Security.Principal.SecurityIdentifier]::new('S-1-5-18')
+$userRule = [System.Security.AccessControl.FileSystemAccessRule]::new($user, $rights, $inheritance, $propagation, $allow)
+$systemRule = [System.Security.AccessControl.FileSystemAccessRule]::new($system, $rights, $inheritance, $propagation, $allow)
+[void]$acl.AddAccessRule($userRule)
+[void]$acl.AddAccessRule($systemRule)
+Set-Acl -LiteralPath $targetPath -AclObject $acl -ErrorAction Stop
+
+# ACL qayta o'qilib tekshiriladi: Set-Acl muvaffaqiyatli qaytgani bilan
+# kutilmagan qo'shimcha ACE yoki meros ruxsatlari qolib ketmasin.
+$verified = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
+if (-not $verified.AreAccessRulesProtected) {{
+    throw 'Protected DACL verification failed.'
+}}
+$rules = @($verified.Access)
+if ($rules.Count -ne 2) {{
+    throw 'Protected DACL contains unexpected access rules.'
+}}
+$allowedSids = @($user.Value, $system.Value)
+foreach ($rule in $rules) {{
+    $sid = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+    if ($sid -notin $allowedSids -or $rule.AccessControlType -ne $allow -or
+        (($rule.FileSystemRights -band $rights) -ne $rights)) {{
+        throw 'Protected DACL contains an unexpected identity or permission.'
+    }}
+}}
+"""
+    encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-NonInteractive",
+            "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded,
+        ],
+        check=True, capture_output=True, text=True, timeout=20,
+        creationflags=flags,
+    )
+
+
 def _restrict_acl(path: Path) -> None:
     """Kalit/imzo faylini joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
     if os.name != "nt":
         return
-    user = os.environ.get("USERNAME")
-    domain = os.environ.get("USERDOMAIN")
-    if not user:
-        raise OSError("Windows foydalanuvçisi aniqlanmadi; kiriş ruxsatlari örnatilmadi")
-    username = f"{domain}\\{user}" if domain else user
-    subprocess.run(
-        ["icacls", str(path), "/inheritance:r", "/grant:r",
-         f"{username}:(F)", "*S-1-5-18:(F)"],
-        check=True, capture_output=True, text=True
-    )
+    if has_reparse_component(path):
+        raise PermissionError(f"Himoyalanadigan fayl reparse-point bo'lishi mumkin emas: {path}")
+    _apply_restricted_acl(path, directory=False)
+
+
+def _restrict_directory_acl(path: Path) -> None:
+    """Kalit katalogini faqat joriy foydalanuvchi va SYSTEM bilan cheklaydi."""
+    if os.name != "nt":
+        return
+    if has_reparse_component(path):
+        raise PermissionError(f"Kalit katalogi reparse-point bo'lishi mumkin emas: {path}")
+    _apply_restricted_acl(path, directory=True)
 
 
 class BaselineIntegrity:
@@ -82,6 +148,8 @@ class BaselineIntegrity:
 
     def _load_existing_key(self) -> bytes:
         """Faqat mavjud kalitni o'qiydi; tekshiruv paytida yangi kalit yaratmaydi."""
+        if has_reparse_component(self.key_path):
+            raise PermissionError(f"HMAC kalit fayli reparse-point bo'lishi mumkin emas: {self.key_path}")
         stored = self.key_path.read_bytes()
         key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
@@ -91,6 +159,9 @@ class BaselineIntegrity:
     def _create_key(self) -> bytes:
         """Kalitni faqat bir marta yaratadi; ACL xatosida himoyasiz faylni qoldirmaydi."""
         self.key_path.parent.mkdir(parents=True, exist_ok=True)
+        _restrict_directory_acl(self.key_path.parent)
+        if has_reparse_component(self.key_path):
+            raise PermissionError(f"HMAC kalit yo'li reparse-point bo'lishi mumkin emas: {self.key_path}")
         key = secrets.token_bytes(32)
         stored = _dpapi(key, protect=True) if os.name == "nt" else key
         fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

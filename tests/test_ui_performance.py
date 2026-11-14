@@ -1,0 +1,249 @@
+from collections import deque
+
+import pytest
+pytest.importorskip("tkinter")
+
+from fim_app.ui.app import FIMDashboard
+
+
+class FakeRoot:
+    def __init__(self):
+        self.callbacks = []
+        self.cancelled = []
+
+    def after(self, delay, callback):
+        self.callbacks.append((delay, callback))
+        return "after-" + str(len(self.callbacks))
+
+    def after_cancel(self, token):
+        self.cancelled.append(token)
+
+    def winfo_exists(self):
+        return True
+
+
+def test_file_event_burst_coalesces_table_refresh_but_keeps_alert_evaluation():
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._pending_ui_events = deque(maxlen=500)
+    dashboard._ui_refresh_scheduled = False
+    dashboard._event_rows = {}
+    dashboard.refresh_calls = 0
+    dashboard.metric_calls = 0
+    dashboard.processed = []
+    dashboard._refresh_events = lambda: setattr(dashboard, "refresh_calls", dashboard.refresh_calls + 1)
+    dashboard._update_metrics = lambda: setattr(dashboard, "metric_calls", dashboard.metric_calls + 1)
+    dashboard._on_event = lambda event, refresh=True: dashboard.processed.append(event)
+
+    for event_id in range(100):
+        dashboard._queue_event_ui_update({"id": str(event_id)})
+
+    assert len(dashboard.root.callbacks) == 1
+    assert dashboard.root.callbacks[0][0] == 140
+    dashboard.root.callbacks[0][1]()
+
+    assert dashboard.refresh_calls == 1
+    assert dashboard.metric_calls == 1
+    assert len(dashboard.processed) == 100
+    assert dashboard.processed[0]["id"] == "0"
+    assert dashboard.processed[-1]["id"] == "99"
+
+
+def test_search_refresh_debounces_rapid_keystrokes():
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._search_refresh_after = None
+    dashboard.refresh_calls = 0
+    dashboard._refresh_events = lambda: setattr(dashboard, "refresh_calls", dashboard.refresh_calls + 1)
+
+    dashboard._schedule_search_refresh()
+    first = dashboard._search_refresh_after
+    dashboard._schedule_search_refresh()
+    assert dashboard.root.cancelled == [first]
+    assert len(dashboard.root.callbacks) == 2
+    delay, callback = dashboard.root.callbacks[-1]
+    assert delay == 180
+    callback()
+    assert dashboard.refresh_calls == 1
+    assert dashboard._search_refresh_after is None
+
+
+def test_failed_event_refresh_clears_stale_selection_cache():
+    class FakeTable:
+        def __init__(self):
+            self.items = []
+            self.inserted = []
+
+        def get_children(self):
+            return list(self.items)
+
+        def delete(self, item):
+            self.items.remove(item)
+
+        def insert(self, _parent, _index, *, values, tags):
+            self.inserted.append((values, tags))
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.table = FakeTable()
+    dashboard.table.items = ["old-row"]
+    dashboard._event_rows = {17: {"id": 17, "path": "stale.txt"}}
+    dashboard.database = type("BrokenDatabase", (), {
+        "get_events": lambda self, _limit: (_ for _ in ()).throw(OSError("journal unavailable"))
+    })()
+
+    dashboard._refresh_events()
+
+    assert dashboard._event_rows == {}
+    assert dashboard.table.items == []
+    assert dashboard.table.inserted[0][0][2] == "JURNAL XATOSI"
+
+def test_manual_file_mismatch_is_written_to_protected_audit_journal(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def __init__(self):
+            self.states = []
+
+        def config(self, **kwargs):
+            self.states.append(kwargs)
+
+    class FakeStatus:
+        def __init__(self):
+            self.value = ""
+
+        def set(self, value):
+            self.value = value
+
+    class FakeDatabase:
+        def __init__(self):
+            self.events = []
+
+        def add_event(self, *args, **kwargs):
+            self.events.append((args, kwargs))
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._file_verify_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.status = FakeStatus()
+    dashboard.database = FakeDatabase()
+    dashboard._refresh_events = lambda: None
+    dashboard._update_metrics = lambda: None
+    warnings = []
+    monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
+
+    dashboard._finish_file_verification("C:/watched/file.txt", "a" * 64, "b" * 64, None)
+
+    assert dashboard._file_verify_active is False
+    assert dashboard.file_verify_button.states[-1] == {"state": "normal"}
+    assert dashboard.database.events[0][0] == ("FILE_INTEGRITY_MISMATCH", "C:/watched/file.txt")
+    assert dashboard.database.events[0][1]["old_sha256"] == "a" * 64
+    assert dashboard.database.events[0][1]["new_sha256"] == "b" * 64
+    assert warnings
+
+
+def test_manual_file_match_does_not_create_security_event(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def config(self, **kwargs):
+            pass
+
+    class FakeStatus:
+        def set(self, _value):
+            pass
+
+    class FakeDatabase:
+        def __init__(self):
+            self.events = []
+
+        def add_event(self, *args, **kwargs):
+            self.events.append((args, kwargs))
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._file_verify_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.status = FakeStatus()
+    dashboard.database = FakeDatabase()
+    infos = []
+    monkeypatch.setattr(ui_module.messagebox, "showinfo", lambda *args, **kwargs: infos.append(args))
+
+    dashboard._finish_file_verification("C:/watched/file.txt", "a" * 64, "a" * 64, None)
+
+    assert dashboard.database.events == []
+    assert infos
+
+def test_file_list_paginates_large_baselines_and_keeps_navigation_in_sync():
+    class FakeTable:
+        def __init__(self):
+            self.items = []
+            self.rows = []
+
+        def get_children(self):
+            return list(self.items)
+
+        def delete(self, item):
+            self.items.remove(item)
+
+        def insert(self, _parent, _index, *, values, tags=()):
+            item_id = f"row-{len(self.rows)}"
+            self.items.append(item_id)
+            self.rows.append((values, tags))
+            return item_id
+
+    class FakeValue:
+        def __init__(self, value=""):
+            self.value = value
+
+        def get(self):
+            return self.value
+
+        def config(self, **kwargs):
+            self.value = kwargs.get("text", self.value)
+
+    class FakeButton:
+        def __init__(self):
+            self.state = None
+
+        def config(self, **kwargs):
+            self.state = kwargs.get("state", self.state)
+
+    class FakeDatabase:
+        def get_all_baseline(self):
+            return [
+                {"path": f"C:/watched/{index:04}.txt", "size": 12, "sha256": "a" * 64}
+                for index in range(501)
+            ]
+
+        def has_baseline_root(self):
+            return True
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.database = FakeDatabase()
+    dashboard.file_table = FakeTable()
+    dashboard.file_search = FakeValue("")
+    dashboard._file_page = 0
+    dashboard._file_page_size = 500
+    dashboard._last_file_query = ""
+    dashboard.file_prev_button = FakeButton()
+    dashboard.file_next_button = FakeButton()
+    dashboard.file_page_label = FakeValue()
+    dashboard.file_summary = FakeValue()
+    dashboard.status = FakeValue()
+
+    dashboard._refresh_files()
+
+    assert len(dashboard.file_table.items) == 500
+    assert dashboard.file_prev_button.state == "disabled"
+    assert dashboard.file_next_button.state == "normal"
+    assert dashboard.file_page_label.value == "1 / 2"
+
+    dashboard._next_file_page()
+
+    assert dashboard._file_page == 1
+    assert len(dashboard.file_table.items) == 1
+    assert dashboard.file_prev_button.state == "normal"
+    assert dashboard.file_next_button.state == "disabled"
+    assert dashboard.file_page_label.value == "2 / 2"
+

@@ -1,0 +1,66 @@
+# INTEGRIX 0.6.0 — yakuniy release tekshiruv ro'yxati
+
+Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun yozilgan. Belgilanmagan bandlar bajarilgan deb hisoblanmaydi.
+
+## 1. Mahalliy Windows build
+
+- [ ] `feature/advanced-threat-detection` branch'ining oxirgi commit'ini oling.
+- [ ] 64-bit Python 3.13 o'rnatilganini tekshiring.
+- [ ] PowerShell'da `Set-ExecutionPolicy -Scope Process Bypass` bajaring.
+- [ ] `.\scripts\build_windows.ps1` ishga tushiring.
+- [ ] Pytest to'liq muvaffaqiyatli o'tganini tekshiring; xato bo'lsa EXE/Setup yaratilmasligi kerak.
+- [ ] `dist\INTEGRIX.exe` yaratilganini tekshiring.
+- [ ] Inno Setup 6 o'rnatilgan bo'lsa `dist\installer\INTEGRIX-Setup-0.6.0.exe` yaratilganini tekshiring.
+
+## 2. Windows 11 funksional sinovlar
+
+- [ ] INTEGRIX oddiy foydalanuvchi sifatida ochiladi; per-user o'rnatish UAC talab qilmaydi.
+- [ ] Birinchi ochilish, yopish, qayta ochish va bitta instance cheklovi ishlaydi.
+- [ ] Yuqori DPI va turli ekran o'lchamlarida oyna to'g'ri joylashadi, logotip ko'rinadi.
+- [ ] Fayl yaratish, o'zgartirish, append, o'chirish va ko'chirish to'g'ri qayd etiladi.
+- [ ] Yangi katalog, ichidagi mavjud fayllar, katalog ko'chishi va o'chishi tekshiriladi.
+- [ ] 1 000+ faylli burst, queue overflow, qayta reconciliation va UI yopilishidagi worker drain tekshiriladi.
+- [ ] Kuzatilayotgan root o'chirilishi, boshqa katalog bilan ayni yo'lga almashtirilishi va reparse yo'lga aylanishi xavfsiz to'xtash bilan yakunlanadi.
+- [ ] Faqat ACL/permission o'zgarishi alohida hodisa sifatida hozircha qayd etilmasligi hujjatlashtirilgan; bu imkoniyat alohida talab sifatida rejalashtiriladi.
+
+## 3. Windows xavfsizlik sinovlari
+
+- [ ] DPAPI kaliti ayni Windows foydalanuvchisida ochiladi; boshqa profil/kalit bilan tiklash rad etiladi.
+- [ ] AES-256-GCM backup shifrlash/tiklash sinovi, buzilgan header/tag, xato kalit va tampering rad etiladi.
+- [ ] To'liq restore, har bir protected file install failure, rollback va rollback-failure recovery alohida tekshiriladi.
+- [ ] ACL faqat joriy foydalanuvchi va SYSTEM huquqlarini qoldirishini tekshiring.
+- [ ] Security 4663 audit policy va tanlangan katalog SACL sozlang; Event Viewer'da hodisani ko'ring.
+- [ ] Mos 4663 hodisasi bo'lganda jarayon nomi/PID aniqlanadi; mos hodisa bo'lmasa dastur taxmin qilmaydi.
+- [ ] INTEGRIX logon task yaratish, eski FIM task'larini migratsiya qilish va o'chirish tekshiriladi.
+- [ ] Setup uninstall/reinstall'dan keyin `%LOCALAPPDATA%\FIM` DB, DPAPI kaliti va audit tarixi saqlanadi.
+
+## 4. Remote audit collector
+
+- [ ] Collector alohida host yoki server hisobida joylashtiriladi.
+- [ ] Collector DB va `.hmac.key` uchun faqat collector fayllari bo'lgan alohida katalog ishlatiladi.
+- [ ] TLS sertifikat/private key haqiqiy, host nomiga mos va private key ACL/mode bilan himoyalangan.
+- [ ] Token secret manager yoki xavfsiz environment orqali beriladi; repozitoriyga yozilmaydi.
+- [ ] Firewall faqat ishonchli agent manzillarini qabul qiladi; standart bind `127.0.0.1`.
+- [ ] To'g'ri batch, takroriy batch, o'zgartirilgan replay, xato HMAC, TLS xato, tarmoq uzilishi va server restart tekshiriladi.
+- [ ] Duplicate JSON key, noto'g'ri/timezone'siz timestamp, noto'g'ri device ID, ikki Content-Length, Transfer-Encoding, compressed body va to'liq kelmagan body rad etilishi tekshiriladi.
+- [ ] TLS ClientHello/handshake vaqt chegarasi, noto'g'ri sertifikat/private key, parallel worker limiti va server shutdown/restart holatlari tekshiriladi.
+- [ ] `max_body_bytes` (1 KiB–1 MiB), worker limiti (1–64), sender batch hajmi (1–100) va timeout noto'g'ri turlar/chegaralarda fail-closed bo'lishi tekshiriladi.
+- [ ] Collector DB + integrity key shifrlangan off-host backup qilinadi; mustaqil checkpoint/immutability butun snapshot rollback xavfiga qarshi belgilanadi.
+- [ ] Service manager, log rotation/monitoring, rate limit va retention siyosati hosting qatlamida sozlanadi.
+
+## 5. Tarqatish
+
+- [ ] EXE va Setup trusted code-signing sertifikati bilan imzolanadi.
+- [ ] Build skripti yaratgan `dist\\INTEGRIX.exe.sha256` checksum fayli EXE bilan solishtirib tekshiriladi.
+- [ ] Agar Setup yaratilgan bo'lsa, uning `.sha256` checksum fayli ham tekshiriladi.
+- [ ] Release notes tayyorlanadi.
+- [ ] Toza Windows 11 x64 profilida Setup o'rnatish va uninstall qayta tekshiriladi.
+- [ ] Release faqat barcha majburiy bandlar tasdiqlangandan keyin e'lon qilinadi.
+
+## Hozirgi cheklovlar
+
+- GitHub Actions hosted runner'lari oldingi urinishlarda job step'larini boshlamadi; workflow manual-only optional portable testga o'tkazilgan.
+- Windows DPAPI, haqiqiy ACL, Security 4663/SACL va installer amaliy sinovi hali mahalliy Windows 11'da bajarilishi kerak.
+- Collector alohida deploy qilinadi; repo o'zi server hosting, service manager, to'liq rate limiter/DDoS protection, backup retention yoki code-signing sertifikatini bermaydi.
+- HTTP worker soni va request body hajmi cheklangan, ammo internetga ochiq deploy uchun reverse proxy/firewall darajasida IP rate limit, connection limits, monitoring va DDoS himoyasi baribir talab qilinadi.
+- Process attribution faqat Windows audit/SACL sozlanganida ishlaydi. Faqat ACL o'zgarishlarini monitoring qilish alohida kelgusi imkoniyatdir.

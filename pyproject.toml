@@ -3,11 +3,11 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fim-file-integrity-monitor"
-version = "0.3.0"
-description = "Özbek tilidagi fayl yaxlitligini nazorat qiliş dasturi"
+name = "integrix-file-integrity-monitor"
+version = "0.6.0"
+description = "INTEGRIX — secure file integrity and threat monitoring for Windows"
 requires-python = ">=3.11"
-dependencies = ["watchdog>=6.0.0"]
+dependencies = ["watchdog>=6.0.0", "cryptography>=44.0.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0.0", "pyinstaller>=6.0.0"]
@@ -21,3 +21,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[project.scripts]
+integrix = "fim_app.main:main"
+integrix-collector = "fim_app.security.remote_audit_collector:main"

@@ -14,7 +14,7 @@ def test_csv_export_neutralizes_formula_injection(tmp_path: Path) -> None:
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["path"].startswith("'=")
+    assert rows[0]["Fayl manzili"].startswith("'=")
 
 
 
@@ -26,7 +26,7 @@ def test_csv_export_includes_risk_level(tmp_path: Path) -> None:
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["risk_level"] == "KRITIK"
+    assert rows[0]["Xavf darajasi"] == "JIDDIY"
 
 
 def test_iter_events_streams_all_verified_rows_in_descending_order(tmp_path: Path) -> None:
@@ -64,7 +64,7 @@ def test_csv_export_uses_new_uzbek_alphabet_for_medium_risk(tmp_path: Path) -> N
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["risk_level"] == "ÖRTA"
+    assert rows[0]["Xavf darajasi"] == "ÖRTA"
 
 
 
@@ -77,3 +77,18 @@ def test_csv_export_does_not_expose_untranslated_event_codes(tmp_path: Path) -> 
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert rows[0]["Hodisa turi"] == "BOŞQA HODISA"
+
+
+def test_csv_export_translates_ransomware_and_exclusion_events(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("RANSOMWARE_SUSPECTED", "C:/watched")
+    database.add_event("EXCLUSIONS_UPDATED", "exclusions.json")
+    destination = tmp_path / "security-events.csv"
+    ReportExporter(database).export_csv(destination)
+    with destination.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    labels = {row["Hodisa turi"] for row in rows}
+    assert "Tölov dasturi hujumi alomati" in labels
+    assert "Kuzatuv istisnolari yangilandi" in labels
+    assert all(row["Xavf darajasi"] == "JIDDIY" for row in rows if row["Hodisa turi"] == "Tölov dasturi hujumi alomati")

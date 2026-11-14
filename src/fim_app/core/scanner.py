@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
+from fim_app.core.exclusions import is_path_excluded
 
 
 class ScanError(NamedTuple):
@@ -28,9 +29,15 @@ def _is_link_or_reparse(path: Path) -> bool:
     return bool(is_junction and is_junction())
 
 
-def scan_directory(directory: str | Path, *, follow_symlinks: bool = False) -> dict[str, str]:
+def scan_directory(
+    directory: str | Path, *, follow_symlinks: bool = False,
+    excluded_patterns: tuple[str, ...] = (),
+) -> dict[str, str]:
     """Faqat töliq skan muvaffaqiyatli bölsa {absolyut_yöl: SHA-256} qaytaradi."""
-    results, errors = scan_directory_detailed(directory, follow_symlinks=follow_symlinks)
+    results, errors = scan_directory_detailed(
+        directory, follow_symlinks=follow_symlinks,
+        excluded_patterns=excluded_patterns,
+    )
     if errors:
         preview = "; ".join(f"{item.path}: {item.error}" for item in errors[:5])
         suffix = f"; yana {len(errors) - 5} ta xato" if len(errors) > 5 else ""
@@ -67,7 +74,8 @@ def _stable_sha256(path: Path, attempts: int = 3) -> str:
 
 
 def scan_directory_detailed(
-    directory: str | Path, *, follow_symlinks: bool = False
+    directory: str | Path, *, follow_symlinks: bool = False,
+    excluded_patterns: tuple[str, ...] = (),
 ) -> tuple[dict[str, str], list[ScanError]]:
     """Xeşlar va öqib bölmagan fayllar xatolarini qaytaradi.
 
@@ -99,6 +107,9 @@ def scan_directory_detailed(
         for name in sorted(dirs):
             candidate = Path(current) / name
             try:
+                relative = candidate.relative_to(root).as_posix()
+                if is_path_excluded(relative, excluded_patterns, is_directory=True):
+                    continue
                 if not _is_link_or_reparse(candidate):
                     safe_dirs.append(name)
             except OSError as exc:
@@ -108,6 +119,9 @@ def scan_directory_detailed(
         for name in sorted(names):
             path = Path(current) / name
             try:
+                relative = path.relative_to(root).as_posix()
+                if is_path_excluded(relative, excluded_patterns):
+                    continue
                 if _is_link_or_reparse(path):
                     continue
                 if path.is_file():

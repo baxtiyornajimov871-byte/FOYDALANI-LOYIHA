@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import hashlib
 import sqlite3
 import threading
@@ -90,7 +91,7 @@ def test_directory_deletion_records_all_baseline_descendants(tmp_path: Path) -> 
     monitor._deleted_directory(str(nested))
     events = database.get_events(10)
     deleted_paths = {e["path"] for e in events if e["event_type"] == "DELETED"}
-    assert deleted_paths == {str(file_a.resolve()), str(file_b.resolve())}
+    assert deleted_paths == {os.path.normcase(str(file_a.resolve())), os.path.normcase(str(file_b.resolve()))}
     assert database.verify_baseline_integrity()
 
 
@@ -116,7 +117,7 @@ def test_directory_move_records_moved_baseline_descendants(tmp_path: Path) -> No
     monitor = FileMonitor(watched, database)
     monitor._moved_directory(str(source_dir), str(destination_dir))
     events = database.get_events(10)
-    assert any(e["event_type"] == "MOVED" and e["path"] == str(source_file.resolve()) for e in events)
+    assert any(e["event_type"] == "MOVED" and e["path"] == os.path.normcase(str(source_file.resolve())) for e in events)
     assert database.get_baseline(str(source_file.resolve())) is not None
 
 
@@ -175,9 +176,11 @@ def test_stop_cancels_startup_reconciliation(tmp_path: Path) -> None:
     database.replace_baseline([], root=watched)
     monitor = FileMonitor(watched, database)
     monitor.start()
+    periodic_thread = monitor._periodic_reconcile_thread
     monitor.stop()
     assert monitor._reconcile_cancel.is_set()
     assert monitor._closed
+    assert periodic_thread is None or not periodic_thread.is_alive()
 
 
 def test_overflow_recovery_waits_for_pending_queue_to_drain(tmp_path: Path, monkeypatch) -> None:
@@ -375,7 +378,7 @@ def test_monitor_audit_records_observer_context(tmp_path: Path) -> None:
     event = database.get_events(1)[0]
     details = event["details"] or ""
     assert "Kuzatuv muhiti:" in details
-    assert "foydalanuvchi=" in details
+    assert "foydalanuvçi=" in details
     assert "kompyuter=" in details
     assert "PID=" in details
 
@@ -425,3 +428,481 @@ def test_monitor_event_deduplication_cache_has_a_hard_limit(tmp_path: Path) -> N
         monitor._record("DELETED", str(tmp_path / f"removed-{index}.txt"), None)
     assert len(monitor._recent_events) <= 2048
     monitor.stop()
+
+
+def test_monitor_ignores_excluded_paths_for_queue_and_deletion(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    ignored = watched / "ignored"
+    ignored.mkdir(parents=True)
+    temp_file = watched / "scratch.tmp"
+    temp_file.write_text("temporary", encoding="utf-8")
+    ignored_file = ignored / "secret.txt"
+    ignored_file.write_text("ignored", encoding="utf-8")
+    reported = []
+    monitor = FileMonitor(
+        watched, callback=reported.append,
+        exclude_patterns=("*.tmp", "ignored/"),
+    )
+    monitor._queue("CREATED", str(temp_file), delay=60)
+    monitor._queue("CREATED", str(ignored_file), delay=60)
+    monitor._deleted(str(temp_file))
+    monitor._deleted(str(ignored_file))
+    assert monitor._timers == {}
+    assert reported == []
+    monitor.stop()
+
+
+def test_monitor_records_ransomware_like_burst_as_critical_event(tmp_path: Path) -> None:
+    reported = []
+    monitor = FileMonitor(tmp_path, callback=reported.append)
+    monitor._threat_detector.minimum_events = 5
+    monitor._threat_detector.minimum_unique_paths = 5
+    for index in range(5):
+        monitor._record("MODIFIED", str(tmp_path / f"document-{index}.txt"), "a" * 64, "b" * 64)
+    assert reported[-1]["event_type"] == "RANSOMWARE_SUSPECTED"
+    assert "5 ta fayl hodisasi" in (reported[-1]["details"] or "")
+    monitor.stop()
+
+
+def test_move_from_watched_root_to_outside_is_still_audited_with_exclusions(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    source = watched / "important.txt"
+    destination = tmp_path / "moved-out.txt"
+    source.write_text("important", encoding="utf-8")
+    destination.write_text("important", encoding="utf-8")
+    reported = []
+    monitor = FileMonitor(watched, callback=reported.append, exclude_patterns=("*.tmp",))
+    monitor._moved(str(source), str(destination))
+    assert any(event["event_type"] == "MOVED" for event in reported)
+    monitor.stop()
+
+
+def test_move_from_monitored_to_excluded_path_is_audited(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    (watched / "ignored").mkdir(parents=True)
+    source = watched / "important.txt"
+    destination = watched / "ignored" / "important.txt"
+    source.write_text("important", encoding="utf-8")
+    destination.write_text("important", encoding="utf-8")
+    reported = []
+    monitor = FileMonitor(watched, callback=reported.append, exclude_patterns=("ignored/",))
+    monitor._moved(str(source), str(destination))
+    assert any(event["event_type"] == "MOVED" for event in reported)
+    monitor.stop()
+
+
+def test_move_from_excluded_to_monitored_path_is_seen_as_created(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    (watched / "ignored").mkdir(parents=True)
+    source = watched / "ignored" / "new.txt"
+    destination = watched / "new.txt"
+    source.write_text("new", encoding="utf-8")
+    destination.write_text("new", encoding="utf-8")
+    monitor = FileMonitor(watched, exclude_patterns=("ignored/",))
+    monitor._moved(str(source), str(destination))
+    assert os.path.abspath(str(destination)) in monitor._timers
+    monitor.stop()
+
+
+def test_reconciliation_detects_a_change_missed_by_filesystem_notifications(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    target = watched / "important.txt"
+    target.write_text("current content", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline(
+        [{"path": str(target.resolve()), "sha256": hashlib.sha256(b"old content").hexdigest(),
+          "size": 11, "mtime_ns": 1}],
+        root=watched,
+    )
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    queued = []
+    monkeypatch.setattr(monitor, "_queue", lambda event_type, path, delay=None: queued.append((event_type, path)))
+    monitor._reconcile_startup_state()
+    assert queued == [("MODIFIED", os.path.normcase(str(target.resolve())))]
+    monitor.stop()
+
+
+def test_monitor_refuses_exclusion_policy_different_from_signed_baseline(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched, exclusions=("Cache/",))
+    monitor = FileMonitor(watched, database, exclude_patterns=())
+    with pytest.raises(PermissionError, match="istisno"):
+        monitor.start()
+    monitor.stop()
+
+
+def test_running_monitor_halts_when_baseline_exclusion_policy_changes(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched, exclusions=("Cache/",))
+    monitor = FileMonitor(watched, database, exclude_patterns=("Cache/",))
+    monitor.start()
+    database.replace_baseline([], root=watched, exclusions=("build/",))
+    assert not monitor._trusted(str(watched / "file.txt"))
+    assert monitor._closed
+    assert any(
+        event["event_type"] == "SECURITY_ERROR"
+        and "istisno siyosati" in (event["details"] or "")
+        for event in database.get_events(10)
+    )
+    monitor.stop()
+
+
+def test_record_includes_only_resolved_source_process_details(tmp_path, monkeypatch):
+    recorded = []
+    monitor = FileMonitor(tmp_path, callback=recorded.append)
+    process_info = {
+        "process_name": r"C:\Windows\System32\notepad.exe",
+        "process_id": 420,
+        "access_mask": "0x00000002",
+        "source": "Windows Security 4663",
+        "event_time": "2026-11-12T08:00:00.000+00:00",
+    }
+    monkeypatch.setattr(
+        monitor._process_attribution, "resolve", lambda _path: process_info
+    )
+
+    monitor._record("MODIFIED", str(tmp_path / "report.txt"), "b" * 64, "a" * 64)
+
+    details = recorded[-1]["details"]
+    assert "notepad.exe" in details
+    assert "PID=420" in details
+    assert "Windows Security 4663" in details
+    monitor.stop()
+
+
+def test_stop_reports_undrained_jobs_and_blocks_unsafe_restart(tmp_path):
+    import pytest
+
+    monitor = FileMonitor(tmp_path)
+    monitor._active_jobs = 1
+    monitor._jobs_drained.clear()
+
+    assert monitor.stop(wait_timeout=0.01) is False
+    with pytest.raises(RuntimeError, match="hali yakunlanmagan"):
+        monitor.start()
+
+    with monitor._lock:
+        monitor._active_jobs = 0
+        monitor._jobs_drained.set()
+    assert monitor.stop(wait_timeout=0.01) is True
+
+
+def test_stop_reports_observer_that_did_not_exit(tmp_path):
+    class StuckObserver:
+        def stop(self):
+            pass
+
+        def join(self, timeout=None):
+            pass
+
+        def is_alive(self):
+            return True
+
+    monitor = FileMonitor(tmp_path)
+    monitor._observer = StuckObserver()
+    assert monitor.stop(wait_timeout=0.01) is False
+
+
+def test_timed_out_reconcile_thread_is_retained_and_blocks_restart(tmp_path):
+    import pytest
+
+    class StuckThread:
+        alive = True
+
+        def is_alive(self):
+            return self.alive
+
+        def join(self, timeout=None):
+            pass
+
+    monitor = FileMonitor(tmp_path)
+    stuck = StuckThread()
+    monitor._reconcile_thread = stuck
+
+    assert monitor.stop(wait_timeout=0.01) is False
+    assert monitor._reconcile_thread is stuck
+    with pytest.raises(RuntimeError, match="hali tugamagan"):
+        monitor.start()
+
+    stuck.alive = False
+    assert monitor.stop(wait_timeout=0.01) is True
+    assert monitor._reconcile_thread is None
+
+
+def test_new_directory_is_logged_and_existing_children_are_queued(tmp_path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    new_dir = watched / "incoming"
+    new_dir.mkdir()
+    child = new_dir / "already-there.txt"
+    child.write_text("arrived with directory", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._queue = lambda event_type, path, delay=None: queued.append((event_type, path))
+    queued = []
+
+    monitor._created_directory(str(new_dir))
+
+    assert queued == [("CREATED", os.path.normcase(os.path.abspath(child)))]
+    events = database.get_events(10)
+    assert any(event["event_type"] == "DIRECTORY_CREATED" for event in events)
+    monitor.stop()
+
+
+def test_reconcile_startup_reports_when_another_reconcile_owns_lock(tmp_path):
+    monitor = FileMonitor(tmp_path)
+    assert monitor._reconcile_lock.acquire(blocking=False)
+    try:
+        assert monitor._reconcile_startup_state() is False
+    finally:
+        monitor._reconcile_lock.release()
+    monitor.stop()
+
+
+def test_stop_cancels_and_joins_remote_audit_thread(tmp_path):
+    monitor = FileMonitor(tmp_path)
+    remote_thread = threading.Thread(target=monitor._remote_audit_cancel.wait, daemon=True)
+    monitor._remote_audit_thread = remote_thread
+    remote_thread.start()
+    assert remote_thread.is_alive()
+    assert monitor.stop(wait_timeout=1.0) is True
+    assert not remote_thread.is_alive()
+    assert monitor._remote_audit_thread is None
+
+
+def test_new_directory_partial_scan_still_queues_readable_files(tmp_path, monkeypatch):
+    from fim_app.core.scanner import ScanError
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    new_dir = watched / "incoming"
+    new_dir.mkdir()
+    child = new_dir / "visible.txt"
+    child.write_text("visible", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monkeypatch.setattr(
+        "fim_app.core.scanner.scan_directory_detailed",
+        lambda *_args, **_kwargs: (
+            {os.path.abspath(child): "a" * 64},
+            [ScanError(str(new_dir / "locked.txt"), "access denied")],
+        ),
+    )
+    queued = []
+    monitor = FileMonitor(watched, database)
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: queued.append((kind, path)))
+
+    monitor._created_directory(str(new_dir))
+
+    assert queued == [("CREATED", os.path.abspath(child))]
+    types = {event["event_type"] for event in database.get_events(10)}
+    assert "DIRECTORY_CREATED" in types
+    assert "ERROR" in types
+    monitor.stop()
+
+
+def test_moved_directory_partial_scan_still_queues_readable_files(tmp_path, monkeypatch):
+    from fim_app.core.scanner import ScanError
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    moved_dir = watched / "incoming"
+    moved_dir.mkdir()
+    child = moved_dir / "visible.txt"
+    child.write_text("visible", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monkeypatch.setattr(
+        "fim_app.core.scanner.scan_directory_detailed",
+        lambda *_args, **_kwargs: (
+            {os.path.abspath(child): "a" * 64},
+            [ScanError(str(moved_dir / "locked.txt"), "access denied")],
+        ),
+    )
+    queued = []
+    monitor = FileMonitor(watched, database)
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: queued.append((kind, path)))
+
+    monitor._moved_directory(str(tmp_path / "outside" / "incoming"), str(moved_dir))
+
+    assert queued == [("CREATED", os.path.abspath(child))]
+    types = {event["event_type"] for event in database.get_events(10)}
+    assert "DIRECTORY_MOVED" in types
+    assert "ERROR" in types
+    monitor.stop()
+
+
+def test_moved_file_process_attribution_uses_destination_path(tmp_path, monkeypatch):
+    source = tmp_path / "source.txt"
+    destination = tmp_path / "destination.txt"
+    source.write_text("source", encoding="utf-8")
+    destination.write_text("destination", encoding="utf-8")
+    monitor = FileMonitor(tmp_path)
+    resolved_paths = []
+    monkeypatch.setattr(
+        monitor._process_attribution,
+        "resolve",
+        lambda path: resolved_paths.append(path) or None,
+    )
+
+    monitor._record(
+        "MOVED", str(source), "a" * 64, "b" * 64,
+        details=f"Yangi manzil: {destination}", process_path=str(destination),
+    )
+
+    assert resolved_paths == [str(destination)]
+    monitor.stop()
+
+
+def test_deleted_directory_includes_current_session_files_and_cancels_pending_jobs(tmp_path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    removed_dir = watched / "removed"
+    removed_dir.mkdir()
+    observed = removed_dir / "created-after-baseline.txt"
+    pending = removed_dir / "still-pending.txt"
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._last_seen_hashes[str(observed)] = "a" * 64
+    timer = threading.Timer(60, lambda: None)
+    timer.start()
+    monitor._timers[str(pending)] = timer
+
+    monitor._deleted_directory(str(removed_dir))
+
+    events = database.get_events(10)
+    deleted_paths = {event["path"] for event in events if event["event_type"] == "DELETED"}
+    assert str(observed) in deleted_paths
+    assert str(pending) in deleted_paths
+    assert not timer.is_alive()
+    assert any(event["event_type"] == "DIRECTORY_DELETED" for event in events)
+    monitor.stop()
+
+
+def test_reconciliation_detects_changes_to_files_created_after_baseline(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    dynamic = watched / "dynamic.txt"
+    dynamic.write_text("new contents", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    monitor._last_seen_hashes[str(dynamic)] = hashlib.sha256(b"old contents").hexdigest()
+    queued = []
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: queued.append((kind, path)))
+
+    monitor._reconcile_once()
+
+    assert queued == [("MODIFIED", os.path.normcase(os.path.abspath(dynamic)))]
+    monitor.stop()
+
+
+def test_reconciliation_detects_deletion_of_file_created_after_baseline(tmp_path):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    dynamic = watched / "dynamic.txt"
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    monitor._last_seen_hashes[str(dynamic)] = hashlib.sha256(b"previous contents").hexdigest()
+
+    monitor._reconcile_once()
+
+    events = database.get_events(10)
+    assert any(
+        event["event_type"] == "DELETED" and event["path"] == str(dynamic)
+        for event in events
+    )
+    monitor.stop()
+
+
+def test_watch_root_disappearance_stops_monitor_and_records_security_event(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database, reconcile_interval_seconds=30)
+    monitor.start()
+    # Simulate the watched mount/path disappearing without relying on OS-specific
+    # directory-handle deletion semantics (especially on Windows).
+    monitor.directory = tmp_path / "watched-missing"
+
+    root_thread = monitor._root_health_thread
+    assert root_thread is not None
+    root_thread.join(timeout=15)
+    assert not root_thread.is_alive()
+    assert monitor._closed
+    events = database.get_events(20)
+    assert any(
+        event["event_type"] == "SECURITY_ERROR"
+        and "asosiy jild" in (event["details"] or "")
+        for event in events
+    )
+
+
+def test_root_health_detects_directory_replaced_at_same_path(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    recorded = []
+    monitor = FileMonitor(watched, callback=recorded.append)
+    original_identity = monitor._directory_identity()
+    assert original_identity is not None
+    monitor._root_identity = original_identity
+    old_path = tmp_path / "old-watched"
+    watched.rename(old_path)
+    watched.mkdir()
+    assert monitor._directory_identity() != original_identity
+    monkeypatch.setattr(monitor._reconcile_cancel, "wait", lambda _timeout: False)
+
+    monitor._watch_root_health()
+
+    assert monitor._closed
+    assert any(
+        event["event_type"] == "SECURITY_ERROR"
+        and "almashtirildi" in (event.get("details") or "")
+        for event in recorded
+    )
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"reconcile_interval_seconds": float("nan")},
+        {"reconcile_interval_seconds": float("inf")},
+        {"debounce_seconds": float("-inf")},
+    ],
+)
+def test_monitor_rejects_non_finite_timing_configuration(tmp_path, kwargs):
+    with pytest.raises(ValueError, match="chekli son"):
+        FileMonitor(tmp_path, **kwargs)
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"reconcile_interval_seconds": True},
+        {"reconcile_interval_seconds": False},
+        {"debounce_seconds": True},
+        {"debounce_seconds": False},
+    ],
+)
+def test_monitor_rejects_boolean_timing_configuration(tmp_path, kwargs):
+    with pytest.raises(ValueError, match="sozlamalari"):
+        FileMonitor(tmp_path, **kwargs)
