@@ -136,7 +136,7 @@ def test_manual_file_mismatch_is_written_to_protected_audit_journal(monkeypatch)
 
     assert dashboard._file_verify_active is False
     assert dashboard.file_verify_button.states[-1] == {"state": "normal"}
-    assert dashboard.database.events[0][0] == ("BASELINE_TAMPERED", "C:/watched/file.txt")
+    assert dashboard.database.events[0][0] == ("FILE_INTEGRITY_MISMATCH", "C:/watched/file.txt")
     assert dashboard.database.events[0][1]["old_sha256"] == "a" * 64
     assert dashboard.database.events[0][1]["new_sha256"] == "b" * 64
     assert warnings
