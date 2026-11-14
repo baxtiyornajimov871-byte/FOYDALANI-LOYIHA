@@ -118,6 +118,8 @@ class ReportExporter:
                         "new_sha256": row.get("new_sha256"),
                         "details": row.get("details"),
                         "integrity_status": row.get("integrity_status"),
+                        "previous_hmac": row.get("previous_hmac"),
+                        "event_hmac": row.get("event_hmac"),
                     }
                     if not first:
                         stream.write(",\n")
