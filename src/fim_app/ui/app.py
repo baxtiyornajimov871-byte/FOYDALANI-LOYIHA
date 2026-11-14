@@ -1231,7 +1231,7 @@ class FIMDashboard:
         if self._baseline_scan_active:
             messagebox.showinfo("Etalon tekshirilmoqda", "Joriy skanerlash tugashini kuting.", parent=self.root)
             return
-        if self.monitor is not None and not self.monitor._closed:
+        if self.monitor is not None:
             messagebox.showwarning(
                 "Mahalliy monitoringni to‘xtating",
                 "Etalonni yangilashdan oldin mahalliy monitoring va uning faol hodisa ishlovchilari to‘liq yakunlanishi kerak.",
@@ -2133,9 +2133,9 @@ class FIMDashboard:
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
-        if self.monitor is not None and not self.monitor._closed:
+        if self.monitor is not None:
             messagebox.showwarning(
-                "Mahalliy monitoring faol",
+                "Mahalliy monitoring faol yoki yakunlanmoqda",
                 "Mahalliy va fon kuzatuvini bir vaqtda ishga tushirmang. Avval mahalliy monitoringni to‘xtating.",
                 parent=self.root,
             )
