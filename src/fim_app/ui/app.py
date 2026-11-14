@@ -2014,7 +2014,7 @@ class FIMDashboard:
         except Exception as exc:
             if self.monitor is not None:
                 try:
-                    drained = self.monitor.stop(wait_timeout=15.0)
+                    drained = self.monitor.stop(wait_timeout=2.0)
                 except Exception:
                     drained = False
                 if drained:
@@ -2032,12 +2032,12 @@ class FIMDashboard:
 
     def _stop_monitor(self, *, require_drained: bool = False) -> bool:
         if self.monitor:
-            drained = self.monitor.stop(wait_timeout=15.0)
+            drained = self.monitor.stop(wait_timeout=2.0)
             if not drained:
                 self.metric_state.config(text="KUTISH", fg=self.YELLOW)
                 self.status.set("Faol fayl hodisalari yakunlanmoqda; ma'lumotlar bazasi xavfsizligi uchun kutilyapti")
                 if require_drained:
-                    raise RuntimeError("Mahalliy monitoring workerlarining barchasi 15 soniyada tugamadi; tiklash xavfsizlik uchun bekor qilindi.")
+                    raise RuntimeError("Mahalliy monitoring oqimlari 2 soniyada yakunlanmadi; xavfsiz tugashini kutib, qayta urinib ko‘ring.")
                 return False
             self.monitor = None
             self._record_ui_action("MONITOR_STOPPED", self.folder.get().strip() or "INTEGRIX", "Oyna ichidagi fayl kuzatuvi foydalanuvchi tomonidan to‘xtatildi")
@@ -2390,7 +2390,7 @@ class FIMDashboard:
             observer = self.monitor._observer
             if self.monitor._closed or observer is None or not observer.is_alive():
                 try:
-                    drained = self.monitor.stop(wait_timeout=15.0)
+                    drained = self.monitor.stop(wait_timeout=0.25)
                 except Exception as exc:
                     drained = False
                     self.status.set(f"Monitoring oqimlarini yakunlashda xato: {exc}")
