@@ -666,13 +666,15 @@ class Database:
     def get_all_baseline(self) -> list[dict[str, Any]]:
         self._require_trusted_baseline()
         with self._connect() as connection:
-            return [dict(row) for row in connection.execute(
+            rows = [dict(row) for row in connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
             ).fetchall()]
+            return (rows, signature) if include_signature else rows
 
     def get_trusted_baseline_snapshot(
-        self, directory: str | Path, patterns: Iterable[str],
-    ) -> list[dict[str, Any]]:
+        self, directory: str | Path, patterns: Iterable[str], *,
+        include_signature: bool = False,
+    ) -> list[dict[str, Any]] | tuple[list[dict[str, Any]], str]:
         """Etalon yozuvlari, root va istisnolarni bitta SQLite snapshot ichida tasdiqlaydi."""
         expected_root = self._normalize_root(directory)
         expected_exclusions = tuple(str(item) for item in patterns)
@@ -713,7 +715,10 @@ class Database:
             "details", "created_at", "previous_hmac"
         )}
 
-    def add_events(self, events: Iterable[Mapping[str, Any]]) -> list[int]:
+    def add_events(
+        self, events: Iterable[Mapping[str, Any]], *,
+        expected_baseline_signature: str | None = None,
+    ) -> list[int]:
         """Bir tranzaksiyada bir nechta HMAC-imzolangan hodisani atomik qo‘shadi."""
         prepared: list[dict[str, Any]] = []
         for item in events:
@@ -735,6 +740,15 @@ class Database:
         event_ids: list[int] = []
         with self._lock, self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            if expected_baseline_signature is not None:
+                current_baseline_signature = self._signature(connection)
+                if current_baseline_signature != expected_baseline_signature:
+                    raise PermissionError("Tekshiruvdan keyin etalon imzosi o‘zgardi; hodisalar yozilmadi.")
+                if not current_baseline_signature or not self.integrity.verify_value(
+                    self._records(connection), current_baseline_signature,
+                    context=self._baseline_signature_context(connection),
+                ):
+                    raise PermissionError("Hodisalarni yozishdan oldin etalon HMAC imzosi qayta tasdiqlanmadi.")
             if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
                 raise PermissionError(
                     "Nazorat jurnali yoki uning alohida himoya belgisi buzilgan; yangi yozuvlar qo‘shish taqiqlandi."
