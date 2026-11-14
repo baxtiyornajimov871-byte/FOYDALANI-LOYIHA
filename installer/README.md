@@ -11,7 +11,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\build_windows.ps1
 ```
 
-The script installs the project and development dependencies, runs the full pytest suite, creates the INTEGRIX icon, builds the portable `dist\INTEGRIX.exe`, and builds `dist\installer\INTEGRIX-Setup-0.6.0.exe` when Inno Setup 6 is installed.
+The script installs the project and development dependencies, runs the full pytest suite, creates the INTEGRIX icon, builds the portable `dist\INTEGRIX.exe`, and builds `dist\installer\INTEGRIX-Setup-0.7.0.exe` when Inno Setup 6 is installed.
 
 To explicitly skip tests (not recommended):
 
