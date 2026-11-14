@@ -688,7 +688,10 @@ class Database:
             if not stored_root or stored_root != expected_root:
                 raise PermissionError("Tanlangan jild etalon bilan kriptografik bog‘lanmagan.")
             stored_exclusions = self._baseline_exclusions(connection)
-            if stored_exclusions != expected_exclusions if stored_exclusions is not None else bool(expected_exclusions):
+            if stored_exclusions is None:
+                if expected_exclusions:
+                    raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
+            elif stored_exclusions != expected_exclusions:
                 raise PermissionError("Joriy istisno qoidalari etalon bilan mos emas.")
             return [dict(row) for row in connection.execute(
                 "SELECT path, sha256, size, mtime_ns, updated_at FROM baseline ORDER BY path"
