@@ -1637,8 +1637,13 @@ class FIMDashboard:
             return
         try:
             background_active, _background_pid = background_worker_status()
-        except Exception:
-            background_active = True
+        except Exception as exc:
+            messagebox.showwarning(
+                "Fon kuzatuvi holati aniqlanmadi",
+                f"Fon jarayoni holatini tekshirib bo‘lmadi. Etalonni o‘zgartirish xavfsizlik uchun bloklandi.\\n\\n{exc}",
+                parent=self.root,
+            )
+            return
         if background_active:
             messagebox.showwarning(
                 "Fon kuzatuvini avval to'xtating",
@@ -2471,6 +2476,8 @@ class FIMDashboard:
     def _verify_integrity(self) -> None:
         try:
             baseline_count, event_count, baseline_valid, journal_valid = self._integrity_snapshot()
+            # Dashboard, hisobotlar va himoya markazi bir xil tekshirilgan holatni ko‘rsatsin.
+            self._update_metrics()
             self.metric_files.config(text=str(baseline_count), fg=self.TEXT)
             self.metric_events.config(text=str(event_count), fg=self.TEXT)
             if baseline_valid is None:
