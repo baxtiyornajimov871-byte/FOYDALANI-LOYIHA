@@ -1,4 +1,4 @@
-"""Monitoring hodisalarini xavfsiz, atomik UTF-8 CSV hisobotga eksport qilish."""
+"""HMAC bilan tekshirilgan monitoring ma’lumotlarini atomik CSV/JSON hisobotlarga eksport qilish."""
 from __future__ import annotations
 
 import csv
