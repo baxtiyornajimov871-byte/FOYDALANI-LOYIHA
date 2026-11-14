@@ -549,6 +549,9 @@ class FIMDashboard:
         file_search_row = tk.Frame(file_tools, bg=self.PANEL)
         file_search_row.pack(fill="x")
         self.file_search = tk.StringVar(value="")
+        self._file_page = 0
+        self._file_page_size = 500
+        self._last_file_query = ""
         file_search_entry = ttk.Entry(file_search_row, textvariable=self.file_search, width=36)
         file_search_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
@@ -579,6 +582,21 @@ class FIMDashboard:
         self.file_verify_button.pack(side="left", padx=(0, 8))
         ttk.Button(file_actions, text="Etalonni qayta yaratish",
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left")
+        page_controls = tk.Frame(file_actions, bg=self.PANEL)
+        page_controls.pack(side="right")
+        self.file_prev_button = ttk.Button(
+            page_controls, text="‹", width=3, command=self._previous_file_page,
+        )
+        self.file_prev_button.pack(side="left", padx=(0, 5))
+        self.file_page_label = tk.Label(
+            page_controls, text="1 / 1", bg=self.PANEL, fg=self.MUTED,
+            font=("Segoe UI", 8),
+        )
+        self.file_page_label.pack(side="left", padx=5)
+        self.file_next_button = ttk.Button(
+            page_controls, text="›", width=3, command=self._next_file_page,
+        )
+        self.file_next_button.pack(side="left", padx=(5, 0))
         file_wrap = tk.Frame(files_box, bg=self.PANEL)
         file_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         file_cols = ("path", "size", "sha")
@@ -1101,6 +1119,15 @@ class FIMDashboard:
                 fill=self.MUTED, font=("Segoe UI", 9),
             )
 
+    def _previous_file_page(self) -> None:
+        if self._file_page > 0:
+            self._file_page -= 1
+            self._refresh_files()
+
+    def _next_file_page(self) -> None:
+        self._file_page += 1
+        self._refresh_files()
+
     def _refresh_files(self) -> None:
         if not hasattr(self, "file_table"):
             return
@@ -1110,19 +1137,27 @@ class FIMDashboard:
             query = self.file_search.get().strip().lower() if hasattr(self, "file_search") else ""
             if query == "fayl yoki manzilni qidirish...":
                 query = ""
-            visible = 0
-            for item in rows:
+            if query != self._last_file_query:
+                self._file_page = 0
+                self._last_file_query = query
+            filtered = [
+                item for item in rows
+                if not query or query in str(item.get("path", "")).lower()
+            ]
+            total = len(filtered)
+            page_count = max(1, (total + self._file_page_size - 1) // self._file_page_size)
+            self._file_page = min(max(0, self._file_page), page_count - 1)
+            start = self._file_page * self._file_page_size
+            page_rows = filtered[start:start + self._file_page_size]
+            for item in page_rows:
                 path = str(item.get("path", ""))
-                if query and query not in path.lower():
-                    continue
                 size = item.get("size", 0)
                 digest = str(item.get("sha256", ""))
                 self.file_table.insert(
                     "", "end",
                     values=(path, f"{int(size):,} B" if str(size).isdigit() else size, digest),
                 )
-                visible += 1
-            if visible == 0:
+            if total == 0:
                 if query:
                     empty_text = "Qidiruv bo‘yicha fayl topilmadi"
                 elif self.database.has_baseline_root():
@@ -1132,17 +1167,20 @@ class FIMDashboard:
                 self.file_table.insert(
                     "", "end", values=(empty_text, "—", "—"), tags=("empty",)
                 )
+            self.file_prev_button.config(state="normal" if self._file_page > 0 else "disabled")
+            self.file_next_button.config(state="normal" if self._file_page + 1 < page_count else "disabled")
+            self.file_page_label.config(text=f"{self._file_page + 1} / {page_count}")
             if hasattr(self, "file_summary"):
                 if query:
-                    summary = f"{visible} / {len(rows)} ta fayl"
+                    summary = f"{total} ta natija · {start + 1 if total else 0}–{min(start + self._file_page_size, total)}"
                 elif self.database.has_baseline_root():
-                    summary = f"{len(rows)} ta etalon fayli"
+                    summary = f"{total} ta etalon fayli"
                 else:
                     summary = "Etalon yaratilmagan"
                 self.file_summary.config(text=summary, fg=self.MUTED)
             if hasattr(self, "status"):
-                suffix = f" · qidiruv: {visible} / {len(rows)}" if query else ""
-                self.status.set(f"Etalon ro‘yxati yangilandi: {len(rows)} ta fayl{suffix}")
+                suffix = f" · qidiruv: {total} ta natija" if query else ""
+                self.status.set(f"Etalon ro‘yxati yangilandi: {total} ta fayl{suffix}")
         except Exception as exc:
             if hasattr(self, "file_summary"):
                 self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
