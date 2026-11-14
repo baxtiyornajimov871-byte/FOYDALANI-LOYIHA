@@ -1,4 +1,4 @@
-"""Windows Task Scheduler orqali tizimga kirişda worker'ni işga tuşiriş."""
+"""Windows Task Scheduler orqali tizimga kirishda worker'ni ishga tushirish."""
 from __future__ import annotations
 
 import os
@@ -18,14 +18,14 @@ def _validated_directory(directory: str | Path) -> Path:
     if not path.is_dir():
         raise NotADirectoryError(f"Kuzatiladigan jild topilmadi: {path}")
     if has_reparse_component(path):
-        raise PermissionError("Ramziy havola, ulaniş jildi yoki maxsus yönaltirilgan jildni avtomatik kuzatiş xavfsizlik sababli taqiqlangan.")
+        raise PermissionError("Ramziy havola, ulanish jildi yoki maxsus yo‘naltirilgan jildni avtomatik kuzatish xavfsizlik sababli taqiqlangan.")
     return path
 
 
 def install_logon_task(directory: str | Path) -> tuple[bool, str]:
-    """Joriy foydalanuvçi tizimga kirganda INTEGRIX worker'ini işga tuşiradi."""
+    """Joriy foydalanuvchi tizimga kirganda INTEGRIX worker'ini ishga tushiradi."""
     if os.name != "nt":
-        return False, "Windows vazifalar rejalaştirgiçi bilan boğlaniş faqat Windows tizimida mavjud."
+        return False, "Windows vazifalar rejalashtirgichi bilan bog‘lanish faqat Windows tizimida mavjud."
     try:
         target = _validated_directory(directory)
         project_root = Path(__file__).resolve().parents[3]
@@ -46,9 +46,9 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
             capture_output=True, text=True, check=False, timeout=30,
         )
     except subprocess.TimeoutExpired:
-        return False, "Windows vazifalar rejalaştirgiçi 30 soniyada javob bermadi; vazifa holatini tekşiring."
+        return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except (OSError, ValueError) as exc:
-        return False, f"Avtomatik boşlaşni sozlab bölmadi: {exc}"
+        return False, f"Avtomatik boshlashni sozlab bo‘lmadi: {exc}"
     if result.returncode:
         return False, result.stderr.strip() or result.stdout.strip() or "Vazifa yaratilmadi."
     cleanup_warnings = []
@@ -72,7 +72,7 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
 
 def remove_logon_task() -> tuple[bool, str]:
     if os.name != "nt":
-        return False, "Windows vazifalar rejalaştirgiçi bilan boğlaniş faqat Windows tizimida mavjud."
+        return False, "Windows vazifalar rejalashtirgichi bilan bog‘lanish faqat Windows tizimida mavjud."
     try:
         results = []
         for task_name in (TASK_NAME, *LEGACY_TASK_NAMES):
@@ -81,9 +81,9 @@ def remove_logon_task() -> tuple[bool, str]:
                 capture_output=True, text=True, check=False, timeout=30,
             ))
     except subprocess.TimeoutExpired:
-        return False, "Windows vazifalar rejalaştirgiçi 30 soniyada javob bermadi; vazifa holatini tekşiring."
+        return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except OSError as exc:
-        return False, f"Avtomatik boşlaş vazifasini öçirib bölmadi: {exc}"
+        return False, f"Avtomatik boshlash vazifasini o‘chirib bo‘lmadi: {exc}"
     if all(result.returncode for result in results):
-        return False, "Avtomatik boşlaş vazifasi topilmadi yoki öçirilmadi."
-    return True, "Avtomatik boşlaş vazifasi öçirildi."
+        return False, "Avtomatik boshlash vazifasi topilmadi yoki o‘chirilmadi."
+    return True, "Avtomatik boshlash vazifasi o‘chirildi."
