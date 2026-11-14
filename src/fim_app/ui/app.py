@@ -1772,7 +1772,7 @@ class FIMDashboard:
         except Exception as exc:
             messagebox.showwarning(
                 "Fon kuzatuvi holati aniqlanmadi",
-                f"Fon jarayoni holatini tekshirib bo‘lmadi. Etalonni o‘zgartirish xavfsizlik uchun bloklandi.\\n\\n{exc}",
+                f"Fon jarayoni holatini tekshirib bo‘lmadi. Etalonni o‘zgartirish xavfsizlik uchun bloklandi.\n\n{exc}",
                 parent=self.root,
             )
             return
@@ -2931,7 +2931,7 @@ class FIMDashboard:
             self.exclusion_load_error = str(exc)
             messagebox.showerror(
                 "Istisnolar fayli xatosi",
-                f"Avtomatik ishga tushirish yoqilmadi. Istisnolarni tekshiring.\\n\\n{exc}",
+                f"Avtomatik ishga tushirish yoqilmadi. Istisnolarni tekshiring.\n\n{exc}",
                 parent=self.root,
             )
             return
