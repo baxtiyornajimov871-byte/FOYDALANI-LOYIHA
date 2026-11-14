@@ -669,6 +669,27 @@ class FIMDashboard:
         ttk.Button(backup_box, text="↻  Zaxiradan to‘liq tiklash",
                    style="Danger.TButton", command=self._restore_secure_backup).pack(
                        anchor="w", padx=17, pady=(8, 15))
+        backup_history_box = panel(
+            backup, "Zaxira amallari tarixi",
+            "Hodisalar jurnalida qayd etilgan yaratish, tekshirish va tiklash amallari",
+        )
+        backup_history_tools = tk.Frame(backup_history_box, bg=self.PANEL)
+        backup_history_tools.pack(fill="x", padx=12, pady=(0, 8))
+        ttk.Button(backup_history_tools, text="Tarixni yangilash",
+                   command=self._refresh_backup_history).pack(side="left")
+        self.backup_history_table = ttk.Treeview(
+            backup_history_box, columns=("time", "action", "path"),
+            show="headings", height=6,
+        )
+        for col, label, width in (
+            ("time", "SANA VA VAQT", 155),
+            ("action", "AMAL", 190),
+            ("path", "ARXIV MANZILI", 390),
+        ):
+            self.backup_history_table.heading(col, text=label)
+            self.backup_history_table.column(col, width=width, minwidth=80,
+                                             stretch=col == "path")
+        self.backup_history_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
 
         # Reports
         reports = page("reports", "HISOBOTLAR",
@@ -773,6 +794,8 @@ class FIMDashboard:
             self._refresh_files()
         elif key == "events":
             self._refresh_events()
+        elif key == "backup":
+            self._refresh_backup_history()
         elif key == "settings":
             self._update_exclusion_summary()
 
@@ -795,6 +818,37 @@ class FIMDashboard:
         self._show_page("events")
         self.search_entry.focus_set()
         self.search_entry.select_range(0, "end")
+
+    def _refresh_backup_history(self) -> None:
+        """Zaxira bilan bog‘liq amallarni imzolangan audit jurnalidan ko‘rsatadi."""
+        if not hasattr(self, "backup_history_table"):
+            return
+        self.backup_history_table.delete(*self.backup_history_table.get_children())
+        labels = {
+            "BACKUP_EXPORTED": "Zaxira yaratildi",
+            "BACKUP_VERIFIED": "Arxiv tekshirildi",
+            "BACKUP_RESTORED": "Zaxiradan tiklandi",
+        }
+        try:
+            rows = self.database.get_events(500)
+            backups = [row for row in rows if row.get("event_type") in labels]
+            for row in backups[:30]:
+                self.backup_history_table.insert(
+                    "", "end",
+                    values=(
+                        str(row.get("created_at") or "—"),
+                        labels[str(row.get("event_type"))],
+                        str(row.get("path") or "—"),
+                    ),
+                )
+            if not backups:
+                self.backup_history_table.insert(
+                    "", "end", values=("—", "Hozircha zaxira amali yo‘q", "—")
+                )
+        except Exception as exc:
+            self.backup_history_table.insert(
+                "", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:80])
+            )
 
     def _refresh_dashboard_activity(self) -> None:
         """Boshqaruv panelidagi so‘nggi fayl va hodisalarni haqiqiy bazadan yangilaydi."""
@@ -965,6 +1019,8 @@ class FIMDashboard:
             self._update_metrics()
             if getattr(self, "current_page", None) == "dashboard":
                 self._refresh_dashboard_activity()
+            elif getattr(self, "current_page", None) == "backup":
+                self._refresh_backup_history()
         except Exception as exc:
             self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
             messagebox.showwarning(
