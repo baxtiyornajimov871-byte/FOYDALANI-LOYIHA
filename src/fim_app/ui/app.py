@@ -19,6 +19,7 @@ from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.scanner import scan_directory_detailed
 from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
 from fim_app.core.integrity import compare_baseline_to_scan
+from fim_app.core.integrity_scan import perform_full_integrity_scan
 from fim_app.core.risk import classify_event_risk
 from fim_app.core.alerts import AlertManager
 from fim_app.core.backups import BackupStore
@@ -2927,88 +2928,18 @@ class FIMDashboard:
             result: dict[str, object] | None = None
             error: str | None = None
             try:
-                root_path = Path(folder)
-                if has_reparse_component(root_path):
-                    raise PermissionError("Kuzatuv jildi ramziy havola yoki maxsus yo‘naltirilgan manzilga aylangan.")
-                root_before = root_path.stat()
-                root_identity = (root_before.st_dev, root_before.st_ino)
-                # Katta bazalarda kriptografik tekshiruvlar ham UI'ni bloklamasligi uchun
-                # barcha og‘ir DB amallari ishchi oqimida bajariladi.
-                baseline_rows = self.database.get_trusted_baseline_snapshot(folder, patterns)
-                if not self.database.verify_event_integrity():
-                    raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi haqiqiy emas.")
-                current, errors = scan_directory_detailed(
-                    folder, excluded_patterns=patterns,
+                scan_result = perform_full_integrity_scan(
+                    self.database, folder, patterns,
+                    exclusion_policy=self.exclusion_policy,
                 )
-                root_after = root_path.stat()
-                if (
-                    has_reparse_component(root_path)
-                    or (root_identity[1] > 0 and root_identity != (root_after.st_dev, root_after.st_ino))
-                ):
-                    raise RuntimeError("To‘liq tekshiruv davomida kuzatuv jildi boshqa obyekt bilan almashtirildi.")
-                if errors:
-                    details = "\n".join(
-                        f"{item.path}: {item.error}" for item in errors[:12]
-                    )
-                    extra = f"\nYana {len(errors) - 12} ta xato." if len(errors) > 12 else ""
-                    raise RuntimeError(
-                        f"Tekshiruv to‘liq bajarilmadi: {len(errors)} ta fayl/jild xatosi. "
-                        "Qisman natijadan noto‘g‘ri xulosa chiqarmaslik uchun hodisalar yozilmadi.\n\n"
-                        + details + extra
-                    )
-                if self.exclusion_policy.load() != patterns:
-                    raise RuntimeError("Tekshiruv davomida istisno qoidalari o‘zgardi; natija bekor qilindi.")
-                baseline_after = self.database.get_trusted_baseline_snapshot(folder, patterns)
-                if baseline_after != baseline_rows:
-                    raise PermissionError(
-                        "Tekshiruv davomida etalon, uning jild bog‘lanishi yoki istisno siyosati o‘zgardi."
-                    )
-                difference = compare_baseline_to_scan(baseline_rows, current)
-                missing = difference.missing
-                created = difference.created
-                modified = difference.modified
-                events: list[dict[str, object]] = []
-                for path, old_digest in missing:
-                    events.append({
-                        "event_type": "DELETED", "path": path,
-                        "old_sha256": old_digest,
-                        "details": "To‘liq tekshiruvda etalondagi fayl kuzatuv jildida topilmadi.",
-                    })
-                for path, old_digest, new_digest in modified:
-                    events.append({
-                        "event_type": "FILE_INTEGRITY_MISMATCH", "path": path,
-                        "old_sha256": old_digest, "new_sha256": new_digest,
-                        "details": "To‘liq tekshiruvda faylning joriy SHA-256 xeshi etalon bilan mos kelmadi.",
-                    })
-                for path, new_digest in created:
-                    events.append({
-                        "event_type": "CREATED", "path": path,
-                        "new_sha256": new_digest,
-                        "details": "To‘liq tekshiruvda etalonda bo‘lmagan yangi fayl aniqlandi.",
-                    })
-                summary = (
-                    f"To‘liq solishtirish yakunlandi; tekshirilgan fayllar={len(current)}; "
-                    f"o‘zgargan={len(modified)}; o‘chirilgan={len(missing)}; yangi={len(created)}. "
-                    "Etalon avtomatik o‘zgartirilmadi."
-                )
-                events.append({
-                    "event_type": "FULL_SCAN_COMPLETED", "path": folder,
-                    "details": summary,
-                })
-                journal_error = None
-                try:
-                    self.database.add_events(events)
-                except Exception as exc:
-                    journal_error = str(exc)
+                difference = scan_result.difference
                 result = {
-                    "scanned": len(current),
-                    "missing": len(missing),
-                    "modified": len(modified),
-                    "created": len(created),
-                    "samples": [path for path, _digest in missing[:4]]
-                    + [path for path, _old, _new in modified[:4]]
-                    + [path for path, _digest in created[:4]],
-                    "journal_error": journal_error,
+                    "scanned": scan_result.scanned_files,
+                    "missing": len(difference.missing),
+                    "modified": len(difference.modified),
+                    "created": len(difference.created),
+                    "samples": list(scan_result.sample_paths),
+                    "journal_error": scan_result.journal_error,
                 }
             except Exception as exc:
                 error = str(exc)
