@@ -45,14 +45,14 @@ def _enable_windows_dpi_awareness() -> None:
 
 
 class FIMDashboard:
-    BG = "#080b14"
-    PANEL = "#101625"
-    PANEL_ALT = "#131d30"
-    BORDER = "#253047"
+    BG = "#0A0F1C"
+    PANEL = "#111A2E"
+    PANEL_ALT = "#172238"
+    BORDER = "#26354F"
     TEXT = "#eef3ff"
     MUTED = "#8d9bb5"
     ACCENT = "#43d6a0"
-    BLUE = "#6d8cff"
+    BLUE = "#5B8DEF"
     PURPLE = "#9a7bff"
     RED = "#ff7188"
     YELLOW = "#f5c66a"
@@ -150,7 +150,7 @@ class FIMDashboard:
         style.configure("TButton", padding=(14, 10), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=0,
                         font=("Segoe UI Semibold", 9))
-        style.map("TButton", background=[("active", "#263b58"), ("disabled", "#172235")],
+        style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background=self.BLUE, foreground="#ffffff",
                         font=("Segoe UI Semibold", 9), padding=(16, 10))
@@ -158,17 +158,17 @@ class FIMDashboard:
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
                         font=("Segoe UI Semibold", 9), padding=(14, 10))
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
-        style.configure("TEntry", fieldbackground="#0c1422", foreground=self.TEXT,
+        style.configure("TEntry", fieldbackground="#0D1628", foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
-        style.configure("TCombobox", fieldbackground="#0c1422", background=self.PANEL_ALT,
+        style.configure("TCombobox", fieldbackground="#0D1628", background=self.PANEL_ALT,
                         foreground=self.TEXT, arrowcolor=self.MUTED, padding=9,
                         borderwidth=0, relief="flat")
         style.map("TCombobox",
-                  fieldbackground=[("readonly", "#0c1422"), ("focus", "#0c1422")],
+                  fieldbackground=[("readonly", "#0D1628"), ("focus", "#0D1628")],
                   foreground=[("readonly", self.TEXT)],
-                  selectbackground=[("readonly", "#263b58")],
+                  selectbackground=[("readonly", "#2A4165")],
                   selectforeground=[("readonly", self.TEXT)],
-                  background=[("active", "#263b58")])
+                  background=[("active", "#2A4165")])
         style.configure("Vertical.TScrollbar", background=self.PANEL_ALT,
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT,
@@ -177,7 +177,7 @@ class FIMDashboard:
         style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
                         padding=(15, 10), font=("Segoe UI Semibold", 9))
         style.map("TNotebook.Tab",
-                  background=[("selected", self.PANEL), ("active", "#20334c")],
+                  background=[("selected", self.PANEL), ("active", "#243653")],
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
 
     def _build_layout(self) -> None:
@@ -185,26 +185,26 @@ class FIMDashboard:
         shell = tk.Frame(self.root, bg=self.BG)
         shell.pack(fill="both", expand=True)
 
-        sidebar = tk.Frame(shell, bg="#0a0f1b", width=248,
+        sidebar = tk.Frame(shell, bg="#0A0F1C", width=248,
                            highlightbackground=self.BORDER, highlightthickness=1)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        brand = tk.Frame(sidebar, bg="#0a0f1b")
+        brand = tk.Frame(sidebar, bg="#0A0F1C")
         brand.pack(fill="x", padx=16, pady=(24, 26))
-        mark = tk.Frame(brand, bg="#202c4a", width=42, height=42)
+        mark = tk.Frame(brand, bg="#243653", width=42, height=42)
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
-        tk.Label(mark, text="⬡", bg="#202c4a", fg="#ffffff",
+        tk.Label(mark, text="⬡", bg="#243653", fg="#ffffff",
                  font=("Segoe UI Semibold", 22)).pack(expand=True)
-        brand_text = tk.Frame(brand, bg="#0a0f1b")
+        brand_text = tk.Frame(brand, bg="#0A0F1C")
         brand_text.pack(side="left", anchor="center")
-        tk.Label(brand_text, text="INTEGRIX", bg="#0a0f1b", fg=self.TEXT,
+        tk.Label(brand_text, text="INTEGRIX", bg="#0A0F1C", fg=self.TEXT,
                  font=("Segoe UI Semibold", 15)).pack(anchor="w")
-        tk.Label(brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0a0f1b",
+        tk.Label(brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0A0F1C",
                  fg=self.MUTED, font=("Segoe UI", 7)).pack(anchor="w", pady=(3, 0))
 
-        nav_host = tk.Frame(sidebar, bg="#0a0f1b")
+        nav_host = tk.Frame(sidebar, bg="#0A0F1C")
         nav_host.pack(fill="both", expand=True, padx=12)
         self._nav_buttons: dict[str, tk.Button] = {}
         self._nav_markers: dict[str, tk.Frame] = {}
@@ -226,18 +226,18 @@ class FIMDashboard:
             )),
         )
         for group_title, items in groups:
-            tk.Label(nav_host, text=group_title, bg="#0a0f1b", fg="#65738f",
+            tk.Label(nav_host, text=group_title, bg="#0A0F1C", fg="#65738f",
                      font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=10,
                                                          pady=(5, 9))
             for key, glyph, label in items:
-                nav_item = tk.Frame(nav_host, bg="#0a0f1b")
+                nav_item = tk.Frame(nav_host, bg="#0A0F1C")
                 nav_item.pack(fill="x", pady=2)
-                marker = tk.Frame(nav_item, bg="#0a0f1b", width=3)
+                marker = tk.Frame(nav_item, bg="#0A0F1C", width=3)
                 marker.pack(side="left", fill="y")
                 marker.pack_propagate(False)
                 button = tk.Button(
                     nav_item, text=f"  {glyph}     {label}", anchor="w",
-                    bg="#0a0f1b", fg="#a9b5cb", activebackground="#1b2942",
+                    bg="#0A0F1C", fg="#a9b5cb", activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=10, cursor="hand2",
                     font=("Segoe UI", 9),
@@ -247,7 +247,7 @@ class FIMDashboard:
                 self._nav_buttons[key] = button
                 self._nav_markers[key] = marker
 
-        bottom = tk.Frame(sidebar, bg="#0a0f1b")
+        bottom = tk.Frame(sidebar, bg="#0A0F1C")
         bottom.pack(side="bottom", fill="x", padx=14, pady=16)
         system_card = tk.Frame(bottom, bg="#151f33",
                                highlightbackground=self.BORDER,
@@ -264,7 +264,7 @@ class FIMDashboard:
                  bg="#151f33", fg="#71809a",
                  font=("Segoe UI", 7)).pack(anchor="w", padx=12, pady=(4, 11))
         tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
-                 bg="#0a0f1b", fg="#596783",
+                 bg="#0A0F1C", fg="#596783",
                  font=("Segoe UI", 8)).pack(anchor="w", padx=4, pady=(10, 0))
 
         main = tk.Frame(shell, bg=self.BG)
@@ -331,7 +331,7 @@ class FIMDashboard:
             heading.pack(fill="x", pady=(4, 20))
             copy = tk.Frame(heading, bg=self.BG)
             copy.pack(side="left", fill="x", expand=True)
-            tk.Label(copy, text=eyebrow, bg=self.BG, fg="#8297ff",
+            tk.Label(copy, text=eyebrow, bg=self.BG, fg="#8DA8FF",
                      font=("Segoe UI Semibold", 8)).pack(anchor="w", pady=(0, 7))
             tk.Label(copy, text=title, bg=self.BG, fg=self.TEXT,
                      font=("Segoe UI Semibold", 27)).pack(anchor="w")
@@ -391,7 +391,7 @@ class FIMDashboard:
         for col in range(4):
             stats.grid_columnconfigure(col, weight=1, uniform="stats")
         self.metric_files = self._metric(stats, "ETALON FAYLLAR", "0",
-                                         "SHA-256 nazorati", "#6d8cff", 0)
+                                         "SHA-256 nazorati", "#5B8DEF", 0)
         self.metric_events = self._metric(stats, "HODISALAR", "0",
                                           "Audit jurnali", self.ACCENT, 1)
         self.metric_integrity = self._metric(stats, "BAZA YAXLITLIGI",
@@ -424,14 +424,14 @@ class FIMDashboard:
             ("Shifrlangan zaxira", "AES-256-GCM va Windows DPAPI"),
             ("Fon monitoringi", "Alohida jarayonda kuzatuv"),
         ):
-            tile = tk.Frame(modules, bg="#141f32", highlightbackground=self.BORDER,
+            tile = tk.Frame(modules, bg="#172238", highlightbackground=self.BORDER,
                             highlightthickness=1)
             tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
-            tk.Label(tile, text="⬡", bg="#141f32", fg="#91a5ff",
+            tk.Label(tile, text="⬡", bg="#172238", fg="#91a5ff",
                      font=("Segoe UI", 14)).pack(anchor="w", padx=12, pady=(10, 2))
-            tk.Label(tile, text=label, bg="#141f32", fg=self.TEXT,
+            tk.Label(tile, text=label, bg="#172238", fg=self.TEXT,
                      font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=12)
-            tk.Label(tile, text=detail, bg="#141f32", fg=self.MUTED,
+            tk.Label(tile, text=detail, bg="#172238", fg=self.MUTED,
                      font=("Segoe UI", 7), wraplength=150,
                      justify="left").pack(anchor="w", padx=12, pady=(3, 11))
 
@@ -821,13 +821,13 @@ class FIMDashboard:
         for name, button in self._nav_buttons.items():
             active = name == key
             button.config(
-                bg="#18243d" if active else "#0a0f1b",
+                bg="#1A2943" if active else "#0A0F1C",
                 fg="#ffffff" if active else "#a9b5cb",
-                activebackground="#202c49",
+                activebackground="#243653",
                 font=("Segoe UI Semibold" if active else "Segoe UI", 9),
             )
             self._nav_markers[name].config(
-                bg=self.BLUE if active else "#0a0f1b"
+                bg=self.BLUE if active else "#0A0F1C"
             )
         if key == "dashboard":
             self._refresh_dashboard_activity()
