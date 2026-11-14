@@ -456,3 +456,79 @@ def test_full_scan_reports_file_differences_without_marking_database_untrusted(m
     assert dashboard.integrity_updates[0][1]["journal_label"] == "Ishonchli"
     assert warnings
 
+def test_event_journal_pages_allow_browsing_older_verified_events():
+    class FakeTable:
+        def __init__(self):
+            self.rows = []
+
+        def get_children(self):
+            return list(range(len(self.rows)))
+
+        def delete(self, _item):
+            if self.rows:
+                self.rows.pop(0)
+
+        def insert(self, _parent, _index, *, values, tags):
+            self.rows.append((values, tags))
+
+    class FakeValue:
+        def __init__(self, value=""):
+            self.value = value
+
+        def get(self):
+            return self.value
+
+        def config(self, **kwargs):
+            self.value = kwargs.get("text", self.value)
+
+    class FakeButton:
+        def __init__(self):
+            self.state = None
+
+        def config(self, **kwargs):
+            self.state = kwargs.get("state", self.state)
+
+    class FakeDatabase:
+        def __init__(self):
+            self.events = [
+                {"id": 3, "event_type": "CREATED", "path": "new.txt", "created_at": "t3", "new_sha256": "c" * 64, "integrity_status": "HMAC bilan tasdiqlangan"},
+                {"id": 2, "event_type": "CREATED", "path": "middle.txt", "created_at": "t2", "new_sha256": "b" * 64, "integrity_status": "HMAC bilan tasdiqlangan"},
+                {"id": 1, "event_type": "CREATED", "path": "old.txt", "created_at": "t1", "new_sha256": "a" * 64, "integrity_status": "HMAC bilan tasdiqlangan"},
+            ]
+
+        def get_events_page(self, *, limit, offset):
+            return self.events[offset:offset + limit], len(self.events)
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.table = FakeTable()
+    dashboard._event_rows = {}
+    dashboard._event_page = 0
+    dashboard._event_page_size = 2
+    dashboard._event_page_count = 1
+    dashboard._last_event_query = ""
+    dashboard.event_search = FakeValue("")
+    dashboard.risk_filter = FakeValue("Barcha darajalar")
+    dashboard.event_prev_button = FakeButton()
+    dashboard.event_next_button = FakeButton()
+    dashboard.event_page_label = FakeValue()
+    dashboard.event_summary = FakeValue()
+    dashboard.database = FakeDatabase()
+    dashboard.MUTED = "#999999"
+    dashboard._event_label = lambda event_type: event_type
+    dashboard._risk_label = lambda risk: risk
+    dashboard._display_timestamp = lambda value: value
+
+    dashboard._refresh_events()
+
+    assert [row[0][4] for row in dashboard.table.rows] == ["new.txt", "middle.txt"]
+    assert dashboard.event_page_label.value == "1 / 2"
+    assert dashboard.event_prev_button.state == "disabled"
+    assert dashboard.event_next_button.state == "normal"
+
+    dashboard._next_event_page()
+
+    assert [row[0][4] for row in dashboard.table.rows] == ["old.txt"]
+    assert dashboard.event_page_label.value == "2 / 2"
+    assert dashboard.event_prev_button.state == "normal"
+    assert dashboard.event_next_button.state == "disabled"
+
