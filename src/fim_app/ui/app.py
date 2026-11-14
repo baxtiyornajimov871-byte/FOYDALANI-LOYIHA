@@ -846,7 +846,7 @@ class FIMDashboard:
         ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
                    style="Accent.TButton", command=self._export).pack(
                        anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text="{}  Hodisalar hisobotini JSON formatida saqlash",
+        ttk.Button(report_box, text="JSON  Hodisalar hisobotini saqlash",
                    command=self._export_json).pack(
                        anchor="w", padx=17, pady=(0, 8))
         ttk.Button(report_box, text="▤  Etalon fayllari ro‘yxatini CSV formatida saqlash",
