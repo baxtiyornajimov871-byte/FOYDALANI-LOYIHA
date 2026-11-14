@@ -484,6 +484,11 @@ class FIMDashboard:
                    command=self._choose_folder).pack(side="left", padx=(8, 0))
         ttk.Button(folder_line, text="Istisnolar",
                    command=self._manage_exclusions).pack(side="left", padx=(8, 0))
+        self.local_monitor_status_label = tk.Label(
+            folder_panel, text="Mahalliy kuzatuv: O‘CHIQ", bg=self.PANEL,
+            fg=self.MUTED, font=("Segoe UI Semibold", 8),
+        )
+        self.local_monitor_status_label.pack(anchor="w", padx=17, pady=(0, 10))
         local_actions = tk.Frame(folder_panel, bg=self.PANEL)
         local_actions.pack(fill="x", padx=17, pady=(0, 15))
         ttk.Button(local_actions, text="①  Etalon yaratish",
@@ -2195,6 +2200,16 @@ class FIMDashboard:
         self.metric_state.config(text=state_text, fg=state_color)
         if hasattr(self, "sidebar_state"):
             self.sidebar_state.config(text=sidebar_text, fg=state_color)
+        if hasattr(self, "local_monitor_status_label"):
+            if local_active:
+                local_text, local_color = "Mahalliy kuzatuv: FAOL", self.ACCENT
+            elif self._local_monitor_failure_reported:
+                local_text, local_color = "Mahalliy kuzatuv: XATO", self.RED
+            elif self.monitor is not None:
+                local_text, local_color = "Mahalliy kuzatuv: YAKUNLANMOQDA", self.YELLOW
+            else:
+                local_text, local_color = "Mahalliy kuzatuv: O‘CHIQ", self.MUTED
+            self.local_monitor_status_label.config(text=local_text, fg=local_color)
 
     def _update_metrics(self) -> None:
         baseline_valid: bool | None = False
