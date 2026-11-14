@@ -168,3 +168,35 @@ def test_bulk_event_insert_refuses_to_extend_a_tampered_journal(tmp_path: Path) 
     with sqlite3.connect(database_path) as connection:
         assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 1
 
+def test_bulk_event_insert_revalidates_the_exact_baseline_snapshot(tmp_path: Path) -> None:
+    import sqlite3
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    root = tmp_path / "watched"
+    root.mkdir()
+    file_path = root / "sample.txt"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline(
+        [{"path": str(file_path), "sha256": "a" * 64}],
+        root=root,
+        exclusions=(),
+    )
+    _rows, trusted_signature = database.get_trusted_baseline_snapshot(
+        root, (), include_signature=True,
+    )
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE baseline SET sha256=? WHERE path=?",
+            ("b" * 64, str(file_path)),
+        )
+
+    with pytest.raises(PermissionError):
+        database.add_events(
+            [{"event_type": "FULL_SCAN_COMPLETED", "path": str(root)}],
+            expected_baseline_signature=trusted_signature,
+        )
+
+    assert database.count_events() == 0
+
