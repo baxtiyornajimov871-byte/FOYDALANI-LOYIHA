@@ -2735,59 +2735,110 @@ class FIMDashboard:
         if event_type not in {"MODIFIED", "DELETED", "MOVED", "FILE_INTEGRITY_MISMATCH"}:
             messagebox.showwarning(
                 "Tiklash mumkin emas",
-                "Faqat o‘zgargan, o‘chirilgan, ko‘chirilgan yoki qo‘lda tekshirilganda farq aniqlangan faylni tiklash mumkin."
+                "Faqat o‘zgargan, o‘chirilgan, ko‘chirilgan yoki qo‘lda tekshirilganda farq aniqlangan faylni tiklash mumkin.",
             )
             return
         path = str(event.get("path") or "")
-        try:
-            baseline = self.database.get_baseline(path)
-        except Exception as exc:
-            self._show_error(f"Etalon ma'lumotini o‘qib bo‘lmadi: {exc}")
-            return
-        old_digest = str((baseline or {}).get("sha256") or "")
         folder = self.folder.get().strip()
-        if not path or not old_digest or not folder:
-            messagebox.showwarning("Etalon ma'lumoti yetarli emas", "Oldingi xesh yoki kuzatiladigan jild aniqlanmadi.")
+        if not path or not folder:
+            messagebox.showwarning("Etalon ma’lumoti yetarli emas", "Fayl manzili yoki kuzatiladigan jild aniqlanmadi.")
             return
-        if not self.database.verify_baseline_root(folder):
-            messagebox.showwarning("Jild mos emas", "Tanlangan jild ushbu etalon bilan mos emas.")
-            return
-        if not self.database.verify_event_integrity():
-            messagebox.showerror("Nazorat jurnali ishonchsiz", "Tiklash taqiqlandi: avval nazorat jurnalining HMAC yaxlitligini tekshirish zarur.")
-            return
-        if not self.backup_store.has_snapshot(old_digest):
-            messagebox.showerror("Zaxira nusxasi topilmadi", "Ushbu etalon uchun tekshirilgan zaxira nusxasi mavjud emas.")
-            return
-        confirmed = messagebox.askyesno(
+        if not messagebox.askyesno(
             "Faylni tiklashga rozilik bering",
             f"Quyidagi fayl etalonda saqlangan avvalgi holatiga qaytariladi:\n\n{path}\n\n"
-            "Faylning hozirgi mazmuni zaxira nusxasi bilan almashtiriladi. Davom etishga rozimisiz?",
+            "Dastur etalon, nazorat jurnali va zaxira nusxasini fon rejimida qayta tekshiradi. "
+            "Tekshiruvlardan o‘tsa, faylning hozirgi mazmuni zaxira nusxasi bilan almashtiriladi. Davom etasizmi?",
+            parent=self.root,
+        ):
+            return
+
+        self._scan_active = True
+        self._start_scan_progress()
+        self.file_verify_button.config(state="disabled")
+        for button in self.full_scan_buttons:
+            button.config(state="disabled")
+        self.status.set("Fayl zaxira nusxasi tekshirilmoqda va tiklanmoqda…")
+
+        def worker() -> None:
+            restored = None
+            error = None
+            journal_error = None
+            try:
+                baseline = self.database.get_baseline(path)
+                old_digest = str((baseline or {}).get("sha256") or "")
+                if not old_digest:
+                    raise PermissionError("Fayl uchun ishonchli etalon xeshi topilmadi.")
+                if not self.database.verify_baseline_root(folder):
+                    raise PermissionError("Tanlangan jild ushbu etalon bilan mos emas.")
+                if not self.database.verify_event_integrity():
+                    raise PermissionError("Nazorat jurnalining HMAC yaxlitligi tasdiqlanmadi; tiklash bloklandi.")
+                if not self.backup_store.has_snapshot(old_digest):
+                    raise FileNotFoundError("Ushbu etalon uchun tekshirilgan zaxira nusxasi mavjud emas.")
+                restored = self.backup_store.restore_file(path, old_digest, folder)
+                try:
+                    self.database.add_event(
+                        "RESTORED", path,
+                        old_sha256=str(event.get("new_sha256") or "") or None,
+                        new_sha256=old_digest,
+                        details=(
+                            f"Foydalanuvchi roziligi bilan etalon nusxasi tiklandi; "
+                            f"dastlabki hodisa raqami={event_id}; {self._operator_context()}"
+                        ),
+                    )
+                except Exception as exc:
+                    journal_error = str(exc)
+            except Exception as exc:
+                error = str(exc)
+            try:
+                self.root.after(
+                    0, self._finish_file_restore, path, restored, error, journal_error,
+                )
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(
+                target=worker, name="fim-file-restore", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._scan_active = False
+            self._stop_scan_progress()
+            self.file_verify_button.config(state="normal")
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self._show_error(f"Faylni tiklash oqimini boshlash imkonsiz: {exc}")
+
+    def _finish_file_restore(
+        self, path: str, restored, error: str | None, journal_error: str | None,
+    ) -> None:
+        self._scan_active = False
+        self._stop_scan_progress()
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        for button in self.full_scan_buttons:
+            button.config(state="normal")
+        if error is not None or restored is None:
+            self.status.set("Fayl tiklanmadi")
+            self._show_error(f"Faylni tiklab bo‘lmadi: {error or 'Tiklash natijasi olinmadi.'}")
+            return
+        self._refresh_events()
+        self._update_metrics()
+        if journal_error:
+            self.status.set("Fayl tiklandi, ammo audit qaydi yozilmadi")
+            messagebox.showwarning(
+                "Fayl tiklandi, jurnal yozuvi saqlanmadi",
+                f"Fayl tiklandi: {restored}\n\nNazorat jurnaliga yozishda xato: {journal_error}\n\n"
+                "Jurnal yaxlitligini tekshiring; tiklash amali qayd etilmagan bo‘lishi mumkin.",
+                parent=self.root,
+            )
+            return
+        self.status.set("Fayl etalondagi holatiga qaytarildi")
+        messagebox.showinfo(
+            "Tiklash yakunlandi",
+            f"Fayl etalondagi holatiga qaytarildi:\n{restored}",
             parent=self.root,
         )
-        if not confirmed:
-            return
-        try:
-            restored = self.backup_store.restore_file(path, old_digest, folder)
-            try:
-                self.database.add_event(
-                    "RESTORED", path,
-                    old_sha256=str(event.get("new_sha256") or "") or None,
-                    new_sha256=old_digest,
-                    details=f"Foydalanuvchi roziligi bilan etalon nusxasi tiklandi; dastlabki hodisa raqami={event_id}; {self._operator_context()}",
-                )
-            except Exception as audit_error:
-                messagebox.showwarning(
-                    "Fayl tiklandi, ammo nazorat jurnaliga yozishda xato yuz berdi",
-                    f"Fayl tiklandi: {restored}\nNazorat jurnaliga yozishda xato: {audit_error}",
-                    parent=self.root,
-                )
-                self._refresh_events()
-                return
-            self._refresh_events()
-            self._update_metrics()
-            messagebox.showinfo("Tiklash yakunlandi", f"Fayl etalondagi holatiga qaytarildi:\n{restored}", parent=self.root)
-        except Exception as exc:
-            self._show_error(f"Faylni tiklab bo‘lmadi: {exc}")
 
     def _poll_background_status(self) -> None:
         """Fon jarayoni sog‘lig‘ini muntazam tekshiradi va kutilmagan to‘xtashni qayd etadi."""
