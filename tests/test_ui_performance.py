@@ -153,7 +153,7 @@ def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch
     assert dashboard._file_verify_active is False
     assert dashboard._scan_active is False
     assert len(dashboard.integrity_updates) == 1
-    assert dashboard.integrity_updates[0][1]["integrity_label"] == "FAYLDA FARQ BOR"
+    assert dashboard.integrity_updates[0][1]["integrity_label"] == "Ishonchli"
     assert dashboard.integrity_updates[0][1]["baseline_label"] == "Ishonchli"
     assert dashboard.integrity_updates[0][1]["journal_label"] == "Ishonchli"
     assert warnings
@@ -448,7 +448,7 @@ def test_full_scan_reports_file_differences_without_marking_database_untrusted(m
     }, None)
 
     assert dashboard._scan_active is False
-    assert dashboard.integrity_updates[0][1]["integrity_label"] == "FAYLLARDA FARQ BOR"
+    assert dashboard.integrity_updates[0][1]["integrity_label"] == "Ishonchli"
     assert dashboard.integrity_updates[0][1]["baseline_label"] == "Ishonchli"
     assert dashboard.integrity_updates[0][1]["journal_label"] == "Ishonchli"
     assert warnings
