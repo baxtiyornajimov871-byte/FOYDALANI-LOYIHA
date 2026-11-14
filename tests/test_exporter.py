@@ -310,3 +310,34 @@ def test_baseline_is_not_replaced_if_audit_journal_is_tampered(tmp_path: Path) -
     assert rows[0]["sha256"] == "a" * 64
     assert database.verify_baseline_integrity()
 
+def test_get_events_page_returns_descending_pages_and_total_count(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    for index in range(7):
+        database.add_event("CREATED", f"file-{index}.txt")
+
+    first_page, total = database.get_events_page(limit=3, offset=0)
+    second_page, second_total = database.get_events_page(limit=3, offset=3)
+    last_page, last_total = database.get_events_page(limit=3, offset=6)
+
+    assert total == second_total == last_total == 7
+    assert [row["path"] for row in first_page] == ["file-6.txt", "file-5.txt", "file-4.txt"]
+    assert [row["path"] for row in second_page] == ["file-3.txt", "file-2.txt", "file-1.txt"]
+    assert [row["path"] for row in last_page] == ["file-0.txt"]
+    assert all(row["integrity_status"] == "HMAC bilan tasdiqlangan" for row in first_page)
+
+
+def test_get_events_page_refuses_to_show_tampered_journal(tmp_path: Path) -> None:
+    import sqlite3
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "trusted.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+
+    with pytest.raises(PermissionError):
+        database.get_events_page(limit=1, offset=0)
+
