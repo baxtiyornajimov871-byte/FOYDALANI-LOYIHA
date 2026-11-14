@@ -532,3 +532,32 @@ def test_event_journal_pages_allow_browsing_older_verified_events():
     assert dashboard.event_prev_button.state == "normal"
     assert dashboard.event_next_button.state == "disabled"
 
+def test_fast_ui_counter_refresh_uses_non_verifying_display_counts():
+    class FakeMetric:
+        def config(self, **kwargs):
+            self.values = kwargs
+
+    class FakeDatabase:
+        def get_display_counts(self):
+            return 12, 34
+
+        def count_baseline(self):
+            raise AssertionError("full baseline HMAC scan should not run for a counter refresh")
+
+        def count_events(self):
+            raise AssertionError("full journal HMAC scan should not run for a counter refresh")
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.database = FakeDatabase()
+    dashboard.metric_files = FakeMetric()
+    dashboard.metric_events = FakeMetric()
+    dashboard.report_metric_files = FakeMetric()
+    dashboard.report_metric_events = FakeMetric()
+    dashboard.TEXT = "#ffffff"
+    dashboard.RED = "#ff0000"
+
+    dashboard._update_event_counts_fast()
+
+    assert dashboard.metric_files.values["text"] == "12"
+    assert dashboard.metric_events.values["text"] == "34"
+
