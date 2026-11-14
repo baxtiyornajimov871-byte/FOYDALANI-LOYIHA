@@ -1507,6 +1507,11 @@ class FIMDashboard:
                 # Imzosi mavjud bo‘lsa, count_baseline uning haqiqiyligini tekshiradi.
                 # Buzilgan imzoni yangi etalon bilan ustidan yozishga yo‘l qo‘ymaymiz.
                 existing_count = self.database.count_baseline()
+                if existing_count and not self.database.has_baseline_root():
+                    raise PermissionError(
+                        "Etalon fayllari mavjud, ammo ularning kuzatuv jildi bilan kriptografik bog‘lanishi yo‘q. "
+                        "Xavfsizlik sababli eski yozuvlar ustidan yangi etalon yozilmadi."
+                    )
                 has_existing_root = self.database.verify_baseline_root(folder)
             else:
                 # initialize() yangi ma'lumotlar bazasi uchun bo‘sh etalon imzosini yaratadi.
@@ -2130,8 +2135,11 @@ class FIMDashboard:
             if not signature_valid:
                 baseline_count, baseline_valid = 0, False
             elif not self.database.has_baseline_root():
-                # Yangi DBdagi bo‘sh, imzolangan holat hali kuzatuv jildiga bog‘lanmagan.
-                baseline_count, baseline_valid = 0, None
+                # Bo‘sh imzolangan yangi DB hali jildga bog‘lanmagan bo‘lishi mumkin.
+                # Ammo yozuvlar bor-u, root bog‘lanishi yo‘q bo‘lsa, bu ishonchli etalon emas.
+                unbound_count = self.database.count_baseline()
+                baseline_count = 0
+                baseline_valid = False if unbound_count else None
             else:
                 baseline_count = self.database.count_baseline()
                 baseline_valid = True
