@@ -96,3 +96,81 @@ def test_failed_event_refresh_clears_stale_selection_cache():
     assert dashboard._event_rows == {}
     assert dashboard.table.items == []
     assert dashboard.table.inserted[0][0][2] == "JURNAL XATOSI"
+
+def test_manual_file_mismatch_is_written_to_protected_audit_journal(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def __init__(self):
+            self.states = []
+
+        def config(self, **kwargs):
+            self.states.append(kwargs)
+
+    class FakeStatus:
+        def __init__(self):
+            self.value = ""
+
+        def set(self, value):
+            self.value = value
+
+    class FakeDatabase:
+        def __init__(self):
+            self.events = []
+
+        def add_event(self, *args, **kwargs):
+            self.events.append((args, kwargs))
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._file_verify_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.status = FakeStatus()
+    dashboard.database = FakeDatabase()
+    dashboard._refresh_events = lambda: None
+    dashboard._update_metrics = lambda: None
+    warnings = []
+    monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
+
+    dashboard._finish_file_verification("C:/watched/file.txt", "a" * 64, "b" * 64, None)
+
+    assert dashboard._file_verify_active is False
+    assert dashboard.file_verify_button.states[-1] == {"state": "normal"}
+    assert dashboard.database.events[0][0] == ("BASELINE_TAMPERED", "C:/watched/file.txt")
+    assert dashboard.database.events[0][1]["old_sha256"] == "a" * 64
+    assert dashboard.database.events[0][1]["new_sha256"] == "b" * 64
+    assert warnings
+
+
+def test_manual_file_match_does_not_create_security_event(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeButton:
+        def config(self, **kwargs):
+            pass
+
+    class FakeStatus:
+        def set(self, _value):
+            pass
+
+    class FakeDatabase:
+        def __init__(self):
+            self.events = []
+
+        def add_event(self, *args, **kwargs):
+            self.events.append((args, kwargs))
+
+    dashboard = FIMDashboard.__new__(FIMDashboard)
+    dashboard.root = FakeRoot()
+    dashboard._file_verify_active = True
+    dashboard.file_verify_button = FakeButton()
+    dashboard.status = FakeStatus()
+    dashboard.database = FakeDatabase()
+    infos = []
+    monkeypatch.setattr(ui_module.messagebox, "showinfo", lambda *args, **kwargs: infos.append(args))
+
+    dashboard._finish_file_verification("C:/watched/file.txt", "a" * 64, "a" * 64, None)
+
+    assert dashboard.database.events == []
+    assert infos
+
