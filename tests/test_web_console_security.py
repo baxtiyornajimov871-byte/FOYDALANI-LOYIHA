@@ -73,17 +73,23 @@ def test_public_state_redacts_file_paths_hashes_and_host_details():
 def test_agent_report_requires_configured_bearer_token(monkeypatch):
     monkeypatch.setattr(web_console, "AGENT_TOKEN", "test-secret")
     client = web_console.app.test_client()
+    with web_console.STATE_LOCK:
+        original = copy.deepcopy(web_console.STATE)
+    try:
+        unauthorized = client.post("/api/agent/report", json={"metrics": {}})
+        assert unauthorized.status_code == 401
 
-    unauthorized = client.post("/api/agent/report", json={"metrics": {}})
-    assert unauthorized.status_code == 401
-
-    accepted = client.post(
-        "/api/agent/report",
-        headers={"Authorization": "Bearer test-secret"},
-        json={"metrics": {"files_count": 7}},
-    )
-    assert accepted.status_code == 200
-    assert accepted.get_json()["accepted"] is True
+        accepted = client.post(
+            "/api/agent/report",
+            headers={"Authorization": "Bearer test-secret"},
+            json={"metrics": {"files_count": 7}},
+        )
+        assert accepted.status_code == 200
+        assert accepted.get_json()["accepted"] is True
+    finally:
+        with web_console.STATE_LOCK:
+            web_console.STATE.clear()
+            web_console.STATE.update(original)
 
 
 def test_agent_health_does_not_expose_agent_identifier():
