@@ -729,7 +729,7 @@ class FIMDashboard:
                         "Xavfsizlik markazi",
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         integrity_box = panel(security, "Yaxlitlik nazorati",
-                              "Tekshiruvlar ma’lumotlar bazasidagi haqiqiy imzo va HMAC zanjiriga asoslanadi")
+                              "Etalon va jurnal imzolarini tekshiring yoki tanlangan jilddagi fayllarni to‘liq solishtiring")
         ttk.Button(integrity_box, text="✓  Etalon va jurnal imzolarini tekshirish",
                    style="Accent.TButton", command=self._verify_integrity).pack(
                        anchor="w", padx=17, pady=(0, 8))
