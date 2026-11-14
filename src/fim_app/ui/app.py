@@ -3412,20 +3412,24 @@ class FIMDashboard:
             self._show_error(f"Zaxira arxivi ishonchli emas yoki tekshirib bo‘lmadi: {error or 'Natija olinmadi.'}")
             return
         self._set_security_status("backup", "Tasdiqlandi", self.ACCENT)
-        self._record_ui_action(
+        journal_saved = self._record_ui_action(
             "BACKUP_VERIFIED", source,
             "Himoyalangan zaxira arxivining imzosi, xeshlari, DPAPI kaliti va ma'lumotlar bazasi tekshirildi",
         )
         created_at = str(payload.get("created_at") or "Noma'lum")
         original_path = str(payload.get("original_database_path") or "Manzil ko‘rsatilmagan")
         file_count = len(payload.get("files", {}))
-        self.status.set("Himoyalangan zaxira arxivi ishonchli")
+        self.status.set(
+            "Himoyalangan zaxira arxivi ishonchli" if journal_saved
+            else "Zaxira tekshirildi; audit jurnaliga qayd yozilmadi"
+        )
         messagebox.showinfo(
             "Zaxira arxivi ishonchli",
             f"Arxivning barcha tekshiruvlari muvaffaqiyatli o‘tdi.\n\n"
             f"Yaratilgan vaqt: {created_at}\n"
             f"Arxiv fayllari: {file_count} ta\n"
-            f"Asl ma'lumotlar bazasi: {original_path}",
+            f"Asl ma'lumotlar bazasi: {original_path}"
+            + ("" if journal_saved else "\n\nDIQQAT: tekshiruv natijasi audit jurnaliga yozilmadi."),
             parent=self.root,
         )
 
@@ -3630,15 +3634,19 @@ class FIMDashboard:
             self._show_error(f"Himoyalangan zaxira yaratilmadi: {error or 'Arxiv yaratilmagan.'}")
             return
         self._set_security_status("backup", "Yaratildi va tekshirildi", self.ACCENT)
-        self._record_ui_action(
+        journal_saved = self._record_ui_action(
             "BACKUP_EXPORTED", str(archive),
             "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi alohida arxivga saqlandi",
         )
-        self.status.set("Himoyalangan zaxira yaratildi va tekshirildi")
+        self.status.set(
+            "Himoyalangan zaxira yaratildi va tekshirildi" if journal_saved
+            else "Zaxira yaratildi; audit jurnaliga qayd yozilmadi"
+        )
         messagebox.showinfo(
             "Himoyalangan zaxira tayyor",
             f"Zaxira arxivi saqlandi:\n{archive}\n\n"
-            "Arxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvchisi ochishi mumkin.",
+            "Arxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvchisi ochishi mumkin."
+            + ("" if journal_saved else "\n\nDIQQAT: zaxira yaratildi, ammo audit jurnaliga qayd yozilmadi."),
             parent=self.root,
         )
 
@@ -3710,11 +3718,15 @@ class FIMDashboard:
             "events_json": "HMAC bilan tekshirilgan hodisalar jurnali JSON formatida eksport qilindi",
             "baseline_csv": "HMAC bilan tasdiqlangan etalon fayllari CSV formatida eksport qilindi",
         }
-        self._record_ui_action("REPORT_EXPORTED", destination, descriptions[kind])
-        self.status.set("Hisobot saqlandi")
+        journal_saved = self._record_ui_action("REPORT_EXPORTED", destination, descriptions[kind])
+        self.status.set(
+            "Hisobot saqlandi" if journal_saved
+            else "Hisobot saqlandi; audit jurnaliga qayd yozilmadi"
+        )
         messagebox.showinfo(
             "Hisobot tayyor",
-            f"Hisobot muvaffaqiyatli saqlandi:\n{destination}",
+            f"Hisobot muvaffaqiyatli saqlandi:\n{destination}"
+            + ("" if journal_saved else "\n\nDIQQAT: eksport amali audit jurnaliga yozilmadi."),
             parent=self.root,
         )
 
