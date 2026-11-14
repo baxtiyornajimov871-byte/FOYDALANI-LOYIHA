@@ -17,7 +17,7 @@ from pathlib import Path
 from fim_app.core.monitor import FileMonitor
 from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.scanner import scan_directory_detailed
-from fim_app.core.hash_engine import calculate_sha256
+from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
 from fim_app.core.integrity import compare_baseline_to_scan
 from fim_app.core.risk import classify_event_risk
 from fim_app.core.alerts import AlertManager
@@ -2808,10 +2808,21 @@ class FIMDashboard:
             result: dict[str, object] | None = None
             error: str | None = None
             try:
+                root_path = Path(folder)
+                if has_reparse_component(root_path):
+                    raise PermissionError("Kuzatuv jildi ramziy havola yoki maxsus yo‘naltirilgan manzilga aylangan.")
+                root_before = root_path.stat()
+                root_identity = (root_before.st_dev, root_before.st_ino)
                 baseline_rows = self.database.get_all_baseline()
                 current, errors = scan_directory_detailed(
                     folder, excluded_patterns=patterns,
                 )
+                root_after = root_path.stat()
+                if (
+                    has_reparse_component(root_path)
+                    or (root_identity[1] > 0 and root_identity != (root_after.st_dev, root_after.st_ino))
+                ):
+                    raise RuntimeError("To‘liq tekshiruv davomida kuzatuv jildi boshqa obyekt bilan almashtirildi.")
                 if errors:
                     details = "\\n".join(
                         f"{item.path}: {item.error}" for item in errors[:12]
