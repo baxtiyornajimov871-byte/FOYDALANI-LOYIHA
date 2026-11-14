@@ -512,6 +512,11 @@ class Database:
         ).fetchone()
         return str(row["value"]) if row else None
 
+    def has_baseline_signature(self) -> bool:
+        """Etalon imzosi mavjudligini tekshiradi; bo‘sh, ammo imzolangan etalonni ham taniydi."""
+        with self._connect() as connection:
+            return self._signature(connection) is not None
+
     def verify_baseline_integrity(self) -> bool:
         try:
             with self._connect() as connection:
