@@ -483,6 +483,11 @@ class FIMDashboard:
                    command=self._refresh_files).pack(side="left")
         ttk.Button(file_tools, text="Etalonni qayta yaratish",
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=8)
+        self.file_summary = tk.Label(
+            file_tools, text="Etalon tekshirilmoqda", bg=self.PANEL,
+            fg=self.MUTED, font=("Segoe UI", 8),
+        )
+        self.file_summary.pack(side="right", padx=(8, 0))
         file_wrap = tk.Frame(files_box, bg=self.PANEL)
         file_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         file_cols = ("path", "size", "sha")
@@ -496,6 +501,7 @@ class FIMDashboard:
             self.file_table.heading(col, text=label)
             self.file_table.column(col, width=width, minwidth=90,
                                    anchor="w", stretch=col == "path")
+        self.file_table.tag_configure("empty", foreground=self.MUTED)
         file_scroll = ttk.Scrollbar(file_wrap, orient="vertical",
                                     command=self.file_table.yview)
         file_scroll_x = ttk.Scrollbar(file_wrap, orient="horizontal",
@@ -756,6 +762,24 @@ class FIMDashboard:
                     values=(path, f"{int(size):,} B" if str(size).isdigit() else size, digest),
                 )
                 visible += 1
+            if visible == 0:
+                if query:
+                    empty_text = "Qidiruv bo‘yicha fayl topilmadi"
+                elif self.database.has_baseline_root():
+                    empty_text = "Etalon jildi bo‘sh — etalon yaratilgan"
+                else:
+                    empty_text = "Etalon hali yaratilmagan"
+                self.file_table.insert(
+                    "", "end", values=(empty_text, "—", "—"), tags=("empty",)
+                )
+            if hasattr(self, "file_summary"):
+                if query:
+                    summary = f"{visible} / {len(rows)} ta fayl"
+                elif self.database.has_baseline_root():
+                    summary = f"{len(rows)} ta etalon fayli"
+                else:
+                    summary = "Etalon yaratilmagan"
+                self.file_summary.config(text=summary, fg=self.MUTED)
             if hasattr(self, "status"):
                 suffix = f" · qidiruv: {visible} / {len(rows)}" if query else ""
                 self.status.set(f"Etalon ro‘yxati yangilandi: {len(rows)} ta fayl{suffix}")
