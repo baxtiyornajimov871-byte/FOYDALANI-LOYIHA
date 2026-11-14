@@ -2080,6 +2080,9 @@ class FIMDashboard:
         except RuntimeError as exc:
             self._scan_active = False
             self._stop_scan_progress()
+            for button in self.full_scan_buttons:
+                button.config(state="normal")
+            self.file_verify_button.config(state="normal")
             self._show_error(f"Etalon tekshiruv oqimini boshlash imkonsiz: {exc}")
 
     def _scan_failed(self, error: str) -> None:
