@@ -359,3 +359,17 @@ def test_display_counts_are_fast_but_do_not_claim_journal_integrity(tmp_path: Pa
     assert database.get_display_counts() == (0, 1)
     assert database.verify_event_integrity() is False
 
+def test_report_export_refuses_to_replace_the_live_database(tmp_path: Path) -> None:
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    before = database_path.read_bytes()
+
+    with pytest.raises(ValueError, match="himoyalangan"):
+        ReportExporter(database).export_json(database_path)
+
+    assert database_path.read_bytes() == before
+    assert database.verify_event_integrity()
+
