@@ -151,3 +151,20 @@ def test_file_integrity_mismatch_is_exported_as_high_risk(tmp_path: Path) -> Non
     assert rows[0]["Hodisa turi"] == "Fayl yaxlitligi etalonga mos emas"
     assert rows[0]["Xavf darajasi"] == "YUQORI"
 
+def test_bulk_event_insert_refuses_to_extend_a_tampered_journal(tmp_path: Path) -> None:
+    import sqlite3
+    import pytest
+
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "original.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
+
+    with pytest.raises(PermissionError):
+        database.add_events([{"event_type": "CREATED", "path": "new.txt"}])
+
+    with sqlite3.connect(database_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 1
+
