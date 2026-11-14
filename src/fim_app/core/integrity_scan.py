@@ -48,7 +48,9 @@ def perform_full_integrity_scan(
     root_identity = (root_before.st_dev, root_before.st_ino)
 
     expected_exclusions = tuple(str(item) for item in patterns)
-    baseline_rows = database.get_trusted_baseline_snapshot(root, expected_exclusions)
+    baseline_rows, baseline_signature = database.get_trusted_baseline_snapshot(
+        root, expected_exclusions, include_signature=True,
+    )
     if not database.verify_event_integrity():
         raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi haqiqiy emas.")
 
@@ -72,8 +74,10 @@ def perform_full_integrity_scan(
     if exclusion_policy is not None and exclusion_policy.load() != expected_exclusions:
         raise RuntimeError("Tekshiruv davomida istisno qoidalari o‘zgardi; natija bekor qilindi.")
 
-    baseline_after = database.get_trusted_baseline_snapshot(root, expected_exclusions)
-    if baseline_after != baseline_rows:
+    baseline_after, signature_after = database.get_trusted_baseline_snapshot(
+        root, expected_exclusions, include_signature=True,
+    )
+    if baseline_after != baseline_rows or signature_after != baseline_signature:
         raise PermissionError(
             "Tekshiruv davomida etalon, uning jild bog‘lanishi yoki istisno siyosati o‘zgardi."
         )
@@ -114,7 +118,9 @@ def perform_full_integrity_scan(
 
     journal_error = None
     try:
-        database.add_events(events)
+        database.add_events(
+            events, expected_baseline_signature=baseline_signature,
+        )
     except Exception as exc:
         journal_error = str(exc)
     return FullIntegrityScanResult(
