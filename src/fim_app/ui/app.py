@@ -1568,20 +1568,29 @@ class FIMDashboard:
 
     def _scan_done(self, count: int, errors: int, audit_warning: str | None = None) -> None:
         self._baseline_scan_active = False
-        self.status.set(f"Tekshirish tugadi: {count} ta fayl; xatolar yo‘q")
+        self.status.set(
+            f"Etalon yaratildi: {count} ta fayl" + (f"; {errors} ta xato" if errors else "; xatolar yo‘q")
+        )
         self._update_metrics()
         self._refresh_events()
         self._refresh_dashboard_activity()
-        if audit_warning:
+        if errors:
+            messagebox.showwarning(
+                "Etalon qisman tekshirildi",
+                f"Etalonga {count} ta fayl kiritildi. Aniqlangan xatolar: {errors}.\\n\\n"
+                "Kuzatuvni boshlashdan oldin xatolarni ko‘rib chiqing va etalonni to‘liq qayta yarating.",
+                parent=self.root,
+            )
+        elif audit_warning:
             messagebox.showwarning(
                 "Etalon yaratildi, ammo jurnal qaydi saqlanmadi",
-                f"Etalon yaratildi, lekin nazorat jurnaliga yozilmadi.\n\n{audit_warning}",
+                f"Etalon yaratildi, lekin nazorat jurnaliga yozilmadi.\\n\\n{audit_warning}",
                 parent=self.root,
             )
         else:
             messagebox.showinfo(
                 "Tekshiruv yakunlandi",
-                f"{count} ta fayl etalon va tekshirilgan zaxira nusxalariga saqlandi. Xatolar: 0.",
+                f"{count} ta fayl tekshirilib, etalon va fayl zaxirasiga saqlandi. Xatolar: {errors}.",
                 parent=self.root,
             )
 
@@ -2474,7 +2483,7 @@ class FIMDashboard:
             self._background_start_requested_at = None
             self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga to‘xtash buyrug‘i yuborildi")
         self.status.set(message)
-        messagebox.showinfo("Fon kuzatuvi", message)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
     def _install_autostart(self) -> None:
         if self.exclusion_load_error:
