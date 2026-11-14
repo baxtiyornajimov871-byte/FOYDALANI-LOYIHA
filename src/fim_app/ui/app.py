@@ -2766,6 +2766,46 @@ class FIMDashboard:
                 local_text, local_color = "Mahalliy kuzatuv: O‘CHIQ", self.MUTED
             self.local_monitor_status_label.config(text=local_text, fg=local_color)
 
+    def _apply_integrity_metrics(
+        self,
+        baseline_count: int | None,
+        event_count: int | None,
+        *,
+        integrity_label: str,
+        integrity_color: str,
+        baseline_label: str,
+        baseline_color: str,
+        journal_label: str,
+        journal_color: str,
+    ) -> None:
+        """Oldindan tekshirilgan holatni barcha ko‘rsatkichlarga bir xil qo‘llaydi."""
+        self.metric_files.config(
+            text=str(baseline_count) if baseline_count is not None else "—",
+            fg=self.TEXT if baseline_count is not None else self.YELLOW,
+        )
+        self.metric_events.config(
+            text=str(event_count) if event_count is not None else "—",
+            fg=self.TEXT if event_count is not None else self.YELLOW,
+        )
+        self.metric_integrity.config(text=integrity_label, fg=integrity_color)
+        self.report_metric_files.config(
+            text=str(baseline_count) if baseline_count is not None else "—",
+            fg=self.TEXT if baseline_count is not None else self.YELLOW,
+        )
+        self.report_metric_events.config(
+            text=str(event_count) if event_count is not None else "—",
+            fg=self.TEXT if event_count is not None else self.YELLOW,
+        )
+        self.report_metric_baseline.config(text=baseline_label, fg=baseline_color)
+        self.report_metric_journal.config(text=journal_label, fg=journal_color)
+        for key, (label, color) in (
+            ("baseline", (baseline_label, baseline_color)),
+            ("journal", (journal_label, journal_color)),
+        ):
+            self.security_status_labels[key].config(text=label, fg=color)
+            getattr(self, f"_security_dot_{key}").config(fg=color)
+        self._update_monitor_state_metric()
+
     def _update_metrics(self) -> None:
         baseline_valid: bool | None = False
         journal_valid = False
