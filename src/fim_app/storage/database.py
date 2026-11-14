@@ -461,12 +461,13 @@ class Database:
         return os.path.normcase(str(candidate))
 
     def has_baseline_root(self) -> bool:
-        """HMAC bilan bog‘langan kuzatuv jildi belgilanganini tekshiradi."""
-        try:
-            with self._connect() as connection:
-                return bool(self._baseline_root(connection))
-        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
-            return False
+        """HMAC bilan bog‘langan kuzatuv jildi belgilanganini tekshiradi.
+
+        Saqlash qatlamidagi xatolar False sifatida yashirilmaydi: chaqiruvchi
+        ularni tekshiruv xatosi sifatida ko‘rsatishi va xavfsiz to‘xtashi kerak.
+        """
+        with self._connect() as connection:
+            return bool(self._baseline_root(connection))
 
     def get_baseline_root(self) -> str | None:
         """Bitta SQLite snapshot ichida HMAC bilan tasdiqlangan etalon jildini qaytaradi."""
