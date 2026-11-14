@@ -2935,7 +2935,7 @@ class FIMDashboard:
         if self.exclusion_load_error:
             messagebox.showerror(
                 "Istisnolar sozlamasi ishonchsiz",
-                "Avtomatik bo'shlashni yoqishdan oldin F10 orqali istisnolar faylini tekshirib, qayta saqlang.",
+                "Avtomatik ishga tushirishni yoqishdan oldin F10 orqali istisnolar faylini tekshirib, qayta saqlang.",
                 parent=self.root,
             )
             return
