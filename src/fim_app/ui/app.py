@@ -1282,6 +1282,10 @@ class FIMDashboard:
         except Exception as exc:
             if hasattr(self, "file_summary"):
                 self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
+            if hasattr(self, "file_page_label"):
+                self.file_page_label.config(text="—")
+                self.file_prev_button.config(state="disabled")
+                self.file_next_button.config(state="disabled")
             self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
 
     def _selected_file_values(self) -> tuple[str, str, str] | None:
