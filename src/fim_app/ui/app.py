@@ -1478,7 +1478,7 @@ class FIMDashboard:
                 ("Hodisalar jurnali",
                  "So‘nggi 500 ta hodisani ko‘rsatadi. Matn bo‘yicha qidiring, xavf darajasini tanlang, tafsilotlarni oching, mos faylni tiklang yoki CSV hisobotini saqlang."),
                 ("Xavfsizlik markazi",
-                 "Etalon HMAC imzosi va jurnal HMAC zanjiri holatini ko‘rsatadi. Zaxira arxivi va Windows ruxsatlari faqat tegishli tekshiruv bajarilgandan keyin tasdiqlanadi."),
+                 "Etalon va jurnal HMAC imzolarini alohida tekshiring yoki tanlangan jilddagi barcha fayllarni etalon bilan to‘liq solishtiring. Farqlar yangi etalon bilan yashirilmaydi, HMAC himoyalangan jurnalga yoziladi."),
                 ("Zaxira nusxalari",
                  "AES-256-GCM bilan shifrlangan to‘liq arxiv yarating, tekshiring yoki tasdiqlangan nusxadan tiklang. Oldingi zaxira amallari tarixi ham shu yerda ko‘rinadi."),
                 ("Hisobotlar",
