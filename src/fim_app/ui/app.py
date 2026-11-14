@@ -2738,7 +2738,7 @@ class FIMDashboard:
         except Exception as exc:
             messagebox.showwarning(
                 "Fon kuzatuvi holati aniqlanmadi",
-                f"Fon jarayoni holatini tasdiqlab bo‘lmadi. To‘liq tekshiruv xavfsizlik uchun boshlanmadi.\\n\\n{exc}",
+                f"Fon jarayoni holatini tasdiqlab bo‘lmadi. To‘liq tekshiruv xavfsizlik uchun boshlanmadi.\n\n{exc}",
                 parent=self.root,
             )
             return
@@ -2774,7 +2774,7 @@ class FIMDashboard:
         except Exception as exc:
             messagebox.showerror(
                 "To‘liq tekshiruv boshlanmadi",
-                f"Avval etalon, jild va nazorat jurnali ishonchliligini tiklang.\\n\\n{exc}",
+                f"Avval etalon, jild va nazorat jurnali ishonchliligini tiklang.\n\n{exc}",
                 parent=self.root,
             )
             return
@@ -2824,13 +2824,13 @@ class FIMDashboard:
                 ):
                     raise RuntimeError("To‘liq tekshiruv davomida kuzatuv jildi boshqa obyekt bilan almashtirildi.")
                 if errors:
-                    details = "\\n".join(
+                    details = "\n".join(
                         f"{item.path}: {item.error}" for item in errors[:12]
                     )
-                    extra = f"\\nYana {len(errors) - 12} ta xato." if len(errors) > 12 else ""
+                    extra = f"\nYana {len(errors) - 12} ta xato." if len(errors) > 12 else ""
                     raise RuntimeError(
                         f"Tekshiruv to‘liq bajarilmadi: {len(errors)} ta fayl/jild xatosi. "
-                        "Qisman natijadan noto‘g‘ri xulosa chiqarmaslik uchun hodisalar yozilmadi.\\n\\n"
+                        "Qisman natijadan noto‘g‘ri xulosa chiqarmaslik uchun hodisalar yozilmadi.\n\n"
                         + details + extra
                     )
                 if self.exclusion_policy.load() != patterns:
@@ -2937,18 +2937,18 @@ class FIMDashboard:
         if getattr(self, "current_page", None) == "dashboard":
             self._refresh_dashboard_activity()
         details = (
-            f"Tekshirilgan fayllar: {scanned} ta\\n"
-            f"O‘zgargan: {modified} ta\\n"
-            f"O‘chirilgan: {missing} ta\\n"
-            f"Yangi: {created} ta\\n\\n"
+            f"Tekshirilgan fayllar: {scanned} ta\n"
+            f"O‘zgargan: {modified} ta\n"
+            f"O‘chirilgan: {missing} ta\n"
+            f"Yangi: {created} ta\n\n"
             "Etalon avtomatik yangilanmadi. Farqlarni tekshirib, keyin kerak bo‘lsa yangi etalon yarating."
         )
         samples = result.get("samples") or []
         if samples:
-            details += "\\n\\nAniqlangan manzillardan namunalar:\\n" + "\\n".join(str(path) for path in samples)
+            details += "\n\nAniqlangan manzillardan namunalar:\n" + "\n".join(str(path) for path in samples)
         journal_error = result.get("journal_error")
         if journal_error:
-            details += f"\\n\\nDIQQAT: natijalarni himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
+            details += f"\n\nDIQQAT: natijalarni himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
         if total_differences:
             messagebox.showwarning("Fayllar etalondan farq qiladi", details, parent=self.root)
         elif journal_error:
@@ -2956,7 +2956,7 @@ class FIMDashboard:
         else:
             messagebox.showinfo(
                 "Fayllar yaxlitligi tasdiqlandi",
-                f"{scanned} ta fayl etalon bilan mos. Yangi, o‘zgargan yoki o‘chirilgan fayl topilmadi.\\n\\n"
+                f"{scanned} ta fayl etalon bilan mos. Yangi, o‘zgargan yoki o‘chirilgan fayl topilmadi.\n\n"
                 "Natija himoyalangan nazorat jurnaliga yozildi.", parent=self.root,
             )
 
