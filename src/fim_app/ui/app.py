@@ -2074,7 +2074,8 @@ class FIMDashboard:
             drained = self.monitor.stop(wait_timeout=2.0)
             if not drained:
                 self.metric_state.config(text="KUTISH", fg=self.YELLOW)
-                self.status.set("Faol fayl hodisalari yakunlanmoqda; ma'lumotlar bazasi xavfsizligi uchun kutilyapti")
+                self.status.set("Faol fayl hodisalari yakunlanmoqda; ma’lumotlar bazasi xavfsizligi uchun kutilyapti")
+                self._update_monitor_state_metric()
                 if require_drained:
                     raise RuntimeError("Mahalliy monitoring oqimlari 2 soniyada yakunlanmadi; xavfsiz tugashini kutib, qayta urinib ko‘ring.")
                 return False
