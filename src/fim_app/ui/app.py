@@ -9,6 +9,7 @@ import socket
 import sys
 import threading
 import time
+from datetime import datetime, timedelta
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
@@ -438,6 +439,20 @@ class FIMDashboard:
             tk.Label(tile, text=detail, bg="#172238", fg=self.MUTED,
                      font=("Segoe UI", 7), wraplength=150,
                      justify="left").pack(anchor="w", padx=12, pady=(3, 11))
+
+        activity_box = panel(
+            dash, "Monitoring faolligi",
+            "Oxirgi 7 kun · nazorat jurnalidagi haqiqiy hodisalar",
+        )
+        self.dashboard_activity_chart = tk.Canvas(
+            activity_box, height=156, bg=self.PANEL, highlightthickness=0, bd=0,
+        )
+        self.dashboard_activity_chart.pack(fill="x", padx=12, pady=(0, 12))
+        self.dashboard_activity_events: list[dict[str, object]] = []
+        self.dashboard_activity_error: str | None = None
+        self.dashboard_activity_chart.bind(
+            "<Configure>", lambda _event: self._draw_dashboard_activity_chart()
+        )
 
         # So‘nggi real ma’lumotlar — demo namunalaridan foydalanilmaydi.
         bottom_grid = tk.Frame(dash, bg=self.BG)
@@ -953,8 +968,10 @@ class FIMDashboard:
         except Exception as exc:
             self.dashboard_file_table.insert("", "end", values=("Etalon o‘qilmadi", str(exc)[:48]))
         try:
-            events = self.database.get_events(5)
-            for event in events:
+            events = self.database.get_events(500)
+            self.dashboard_activity_events = events
+            self.dashboard_activity_error = None
+            for event in events[:5]:
                 self.dashboard_event_table.insert(
                     "", "end",
                     values=(
@@ -966,7 +983,80 @@ class FIMDashboard:
             if not events:
                 self.dashboard_event_table.insert("", "end", values=("—", "Hozircha hodisa yo‘q", "—"))
         except Exception as exc:
+            self.dashboard_activity_events = []
+            self.dashboard_activity_error = str(exc)
             self.dashboard_event_table.insert("", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]))
+        self._draw_dashboard_activity_chart()
+
+    def _draw_dashboard_activity_chart(self) -> None:
+        """Oxirgi yetti kunlik haqiqiy jurnal faolligini sodda ustunli grafikda chizadi."""
+        canvas = getattr(self, "dashboard_activity_chart", None)
+        if canvas is None:
+            return
+        canvas.delete("all")
+        width = max(320, canvas.winfo_width())
+        height = max(130, canvas.winfo_height())
+        if self.dashboard_activity_error:
+            canvas.create_text(
+                16, height // 2, anchor="w",
+                text="Jurnal ma’lumotlarini o‘qib bo‘lmadi: " + self.dashboard_activity_error[:110],
+                fill=self.RED, font=("Segoe UI", 9),
+            )
+            return
+        today = datetime.now().astimezone().date()
+        days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+        counts = {day: 0 for day in days}
+        for event in self.dashboard_activity_events:
+            raw_time = str(event.get("created_at") or "")
+            try:
+                stamp = datetime.fromisoformat(raw_time)
+                if stamp.tzinfo is not None:
+                    stamp = stamp.astimezone()
+                day = stamp.date()
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if day in counts:
+                counts[day] += 1
+        left, right, top, bottom = 34, width - 14, 12, height - 28
+        plot_height = max(40, bottom - top)
+        max_value = max(counts.values(), default=0)
+        scale_max = max(4, ((max_value + 3) // 4) * 4)
+        for step in range(5):
+            value = scale_max * step / 4
+            y = bottom - plot_height * step / 4
+            canvas.create_line(left, y, right, y, fill="#29354b", dash=(2, 4))
+            canvas.create_text(
+                left - 8, y, text=str(int(value)), anchor="e",
+                fill=self.MUTED, font=("Segoe UI", 7),
+            )
+        slot = (right - left) / 7
+        bar_width = max(8, slot * 0.46)
+        day_labels = ("Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya")
+        for index, day in enumerate(days):
+            value = counts[day]
+            bar_height = (value / scale_max) * plot_height if value else 0
+            x_center = left + slot * (index + 0.5)
+            x0, x1 = x_center - bar_width / 2, x_center + bar_width / 2
+            if value:
+                canvas.create_rectangle(
+                    x0, bottom - bar_height, x1, bottom,
+                    fill=self.BLUE, outline="", width=0,
+                )
+            canvas.create_text(
+                x_center, height - 12, text=day_labels[day.weekday()],
+                fill=self.MUTED, font=("Segoe UI", 8),
+            )
+            if value:
+                canvas.create_text(
+                    x_center, max(top + 5, bottom - bar_height - 9),
+                    text=str(value), fill=self.TEXT, font=("Segoe UI Semibold", 7),
+                )
+        if max_value == 0:
+            canvas.create_text(
+                (left + right) / 2, top + plot_height / 2,
+                text="Oxirgi 7 kunda qayd etilgan hodisa yo‘q",
+                fill=self.MUTED, font=("Segoe UI", 9),
+            )
 
     def _refresh_files(self) -> None:
         if not hasattr(self, "file_table"):
