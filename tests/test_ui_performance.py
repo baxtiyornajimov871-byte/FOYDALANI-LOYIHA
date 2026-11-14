@@ -360,3 +360,47 @@ def test_async_backup_export_failure_releases_busy_controls(monkeypatch):
     assert dashboard.full_scan_buttons[0].states[-1] == {"state": "normal"}
     assert errors and "disk full" in errors[0]
 
+def test_record_ui_action_reports_whether_audit_write_succeeded(monkeypatch):
+    from fim_app.ui import app as ui_module
+
+    class FakeStatus:
+        def set(self, value):
+            self.value = value
+
+    class FakeLabel:
+        def config(self, **kwargs):
+            self.last = kwargs
+
+    class GoodDatabase:
+        def add_event(self, *_args, **_kwargs):
+            pass
+
+    good = FIMDashboard.__new__(FIMDashboard)
+    good.database = GoodDatabase()
+    good.current_page = "settings"
+    good.status = FakeStatus()
+    good._operator_context = lambda: "operator=test"
+    good._update_event_counts_fast = lambda: None
+    assert good._record_ui_action("REPORT_EXPORTED", "report.json", "test") is True
+
+    class BrokenDatabase:
+        def add_event(self, *_args, **_kwargs):
+            raise PermissionError("journal locked")
+
+    broken = FIMDashboard.__new__(FIMDashboard)
+    broken.database = BrokenDatabase()
+    broken.current_page = "settings"
+    broken.status = FakeStatus()
+    broken.metric_integrity = FakeLabel()
+    broken.report_metric_journal = FakeLabel()
+    broken.YELLOW = "#f0c000"
+    broken._operator_context = lambda: "operator=test"
+    broken._set_security_status = lambda *_args: None
+    broken.root = FakeRoot()
+    warnings = []
+    monkeypatch.setattr(ui_module.messagebox, "showwarning", lambda *args, **kwargs: warnings.append(args))
+
+    assert broken._record_ui_action("REPORT_EXPORTED", "report.json", "test") is False
+    assert "jurnalga yozilmadi" in broken.status.value
+    assert warnings
+
