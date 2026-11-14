@@ -3445,7 +3445,7 @@ class FIMDashboard:
         if not messagebox.askyesno(
             "To‘liq tiklashni tasdiqlang",
             "Tanlangan arxivdagi ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari "
-            "joriy holat bilan almashtiriladi.\\n\\nTiklashdan oldin arxiv to‘liq tekshiriladi. Davom etasizmi?",
+            "joriy holat bilan almashtiriladi.\n\nTiklashdan oldin arxiv to‘liq tekshiriladi. Davom etasizmi?",
             icon="warning", parent=self.root,
         ):
             return
@@ -3522,15 +3522,15 @@ class FIMDashboard:
             if restore_completed:
                 self._show_error(
                     "Zaxira tiklash amali bazada muvaffaqiyatli yakunlandi, ammo dastur oynasini "
-                    "yangilashda xato yuz berdi. Tiklangan ma’lumotlar avtomatik rollback qilinmadi.\\n\\n"
-                    f"Sabab: {error or 'Natija olinmadi.'}\\n\\n"
+                    "yangilashda xato yuz berdi. Tiklangan ma’lumotlar avtomatik rollback qilinmadi.\n\n"
+                    f"Sabab: {error or 'Natija olinmadi.'}\n\n"
                     "Dastur oynasini yoping va qayta oching. Kuzatuv xavfsizlik uchun qayta yoqilmadi."
                 )
             else:
                 self._set_security_status("backup", "XATO", self.RED)
                 self._show_error(
-                    "To‘liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\\n\\n"
-                    f"Sabab: {error or 'Natija olinmadi.'}\\n\\n"
+                    "To‘liq tiklash bajarilmadi. Tizim oldingi fayllarni qaytarishga urindi.\n\n"
+                    f"Sabab: {error or 'Natija olinmadi.'}\n\n"
                     "Agar kuzatuv to‘xtatilgan bo‘lsa, xavfsizlik uchun u qayta yoqilmadi. "
                     "Ma’lumotlar holatini tekshirib, kuzatuvni qo‘lda boshlang."
                 )
@@ -3549,12 +3549,12 @@ class FIMDashboard:
             backup_created_at = payload.get("created_at") or "Noma’lum"
             messagebox.showinfo(
                 "Tiklash yakunlandi",
-                "Ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari muvaffaqiyatli tiklandi.\\n\\n"
-                f"Zaxira yaratilgan vaqt: {backup_created_at}\\n\\n"
+                "Ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari muvaffaqiyatli tiklandi.\n\n"
+                f"Zaxira yaratilgan vaqt: {backup_created_at}\n\n"
                 + (
-                    f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\\n\\n"
+                    f"Joriy holatning favqulodda shifrlangan nusxasi: {payload.get('pre_restore_recovery')}\n\n"
                     if payload.get("pre_restore_recovery")
-                    else "Joriy baza ishonchli bo‘lmagani uchun favqulodda arxiv yaratilmadi; tiklash xatolarida vaqtinchalik rollback nusxalari ishlatildi.\\n\\n"
+                    else "Joriy baza ishonchli bo‘lmagani uchun favqulodda arxiv yaratilmadi; tiklash xatolarida vaqtinchalik rollback nusxalari ishlatildi.\n\n"
                 )
                 + "Xavfsizlik uchun kuzatuv avtomatik qayta yoqilmadi. Etalon jildi va istisnolarni "
                 "tekshirib, kerak bo‘lsa kuzatuvni qo‘lda boshlang.",
@@ -3563,7 +3563,7 @@ class FIMDashboard:
         except Exception as exc:
             self._show_error(
                 "Zaxira tiklash bazada yakunlandi, ammo oynani yangilashda xato yuz berdi. "
-                "Dastur oynasini yoping va qayta oching.\\n\\n" + str(exc)
+                "Dastur oynasini yoping va qayta oching.\n\n" + str(exc)
             )
 
     def _export_secure_backup(self) -> None:
