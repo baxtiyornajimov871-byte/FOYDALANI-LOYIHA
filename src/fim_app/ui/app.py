@@ -3420,9 +3420,9 @@ class FIMDashboard:
         self.status.set("Himoyalangan zaxira arxivi ishonchli")
         messagebox.showinfo(
             "Zaxira arxivi ishonchli",
-            f"Arxivning barcha tekshiruvlari muvaffaqiyatli o‘tdi.\\n\\n"
-            f"Yaratilgan vaqt: {created_at}\\n"
-            f"Arxiv fayllari: {file_count} ta\\n"
+            f"Arxivning barcha tekshiruvlari muvaffaqiyatli o‘tdi.\n\n"
+            f"Yaratilgan vaqt: {created_at}\n"
+            f"Arxiv fayllari: {file_count} ta\n"
             f"Asl ma'lumotlar bazasi: {original_path}",
             parent=self.root,
         )
@@ -3586,7 +3586,7 @@ class FIMDashboard:
         self.status.set("Himoyalangan zaxira yaratildi va tekshirildi")
         messagebox.showinfo(
             "Himoyalangan zaxira tayyor",
-            f"Zaxira arxivi saqlandi:\\n{archive}\\n\\n"
+            f"Zaxira arxivi saqlandi:\n{archive}\n\n"
             "Arxiv AES-256-GCM bilan shifrlangan; DPAPI sababli uni faqat shu Windows foydalanuvchisi ochishi mumkin.",
             parent=self.root,
         )
