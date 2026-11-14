@@ -1107,6 +1107,30 @@ class Database:
     def get_events(self, limit: int = 500) -> list[dict[str, Any]]:
         return list(self.iter_events(limit=limit))
 
+    def get_events_page(
+        self, limit: int = 500, offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Jurnalni bir snapshotda tekshiradi va sahifalangan hodisalar bilan jami sonni qaytaradi."""
+        if limit < 1 or offset < 0:
+            raise ValueError("Jurnal sahifasi uchun limit musbat, offset esa manfiy bo‘lmasligi kerak.")
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Nazorat jurnalining HMAC zanjiri yoki himoya belgisi tasdiqlanmadi.")
+            total_row = connection.execute("SELECT COUNT(*) AS total FROM events").fetchone()
+            total = int(total_row["total"])
+            rows = [dict(row) for row in connection.execute(
+                "SELECT * FROM events ORDER BY id DESC LIMIT ? OFFSET ?",
+                (int(limit), int(offset)),
+            ).fetchall()]
+            for row in rows:
+                row["integrity_status"] = (
+                    "HMAC bilan tasdiqlangan" if row.get("event_hmac")
+                    else "Eski yozuv — imzosiz"
+                )
+            return rows, total
+
+
 
     def export_secure_backup(self, destination: str | Path) -> Path:
         """Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini imzolangan arxivga saqlaydi."""
