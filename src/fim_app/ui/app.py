@@ -3046,9 +3046,24 @@ class FIMDashboard:
         self.status.set(
             f"To‘liq tekshiruv yakunlandi: {scanned} ta fayl; farqlar: {total_differences} ta"
         )
-        self._refresh_events()
-        self._update_metrics()
-        if getattr(self, "current_page", None) == "dashboard":
+        journal_error = result.get("journal_error")
+        if journal_error:
+            self._apply_integrity_metrics(
+                None, None,
+                integrity_label="TEKSHIRISH KERAK", integrity_color=self.YELLOW,
+                baseline_label="Tekshirish kerak", baseline_color=self.YELLOW,
+                journal_label="Tekshirish kerak", journal_color=self.YELLOW,
+            )
+        else:
+            self._apply_integrity_metrics(
+                self.database.count_baseline(), self.database.count_events(),
+                integrity_label="Ishonchli", integrity_color=self.ACCENT,
+                baseline_label="Ishonchli", baseline_color=self.ACCENT,
+                journal_label="Ishonchli", journal_color=self.ACCENT,
+            )
+        if getattr(self, "current_page", None) == "events":
+            self._refresh_events()
+        elif getattr(self, "current_page", None) == "dashboard":
             self._refresh_dashboard_activity()
         details = (
             f"Tekshirilgan fayllar: {scanned} ta\n"
@@ -3060,7 +3075,6 @@ class FIMDashboard:
         samples = result.get("samples") or []
         if samples:
             details += "\n\nAniqlangan manzillardan namunalar:\n" + "\n".join(str(path) for path in samples)
-        journal_error = result.get("journal_error")
         if journal_error:
             details += f"\n\nDIQQAT: natijalarni himoyalangan jurnalga yozib bo‘lmadi: {journal_error}"
         if total_differences:
