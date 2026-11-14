@@ -1367,6 +1367,7 @@ class FIMDashboard:
             "RANSOMWARE_SUSPECTED": "To‘lov dasturi hujumi alomati",
             "EXCLUSIONS_UPDATED": "Kuzatuv istisnolari yangilandi",
             "REPORT_EXPORTED": "Hisobot eksport qilindi",
+            "FULL_SCAN_COMPLETED": "Fayllarni to‘liq solishtirish yakunlandi",
             "UNKNOWN": "Noma'lum hodisa",
         }
         return labels.get(str(event_type or "UNKNOWN").upper(), "BOSHQA HODISA")
