@@ -72,6 +72,7 @@ class AlertManager:
             "BASELINE_TAMPERED": "Etalon ma'lumotlari özgartirilgan bölişi mumkin",
             "JOURNAL_INTEGRITY_ERROR": "Nazorat jurnali yaxlitligi buzilgan",
             "RANSOMWARE_SUSPECTED": "Köp fayl özgarishida tölov dasturi alomati aniqlandi",
+            "FILE_INTEGRITY_MISMATCH": "Fayl yaxlitligi etalon bilan mos kelmadi",
             "MODIFIED": "Kuzatilayotgan fayl özgartirildi",
             "DELETED": "Kuzatilayotgan fayl öçirildi",
             "MOVED": "Kuzatilayotgan fayl joyi özgartirildi",
