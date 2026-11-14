@@ -111,6 +111,7 @@ class FIMDashboard:
         self._background_failure_reported = False
         self._background_start_requested_at: float | None = None
         self._local_monitor_failure_reported = False
+        self._file_verify_active = False
         self._build_styles()
         self._build_layout()
         self._refresh_events()
@@ -571,6 +572,11 @@ class FIMDashboard:
         file_actions.pack(fill="x", pady=(8, 0))
         ttk.Button(file_actions, text="Ro‘yxatni yangilash",
                    command=self._refresh_files).pack(side="left", padx=(0, 8))
+        self.file_verify_button = ttk.Button(
+            file_actions, text="Tanlangan faylni tekshirish",
+            command=self._verify_selected_file,
+        )
+        self.file_verify_button.pack(side="left", padx=(0, 8))
         ttk.Button(file_actions, text="Etalonni qayta yaratish",
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left")
         file_wrap = tk.Frame(files_box, bg=self.PANEL)
@@ -597,6 +603,7 @@ class FIMDashboard:
         file_scroll_x.pack(side="bottom", fill="x")
         self.file_table.pack(side="left", fill="both", expand=True)
         file_scroll.pack(side="right", fill="y")
+        self.file_table.bind("<Double-1>", lambda _event: self._verify_selected_file())
 
         # Events
         events = page("events", "NAZORAT JURNALI",
@@ -1140,6 +1147,91 @@ class FIMDashboard:
             if hasattr(self, "file_summary"):
                 self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
             self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
+
+    def _verify_selected_file(self) -> None:
+        """Tanlangan faylning joriy SHA-256 xeshini etalon bilan fon oqimida solishtiradi."""
+        if self._file_verify_active:
+            return
+        selected = self.file_table.selection()
+        if not selected:
+            messagebox.showinfo(
+                "Fayl tanlanmagan", "Avval ro‘yxatdan tekshiriladigan faylni tanlang.",
+                parent=self.root,
+            )
+            return
+        values = self.file_table.item(selected[0], "values")
+        path = str(values[0]) if values else ""
+        if not path or path.startswith("Etalon ") or path.startswith("Qidiruv "):
+            messagebox.showinfo(
+                "Haqiqiy fayl tanlanmagan", "Etalon ro‘yxatidagi haqiqiy faylni tanlang.",
+                parent=self.root,
+            )
+            return
+        try:
+            record = self.database.get_baseline(path)
+            if record is None:
+                raise FileNotFoundError("Tanlangan fayl etalon bazasida topilmadi.")
+            expected = str(record.get("sha256") or "")
+            if len(expected) != 64:
+                raise PermissionError("Etalondagi SHA-256 qiymati noto‘g‘ri.")
+        except Exception as exc:
+            messagebox.showerror(
+                "Etalonni tekshirib bo‘lmadi", str(exc), parent=self.root,
+            )
+            return
+
+        self._file_verify_active = True
+        self.file_verify_button.config(state="disabled")
+        self.status.set(f"Faylning SHA-256 xeshi tekshirilmoqda: {path}")
+
+        def worker() -> None:
+            try:
+                actual = calculate_sha256(path)
+                error = None
+            except Exception as exc:
+                actual, error = None, str(exc)
+            try:
+                self.root.after(
+                    0, self._finish_file_verification, path, expected, actual, error,
+                )
+            except tk.TclError:
+                pass
+
+        threading.Thread(
+            target=worker, name="fim-file-integrity-check", daemon=True,
+        ).start()
+
+    def _finish_file_verification(
+        self, path: str, expected: str, actual: str | None, error: str | None,
+    ) -> None:
+        self._file_verify_active = False
+        if not self.root.winfo_exists():
+            return
+        self.file_verify_button.config(state="normal")
+        if error is not None:
+            self.status.set("Fayl yaxlitligini tekshirish muvaffaqiyatsiz")
+            messagebox.showerror(
+                "Faylni tekshirib bo‘lmadi",
+                f"Fayl xavfsiz o‘qilmadi yoki tekshiruv davomida o‘zgardi.\n\n{path}\n\n{error}",
+                parent=self.root,
+            )
+            return
+        if actual == expected:
+            self.status.set("Fayl etalon bilan mos — yaxlitlik tasdiqlandi")
+            messagebox.showinfo(
+                "Fayl yaxlitligi tasdiqlandi",
+                f"Faylning joriy SHA-256 xeshi etalon bilan bir xil.\n\n{path}\n\nSHA-256: {actual}",
+                parent=self.root,
+            )
+        else:
+            self.status.set("Fayl etalondan farq qiladi — xavfsizlik hodisasi")
+            messagebox.showwarning(
+                "Fayl etalondan farq qiladi",
+                f"Faylning joriy SHA-256 xeshi etalon bilan mos emas.\n\n{path}\n\n"
+                f"Etalon: {expected}\nJoriy: {actual}\n\n"
+                "Etalonni shoshilinch yangilamang. Avval fayl o‘zgarishining sababini tekshiring.",
+                parent=self.root,
+            )
 
     def _set_security_status(self, key: str, label: str, color: str) -> None:
         """Xavfsizlik markazidagi holatni faqat bajarilgan tekshiruv natijasiga ko‘ra yangilaydi."""
