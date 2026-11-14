@@ -2058,9 +2058,18 @@ class FIMDashboard:
         if self.monitor is not None:
             observer = self.monitor._observer
             if self.monitor._closed or observer is None or not observer.is_alive():
-                self.monitor.stop()
-                self.monitor = None
-                self.metric_state.config(text="TO‘XTAGAN", fg=self.RED)
+                try:
+                    drained = self.monitor.stop(wait_timeout=15.0)
+                except Exception as exc:
+                    drained = False
+                    self.status.set(f"Monitoring oqimlarini yakunlashda xato: {exc}")
+                if drained:
+                    self.monitor = None
+                    self.metric_state.config(text="TO‘XTAGAN", fg=self.RED)
+                else:
+                    # Faol workerlar qolgan bo‘lsa, monitoring obyektini tashlab yubormaymiz.
+                    self.metric_state.config(text="KUTISH", fg=self.YELLOW)
+                    self.status.set("Kuzatuv to‘xtadi, ammo faol hodisa ishlovchilari yakunlanmoqda")
                 if not self._local_monitor_failure_reported:
                     self._local_monitor_failure_reported = True
                     details = "Oyna ichidagi fayl kuzatuvi kutilmaganda to‘xtadi. Etalon va nazorat jurnali yaxlitligini tekshiring."
