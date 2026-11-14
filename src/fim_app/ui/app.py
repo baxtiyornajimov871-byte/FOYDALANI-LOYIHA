@@ -206,6 +206,7 @@ class FIMDashboard:
         nav_host = tk.Frame(sidebar, bg="#0a0f1b")
         nav_host.pack(fill="both", expand=True, padx=12)
         self._nav_buttons: dict[str, tk.Button] = {}
+        self._nav_markers: dict[str, tk.Frame] = {}
         groups = (
             ("ASOSIY", (
                 ("dashboard", "▦", "Boshqaruv paneli"),
@@ -228,16 +229,22 @@ class FIMDashboard:
                      font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=10,
                                                          pady=(5, 9))
             for key, glyph, label in items:
+                nav_item = tk.Frame(nav_host, bg="#0a0f1b")
+                nav_item.pack(fill="x", pady=2)
+                marker = tk.Frame(nav_item, bg="#0a0f1b", width=3)
+                marker.pack(side="left", fill="y")
+                marker.pack_propagate(False)
                 button = tk.Button(
-                    nav_host, text=f"  {glyph}     {label}", anchor="w",
+                    nav_item, text=f"  {glyph}     {label}", anchor="w",
                     bg="#0a0f1b", fg="#a9b5cb", activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=10, cursor="hand2",
                     font=("Segoe UI", 9),
                     command=lambda page=key: self._show_page(page),
                 )
-                button.pack(fill="x", pady=2)
+                button.pack(side="left", fill="x", expand=True)
                 self._nav_buttons[key] = button
+                self._nav_markers[key] = marker
 
         bottom = tk.Frame(sidebar, bg="#0a0f1b")
         bottom.pack(side="bottom", fill="x", padx=14, pady=16)
@@ -664,10 +671,13 @@ class FIMDashboard:
         for name, button in self._nav_buttons.items():
             active = name == key
             button.config(
-                bg="#20243d" if active else "#0a0f1b",
+                bg="#18243d" if active else "#0a0f1b",
                 fg="#ffffff" if active else "#a9b5cb",
                 activebackground="#202c49",
                 font=("Segoe UI Semibold" if active else "Segoe UI", 9),
+            )
+            self._nav_markers[name].config(
+                bg=self.BLUE if active else "#0a0f1b"
             )
         if key == "files":
             self._refresh_files()
