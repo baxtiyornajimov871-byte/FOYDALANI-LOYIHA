@@ -108,6 +108,7 @@ class FIMDashboard:
         self._ui_refresh_scheduled = False
         self._event_refresh_after: str | None = None
         self._search_refresh_after: str | None = None
+        self._file_search_after: str | None = None
         self._active_alert: tk.Toplevel | None = None
         self.background_status = tk.StringVar(value="Fon kuzatuvi: tekshirilmoqda")
         self._background_was_active = False
@@ -586,7 +587,7 @@ class FIMDashboard:
             lambda _event: file_search_entry.insert(0, "Fayl yoki manzilni qidirish...")
             if not file_search_entry.get().strip() else None,
         )
-        file_search_entry.bind("<KeyRelease>", lambda _event: self._refresh_files())
+        file_search_entry.bind("<KeyRelease>", self._schedule_file_refresh)
         ttk.Button(
             file_search_row, text="Tozalash", command=self._clear_file_search,
         ).pack(side="left", padx=(0, 8))
@@ -1173,7 +1174,25 @@ class FIMDashboard:
                 fill=self.MUTED, font=("Segoe UI", 9),
             )
 
+    def _schedule_file_refresh(self, _event=None) -> None:
+        if self._file_search_after is not None:
+            try:
+                self.root.after_cancel(self._file_search_after)
+            except tk.TclError:
+                pass
+        self._file_search_after = self.root.after(180, self._run_file_search_refresh)
+
+    def _run_file_search_refresh(self) -> None:
+        self._file_search_after = None
+        self._refresh_files()
+
     def _clear_file_search(self) -> None:
+        if self._file_search_after is not None:
+            try:
+                self.root.after_cancel(self._file_search_after)
+            except tk.TclError:
+                pass
+            self._file_search_after = None
         self.file_search.set("")
         self._file_page = 0
         self._last_file_query = ""
