@@ -28,11 +28,12 @@ def test_file_event_burst_coalesces_table_refresh_but_keeps_alert_evaluation():
     dashboard._pending_ui_events = deque(maxlen=500)
     dashboard._ui_refresh_scheduled = False
     dashboard._event_rows = {}
+    dashboard.current_page = "events"
     dashboard.refresh_calls = 0
     dashboard.metric_calls = 0
     dashboard.processed = []
     dashboard._refresh_events = lambda: setattr(dashboard, "refresh_calls", dashboard.refresh_calls + 1)
-    dashboard._update_metrics = lambda: setattr(dashboard, "metric_calls", dashboard.metric_calls + 1)
+    dashboard._update_event_counts_fast = lambda: setattr(dashboard, "metric_calls", dashboard.metric_calls + 1)
     dashboard._on_event = lambda event, refresh=True: dashboard.processed.append(event)
 
     for event_id in range(100):
