@@ -3638,7 +3638,10 @@ class FIMDashboard:
         )
 
         def worker() -> None:
-            status, detail = get_logon_task_status()
+            try:
+                status, detail = get_logon_task_status()
+            except Exception as exc:
+                status, detail = None, str(exc)
             try:
                 self.root.after(
                     0, self._finish_autostart_status, generation, status, detail,
