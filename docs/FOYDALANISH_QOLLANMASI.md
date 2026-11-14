@@ -68,7 +68,7 @@ Bu tugma dastur oynasi ochiq turganida ishlaydi. Oynani yopsangiz, shu oynaga bo
 5. **Xavfsizlik markazi** — etalon va jurnal HMAC imzolarini tekshirish hamda tanlangan jilddagi barcha fayllarni etalon bilan to‘liq solishtirish. To‘liq solishtirishdan oldin mahalliy va fon kuzatuvini to‘xtating. Farqlar avtomatik yangi etalon bilan yopilmaydi, himoyalangan jurnalga yoziladi. Zaxira va Windows ruxsatlari holati faqat tegishli tekshiruv bajarilgandan keyin ko‘rsatiladi.
 6. **Zaxira nusxalari** — AES-256-GCM bilan shifrlangan himoyalangan arxiv yaratish, tekshirish, to‘liq tiklash va zaxira amallari tarixini ko‘rish.
 7. **Hisobotlar** — hodisalar jurnalini va HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini alohida CSV fayllarga eksport qilish.
-8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish va Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish.
+8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish, Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish va Vazifalar rejalashtirgichidagi haqiqiy holatni ko‘rish. Holat tekshiruvi ruxsat yoki tizim xatosi sababli bajarilmasa, dastur uni noto‘g‘ri ravishda «O‘chiq» deb ko‘rsatmaydi.
 9. **Dastur haqida** — INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari.
 
 Sahifa oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g‘ildiragidan foydalaning. Fayl va hodisa jadvallarida uzun manzil/xeshlarni ko‘rish uchun gorizontal aylantirish paneli mavjud. Dastur oxirgi ishonchli etalon jildini qayta ochilganda avtomatik eslab qoladi.
