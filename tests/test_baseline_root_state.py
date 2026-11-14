@@ -23,6 +23,7 @@ def test_new_database_has_signed_empty_baseline_but_no_root(tmp_path: Path) -> N
     assert database.verify_baseline_integrity()
     assert database.count_baseline() == 0
     assert not database.has_baseline_root()
+    assert database.get_baseline_root() is None
 
 
 def test_empty_baseline_is_still_bound_to_its_selected_root(tmp_path: Path) -> None:
@@ -35,4 +36,5 @@ def test_empty_baseline_is_still_bound_to_its_selected_root(tmp_path: Path) -> N
     assert database.has_baseline_root()
     assert database.verify_baseline_integrity()
     assert database.verify_baseline_root(watched)
+    assert database.get_baseline_root() == database._normalize_root(watched)
     assert database.count_baseline() == 0
