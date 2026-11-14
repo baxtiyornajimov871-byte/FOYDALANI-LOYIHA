@@ -147,6 +147,8 @@ def test_manual_file_mismatch_result_warns_and_refreshes_audit_views(monkeypatch
     dashboard.file_verify_button = FakeButton()
     dashboard.full_scan_buttons = []
     dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
+    dashboard.database = type("FakeDatabase", (), {"get_display_counts": lambda self: (1, 2)})()
     dashboard.integrity_updates = []
     dashboard._apply_integrity_metrics = lambda *args, **kwargs: dashboard.integrity_updates.append((args, kwargs))
     warnings = []
@@ -183,6 +185,7 @@ def test_manual_file_match_shows_success_without_audit_warning(monkeypatch):
     dashboard.file_verify_button = FakeButton()
     dashboard.full_scan_buttons = []
     dashboard.status = FakeStatus()
+    dashboard._stop_scan_progress = lambda: None
     infos = []
     warnings = []
     monkeypatch.setattr(ui_module.messagebox, "showinfo", lambda *args, **kwargs: infos.append(args))
@@ -424,11 +427,8 @@ def test_full_scan_reports_file_differences_without_marking_database_untrusted(m
             self.value = value
 
     class FakeDatabase:
-        def count_baseline(self):
-            return 10
-
-        def count_events(self):
-            return 3
+        def get_display_counts(self):
+            return 10, 3
 
     dashboard = FIMDashboard.__new__(FIMDashboard)
     dashboard.root = FakeRoot()
