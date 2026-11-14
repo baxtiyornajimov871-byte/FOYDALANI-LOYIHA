@@ -465,7 +465,7 @@ class Database:
         try:
             with self._connect() as connection:
                 return self._baseline_root(connection) is not None
-        except (OSError, sqlite3.Error):
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             return False
 
     def verify_baseline_root(self, directory: str | Path) -> bool:
