@@ -422,8 +422,9 @@ class FileMonitor:
             )
             self.stop(wait_timeout=10.0)
             return
-        if not already_reported:
-            self._schedule_overflow_recovery()
+        # Recovery scheduler itself prevents parallel recovery threads; always call it
+        # so a prior overflow flag cannot suppress a retry after an earlier worker exited.
+        self._schedule_overflow_recovery()
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))

@@ -951,6 +951,12 @@ def test_watchdog_lost_events_trigger_full_reconciliation(tmp_path: Path, monkey
     assert monitor._overflow_reported is True
     assert scheduled == [True]
     assert any("hodisalar yo‘qoldi" in item[1]["details"] for item in recorded)
+
+    # A second loss reuses the recovery scheduler; it must not be hidden by
+    # the already-set overflow flag if an earlier recovery worker has exited.
+    monitor._events_lost(str(watched))
+    assert scheduled == [True, True]
+    assert len(recorded) == 1
     monitor.stop()
 
 
