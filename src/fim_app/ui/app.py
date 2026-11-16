@@ -461,18 +461,18 @@ class FIMDashboard:
         stats.pack(fill="x", pady=(0, 16))
         for col in range(5):
             stats.grid_columnconfigure(col, weight=1, uniform="stats")
-        self.metric_files = self._metric(stats, "ETALON FAYLLAR", "0",
-                                         "SHA-256 nazorati", "#5B8DEF", 0)
-        self.metric_events = self._metric(stats, "HODISALAR", "0",
-                                          "Audit jurnali", self.ACCENT, 1)
-        self.metric_integrity = self._metric(stats, "KRIPTOGRAFIK HOLAT",
-                                             "Tekshirilmagan", "Etalon va jurnal HMAC imzolari",
+        self.metric_files = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][0], "0",
+                                         _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][2], "#5B8DEF", 0)
+        self.metric_events = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][1][0], "0",
+                                          _UI_SCREEN_BY_KEY["dashboard"]["metrics"][1][2], self.ACCENT, 1)
+        self.metric_integrity = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][0],
+                                             _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][1], _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][2],
                                              "#f5c66a", 2)
-        self.metric_state = self._metric(stats, "MONITORING HOLATI",
-                                         "O‘chiq", "Mahalliy va fon kuzatuvi",
+        self.metric_state = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][0],
+                                         _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][1], _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][2],
                                          "#8B7CFF", 3)
         self.metric_risks = self._metric(
-            stats, "XAVFLI HODISALAR", "0", "So‘nggi 24 soat", self.RED, 4,
+            stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][0], "0", _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][2], self.RED, 4,
         )
 
         quick = panel(dash, "Tezkor amallar",
@@ -898,16 +898,16 @@ class FIMDashboard:
         for col in range(4):
             report_stats.grid_columnconfigure(col, weight=1, uniform="report-stats")
         self.report_metric_files = self._metric(
-            report_stats, "ETALON FAYLLAR", "—", "HMAC bilan himoyalangan", self.BLUE, 0,
+            report_stats, _UI_SCREEN_BY_KEY["reports"]["metrics"][0][0], "—", _UI_SCREEN_BY_KEY["reports"]["metrics"][0][2], self.BLUE, 0,
         )
         self.report_metric_events = self._metric(
-            report_stats, "JURNAL HODISALARI", "—", "Haqiqiy qaydlar", self.ACCENT, 1,
+            report_stats, _UI_SCREEN_BY_KEY["reports"]["metrics"][1][0], "—", _UI_SCREEN_BY_KEY["reports"]["metrics"][1][2], self.ACCENT, 1,
         )
         self.report_metric_baseline = self._metric(
-            report_stats, "ETALON IMZOSI", "—", "SHA-256 bazasi", self.YELLOW, 2,
+            report_stats, _UI_SCREEN_BY_KEY["reports"]["metrics"][2][0], "—", _UI_SCREEN_BY_KEY["reports"]["metrics"][2][2], self.YELLOW, 2,
         )
         self.report_metric_journal = self._metric(
-            report_stats, "JURNAL IMZOSI", "—", "HMAC zanjiri", self.PURPLE, 3,
+            report_stats, _UI_SCREEN_BY_KEY["reports"]["metrics"][3][0], "—", _UI_SCREEN_BY_KEY["reports"]["metrics"][3][2], self.PURPLE, 3,
         )
         report_box = panel(reports, "Audit hisoboti",
                            "CSV va JSON hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
