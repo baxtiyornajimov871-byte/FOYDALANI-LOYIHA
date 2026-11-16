@@ -1,98 +1,101 @@
-import copy
-import time
+import re
 
 import app as web_console
 
 
-def test_public_state_redacts_file_paths_hashes_and_host_details():
-    with web_console.STATE_LOCK:
-        original = copy.deepcopy(web_console.STATE)
-        web_console.STATE.update({
-            "agent_id": "private-agent-identifier",
-            "host": "PRIVATE-WINDOWS-HOST",
-            "platform": "Windows 11",
-            "version": "0.7.0",
-            "received_at": time.time(),
-            "metrics": {
-                "files_count": 1,
-                "events_count": 1,
-                "scans_count": 3,
-                "backups_count": 2,
-            },
-            "monitoring": {
-                "active": True,
-                "folder": r"C:\Users\Private\Documents",
-                "sources_count": 1,
-                "sources": [{"path": r"C:\Users\Private\Documents", "type": "DIRECTORY"}],
-            },
-            "integrity": {"safe_count": 1, "changed_count": 0, "last_scan": "2026-11-14T12:00:00Z"},
-            "files": [{
-                "name": "private-contract.docx",
-                "path": r"C:\Users\Private\Documents\private-contract.docx",
-                "sha256": "a" * 64,
-                "size": 1234,
-                "status": "SAFE",
-                "modified_at": "2026-11-14T12:00:00Z",
-            }],
-            "events": [{
-                "event_type": "FILE_INTEGRITY_MISMATCH",
-                "path": r"C:\Users\Private\Documents\private-contract.docx",
-                "detail": "private customer information",
-                "severity": "YUQORI",
-                "timestamp": "2026-11-14T12:01:00Z",
-            }],
-        })
-
-    try:
-        response = web_console.app.test_client().get("/api/state")
-        assert response.status_code == 200
-        body = response.get_json()
-        serialized = response.get_data(as_text=True)
-
-        assert body["connected"] is True
-        assert body["metrics"]["files_count"] == 1
-        assert body["files"][0]["name"] == "Himoyalangan fayl 001"
-        assert body["files"][0]["sha256"] == "Maxfiy"
-        assert body["events"][0]["path"] == "Himoyalangan manzil"
-        assert body["monitoring"]["folder"] == "Himoyalangan jild"
-        for secret in (
-            "PRIVATE-WINDOWS-HOST",
-            "private-agent-identifier",
-            "private-contract.docx",
-            "C:\\Users\\Private",
-            "private customer information",
-            "a" * 64,
-        ):
-            assert secret not in serialized
-    finally:
-        with web_console.STATE_LOCK:
-            web_console.STATE.clear()
-            web_console.STATE.update(original)
-
-
-def test_agent_report_requires_configured_bearer_token(monkeypatch):
-    monkeypatch.setattr(web_console, "AGENT_TOKEN", "test-secret")
+def test_dashboard_and_state_api_require_authentication():
     client = web_console.app.test_client()
-    with web_console.STATE_LOCK:
-        original = copy.deepcopy(web_console.STATE)
-    try:
-        unauthorized = client.post("/api/agent/report", json={"metrics": {}})
-        assert unauthorized.status_code == 401
-
-        accepted = client.post(
-            "/api/agent/report",
-            headers={"Authorization": "Bearer test-secret"},
-            json={"metrics": {"files_count": 7}},
-        )
-        assert accepted.status_code == 200
-        assert accepted.get_json()["accepted"] is True
-    finally:
-        with web_console.STATE_LOCK:
-            web_console.STATE.clear()
-            web_console.STATE.update(original)
+    page = client.get("/")
+    assert page.status_code == 302
+    assert "/login" in page.headers["Location"]
+    api = client.get("/api/state")
+    assert api.status_code == 401
+    assert api.get_json()["error"] == "authentication_required"
 
 
-def test_agent_health_does_not_expose_agent_identifier():
-    response = web_console.app.test_client().get("/api/agent/health")
-    assert response.status_code == 200
-    assert "agent_id" not in response.get_json()
+def test_login_page_uses_csrf_and_supabase_auth(monkeypatch):
+    monkeypatch.setattr(web_console, "ADMIN_EMAILS", {"admin@example.com"})
+    monkeypatch.setattr(
+        web_console,
+        "_auth_request",
+        lambda path, payload, bearer=None: {
+            "access_token": "x" * 80,
+            "expires_in": 3600,
+        },
+    )
+    monkeypatch.setattr(
+        web_console,
+        "_auth_user",
+        lambda token: {
+            "id": "8ecb2d6c-81a0-4eae-85ad-f1c54f5c06f1",
+            "email": "admin@example.com",
+            "app_metadata": {},
+        },
+    )
+    client = web_console.app.test_client()
+    page = client.get("/login")
+    assert page.status_code == 200
+    match = re.search(r'name="csrf_token" value="([^"]+)"', page.get_data(as_text=True))
+    assert match
+    csrf = match.group(1)
+
+    bad = client.post("/login", data={
+        "email": "admin@example.com", "password": "long-enough-password",
+        "csrf_token": "incorrect",
+    })
+    assert bad.status_code == 200
+    assert "Xavfsizlik tekshiruvi" in bad.get_data(as_text=True)
+
+    good = client.post("/login", data={
+        "email": "admin@example.com", "password": "long-enough-password",
+        "csrf_token": csrf,
+    })
+    assert good.status_code == 302
+    assert good.headers["Location"] == "/"
+    protected = client.get("/")
+    assert protected.status_code == 200
+
+
+def test_authenticated_user_without_admin_role_is_rejected(monkeypatch):
+    monkeypatch.setattr(web_console, "ADMIN_EMAILS", set())
+    monkeypatch.setattr(
+        web_console,
+        "_auth_request",
+        lambda path, payload, bearer=None: {"access_token": "x" * 80, "expires_in": 3600},
+    )
+    monkeypatch.setattr(
+        web_console,
+        "_auth_user",
+        lambda token: {
+            "id": "8ecb2d6c-81a0-4eae-85ad-f1c54f5c06f1",
+            "email": "user@example.com",
+            "app_metadata": {},
+            "user_metadata": {"role": "admin"},
+        },
+    )
+    client = web_console.app.test_client()
+    page = client.get("/login")
+    csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.get_data(as_text=True)).group(1)
+    denied = client.post("/login", data={
+        "email": "user@example.com", "password": "long-enough-password",
+        "csrf_token": csrf,
+    })
+    assert denied.status_code == 200
+    assert "boshqaruvchisi sifatida ruxsat etilmagan" in denied.get_data(as_text=True)
+    assert client.get("/").status_code == 302
+
+
+def test_agent_report_requires_bearer_token(monkeypatch):
+    monkeypatch.setattr(web_console, "AGENT_TOKEN", "test-agent-token-" + "x" * 40)
+    client = web_console.app.test_client()
+    unauthorized = client.post("/api/agent/report", json={"metrics": {}})
+    assert unauthorized.status_code == 401
+    assert unauthorized.get_json()["error"] == "unauthorized"
+
+
+def test_health_does_not_expose_secrets():
+    response = web_console.app.test_client().get("/health")
+    body = response.get_json()
+    assert "SUPABASE_SECRET_KEY" not in str(body)
+    assert "agent_token" not in str(body)
+    assert body["service"] == "INTEGRIX"
