@@ -1,4 +1,5 @@
 """INTEGRIX secure web console and persistent Windows-agent API."""
+# D/D blueprint template is maintained separately from the W/W live-build view.
 from __future__ import annotations
 
 import hmac
