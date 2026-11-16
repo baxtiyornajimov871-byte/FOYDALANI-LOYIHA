@@ -47,7 +47,7 @@ Sarlavha:
 
 Authorization: Bearer <INTEGRIX_AGENT_TOKEN>
 
-Windows kompyuterda tokenni terminal tarixiga yozmasdan saqlash uchun repository ichidagi scripts/configure_web_agent.ps1 skriptini ishga tushiring. Skript tokenni yashirin kiritishni so‘raydi va faqat joriy Windows foydalanuvchisining muhit o‘zgaruvchilariga yozadi. So‘ng INTEGRIX dasturini to‘liq yopib qayta oching.
+Windows kompyuterda tokenni terminal tarixiga yozmasdan saqlash uchun PowerShell'da Set-ExecutionPolicy -Scope Process Bypass -Force buyrug‘ini, so‘ng .\\scripts\\configure_web_agent.ps1 skriptini ishga tushiring. Skript tokenni yashirin kiritishni so‘raydi va faqat joriy Windows foydalanuvchisining muhit o‘zgaruvchilariga yozadi. So‘ng INTEGRIX dasturini to‘liq yopib qayta oching.
 
 Mahalliy dastur quyidagi qiymatlarni o‘qiydi:
 - INTEGRIX_WEB_API_URL=https://integrix-pi.vercel.app
