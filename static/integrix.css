@@ -24,3 +24,17 @@ button,input,select{font:inherit}button{cursor:pointer}.app{position:relative;z-
 .footer-note{margin-top:18px;color:#5e6d88;font-size:9px;text-align:center}.mobile-menu{display:none}
 @media(max-width:1100px){.app{grid-template-columns:215px 1fr}.main{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.grid-main,.bottom-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.app{display:block}.sidebar{position:fixed;z-index:8;left:-260px;width:250px;transition:.25s;box-shadow:20px 0 60px #0008}.sidebar.open{left:0}.main{padding:17px}.mobile-menu{display:inline-grid}.page-head{align-items:flex-start;flex-direction:column}.page-head h1{font-size:23px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.settings-grid{grid-template-columns:1fr}.topbar{margin-bottom:20px}.donut-wrap{gap:14px}.donut{width:115px;height:115px}.table-tools{flex-wrap:wrap}.search{width:145px}}
+
+/* Windows desktop / web console visual parity */
+.dashboard-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat-state{font-size:18px!important;letter-spacing:-.35px!important;white-space:normal}
+.quick-actions-panel,.protection-modules{margin-bottom:16px}
+.quick-actions{display:flex;flex-wrap:wrap;gap:9px;padding:0 17px 16px}
+.quick-actions .btn{min-height:40px}
+.quick-actions .btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 17px 16px}
+.module-tile{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#17243B}
+.module-tile strong{display:block;font-size:11px;color:var(--text);margin-bottom:5px}
+.module-tile small{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:1250px){.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions{display:grid;grid-template-columns:1fr 1fr}.quick-actions .btn{justify-content:center}}
