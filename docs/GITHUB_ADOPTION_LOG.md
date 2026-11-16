@@ -122,3 +122,5 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - It now reports exactly which task names were removed and which failed; if all fail, it returns failure with bounded command diagnostics.
 - Added regression tests for partial and total deletion failures.
 - No privilege elevation, task ownership changes, or unrelated scheduled-task deletion is introduced.
+
+- The Windows settings UI now distinguishes partial task removal from complete success and uses a warning dialog for partial results instead of showing a full-success message.

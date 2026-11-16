@@ -370,3 +370,19 @@ def test_full_backup_restore_preflights_archive_before_stopping_local_monitor():
         "self._stop_monitor(require_drained=True)"
     )
     assert "Tiklash tarkibini tasdiqlang" in restore
+
+
+def test_autostart_partial_removal_is_not_presented_as_full_success():
+    import ast
+    from pathlib import Path
+
+    source = Path("src/fim_app/ui/app.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    method = next(
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == "_remove_autostart"
+    )
+    rendered = ast.get_source_segment(source, method)
+    assert "partial = ok and" in rendered
+    assert "ayrim vazifalar o‘chirilmadi" in rendered
+    assert "messagebox.showwarning if partial or not ok" in rendered

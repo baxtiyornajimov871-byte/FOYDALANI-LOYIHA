@@ -4328,16 +4328,26 @@ class FIMDashboard:
 
     def _remove_autostart(self) -> None:
         ok, message = remove_logon_task()
+        partial = ok and "Quyidagilarni o‘chirish amalga oshmadi:" in message
         if hasattr(self, "autostart_status_label"):
             self.autostart_status_label.config(
-                text="Oxirgi amal: vazifa olib tashlandi" if ok else "Oxirgi amal: vazifa topilmadi yoki o‘chirilmadi",
-                fg=self.MUTED if ok else self.YELLOW,
+                text=(
+                    "Oxirgi amal: ayrim vazifalar o‘chirilmadi" if partial
+                    else "Oxirgi amal: vazifalar olib tashlandi" if ok
+                    else "Oxirgi amal: vazifa topilmadi yoki o‘chirilmadi"
+                ),
+                fg=self.YELLOW if partial or not ok else self.MUTED,
             )
         if ok:
-            self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
+            self._record_ui_action(
+                "AUTOSTART_DISABLED",
+                self.folder.get().strip() or "FIM",
+                "Avtomatik boshlash vazifalarining bir qismi olib tashlandi" if partial
+                else "Avtomatik boshlash vazifalari olib tashlandi",
+            )
         self.status.set(message)
         self._refresh_autostart_status(force=True)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
+        (messagebox.showwarning if partial or not ok else messagebox.showinfo)("Avtomatik boshlash", message)
 
     def _open_worker_log(self) -> None:
         if not WORKER_LOG.is_file():
