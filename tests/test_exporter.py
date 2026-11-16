@@ -64,7 +64,7 @@ def test_csv_export_uses_new_uzbek_alphabet_for_medium_risk(tmp_path: Path) -> N
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["Xavf darajasi"] == "ÖRTA"
+    assert rows[0]["Xavf darajasi"] == "O‘RTA"
 
 
 
@@ -76,7 +76,7 @@ def test_csv_export_does_not_expose_untranslated_event_codes(tmp_path: Path) -> 
     ReportExporter(database).export_csv(destination)
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert rows[0]["Hodisa turi"] == "BOŞQA HODISA"
+    assert rows[0]["Hodisa turi"] == "BOSHQA HODISA"
 
 
 def test_csv_export_translates_ransomware_and_exclusion_events(tmp_path: Path) -> None:
@@ -89,7 +89,7 @@ def test_csv_export_translates_ransomware_and_exclusion_events(tmp_path: Path) -
     with destination.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     labels = {row["Hodisa turi"] for row in rows}
-    assert "Tölov dasturi hujumi alomati" in labels
+    assert "To‘lov dasturi hujumi alomati" in labels
     assert "Kuzatuv istisnolari yangilandi" in labels
     assert all(row["Xavf darajasi"] == "JIDDIY" for row in rows if row["Hodisa turi"] == "Tölov dasturi hujumi alomati")
 
@@ -374,4 +374,21 @@ def test_report_export_refuses_to_replace_the_live_database(tmp_path: Path) -> N
 
     assert database_path.read_bytes() == before
     assert database.verify_event_integrity()
+
+
+
+def test_csv_export_translates_unknown_event_and_risk_labels_consistently(tmp_path: Path) -> None:
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("UNRECOGNIZED_INTERNAL_EVENT", "C:/files/sample.txt")
+    database.add_event("RETRY", "C:/files/retry.txt")
+    destination = tmp_path / "translated.csv"
+
+    ReportExporter(database).export_csv(destination)
+
+    with destination.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    by_path = {row["Fayl manzili"]: row for row in rows}
+    assert by_path["C:/files/sample.txt"]["Hodisa turi"] == "BOSHQA HODISA"
+    assert by_path["C:/files/retry.txt"]["Xavf darajasi"] == "O‘RTA"
 
