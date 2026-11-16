@@ -8,7 +8,8 @@ import pytest
 
 from fim_app.security.baseline import BaselineIntegrity
 from fim_app.storage.database import Database
-from fim_app.core.monitor import FileMonitor
+from fim_app.core.monitor import FileMonitor, _Handler
+from watchdog.events import EventsLostEvent
 
 
 def test_delete_event_does_not_erase_trusted_baseline(tmp_path: Path) -> None:
@@ -945,7 +946,7 @@ def test_watchdog_lost_events_trigger_full_reconciliation(tmp_path: Path, monkey
     monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: scheduled.append(True))
     monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
 
-    monitor._events_lost(str(nested))
+    _Handler(monitor).on_events_lost(EventsLostEvent(str(nested), is_directory=True))
 
     assert monitor._overflow_reported is True
     assert scheduled == [True]
