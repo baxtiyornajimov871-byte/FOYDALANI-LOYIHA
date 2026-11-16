@@ -145,3 +145,8 @@ Kod GitHub'ga joylangan. Oxirgi avtomatlashtirilgan sinov urinishlarida bajarila
 ## Yakuniy validatsiya
 
 Oltita majburiy bosqich (pytest, DPAPI/ACL/4663, restore/rollback, yuqori yuklamali monitoring, TLS collector va EXE/Setup install/uninstall) bo'yicha batafsil amaliy tartib: [FINAL_VALIDATION_RUNBOOK.md](docs/FINAL_VALIDATION_RUNBOOK.md). Har bir bosqich dalil bilan tasdiqlanmaguncha release-ready hisoblanmaydi.
+
+
+## Windows ruxsatlari
+
+INTEGRIX’ning administrator huquqi, avtomatik ishga tushirish va Windows ACL bilan ishlash chegaralari: [Windows ruxsatlari va avtomatik sozlash](docs/WINDOWS_RUXSATLARI.md).
