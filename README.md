@@ -2,7 +2,7 @@
 
 **Foydalanish qo‘llanmasi:** [Dasturdan foydalanish bo‘yicha batafsil qo‘llanma](docs/FOYDALANISH_QOLLANMASI.md). Qo‘llanma dastur ichida yuqori o‘ng burchakdagi **?** tugmasi yoki **F1** orqali ham ochiladi.
 
-**Texnik qo'llanmalar:** [Masofaviy audit collector'ni joylashtirish](docs/REMOTE_AUDIT_DEPLOYMENT.md) · [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro'yxati](docs/RELEASE_CHECKLIST.md).
+**Texnik qo‘llanmalar:** [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro‘yxati](docs/RELEASE_CHECKLIST.md).
 
 ## Loyiha haqida
 
@@ -106,9 +106,9 @@ Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** ichida joylashadi. Bir xil maz
 
 Dastur oynasi, Windows vazifasi, buyruq qatori va yangi o'rnatuvchi **INTEGRIX** nomidan foydalanadi. Eski o'rnatishlardagi ma'lumotlar yo'qolmasligi uchun hozircha `%LOCALAPPDATA%\\FIM` saqlash katalogi o'z joyida qoldirilgan: event-guard imzosi DBning mutlaq yo'liga bog'langan va uni oddiy ko'chirish ishonchli tarixni buzishi mumkin. O'rnatuvchini olib tashlash foydalanuvchi audit bazasi va DPAPI kalitlarini o'chirmaydi.
 
-## Masofaviy audit collector
+## Mustaqil ishlash
 
-Collector'ni alohida serverda ishga tushirish va agentga ulash bo'yicha [to'liq joylashtirish yo'riqnomasi](docs/REMOTE_AUDIT_DEPLOYMENT.md) mavjud. Collector TLS 1.2+, Bearer/HMAC autentifikatsiya, idempotent qabul, alohida at-rest HMAC zanjiri va imzolangan head checkpoint bilan ishlaydi. Serverni internetga ochishdan oldin firewall, TLS sertifikat, token secret storage, service manager va off-host backup sozlang.
+INTEGRIX Windows ilovasi litsenziya, akkaunt, administrator paneli, internet, server yoki tashqi ma’lumotlar bazasiga ulanmasdan ishlash uchun mo‘ljallangan. Etalon, hodisalar jurnali, kalitlar va zaxira nusxalari kompyuterning o‘zida saqlanadi. O‘rnatilgach, dasturni oddiy foydalanuvchi sifatida ochib ishlatish mumkin. Windows himoyalangan tizim kataloglariga kirish cheklovlari operatsion tizim qoidalariga bog‘liq; odatiy foydalanuvchi jildlarini kuzatish uchun administrator huquqi talab qilinmaydi.
 
 ## Windows EXE va Setup yig'ish
 
