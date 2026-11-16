@@ -1152,3 +1152,12 @@ def test_watchdog_lost_events_without_baseline_stop_monitor(tmp_path: Path, monk
     monitor._events_lost(str(watched))
 
     assert stopped == [{"wait_timeout": 10.0}]
+
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), float("-inf"), True, "noto'g'ri"])
+def test_stop_rejects_invalid_wait_timeout_without_closing_monitor(tmp_path: Path, timeout) -> None:
+    monitor = FileMonitor(tmp_path)
+    with pytest.raises(ValueError):
+        monitor.stop(wait_timeout=timeout)
+    assert not monitor._closed
+    assert monitor.stop(wait_timeout=0.0)
