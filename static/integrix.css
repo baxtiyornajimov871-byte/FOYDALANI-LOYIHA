@@ -38,3 +38,5 @@ button,input,select{font:inherit}button{cursor:pointer}.app{position:relative;z-
 .module-tile small{display:block;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:1250px){.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions{display:grid;grid-template-columns:1fr 1fr}.quick-actions .btn{justify-content:center}}
+
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none;filter:saturate(.65)}.switch:disabled{opacity:.45;cursor:not-allowed}.system-card{background:linear-gradient(145deg,#17243B,#111A2E)}
