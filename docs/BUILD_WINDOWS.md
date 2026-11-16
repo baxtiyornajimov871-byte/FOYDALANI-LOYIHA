@@ -8,7 +8,7 @@ Ushbu loyiha Windows release artefaktlarini mahalliy Windows 11 x64 kompyuterida
 - 64-bit Python 3.13.
 - Git for Windows.
 - EXE build uchun internet va PyPI paketlarini o'rnatish imkoniyati.
-- Installer kerak bo'lsa Inno Setup 6.
+- Installer kerak bo'lsa Inno Setup 6 (joriy foydalanuvchi uchun `%LOCALAPPDATA%\\Programs\\Inno Setup 6` yoki umumiy `Program Files` katalogiga o'rnatilgan bo'lishi mumkin; build skripti ikkala joyni ham qidiradi).
 - Virtual muhit, PyInstaller vaqtinchalik fayllari va yakuniy EXE uchun yetarli bo'sh joy.
 
 ## Manbani yangilash
