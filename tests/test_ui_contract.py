@@ -152,6 +152,7 @@ def test_core_security_diagnostics_use_consistent_uzbek_orthography():
         root / "src" / "fim_app" / "core" / "scanner.py",
         root / "src" / "fim_app" / "core" / "hash_engine.py",
         root / "src" / "fim_app" / "ui" / "app.py",
+        root / "src" / "fim_app" / "reports" / "exporter.py",
     )
     for path in paths:
         source = path.read_text(encoding="utf-8")
@@ -317,3 +318,15 @@ def test_full_backup_restore_updates_the_desktop_to_the_restored_baseline_root()
     assert "restored_root = self.database.get_baseline_root() or \"\"" in finish
     assert "self.folder.set(restored_root)" in finish
     assert "self._refresh_files()" in finish
+
+
+
+def test_report_exporter_uses_consistent_uzbek_event_and_risk_labels():
+    root = CONTRACT_PATH.parents[1]
+    exporter = (root / "src" / "fim_app" / "reports" / "exporter.py").read_text(encoding="utf-8")
+    assert "To‘lov dasturi hujumi alomati" in exporter
+    assert "BOSHQA HODISA" in exporter
+    assert '"O\'RTA": "O‘RTA"' in exporter
+    assert "ÖRTA" not in exporter
+    assert "Tölov" not in exporter
+    assert "BOŞQA" not in exporter
