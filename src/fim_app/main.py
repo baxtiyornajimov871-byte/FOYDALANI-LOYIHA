@@ -25,12 +25,16 @@ def main() -> None:
         database = Database(DATABASE_PATH)
         database.initialize()
         dashboard = FIMDashboard(database)
-        reporter = WebAgentReporter(
-            database,
-            interval_seconds=60,
-            monitor_active_provider=lambda: dashboard.monitor is not None,
-        )
-        reporter.start()
+        try:
+            reporter = WebAgentReporter(
+                database,
+                interval_seconds=60,
+                monitor_active_provider=lambda: dashboard.monitor is not None,
+            )
+            reporter.start()
+        except Exception as exc:
+            reporter = None
+            print(f"INTEGRIX veb agenti yoqilmadi: {exc}", flush=True)
         dashboard.run()
     finally:
         if reporter is not None:
