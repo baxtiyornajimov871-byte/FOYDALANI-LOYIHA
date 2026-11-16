@@ -53,7 +53,7 @@ Mahalliy dastur quyidagi qiymatlarni o‘qiydi:
 - INTEGRIX_WEB_API_URL=https://integrix-pi.vercel.app
 - INTEGRIX_AGENT_TOKEN=<Vercel'dagi aynan shu maxfiy qiymat>
 
-Agent hisobotni har 60 soniyada yuboradi. Fayl tarkibi, SHA-256 xeshlari, to‘liq fayl yo‘llari va shaxsiy hodisa tafsilotlari serverga uzatilmaydi. Fayl yo‘li o‘rniga mahalliy hisoblangan SHA-256 identifikatori yuboriladi; serverda faqat shu identifikator va xavfsiz metama’lumot saqlanadi.
+Agent hisobotni har 60 soniyada yuboradi. Fon monitoringi ishga tushganda hisobot yuborish alohida Windows fon jarayoniga o‘tadi; asosiy oyna yopilsa ham fon kuzatuvi bilan birga davom etadi. Fon jarayoni to‘xtaganda yakuniy holat ham serverga yuboriladi. Fayl tarkibi, SHA-256 xeshlari, to‘liq fayl yo‘llari va shaxsiy hodisa tafsilotlari serverga uzatilmaydi. Fayl yo‘li o‘rniga mahalliy hisoblangan SHA-256 identifikatori yuboriladi; serverda faqat shu identifikator va xavfsiz metama’lumot saqlanadi.
 
 ## API yo‘llari
 
