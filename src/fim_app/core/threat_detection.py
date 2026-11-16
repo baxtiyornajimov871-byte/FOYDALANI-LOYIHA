@@ -51,7 +51,7 @@ class RansomwareDetector:
             raise ValueError("Tahdid aniqlash hodisa va xotira chegaralari butun son bo‘lishi kerak.")
         if window_seconds <= 0 or minimum_events < 2 or minimum_unique_paths < 2:
             raise ValueError("Tahdid aniqlash chegaralari noto‘g‘ri.")
-        if cooldown_seconds < 0 or max_samples < minimum_events:
+        if cooldown_seconds < 0 or max_samples < max(minimum_events, minimum_unique_paths):
             raise ValueError("Tahdid aniqlash xotira yoki vaqt chegarasi noto‘g‘ri.")
         self.window_seconds = float(window_seconds)
         self.minimum_events = int(minimum_events)
@@ -60,6 +60,7 @@ class RansomwareDetector:
         self.max_samples = int(max_samples)
         self._samples: deque[tuple[float, str, str, str]] = deque()
         self._last_alert: float | None = None
+        self._last_timestamp: float | None = None
         self._lock = threading.Lock()
 
     def observe(
@@ -73,9 +74,9 @@ class RansomwareDetector:
         if kind not in self.WATCHED_EVENTS:
             return None
         normalized = os.path.normcase(os.path.abspath(os.fspath(path)))
-        if now is None:
-            timestamp = time.monotonic()
-        else:
+        explicit_timestamp = now is not None
+        timestamp = None
+        if explicit_timestamp:
             if isinstance(now, bool):
                 raise ValueError("Tahdid hodisasi vaqti chekli son bo‘lishi kerak.")
             try:
@@ -86,6 +87,11 @@ class RansomwareDetector:
                 raise ValueError("Tahdid hodisasi vaqti chekli son bo‘lishi kerak.")
         extension = Path(normalized).suffix.lower()[:24] or "[kengaytmasiz]"
         with self._lock:
+            if timestamp is None:
+                timestamp = time.monotonic()
+            elif self._last_timestamp is not None and timestamp < self._last_timestamp:
+                raise ValueError("Tahdid hodisalari vaqti oldingi hodisadan ortga qaytmasligi kerak.")
+            self._last_timestamp = timestamp
             cutoff = timestamp - self.window_seconds
             while self._samples and self._samples[0][0] < cutoff:
                 self._samples.popleft()
@@ -111,3 +117,4 @@ class RansomwareDetector:
         with self._lock:
             self._samples.clear()
             self._last_alert = None
+            self._last_timestamp = None

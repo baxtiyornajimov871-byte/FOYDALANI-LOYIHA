@@ -98,3 +98,24 @@ def test_detector_rejects_non_finite_or_boolean_event_timestamp(tmp_path, timest
     detector = RansomwareDetector(minimum_events=2, minimum_unique_paths=2)
     with pytest.raises(ValueError, match="vaqti"):
         detector.observe("MODIFIED", tmp_path / "sample.txt", now=timestamp)
+
+
+def test_detector_rejects_impossible_unique_path_threshold(tmp_path):
+    with pytest.raises(ValueError, match="xotira yoki vaqt"):
+        RansomwareDetector(
+            minimum_events=3, minimum_unique_paths=6, max_samples=5,
+        )
+
+
+def test_detector_rejects_out_of_order_explicit_timestamps(tmp_path):
+    detector = RansomwareDetector(minimum_events=2, minimum_unique_paths=2)
+    detector.observe("MODIFIED", tmp_path / "first.txt", now=10.0)
+    with pytest.raises(ValueError, match="ortga qaytmasligi"):
+        detector.observe("MODIFIED", tmp_path / "second.txt", now=9.0)
+
+
+def test_detector_reset_clears_timestamp_order_guard(tmp_path):
+    detector = RansomwareDetector(minimum_events=2, minimum_unique_paths=2)
+    detector.observe("MODIFIED", tmp_path / "first.txt", now=10.0)
+    detector.reset()
+    assert detector.observe("MODIFIED", tmp_path / "second.txt", now=1.0) is None
