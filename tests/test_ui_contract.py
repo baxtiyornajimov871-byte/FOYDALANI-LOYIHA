@@ -253,3 +253,19 @@ def test_desktop_breadcrumb_titles_come_from_shared_contract():
     show_page = desktop[show_page_start:show_page_end]
     assert "self.page_crumb.config(text=_UI_SCREEN_TITLES[key])" in show_page
     assert 'labels = {' not in show_page
+
+
+
+def test_selected_file_verification_requires_the_bound_baseline_root():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _verify_selected_file")
+    end = desktop.index("def _finish_file_verification", start)
+    verify = desktop[start:end]
+    assert "folder = self.folder.get().strip()" in verify
+    assert "self.database.verify_baseline_root(folder)" in verify
+    assert "os.path.commonpath((root, target))" in verify
+    assert "if common != root or target == root:" in verify
+    assert verify.index("self.database.verify_baseline_root(folder)") < verify.index(
+        "self.database.get_baseline_with_signature(path)"
+    )

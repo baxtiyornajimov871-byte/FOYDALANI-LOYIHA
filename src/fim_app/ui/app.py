@@ -1402,6 +1402,7 @@ class FIMDashboard:
             )
             return
         path = values[0]
+        folder = self.folder.get().strip()
         self._file_verify_active = True
         self._scan_active = True
         self._start_scan_progress()
@@ -1416,6 +1417,22 @@ class FIMDashboard:
             error: str | None = None
             journal_error: str | None = None
             try:
+                # UI maydonidagi jild etalon bilan aynan mos bo‘lishi va fayl shu
+                # jild ichida qolishi shart. Boshqa jild tanlanganida yoki jadvaldagi
+                # eskirgan/manipulyatsiya qilingan manzil bo‘lsa, xeshlashni boshlamaymiz.
+                if not folder or not self.database.verify_baseline_root(folder):
+                    raise PermissionError(
+                        "Tanlangan kuzatuv jildi amaldagi etalon bilan mos emas. "
+                        "Etalon jildini qayta tanlang."
+                    )
+                root = os.path.normcase(os.path.abspath(folder))
+                target = os.path.normcase(os.path.abspath(path))
+                try:
+                    common = os.path.commonpath((root, target))
+                except ValueError as exc:
+                    raise PermissionError("Fayl manzili etalon jildidan tashqarida.") from exc
+                if common != root or target == root:
+                    raise PermissionError("Tanlangan fayl etalon jildi ichida emas.")
                 record, baseline_signature = self.database.get_baseline_with_signature(path)
                 if record is None:
                     raise FileNotFoundError("Tanlangan fayl etalon bazasida topilmadi.")
