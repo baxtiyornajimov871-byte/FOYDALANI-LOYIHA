@@ -79,6 +79,31 @@ def _auth_request(path: str, payload: dict[str, Any], bearer: str | None = None)
         raise AuthServiceError("Supabase Auth bilan aloqa o‘rnatilmadi") from exc
 
 
+def _auth_user(access_token: str) -> dict[str, Any]:
+    if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
+        raise AuthServiceError("Kirish xizmati sozlanmagan")
+    req = urllib.request.Request(
+        SUPABASE_URL + "/auth/v1/user",
+        headers={
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": "Bearer " + access_token,
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as response:
+            raw = response.read(256_001)
+            if len(raw) > 256_000:
+                raise AuthServiceError("Kirish javobi hajmi ruxsat etilgan chegaradan katta")
+            result = json.loads(raw.decode("utf-8"))
+            return result if isinstance(result, dict) else {}
+    except urllib.error.HTTPError as exc:
+        raise AuthServiceError(f"auth:{exc.code}:user_validation_failed") from exc
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        raise AuthServiceError("Supabase Auth bilan aloqa o‘rnatilmadi") from exc
+
+
 def _csrf_token() -> str:
     token = session.get("csrf_token")
     if not isinstance(token, str) or len(token) < 32:
@@ -182,7 +207,7 @@ def login():
                     access_token = tokens.get("access_token")
                     if not isinstance(access_token, str) or len(access_token) < 40:
                         raise AuthServiceError("auth:invalid_session")
-                    user = _auth_request("user", {}, bearer=access_token)
+                    user = _auth_user(access_token)
                     verified_email = str(user.get("email") or "").strip().lower()
                     app_metadata = user.get("app_metadata") if isinstance(user.get("app_metadata"), dict) else {}
                     is_admin = (
@@ -231,7 +256,7 @@ def logout():
 
 
 @app.get("/")
-@login_required
+@_login_required
 def dashboard():
     return render_template(
         "index.html",
