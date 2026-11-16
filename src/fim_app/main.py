@@ -24,9 +24,14 @@ def main() -> None:
     try:
         database = Database(DATABASE_PATH)
         database.initialize()
-        reporter = WebAgentReporter(database, interval_seconds=60)
+        dashboard = FIMDashboard(database)
+        reporter = WebAgentReporter(
+            database,
+            interval_seconds=60,
+            monitor_active_provider=lambda: dashboard.monitor is not None,
+        )
         reporter.start()
-        FIMDashboard(database).run()
+        dashboard.run()
     finally:
         if reporter is not None:
             reporter.stop()
