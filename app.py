@@ -312,6 +312,33 @@ def create_command():
         return jsonify({"error": "command_queue_unavailable"}), 503
 
 
+@app.get("/api/commands/<command_id>")
+@_login_required
+def command_status(command_id: str):
+    if not STORE.configured:
+        return jsonify({"error": "database_not_configured"}), 503
+    try:
+        rows = STORE._request("integrix_agent_commands", query={
+            "select": "id,status,result,error_code,created_at,completed_at",
+            "id": "eq." + command_id,
+            "created_by": "eq." + session["user_id"],
+            "limit": "1",
+        })
+        if not rows:
+            return jsonify({"error": "command_not_found"}), 404
+        row = rows[0]
+        return jsonify({
+            "id": row.get("id"),
+            "status": row.get("status"),
+            "result": row.get("result") or {},
+            "error_code": row.get("error_code") or "",
+            "created_at": row.get("created_at"),
+            "completed_at": row.get("completed_at"),
+        })
+    except StoreUnavailable:
+        return jsonify({"error": "database_unavailable"}), 503
+
+
 @app.post("/api/agent/report")
 def agent_report():
     token = _agent_token_from_request()
