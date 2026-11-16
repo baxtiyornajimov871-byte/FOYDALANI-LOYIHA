@@ -358,7 +358,14 @@ def test_full_backup_restore_preflights_archive_before_stopping_local_monitor():
     assert restore.index("verify_secure_backup_bundle(source)") < restore.index(
         "self._stop_monitor(require_drained=True)"
     )
-    assert restore.count("verify_secure_backup_bundle(source)") == 2
+    verification_calls = [
+        index for index in range(len(restore))
+        if restore.startswith("verify_secure_backup_bundle(source)", index)
+    ]
+    assert len(verification_calls) == 2
+    assert verification_calls[0] < restore.index("self._stop_monitor(require_drained=True)")
+    assert verification_calls[1] > restore.index("self._stop_monitor(require_drained=True)")
+    assert verification_calls[1] < restore.index("restore_secure_backup_bundle(source)")
     assert restore.index("Tiklash tarkibini tasdiqlang") < restore.index(
         "self._stop_monitor(require_drained=True)"
     )
