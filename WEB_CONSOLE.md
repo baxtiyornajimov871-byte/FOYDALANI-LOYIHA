@@ -1,39 +1,88 @@
-# INTEGRIX Web Console
+# INTEGRIX — Veb boshqaruv markazi
 
-INTEGRIX Windows ilovasi uchun moslashuvchan brauzer boshqaruv paneli.
+INTEGRIX veb-paneli Windows dasturining boshqaruv va kuzatuv qismi. Veb va Windows ko‘rinishlari bitta mahsulotning moslashtirilgan interfeyslaridir.
 
-## Render sozlamalari
+## Asosiy arxitektura
 
-- Branch: `feature/advanced-threat-detection`
-- Root directory: repository root
-- Runtime: Python
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
-- Health check path: `/health`
-- Python: `3.13.2`
+- **GitHub** — barcha asl kod, SQL migratsiyalar, testlar va hujjatlarning yagona manbasi.
+- **Vercel** — GitHub'dagi feature/advanced-threat-detection tarmog‘idan avtomatik tarqatiladigan Flask veb-serveri va sayt.
+- **Supabase** — doimiy PostgreSQL ombori, agentlar, litsenziyalar, hisobotlar, hodisalar, himoyalangan fayl metama’lumotlari va buyruqlar navbati.
+- **VS Code** — Windows dasturini mahalliy yig‘ish va sinash muhiti. GitHub Actions Windows yig‘ish jarayoni uchun ishlatilmaydi.
 
-## Ommaviy ko‘rish rejimi
+Supabase GitHub kodining nusxasi emas: uning sxemasi va migratsiyalari GitHub'da saqlanadi, bajarilgan migratsiyalar esa Supabase bazasiga qo‘llanadi.
 
-- Web panel foydalanuvchi talabiga ko‘ra parolsiz ochiladi.
-- `GET /api/state` faqat umumiy hisoblagichlar, xavf darajalari va holatlarni qaytaradi.
-- Fayl nomlari, to‘liq manzillar, SHA-256 xeshlari, kompyuter nomi, agent identifikatori va hodisa tafsilotlari ommaviy javobdan yashiriladi.
-- Ommaviy panel maxfiy audit jurnali yoki masofadan boshqarish kanali hisoblanmaydi.
+## Vercel muhit o‘zgaruvchilari
 
-## Windows agent ko‘prigi
+Quyidagi qiymatlar Vercel → integrix → Settings → Environment Variables ichida Production, Preview va Development uchun sozlanadi:
 
-`POST /api/agent/report` faqat alohida token bilan qabul qilinadi. Render → INTEGRIX → Environment bo‘limida `INTEGRIX_AGENT_TOKEN` nomli kuchli, tasodifiy maxfiy qiymat belgilanmaguncha endpoint `503` qaytaradi.
+| Nomi | Vazifasi |
+|---|---|
+| SUPABASE_URL | Supabase loyiha manzili |
+| SUPABASE_PUBLISHABLE_KEY | Supabase Auth uchun ommaviy kalit |
+| SUPABASE_SECRET_KEY | Faqat serverda ishlatiladigan maxfiy kalit; brauzerga yoki GitHub'ga qo‘yilmaydi |
+| INTEGRIX_SESSION_SECRET | Flask sessiyalarini imzolash uchun maxfiy kalit |
+| INTEGRIX_ADMIN_EMAILS | Veb boshqaruvga ruxsat berilgan elektron pochta manzillari, vergul bilan ajratiladi |
+| INTEGRIX_AGENT_TOKEN | Windows agent hisobotlari uchun maxfiy Bearer token |
 
-Agent HTTPS orqali quyidagi sarlavhani yuborishi kerak:
+SUPABASE_SECRET_KEY Supabase Dashboard → Project Settings → API Keys bo‘limidagi maxfiy server kalitidan olinadi. Uni GitHub, HTML, JavaScript, ommaviy muhit o‘zgaruvchilari yoki chatga joylashtirmang.
 
-`Authorization: Bearer <INTEGRIX_AGENT_TOKEN>`
+## Boshqaruvchining kirishi
 
-Hisobot JSON maydonlari:
+1. Supabase Dashboard → Authentication → Users bo‘limida boshqaruvchi foydalanuvchi yaratiladi.
+2. Uning elektron pochta manzili INTEGRIX_ADMIN_EMAILS ga qo‘shiladi.
+3. Veb-panel /login orqali Supabase Auth bilan tekshiradi.
+4. Himoyalangan sahifalar va API sessiya bo‘lmasa ochilmaydi.
+5. Kirish formasi CSRF token bilan himoyalangan; sessiya cookie HttpOnly, Secure, SameSite=Lax sozlamalarida ishlaydi.
 
-- `agent_id`, `host`, `platform`, `version`
-- `metrics`: fayllar, hodisalar, tekshiruvlar va zaxiralar soni
-- `monitoring`: faol holat va kuzatuv manbalari
-- `integrity`: etalon yaxlitligi va tekshiruv natijalari
-- `events`: so‘nggi hodisalar
-- `files`: etalon fayllari
+Ommaviy ro‘yxatdan o‘tish yo‘li yo‘q. Boshqaruvchi hisoblar faqat loyiha egasi tomonidan yaratiladi.
 
-Serverdagi oxirgi snapshot hozircha jarayon xotirasida saqlanadi; bu doimiy audit ombori emas. Windows agentning HTTPS yuborish qismi hali ulanmagan. Maxfiy fayl manzillari va xeshlarni yuborishdan oldin agent autentifikatsiyasi, ma’lumotlarni saqlash muddati, uzilishdan keyingi qayta yuborish va TLS oqimi alohida sinovdan o‘tkazilishi shart. Masofaviy buyruq bajarish funksiyasi yoqilmagan.
+## Windows agent bilan ulanish
+
+Windows agent INTEGRIX_AGENT_TOKEN qiymatini mahalliy xavfsiz muhitdan olishi va quyidagi manzilga HTTPS orqali hisobot yuborishi kerak:
+
+POST https://integrix-pi.vercel.app/api/agent/report
+
+Sarlavha:
+
+Authorization: Bearer <INTEGRIX_AGENT_TOKEN>
+
+Mahalliy dastur uchun:
+- INTEGRIX_WEB_API_URL=https://integrix-pi.vercel.app
+- INTEGRIX_AGENT_TOKEN=<Vercel'dagi aynan shu maxfiy qiymat>
+
+Agent hisobotni har 60 soniyada yuboradi. Fayl tarkibi, SHA-256 xeshlari, to‘liq fayl yo‘llari va shaxsiy hodisa tafsilotlari serverga uzatilmaydi. Fayl yo‘li o‘rniga mahalliy hisoblangan SHA-256 identifikatori yuboriladi; serverda faqat shu identifikator va xavfsiz metama’lumot saqlanadi.
+
+## API yo‘llari
+
+| Yo‘l | Ruxsat |
+|---|---|
+| GET /health | Xizmat holati, maxfiy qiymatlarsiz |
+| GET /login | Kirish sahifasi |
+| POST /login | Supabase Auth orqali tekshirish |
+| POST /logout | CSRF himoyali chiqish |
+| GET /api/state | Faqat tizimga kirgan boshqaruvchi |
+| POST /api/commands | Faqat tizimga kirgan boshqaruvchi |
+| POST /api/agent/report | Agent Bearer tokeni |
+| GET /api/agent/commands | Agent Bearer tokeni |
+| POST /api/agent/commands/{id}/result | Agent Bearer tokeni |
+
+## Supabase ma’lumotlar bazasi
+
+supabase/migrations/ ichidagi migratsiyalar GitHub'da saqlanadi. Barcha integrix_* jadvallarida RLS yoqilgan; anon va authenticated rollariga to‘g‘ridan-to‘g‘ri jadval huquqi berilmagan. Server ma’lumotlarga faqat maxfiy server kaliti orqali murojaat qiladi.
+
+Jadvallar:
+- integrix_licenses
+- integrix_license_devices
+- integrix_agents
+- integrix_agent_reports
+- integrix_agent_events
+- integrix_protected_files
+- integrix_agent_commands
+
+## Muhim holat va cheklovlar
+
+- Agent buyruqlari uchun ma’lumotlar bazasidagi navbat tayyor; Windows tomonida buyruqlarni xavfsiz bajarish va natijani qaytarish adapteri alohida yakunlanadi.
+- Windows agent hisobot yuborish moduli qo‘shilgan, ammo token va server kaliti muhitda sozlanmaguncha jonli ulanish yoqilmaydi.
+- Litsenziya berish, qurilmaga biriktirish, bekor qilish va eski tizimdan ma’lumot ko‘chirish faqat eski ma’lumot manbasi aniqlangandan va sinovdan o‘tgandan keyin yakunlangan deb hisoblanadi.
+- Vercel serverless jarayoni doimiy xotira ombori emas; barcha doimiy ma’lumotlar Supabase'da saqlanadi.
+- Windows Setup.exe faqat VS Code'dagi mahalliy yig‘ish jarayonida yaratiladi.
