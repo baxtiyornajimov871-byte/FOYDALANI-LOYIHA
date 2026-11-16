@@ -163,14 +163,16 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
         def __init__(self, *_args, **_kwargs):
             self._closed = False
             self._observer = FakeObserver()
+            self.stop_calls = 0
         def start(self):
             assert state["locked"] is True
             state["monitor_started"] = True
         def stop(self, *, wait_timeout=10.0):
             assert state["mutex_acquired"] is True
             assert state["mutex_released"] is False
-            state["monitor_stopped"] = True
-            return True
+            self.stop_calls += 1
+            state["monitor_stopped"] = self.stop_calls >= 2
+            return state["monitor_stopped"]
 
     @contextmanager
     def fake_control_lock():
@@ -202,6 +204,7 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
         state.__setitem__("mutex_acquired", state["locked"]) or True
     ))
     monkeypatch.setattr(background, "_release_worker_mutex", lambda: state.__setitem__("mutex_released", True))
+    monkeypatch.setattr(background.time, "sleep", lambda _seconds: None)
     monkeypatch.setattr(background, "Database", lambda *_args, **_kwargs: FakeDatabase())
     monkeypatch.setattr(background, "ExclusionPolicy", FakePolicy)
     monkeypatch.setattr(background, "FileMonitor", FakeMonitor)
