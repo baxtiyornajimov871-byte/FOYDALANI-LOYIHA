@@ -78,14 +78,14 @@ def test_desktop_panel_count_matches_shared_contract_per_screen():
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     page_positions = []
     for screen in contract["screens"]:
-        match = re.search(rf'page\\("{re.escape(screen["key"])}"', layout)
+        match = re.search(rf'page\("{re.escape(screen["key"])}"', layout)
         assert match, f"Desktop screen missing: {screen['key']}"
         page_positions.append((match.start(), screen))
     page_positions.sort(key=lambda item: item[0])
     for index, (start, screen) in enumerate(page_positions):
         end = page_positions[index + 1][0] if index + 1 < len(page_positions) else len(layout)
         section = layout[start:end]
-        panel_calls = len(re.findall(r"= panel\\(", section))
+        panel_calls = len(re.findall(r"= panel\(", section))
         assert panel_calls == len(screen["panels"]), (
             f"{screen['key']}: desktop has {panel_calls} panels, "
             f"contract has {len(screen['panels'])}"
