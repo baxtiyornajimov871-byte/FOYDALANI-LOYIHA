@@ -1145,6 +1145,27 @@ class Database:
 
 
 
+    def get_verified_event(self, event_id: int) -> dict[str, Any] | None:
+        """Bitta hodisani butun HMAC zanjiri va guard tekshiruvidan keyin qaytaradi."""
+        if event_id < 1:
+            return None
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            if not self._verify_event_guard() or not self._verify_event_integrity_connection(connection):
+                raise PermissionError("Nazorat jurnalining yaxlitligi tasdiqlanmadi; hodisa olinmadi.")
+            raw = connection.execute(
+                "SELECT * FROM events WHERE id=?", (int(event_id),)
+            ).fetchone()
+            if raw is None:
+                return None
+            row = dict(raw)
+            row["integrity_status"] = (
+                "HMAC bilan tasdiqlangan" if row.get("event_hmac")
+                else "Eski yozuv — imzosiz"
+            )
+            return row
+
+
     def export_secure_backup(self, destination: str | Path) -> Path:
         """Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisini imzolangan arxivga saqlaydi."""
         if os.name != "nt":

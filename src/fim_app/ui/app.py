@@ -2903,21 +2903,30 @@ class FIMDashboard:
             error = None
             journal_error = None
             try:
+                verified_event = self.database.get_verified_event(event_id)
+                if verified_event is None:
+                    raise PermissionError("Tanlangan hodisa jurnalda topilmadi; jadvalni yangilang.")
+                event_fields = (
+                    "event_type", "path", "old_sha256", "new_sha256",
+                    "created_at", "previous_hmac", "event_hmac", "details",
+                )
+                if any(verified_event.get(key) != event.get(key) for key in event_fields):
+                    raise PermissionError("Tanlangan hodisa jadval yuklangandan keyin o‘zgargan; xavfsizlik uchun tiklash to‘xtatildi.")
+                if verified_event.get("event_type") not in {"MODIFIED", "DELETED", "MOVED", "FILE_INTEGRITY_MISMATCH"}:
+                    raise PermissionError("Jurnaldagi hodisa turi faylni tiklashga ruxsat bermaydi.")
                 baseline = self.database.get_baseline(path)
                 old_digest = str((baseline or {}).get("sha256") or "")
                 if not old_digest:
                     raise PermissionError("Fayl uchun ishonchli etalon xeshi topilmadi.")
                 if not self.database.verify_baseline_root(folder):
                     raise PermissionError("Tanlangan jild ushbu etalon bilan mos emas.")
-                if not self.database.verify_event_integrity():
-                    raise PermissionError("Nazorat jurnalining HMAC yaxlitligi tasdiqlanmadi; tiklash bloklandi.")
                 if not self.backup_store.has_snapshot(old_digest):
                     raise FileNotFoundError("Ushbu etalon uchun tekshirilgan zaxira nusxasi mavjud emas.")
                 restored = self.backup_store.restore_file(path, old_digest, folder)
                 try:
                     self.database.add_event(
                         "RESTORED", path,
-                        old_sha256=str(event.get("new_sha256") or "") or None,
+                        old_sha256=str(verified_event.get("new_sha256") or "") or None,
                         new_sha256=old_digest,
                         details=(
                             f"Foydalanuvchi roziligi bilan etalon nusxasi tiklandi; "

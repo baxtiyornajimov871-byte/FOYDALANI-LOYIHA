@@ -330,3 +330,17 @@ def test_report_exporter_uses_consistent_uzbek_event_and_risk_labels():
     assert "ÖRTA" not in exporter
     assert "Tölov" not in exporter
     assert "BOŞQA" not in exporter
+
+
+def test_event_restore_reloads_exact_verified_journal_row_before_restore():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    database = (root / "src" / "fim_app" / "storage" / "database.py").read_text(encoding="utf-8")
+    start = desktop.index("def _restore_selected_event")
+    end = desktop.index("def _finish_file_restore", start)
+    restore = desktop[start:end]
+    assert "self.database.get_verified_event(event_id)" in restore
+    assert "verified_event.get(key) != event.get(key)" in restore
+    assert "self.database.verify_event_integrity()" not in restore
+    assert "def get_verified_event(self, event_id: int)" in database
+    assert "self._verify_event_integrity_connection(connection)" in database
