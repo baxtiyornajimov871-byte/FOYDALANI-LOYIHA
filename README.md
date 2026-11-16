@@ -144,7 +144,7 @@ Kod GitHub'ga joylangan. Oxirgi avtomatlashtirilgan sinov urinishlarida bajarila
 
 ## Yakuniy validatsiya
 
-Oltita majburiy bosqich (pytest, DPAPI/ACL/4663, restore/rollback, yuqori yuklamali monitoring, TLS collector va EXE/Setup install/uninstall) bo'yicha batafsil amaliy tartib: [FINAL_VALIDATION_RUNBOOK.md](docs/FINAL_VALIDATION_RUNBOOK.md). Har bir bosqich dalil bilan tasdiqlanmaguncha release-ready hisoblanmaydi.
+Mahalliy Windows ilovasi uchun majburiy validatsiya (pytest, DPAPI/ACL/4663, restore/rollback, yuqori yuklamali monitoring va EXE/Setup install/uninstall) hamda ixtiyoriy masofaviy audit sinovi bo‘yicha amaliy tartib: [FINAL_VALIDATION_RUNBOOK.md](docs/FINAL_VALIDATION_RUNBOOK.md). Majburiy bosqichlar dalil bilan tasdiqlanmaguncha release-ready hisoblanmaydi; offline topshiriq uchun collector serveri talab qilinmaydi.
 
 
 ## Windows ruxsatlari
