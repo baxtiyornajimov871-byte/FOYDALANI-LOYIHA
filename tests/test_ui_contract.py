@@ -237,6 +237,14 @@ def test_backup_history_reads_recent_backup_records_from_full_journal():
     assert "self.database.get_events(500)" not in refresh
 
 
+def test_offline_release_does_not_require_remote_server():
+    root = CONTRACT_PATH.parents[1]
+    checklist = (root / "docs" / "RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
+    assert "mahalliy ishlaydi" in checklist
+    assert "server, internet, Render yoki masofaviy baza talab qilinmaydi" in checklist
+    assert "ularni asosiy release mezoni deb hisoblamang" in checklist
+
+
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
