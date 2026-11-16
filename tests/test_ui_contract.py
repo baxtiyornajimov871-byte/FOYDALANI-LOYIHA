@@ -274,19 +274,32 @@ def test_selected_file_verification_requires_the_bound_baseline_root():
 
 def test_local_and_background_monitoring_require_a_trusted_matching_baseline():
     root = CONTRACT_PATH.parents[1]
-    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    helper_start = desktop.index("def _validate_monitor_baseline")
-    helper_end = desktop.index("def _start_monitor", helper_start)
-    helper = desktop[helper_start:helper_end]
-    assert "self.database.get_baseline_root()" in helper
-    assert "self.database.count_baseline()" in helper
-    assert "self.database.verify_baseline_exclusions(current_exclusions)" in helper
-    assert "self.database.verify_event_integrity()" in helper
+    desktop_path = root / "src" / "fim_app" / "ui" / "app.py"
+    desktop = desktop_path.read_text(encoding="utf-8")
+    tree = ast.parse(desktop, filename=str(desktop_path))
+    dashboard = next(
+        node for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "FIMDashboard"
+    )
+    methods = {
+        node.name: node for node in dashboard.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    helper = methods["_validate_monitor_baseline"]
+    helper_source = ast.get_source_segment(desktop, helper)
+    assert "self.database.get_baseline_root()" in helper_source
+    assert "self.database.count_baseline()" in helper_source
+    assert "self.database.verify_baseline_exclusions(current_exclusions)" in helper_source
+    assert "self.database.verify_event_integrity()" in helper_source
     for name in ("_start_monitor", "_start_background"):
-        start = desktop.index(f"def {name}(")
-        end = desktop.find("\\n    def ", start + 8)
-        method = desktop[start:end if end >= 0 else len(desktop)]
-        assert "self._validate_monitor_baseline(folder)" in method
+        method = methods[name]
+        calls = [
+            node for node in ast.walk(method)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "_validate_monitor_baseline"
+        ]
+        assert calls, f"{name} must validate the trusted baseline before startup"
 
 
 def test_full_backup_restore_updates_the_desktop_to_the_restored_baseline_root():
