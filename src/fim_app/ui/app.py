@@ -677,9 +677,9 @@ class FIMDashboard:
         self.file_table = ttk.Treeview(file_wrap, columns=file_cols, show="headings",
                                        height=14)
         for col, label, width in (
-            ("path", "FAYL MANZILI", 560),
-            ("size", "HAJMI", 100),
-            ("sha", "SHA-256", 340),
+            ("path", _UI_SCREEN_BY_KEY["files"]["panels"][0]["table"][0], 560),
+            ("size", _UI_SCREEN_BY_KEY["files"]["panels"][0]["table"][1], 100),
+            ("sha", _UI_SCREEN_BY_KEY["files"]["panels"][0]["table"][2], 340),
         ):
             self.file_table.heading(col, text=label)
             self.file_table.column(col, width=width, minwidth=90,
@@ -766,9 +766,9 @@ class FIMDashboard:
         self.table = ttk.Treeview(event_wrap, columns=columns, show="headings",
                                   selectmode="browse", height=16)
         headings = (
-            ("event_id", "ID", 60), ("time", "SANA VA VAQT", 155),
-            ("type", "HODISA TURI", 145), ("risk", "XAVF DARAJASI", 115),
-            ("path", "FAYL MANZILI", 430), ("hash", "SHA-256", 260),
+            ("event_id", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][0], 60), ("time", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][1], 155),
+            ("type", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][2], 145), ("risk", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][3], 115),
+            ("path", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][4], 430), ("hash", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][5], 260),
         )
         for col, label, width in headings:
             self.table.heading(col, text=label)
@@ -831,7 +831,7 @@ class FIMDashboard:
             state.pack(side="right", padx=(8, 0))
             self.security_status_labels[key] = state
             setattr(self, f"_security_dot_{key}", dot)
-        ttk.Button(modules_box, text=_ui_action_text("settings", "exclusions", "Istisnolarni boshqarish"),
+        ttk.Button(modules_box, text=_ui_action_text("security", "exclusions", "Istisnolarni boshqarish"),
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
 
         # Backups
@@ -861,7 +861,7 @@ class FIMDashboard:
             show="headings", height=6,
         )
         for col, label, width in (
-            ("time", "SANA VA VAQT", 155),
+            ("time", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][0], 155),
             ("action", "AMAL", 190),
             ("path", "ARXIV MANZILI", 390),
         ):
@@ -926,7 +926,7 @@ class FIMDashboard:
             font=("Segoe UI", 8), justify="left", anchor="w",
         )
         self.exclusion_summary.pack(fill="x", padx=17, pady=(0, 10))
-        ttk.Button(exclusion_box, text="Istisnolarni boshqarish",
+        ttk.Button(exclusion_box, text=_ui_action_text("settings", "exclusions", "Istisnolarni boshqarish"),
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(0, 15))
         startup_box = panel(settings, "Windows avtomatik ishga tushirish",
                             "Avtomatik ishga tushirish faqat tekshirilgan etalon bilan yoqiladi")
