@@ -109,6 +109,22 @@ table{min-width:660px;font-size:10px}th{background:#172741;color:#92a8ca;padding
 @media(max-width:760px){.wrap{padding:9px}.top{padding:12px;border-radius:14px;align-items:flex-start}.topright{width:100%;gap:6px}.pill{order:5}.shell{grid-template-columns:1fr;border-radius:15px;min-height:0}.side{display:flex;overflow-x:auto;gap:5px;padding:9px;border-right:0;border-bottom:1px solid #2b4160;scrollbar-width:thin}.sidecap,.group,.sideinfo{display:none}.nav{flex:0 0 auto;width:auto;white-space:nowrap;margin:0;padding:10px 11px}.nav:hover{transform:none}.nav .ico{width:21px;height:21px}.main{padding:17px 13px}.titleline{align-items:flex-start}.main h1{font-size:23px}.desc{font-size:10px}.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px;border-radius:12px}.metric{font-size:24px}.two,.three,.split{grid-template-columns:1fr}.tablewrap{margin-left:-1px;margin-right:-1px}.mock-controls{padding:12px}.mock-control-row{align-items:stretch}.mock-field{min-width:100%}.mock-actions{width:100%}.mock-action{flex:1;min-width:120px}.topright .quicksearch{flex:1;min-width:160px}.quicksearch input{width:100%}.searchresults{top:132px;right:9px;width:calc(100vw - 18px)}.modalback{padding:10px}.modalhead,.modalbody{padding:17px}.modalfoot{padding:12px 17px}}
 @media(max-width:390px){.brand b{font-size:15px}.brand small{font-size:7px}.topright .btn,.topright .pill{font-size:9px;padding:9px}.four{grid-template-columns:1fr 1fr}.nav{font-size:10px;padding:9px}.nav .ico{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* D/D appearance controls */
+.accent-swatches{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+.accent-swatch{width:27px;height:27px;border-radius:50%;border:2px solid #ffffff35;background:var(--swatch);cursor:pointer;box-shadow:0 0 0 0 transparent;transition:.16s}
+.accent-swatch:hover,.accent-swatch.active{box-shadow:0 0 0 3px #ffffff22,0 0 0 5px var(--swatch);transform:translateY(-1px)}
+.accent-custom{display:flex;align-items:center;gap:8px;color:#a9bad5;font-size:10px;margin-left:3px}
+.accent-custom input{width:34px!important;height:30px!important;min-height:30px!important;padding:2px!important;border:1px solid #405778!important;border-radius:7px!important;background:#0b1627!important;cursor:pointer}
+body[data-theme="light"]{--bg:#edf2fa;--p:#fff;--p2:#fff;--line:#d5dfed;--txt:#17243a;--muted:#62738d;background:#edf2fa;color:#17243a}
+body[data-theme="light"] .shell,body[data-theme="light"] .side,body[data-theme="light"] .main{background:#f7f9fd;color:#17243a}
+body[data-theme="light"] .card,body[data-theme="light"] .item,body[data-theme="light"] .device,body[data-theme="light"] .room{background:#fff;border-color:#d8e1ee;color:#17243a}
+body[data-theme="light"] .nav{color:#52627b}body[data-theme="light"] .nav.active{background:#e2ebfb;color:#1b3764;border-color:#b8cbea}
+body[data-theme="light"] .tabs .tab{background:#fff;color:#52627b;border-color:#d5dfed}body[data-theme="light"] .tabs .tab.active{background:#e2ebfb;color:#1b3764}
+body[data-theme="light"] .tablewrap{background:#fff;border-color:#d5dfed}body[data-theme="light"] th{background:#edf2fa;color:#536783}body[data-theme="light"] td{color:#293b55;border-color:#e2e8f1}
+body[data-theme="light"] .hint{background:#edf3fc;color:#405675;border-color:#cbd8ea}
+body[data-theme="light"] .top{background:#fff;border-color:#d5dfed}body[data-theme="light"] .pill,body[data-theme="light"] .btn{background:#f0f4fa;color:#334761;border-color:#d5dfed}
+body[data-theme="light"] .field input,body[data-theme="light"] .field select,body[data-theme="light"] .field textarea{background:#fff;color:#17243a;border-color:#cbd7e7}
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo" aria-label="INTEGRIX belgisi">I</div><div><b>INTEGRIX</b><small>HIMOYALANGAN FAYL YAXLITLIGI PLATFORMASI</small></div></div><div class="topright"><label class="quicksearch"><span>⌕</span><input id="blueprintSearch" type="search" placeholder="Bo‘lim yoki amalni izlash…" aria-label="Makет ichidan izlash"></label><button class="btn" data-open-dialog="notifications">Bildirishnomalar <b class="notifdot">3</b></button><button class="btn" data-open-dialog="help">Yordam</button><span class="pill">D/D · WINDOWS ILOVASINING TO‘LIQ MAKETI</span><a class="btn primary" href="/demo/w">W/W · JONLI QURILISH</a><a class="btn" href="/demo-login">Profilni almashtirish</a></div></header>
 <div class="shell"><aside class="side"><div class="sidecap">INTEGRIX · LOYIHA MAKETI</div>
@@ -195,7 +211,14 @@ table{min-width:660px;font-size:10px}th{background:#172741;color:#92a8ca;padding
 <div class="pane active" id="set-general">
 <h3 class="section">Til va hudud</h3><div class="grid three">
 <div class="card"><label class="field">Dastur tili<select id="languageSelect"><option selected>O‘zbekcha</option><option>Русский</option><option>English</option></select></label><p class="muted">Barcha menyu, tugma va bildirishnomalar tanlangan tilga moslashadi.</p></div>
-<div class="card"><label class="field">Mavzu<select><option>To‘q rang</option><option>Yorug‘ rang</option><option>Tizim mavzusiga mos</option></select></label><p class="muted">Ko‘rinish ranglarini foydalanuvchi xohishiga moslang.</p></div>
+<div class="card"><label class="field">Mavzu<select id="themeMode"><option value="dark">To‘q rang</option><option value="light">Yorug‘ rang</option><option value="system">Tizim mavzusiga mos</option></select></label><p class="muted">Ilova yorug‘ligi va umumiy ko‘rinishini tanlang.</p></div>
+<div class="card"><b>Urg‘u rangi</b><p class="muted">Tugmalar, faol menyu va tanlangan elementlar rangi.</p><div class="accent-swatches" role="group" aria-label="Urg‘u rangini tanlash">
+<button type="button" class="accent-swatch" data-accent="#6D9CFF" aria-label="Moviy" title="Moviy" style="--swatch:#6D9CFF"></button>
+<button type="button" class="accent-swatch" data-accent="#43D6A0" aria-label="Yashil" title="Yashil" style="--swatch:#43D6A0"></button>
+<button type="button" class="accent-swatch" data-accent="#A18BFF" aria-label="Binafsha" title="Binafsha" style="--swatch:#A18BFF"></button>
+<button type="button" class="accent-swatch" data-accent="#F0A45D" aria-label="To‘q sariq" title="To‘q sariq" style="--swatch:#F0A45D"></button>
+<button type="button" class="accent-swatch" data-accent="#E879A9" aria-label="Pushti" title="Pushti" style="--swatch:#E879A9"></button>
+<label class="accent-custom">O‘zingiz tanlang <input id="customAccent" type="color" value="#6D9CFF" aria-label="Maxsus urg‘u rangi"></label></div></div>
 <div class="card"><label class="field">Vaqt formati<select><option>24 soat</option><option>12 soat</option></select></label><p class="muted">Sana formati: KK.OO.YYYY · Mintaqa: mahalliy vaqt.</p></div>
 </div>
 <h3 class="section">Ilova xatti-harakati</h3><div class="grid two">
