@@ -246,3 +246,22 @@ def test_nt_device_path_prefix_is_case_insensitive(monkeypatch):
 def test_resolver_rejects_non_finite_timing_settings(settings):
     with pytest.raises(ValueError, match="chekli son"):
         attribution.WindowsAuditProcessResolver(**settings)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"refresh_interval": True},
+        {"max_age_seconds": False},
+        {"timeout_seconds": "1.5"},
+    ],
+)
+def test_resolver_rejects_boolean_or_non_numeric_time_settings(settings):
+    with pytest.raises(ValueError, match="vaqt sozlamalari"):
+        attribution.WindowsAuditProcessResolver(**settings)
+
+
+@pytest.mark.parametrize("max_events", [True, 16.5, "128"])
+def test_resolver_rejects_non_integer_event_limits(max_events):
+    with pytest.raises(ValueError, match="butun son"):
+        attribution.WindowsAuditProcessResolver(max_events=max_events)

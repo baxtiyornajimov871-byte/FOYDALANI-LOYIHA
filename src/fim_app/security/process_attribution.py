@@ -187,11 +187,18 @@ class WindowsAuditProcessResolver:
         max_events: int = 128,
         timeout_seconds: float = 1.5,
     ) -> None:
+        raw_time_limits = (refresh_interval, max_age_seconds, timeout_seconds)
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            for value in raw_time_limits
+        ):
+            raise ValueError("Windows audit resolver vaqt sozlamalari son bo‘lishi kerak.")
+        if type(max_events) is not int:
+            raise ValueError("Windows audit resolver hodisalar soni butun son bo‘lishi kerak.")
         try:
             refresh_interval = float(refresh_interval)
             max_age_seconds = float(max_age_seconds)
             timeout_seconds = float(timeout_seconds)
-            max_events = int(max_events)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("Windows audit resolver sozlamalari noto'g'ri.") from exc
         if not all(math.isfinite(value) for value in (refresh_interval, max_age_seconds, timeout_seconds)):
