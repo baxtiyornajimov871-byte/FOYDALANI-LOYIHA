@@ -211,6 +211,19 @@ def test_every_shared_desktop_action_has_a_real_button_callback():
                 assert key in callbacks_by_action, f"Action is not wired to a button: {key}"
 
 
+def test_event_search_and_risk_filters_cover_all_journal_pages():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _refresh_events")
+    end = desktop.index("def _clear_event_filters", start)
+    refresh = desktop[start:end]
+    assert "filters_active = bool(query) or selected_risk != \"Barcha darajalar\"" in refresh
+    assert "self.database.iter_events(limit=None)" in refresh
+    assert "if not matches_filters(row):" in refresh
+    assert "page_offset <= matched_total < page_offset + self._event_page_size" in refresh
+    assert "Qidiruv yoki xavf filtri bo‘yicha mos hodisa topilmadi" in refresh
+
+
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
