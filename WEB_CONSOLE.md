@@ -83,8 +83,8 @@ Jadvallar:
 
 ## Muhim holat va cheklovlar
 
-- Agent buyruqlari uchun ma’lumotlar bazasidagi navbat tayyor; Windows tomonida buyruqlarni xavfsiz bajarish va natijani qaytarish adapteri alohida yakunlanadi.
-- Windows agent hisobot yuborish moduli qo‘shilgan, ammo token va server kaliti muhitda sozlanmaguncha jonli ulanish yoqilmaydi.
+- Masofaviy buyruqlar navbati ishlaydi. Hozircha faqat holatni yangilash, etalon/jurnal imzolarini tekshirish hamda fon monitoringini boshlash/to‘xtatish buyruqlari ruxsat etilgan. Zaxirani tiklash kabi xavfli amallar masofadan yopiq.
+- Windows agent hisobot yuborish va xavfsiz buyruq javoblarini qaytarish moduli qo‘shilgan, ammo token va server kaliti muhitda sozlanmaguncha jonli ulanish yoqilmaydi.
 - Litsenziya berish, qurilmaga biriktirish, bekor qilish va eski tizimdan ma’lumot ko‘chirish faqat eski ma’lumot manbasi aniqlangandan va sinovdan o‘tgandan keyin yakunlangan deb hisoblanadi.
 - Vercel serverless jarayoni doimiy xotira ombori emas; barcha doimiy ma’lumotlar Supabase'da saqlanadi.
 - Windows Setup.exe faqat VS Code'dagi mahalliy yig‘ish jarayonida yaratiladi.
