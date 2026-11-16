@@ -118,6 +118,21 @@ def test_every_contract_action_uses_a_shared_desktop_label_binding():
                     f"{screen['key']}:{action[0]}"
                 )
 
+def test_ww_dashboard_never_fabricates_activity_when_no_data_exists():
+    root = CONTRACT_PATH.parents[1]
+    website = (root / "templates" / "demo_workspace.html").read_text(encoding="utf-8")
+    assert "Hozircha faollik qayd etilmagan" in website
+    assert "Monitoringni boshlaganingizdan so‘ng haqiqiy hodisalar" in website
+    assert "MA’LUMOT KUTILMOQDA" in website
+    assert "chart-empty" in website
+
+
+def test_ww_preview_controls_are_keyboard_focusable():
+    root = CONTRACT_PATH.parents[1]
+    website = (root / "templates" / "demo_workspace.html").read_text(encoding="utf-8")
+    assert ".navbtn:focus-visible,.btnx:focus-visible" in website
+
+
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
