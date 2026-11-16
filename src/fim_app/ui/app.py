@@ -281,7 +281,7 @@ class FIMDashboard:
             fg=self.ACCENT, font=("Segoe UI Semibold", 9),
         )
         self.sidebar_state.pack(anchor="w", padx=12)
-        tk.Label(system_card, text="Haqiqiy holat backenddan olinadi",
+        tk.Label(system_card, text="Ma’lumotlar shu kompyuterda saqlanadi",
                  bg="#151f33", fg="#71809a",
                  font=("Segoe UI", 7)).pack(anchor="w", padx=12, pady=(4, 11))
         tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
