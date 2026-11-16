@@ -555,9 +555,12 @@ class FileMonitor:
             for observed_path, digest in observed.items():
                 original = os.path.abspath(os.fspath(observed_path))
                 expected[os.path.normcase(original)] = (original, digest)
+            pending_keys = set()
             for pending_path in pending_paths:
                 original = os.path.abspath(os.fspath(pending_path))
-                expected.setdefault(os.path.normcase(original), (original, None))
+                pending_key = os.path.normcase(original)
+                pending_keys.add(pending_key)
+                expected.setdefault(pending_key, (original, None))
 
             # Qisman skanda ko‘rinmay qolgan fayllarni o‘chirilgan deb belgilash xavfli.
             # Biroq skaner ko‘ra olgan fayllarning qo‘shilishi/o‘zgarishini baribir qayd etamiz.
@@ -569,7 +572,12 @@ class FileMonitor:
             for path, digest in current.items():
                 if self._reconcile_cancel.is_set():
                     return False
-                previous = expected.get(os.path.normcase(path))
+                path_key = os.path.normcase(path)
+                # Debounce timer allaqachon shu yo‘lni qayta ishlaydi; uni yangilab
+                # turish workerning navbatdan chiqishiga to‘sqinlik qilishi mumkin.
+                if path_key in pending_keys:
+                    continue
+                previous = expected.get(path_key)
                 old_digest = previous[1] if previous else None
                 if old_digest is None:
                     self._queue("CREATED", path)

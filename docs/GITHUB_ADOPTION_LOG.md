@@ -107,3 +107,10 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - Overflow recovery now waits until both debounce timers and active hash jobs reach zero before starting authoritative reconciliation. A small non-empty queue is no longer treated as drained.
 - This prevents recovery scans from repeatedly re-queuing the same pending path and resetting its debounce timer before its worker can process it.
 - Added a regression test proving a single pending item blocks reconciliation until it drains.
+
+
+### Follow-up hardening — do not reset already-pending debounce timers
+
+- Reconciliation now recognizes paths already waiting in the debounce queue and leaves their existing timer untouched.
+- This prevents a reconciliation pass from continually canceling/restarting a timer for a file whose normal worker is already scheduled to hash it.
+- Added regression coverage for pending-path timer preservation.

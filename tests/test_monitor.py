@@ -877,6 +877,30 @@ def test_deleted_directory_includes_current_session_files_and_cancels_pending_jo
     monitor.stop()
 
 
+def test_reconciliation_does_not_reset_existing_pending_path_timer(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    target = watched / "new.txt"
+    target.write_text("new", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    timer = threading.Timer(60, lambda: None)
+    pending_key = os.path.normcase(os.path.abspath(target))
+    monitor._timers[pending_key] = timer
+    queued = []
+    monkeypatch.setattr(
+        monitor, "_queue",
+        lambda kind, path, delay=None: queued.append((kind, os.path.normcase(os.path.abspath(path)))),
+    )
+
+    assert monitor._reconcile_once() is True
+    assert queued == []
+    assert monitor._timers[pending_key] is timer
+    monitor.stop()
+
+
 def test_reconciliation_reports_incomplete_scan_to_overflow_recovery(tmp_path, monkeypatch):
     from fim_app.core.scanner import ScanError
 
