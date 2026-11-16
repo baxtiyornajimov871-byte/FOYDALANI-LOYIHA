@@ -76,14 +76,27 @@ def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
     if len(portable_names) != len(set(portable_names)):
         raise ValueError("Zaxira ZIP arxivida Windows uchun registr bo'yicha to'qnashadigan fayl nomlari mavjud.")
     total_size = 0
+    reserved_device_names = {
+        "con", "prn", "aux", "nul",
+        *(f"com{number}" for number in range(1, 10)),
+        *(f"lpt{number}" for number in range(1, 10)),
+        "com¹", "com²", "com³", "lpt¹", "lpt²", "lpt³",
+    }
     for info in infos:
         name = info.filename
+        parts = name.split("/")
+        invalid_component = any(
+            part.endswith((" ", "."))
+            or any(ord(character) < 32 or character in '<>:"|?*' for character in part)
+            or part.split(".", 1)[0].casefold() in reserved_device_names
+            for part in parts
+        )
         if (
             not name
             or name.startswith(("/", "\\"))
             or "\\" in name
-            or any(part in {"", ".", ".."} for part in name.split("/"))
-            or ":" in name
+            or any(part in {"", ".", ".."} for part in parts)
+            or invalid_component
             or info.is_dir()
         ):
             raise ValueError(f"Zaxira ZIP arxivida xavfsiz bo'lmagan fayl yo'li mavjud: {name!r}")
