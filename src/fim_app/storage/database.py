@@ -69,6 +69,12 @@ def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
     names = [info.filename for info in infos]
     if len(names) != len(set(names)):
         raise ValueError("Zaxira ZIP arxivida takroriy fayl nomlari mavjud.")
+    # Windows fayl tizimlari odatda registrni farqlamaydi. Arxivda
+    # "Database/fim.db" va "database/fim.db" kabi nomlar bo'lsa,
+    # turli platformalarda turlicha fayl tanlanishi mumkin.
+    portable_names = [name.casefold() for name in names]
+    if len(portable_names) != len(set(portable_names)):
+        raise ValueError("Zaxira ZIP arxivida Windows uchun registr bo'yicha to'qnashadigan fayl nomlari mavjud.")
     total_size = 0
     for info in infos:
         name = info.filename
