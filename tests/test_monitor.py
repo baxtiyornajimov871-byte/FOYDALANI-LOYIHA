@@ -224,6 +224,24 @@ def test_stop_cancels_startup_reconciliation(tmp_path: Path) -> None:
     assert periodic_thread is None or not periodic_thread.is_alive()
 
 
+def test_overflow_recovery_waits_for_every_pending_job(tmp_path, monkeypatch):
+    monitor = FileMonitor(tmp_path)
+    pending_key = os.path.normcase(os.path.abspath(tmp_path / "still-pending.txt"))
+    monitor._timers[pending_key] = object()
+    called = threading.Event()
+    monkeypatch.setattr(monitor, "_reconcile_startup_state", lambda: called.set() or True)
+    worker = threading.Thread(target=monitor._recover_after_overflow, daemon=True)
+    worker.start()
+
+    assert not called.wait(0.15)
+    with monitor._lock:
+        monitor._timers.clear()
+    assert called.wait(2)
+    worker.join(timeout=2)
+    assert not worker.is_alive()
+    monitor.stop()
+
+
 def test_overflow_recovery_waits_for_pending_queue_to_drain(tmp_path: Path, monkeypatch) -> None:
     database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
     database.initialize()

@@ -100,3 +100,10 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - A partial scan now still queues create/modify checks for files it successfully read, while it deliberately avoids declaring unseen baseline files deleted until a complete scan succeeds.
 - Failed reconciliation retries now use exponential backoff capped at 30 seconds. This avoids a tight retry loop and repeated high-frequency scans when a protected directory remains inaccessible.
 - Regression coverage verifies visible-file processing, suppression of unsafe deletion conclusions, and retry after an incomplete scan.
+
+
+### Follow-up hardening — wait for a genuinely drained event queue
+
+- Overflow recovery now waits until both debounce timers and active hash jobs reach zero before starting authoritative reconciliation. A small non-empty queue is no longer treated as drained.
+- This prevents recovery scans from repeatedly re-queuing the same pending path and resetting its debounce timer before its worker can process it.
+- Added a regression test proving a single pending item blocks reconciliation until it drains.

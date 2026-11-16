@@ -605,7 +605,7 @@ class FileMonitor:
                     pending = len(self._timers) + self._active_jobs
                     startup = self._reconcile_thread
                 startup_running = bool(startup and startup.is_alive() and startup is not threading.current_thread())
-                if pending <= max(1, self._max_pending_events // 4) and not startup_running:
+                if pending == 0 and not startup_running:
                     break
                 self._reconcile_cancel.wait(0.25)
             if self._reconcile_cancel.is_set():
