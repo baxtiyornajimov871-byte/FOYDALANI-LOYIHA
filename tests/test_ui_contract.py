@@ -133,6 +133,17 @@ def test_ww_preview_controls_are_keyboard_focusable():
     assert ".navbtn:focus-visible,.btnx:focus-visible" in website
 
 
+def test_desktop_risk_labels_are_consistent_uzbek():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert '"O‘RTA"' in desktop
+    assert '"O\'RTA": "O‘RTA"' in desktop
+    assert '"O‘RTA": "O\'RTA"' in desktop
+    assert "Tovlamachi dastur hujumi alomati" in desktop
+    assert "BOŞQA" not in desktop
+    assert "Tölov" not in desktop
+
+
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
