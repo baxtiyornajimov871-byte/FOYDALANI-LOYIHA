@@ -35,3 +35,32 @@ This log records each upstream implementation idea or code dependency intentiona
 ## Adoption policy
 
 For future entries, record the upstream repository, exact commit, file paths, license, whether code was copied or only an API/pattern was used, security impact, regression tests and validation status. Do not merge GPL-licensed code without an explicit license compatibility decision.
+
+## 2026-11-16 — Restore preflight and explicit preview confirmation
+
+**Upstream:** [Egyan07/GhostBackup](https://github.com/Egyan07/GhostBackup)
+**Reviewed upstream commit:** `ad54e67ce3b3bb6680b002940020e8768a4bb66b`
+**Relevant upstream files:**
+- `src/pages/RestoreUI.tsx` — dry-run preview before writing restored files
+- `src/tests/restore.test.jsx` — tests for preview result and files-to-restore count
+- `backend/syncer.py` — restore and integrity-verification workflow
+
+**Upstream license:** MIT (root `LICENSE` reviewed).
+**Adoption type:** workflow idea only; no GhostBackup code or cryptographic implementation copied.
+
+### INTEGRIX changes
+
+- The selected `.fimbackup` archive is fully verified asynchronously before local or background monitoring is stopped.
+- A failed preflight leaves the current database and monitoring state untouched.
+- After successful verification, the UI displays archive creation time, file count and original database path, then asks for a separate final restore confirmation.
+- The archive is verified again immediately before restore to reduce the time-of-check/time-of-use risk if the file changes after preview.
+- Existing INTEGRIX AES-GCM, DPAPI, HMAC, database validation and transactional restore/rollback remain authoritative.
+
+### Security and compatibility notes
+
+- The preview is metadata-only; it does not extract or write restored application data.
+- Restore still requires explicit user confirmation.
+- No remote service, server, account or additional dependency is introduced.
+- GUI flow and Windows runtime still require manual validation.
+
+**Product commits:** `636ba8cef99c81df6f970fe67f6c524b245951a0`, `ee5ded663225764b9d7d27ae60e84aa944da693f`.
