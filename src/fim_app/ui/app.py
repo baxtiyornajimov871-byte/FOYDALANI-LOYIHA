@@ -1077,9 +1077,13 @@ class FIMDashboard:
             "BACKUP_RESTORED": "Zaxiradan tiklandi",
         }
         try:
-            rows = self.database.get_events(500)
-            backups = [row for row in rows if row.get("event_type") in labels]
-            for row in backups[:30]:
+            backups = []
+            for row in self.database.iter_events(limit=None, batch_size=512):
+                if row.get("event_type") in labels:
+                    backups.append(row)
+                    if len(backups) == 30:
+                        break
+            for row in backups:
                 self.backup_history_table.insert(
                     "", "end",
                     values=(
