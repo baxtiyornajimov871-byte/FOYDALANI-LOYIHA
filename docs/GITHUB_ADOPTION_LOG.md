@@ -64,3 +64,24 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - GUI flow and Windows runtime still require manual validation.
 
 **Product commits:** `636ba8cef99c81df6f970fe67f6c524b245951a0`, `ee5ded663225764b9d7d27ae60e84aa944da693f`.
+
+
+## 2026-11-16 — FIMon comparison: preserve full content hashing
+
+**Upstream:** [leetovdev/fimon](https://github.com/leetovdev/fimon)  
+**Reviewed upstream:** current `HEAD` at review time; repository root `LICENSE` reviewed (MIT).  
+**Relevant upstream file:** `fimon/core.py` — `snapshot()` reuses an existing digest when file size and mtime are unchanged in its optional fast path.
+
+**Adoption type:** security lesson and regression-test scenario only; no source code copied.
+
+### INTEGRIX decision
+
+- INTEGRIX continues to calculate SHA-256 for each queued file-change verification; it does not trust size/mtime equality as proof that file content is unchanged.
+- The optional upstream fast path is intentionally not adopted. An attacker or tool can modify content and restore the previous mtime, causing metadata-only shortcuts to miss the change.
+- Added a regression test that changes a file to different content of the same size, restores its original modification timestamp, and verifies that INTEGRIX still records the SHA-256 change in the HMAC-protected event journal.
+
+### Security and compatibility notes
+
+- This is a test-only adoption; no schema migration or new dependency is introduced.
+- Test execution is pending; Windows file timestamp behavior still needs a Windows 10/11 run.
+- The upstream project advertises MIT and its root license file was reviewed. Its environment-variable HMAC key model is not adopted; INTEGRIX keeps DPAPI-protected key handling.

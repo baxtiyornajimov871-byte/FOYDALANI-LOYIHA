@@ -43,6 +43,46 @@ def test_move_event_preserves_source_baseline(tmp_path: Path) -> None:
     monitor.stop()
 
 
+def test_monitor_hashes_same_size_file_even_when_mtime_is_restored(tmp_path: Path) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    target = watched / "critical.txt"
+    target.write_bytes(b"alpha")
+    original_stat = target.stat()
+    old_digest = hashlib.sha256(b"alpha").hexdigest()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline(
+        [{
+            "path": str(target.resolve()),
+            "sha256": old_digest,
+            "size": original_stat.st_size,
+            "mtime_ns": original_stat.st_mtime_ns,
+        }],
+        root=watched,
+    )
+
+    # Simulate a file-content change while preserving both size and modification time.
+    target.write_bytes(b"bravo")
+    os.utime(target, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
+    assert target.stat().st_size == original_stat.st_size
+    assert target.stat().st_mtime_ns == original_stat.st_mtime_ns
+
+    monitor = FileMonitor(watched, database)
+    monitor._process("MODIFIED", str(target.resolve()))
+
+    events = database.get_events(10)
+    assert any(
+        event["event_type"] == "MODIFIED"
+        and event["path"] == os.path.normcase(str(target.resolve()))
+        and event["old_sha256"] == old_digest
+        and event["new_sha256"] == hashlib.sha256(b"bravo").hexdigest()
+        for event in events
+    )
+    assert database.verify_event_integrity()
+    monitor.stop()
+
+
 def test_monitor_refuses_untrusted_baseline(tmp_path: Path) -> None:
     database_path = tmp_path / "fim.db"
     database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
