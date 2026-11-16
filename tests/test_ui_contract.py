@@ -269,3 +269,32 @@ def test_selected_file_verification_requires_the_bound_baseline_root():
     assert verify.index("self.database.verify_baseline_root(folder)") < verify.index(
         "self.database.get_baseline_with_signature(path)"
     )
+
+
+
+def test_local_and_background_monitoring_require_a_trusted_matching_baseline():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    helper_start = desktop.index("def _validate_monitor_baseline")
+    helper_end = desktop.index("def _start_monitor", helper_start)
+    helper = desktop[helper_start:helper_end]
+    assert "self.database.get_baseline_root()" in helper
+    assert "self.database.count_baseline()" in helper
+    assert "self.database.verify_baseline_exclusions(current_exclusions)" in helper
+    assert "self.database.verify_event_integrity()" in helper
+    for name in ("_start_monitor", "_start_background"):
+        start = desktop.index(f"def {name}(")
+        end = desktop.find("\\n    def ", start + 8)
+        method = desktop[start:end if end >= 0 else len(desktop)]
+        assert "self._validate_monitor_baseline(folder)" in method
+
+
+def test_full_backup_restore_updates_the_desktop_to_the_restored_baseline_root():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _finish_secure_restore")
+    end = desktop.index("def _finish_backup_export", start)
+    finish = desktop[start:end]
+    assert "restored_root = self.database.get_baseline_root() or \"\"" in finish
+    assert "self.folder.set(restored_root)" in finish
+    assert "self._refresh_files()" in finish

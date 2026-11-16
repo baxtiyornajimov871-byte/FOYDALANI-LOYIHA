@@ -2137,6 +2137,10 @@ class FIMDashboard:
                 parent=self.root,
             )
             return
+        baseline_error = self._validate_monitor_baseline(folder)
+        if baseline_error:
+            messagebox.showwarning("Ishonchli etalon talab qilinadi", baseline_error, parent=self.root)
+            return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
             "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
@@ -2300,6 +2304,35 @@ class FIMDashboard:
                 f"{count} ta fayl tekshirilib, etalon va fayl zaxirasiga saqlandi. Xatolar: {errors}.",
                 parent=self.root,
             )
+
+    def _validate_monitor_baseline(self, folder: str) -> str | None:
+        """Monitoringni faqat joriy jild, etalon, istisnolar va jurnal ishonchli bo‘lsa yoqadi."""
+        try:
+            current_exclusions = self.exclusion_policy.load()
+        except Exception as exc:
+            self.exclusion_load_error = str(exc)
+            return f"Istisnolar sozlamasini o‘qib bo‘lmadi: {exc}"
+        self.exclusion_load_error = None
+        if current_exclusions != self.exclusion_patterns:
+            self.exclusion_patterns = current_exclusions
+            return "Istisno qoidalari o‘zgargan. Avval yangi qoidalar bilan etalon yarating."
+        try:
+            trusted_root = self.database.get_baseline_root()
+            if not trusted_root:
+                return "Ishonchli etalon mavjud emas. Avval kuzatuv jildi uchun SHA-256 etalonini yarating."
+            normalize = lambda value: os.path.normcase(os.path.abspath(value))
+            if normalize(trusted_root) != normalize(folder):
+                return "Tanlangan jild amaldagi etalon jildi bilan mos emas. Etalon jildini qayta tanlang."
+            # count_baseline HMAC imzosini tekshiradi; exclusions tekshiruvi esa
+            # joriy siyosat etalon yaratilgan paytdagi siyosat bilan birligini tasdiqlaydi.
+            self.database.count_baseline()
+            if not self.database.verify_baseline_exclusions(current_exclusions):
+                return "Etalon va istisno qoidalari yaxlitligi tasdiqlanmadi. Yangi etalon yarating."
+            if not self.database.verify_event_integrity():
+                return "Nazorat jurnalining HMAC yaxlitligi tasdiqlanmadi. Monitoring bloklandi."
+        except Exception as exc:
+            return f"Etalon yoki nazorat jurnalini tekshirib bo‘lmadi: {exc}"
+        return None
 
     def _start_monitor(self) -> None:
         if self._scan_active:
@@ -3791,6 +3824,11 @@ class FIMDashboard:
             self._set_security_status("backup", "Tiklandi", self.ACCENT)
             self.exclusion_patterns = self.exclusion_policy.load()
             self.exclusion_load_error = None
+            # Arxiv boshqa kuzatuv jildi uchun yaratilgan bo‘lishi mumkin.
+            # Oyna eski jildni ko‘rsatib, noto‘g‘ri monitoringni taklif qilmasin.
+            restored_root = self.database.get_baseline_root() or ""
+            self.folder.set(restored_root)
+            self._refresh_files()
             self._refresh_events()
             self._update_metrics()
             journal_saved = self._record_ui_action(
@@ -4058,6 +4096,10 @@ class FIMDashboard:
             except Exception as exc:
                 self._show_error(f"Mahalliy monitoring oqimlari yakunlanmadi: {exc}")
                 return
+        baseline_error = self._validate_monitor_baseline(folder)
+        if baseline_error:
+            messagebox.showwarning("Ishonchli etalon talab qilinadi", baseline_error, parent=self.root)
+            return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
             "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
