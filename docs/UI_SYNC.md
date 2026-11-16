@@ -1,33 +1,33 @@
-# INTEGRIX — W/W va Windows dizaynini sinxronlash
+# INTEGRIX — Windows va W/W umumiy interfeys shartnomasi
 
 ## Yagona dizayn manbasi
 
-`static/ui_contract.json` Windows ilovasi va W/W brauzer ko‘rinishi foydalanadigan umumiy dizayn shartnomasidir.
+`static/ui_contract.json` — Windows ilovasi va W/W brauzer ko‘rinishining umumiy interfeys shartnomasi. Har ikkala ko‘rinish ham shu fayldan asosiy dizayn va ekran tarkibini oladi.
 
-Windows ilovasi ushbu faylni ishga tushishda o‘qiydi. W/W sahifasi esa ayni JSON faylni Flask orqali oladi va brauzerda shu qiymatlarni ko‘rsatadi. Windows EXE yig‘ilganda fayl `INTEGRIX.spec` orqali o‘rnatma ichiga qo‘shiladi.
+## Hozir umumiy manbadan olinadigan qismlar
 
-## Hozir umumiy boshqariladigan qismlar
-
-- Asosiy ranglar va mavzu.
-- Oyna boshlang‘ich/minimal/maksimal o‘lchamlari.
-- Yon menyu kengligi.
+- Ranglar va dizayn mavzusi.
+- Asosiy oyna o‘lchamlari va yon panel kengligi.
 - Menyu guruhlari, nomlari va belgilar.
-- To‘qqizta asosiy ekranning sarlavhalari.
+- To‘qqizta ekran nomi, sarlavhasi va izohi.
+- Ekranlardagi panellar nomi va tavsifi.
+- Ko‘rsatkichlar, tezkor amallar va tugma yozuvlari.
+- Jadval ustunlari, xavfsizlik holati satrlari va sahifalash tavsifi.
 - Yordam va istisnolar kabi qo‘shimcha oynalarning o‘lcham ma’lumotlari.
 
-Shu qiymatlar JSON faylida o‘zgartirilsa, keyingi Windows ishga tushishida va W/W saytining keyingi joylashtirilishida ikkala ko‘rinish ham bir xil qiymatlarni oladi.
+Windows ilovasidagi page() va panel() yordamchilari sarlavha, izoh va panel ma’lumotlarini shartnomadan oladi. Ko‘rinadigan asosiy amal nomlari, ko‘rsatkichlar, jadval ustunlari ham shartnomaga bog‘langan. W/W esa barcha to‘qqiz ekranni shu ma’lumotlardan dinamik chizadi.
 
-## Hali umumiy komponentga aylantirilmagan qismlar
+## Muhim farq: dizayn va ishga tushgan ilova
 
-Tkinter ichidagi har bir karta, jadval, tugma, grafik, modal oyna, ichki joylashuv va interaktiv amal hozircha `src/fim_app/ui/app.py` ichida alohida chiziladi. W/W ularning ayrimlarini brauzer uchun tavsifiy ko‘rinishda tasvirlaydi. Shuning uchun W/W hozircha ishga tushgan Windows oynasining 1:1 nusxasi emas va Windows’dagi har qanday ichki vidjet o‘zgarishini avtomatik ko‘chirmaydi.
+W/W — Windows dasturining brauzerda ko‘rsatiladigan dizayn ko‘rinishi. U Windows jarayonining jonli ekran tasviri emas va mahalliy ma’lumotlar bazasiga ulanmaydi. W/W ichidagi namoyish elementlari haqiqiy fayl amallarini bajarmaydi.
 
-To‘liq 1:1 ko‘rinish uchun keyingi arxitektura bosqichi — barcha ekran komponentlarini yagona HTML/CSS/JavaScript interfeysiga ko‘chirish va shu interfeysni Windows ilovasida WebView orqali ishlatish. Bu alohida, katta migratsiya; uni bajarilmagan holda tayyor deb ko‘rsatmaslik kerak.
+Windows ilovasining haqiqiy ish amallari Tkinter’da, W/W esa HTML/CSS’da bajariladi. Shu sababli umumiy tarkib va matnlar bir xil bo‘lsa-da, shrift rasterizatsiyasi, vidjetlarning aniq piksel o‘lchamlari, oynalar va interaktiv holatlar hozircha mutlaq 1:1 emas. Pikselma-piksel bir xil ko‘rinish uchun Tkinter ekranlarini umumiy HTML komponentlariga ko‘chirib, Windows’da ham aynan shu HTML interfeysini WebView orqali ishlatish kerak. Bu alohida migratsiya bo‘lib, hozir bajarildi deb hisoblanmaydi.
 
 ## O‘zgartirish tartibi
 
-1. Umumiy rang, menyu, sarlavha yoki o‘lchamni `static/ui_contract.json` ichida o‘zgartiring.
-2. Windows ilovasini qayta yig‘ing; o‘rnatilgan EXE yangi shartnomani o‘z ichida olib yuradi.
-3. GitHub branch’ga yuborilgan o‘zgarishlardan so‘ng Vercel W/W sahifasini qayta joylashtiradi.
-4. W/W va Windows ilovasini tekshirib, natijani tasdiqlang.
+1. Rang, sarlavha, panel, amal yoki jadval ustunini `static/ui_contract.json` ichida tahrirlang.
+2. Windows ilovasini qayta yig‘ing; `INTEGRIX.spec` shartnoma faylini EXE ichiga qo‘shadi.
+3. GitHub branch yangilangach, Vercel W/W sahifasini qayta joylashtiradi.
+4. Windows EXE va W/W’ni alohida tekshirib, natijani tasdiqlang.
 
-W/W sahifasi ataylab Supabase agent holatini so‘rab turmaydi. U dizayn shartnomasini ko‘rsatadi; kompyuterdagi haqiqiy fayl/hodisa ma’lumotlarini internetga uzatmaydi.
+W/W sahifasi Supabase agent so‘rovlarini bajarmaydi va kompyuterdagi haqiqiy fayl/hodisa ma’lumotlarini internetga uzatmaydi.
