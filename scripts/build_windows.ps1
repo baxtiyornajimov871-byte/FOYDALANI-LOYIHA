@@ -110,6 +110,7 @@ if (-not $SkipInstaller) {
     $ISCC = Get-Command ISCC.exe -ErrorAction SilentlyContinue
     if (-not $ISCC) {
         $Candidates = @(
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
             "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe",
             "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
         )
