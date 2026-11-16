@@ -20,11 +20,12 @@ Quyidagi qiymatlar Vercel → integrix → Settings → Environment Variables ic
 | SUPABASE_URL | Supabase loyiha manzili |
 | SUPABASE_PUBLISHABLE_KEY | Supabase Auth uchun ommaviy kalit |
 | SUPABASE_SECRET_KEY | Faqat serverda ishlatiladigan maxfiy kalit; brauzerga yoki GitHub'ga qo‘yilmaydi |
+| SUPABASE_SERVICE_ROLE_KEY | Eski loyiha kaliti ishlatilsa, SUPABASE_SECRET_KEY o‘rniga qo‘llanadi |
 | INTEGRIX_SESSION_SECRET | Flask sessiyalarini imzolash uchun maxfiy kalit |
 | INTEGRIX_ADMIN_EMAILS | Veb boshqaruvga ruxsat berilgan elektron pochta manzillari, vergul bilan ajratiladi |
 | INTEGRIX_AGENT_TOKEN | Windows agent hisobotlari uchun maxfiy Bearer token |
 
-SUPABASE_SECRET_KEY Supabase Dashboard → Project Settings → API Keys bo‘limidagi maxfiy server kalitidan olinadi. Uni GitHub, HTML, JavaScript, ommaviy muhit o‘zgaruvchilari yoki chatga joylashtirmang.
+SUPABASE_SECRET_KEY (yoki eski loyiha uchun SUPABASE_SERVICE_ROLE_KEY) Supabase Dashboard → Project Settings → API Keys bo‘limidagi maxfiy server kalitidan olinadi. Uni GitHub, HTML, JavaScript, ommaviy muhit o‘zgaruvchilari yoki chatga joylashtirmang.
 
 ## Boshqaruvchining kirishi
 
