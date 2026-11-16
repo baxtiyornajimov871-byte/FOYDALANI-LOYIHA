@@ -67,3 +67,26 @@ def test_ww_contract_actions_are_explicit_preview_buttons():
     assert 'data-preview-action="{{ action[0] }}"' in website
     assert "Haqiqiy amal mahalliy Windows ilovasida bajariladi." in website
     assert '<span class="btnx{% if loop.first %}' not in website
+
+
+def test_desktop_panel_count_matches_shared_contract_per_screen():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    build_start = desktop.index("def _build_layout")
+    build_end = desktop.index("def _show_page", build_start)
+    layout = desktop[build_start:build_end]
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    page_positions = []
+    for screen in contract["screens"]:
+        match = re.search(rf'page\\("{re.escape(screen["key"])}"', layout)
+        assert match, f"Desktop screen missing: {screen['key']}"
+        page_positions.append((match.start(), screen))
+    page_positions.sort(key=lambda item: item[0])
+    for index, (start, screen) in enumerate(page_positions):
+        end = page_positions[index + 1][0] if index + 1 < len(page_positions) else len(layout)
+        section = layout[start:end]
+        panel_calls = len(re.findall(r"= panel\\(", section))
+        assert panel_calls == len(screen["panels"]), (
+            f"{screen['key']}: desktop has {panel_calls} panels, "
+            f"contract has {len(screen['panels'])}"
+        )
