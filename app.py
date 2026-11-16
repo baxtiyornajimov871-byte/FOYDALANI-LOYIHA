@@ -187,63 +187,8 @@ def health():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    if _is_authenticated():
-        return redirect(url_for("dashboard"))
-    error = None
-    if request.method == "POST":
-        if not _csrf_valid():
-            error = "Xavfsizlik tekshiruvi muddati tugadi. Sahifani yangilab qayta urinib ko‘ring."
-        else:
-            email = request.form.get("email", "").strip().lower()
-            password = request.form.get("password", "")
-            if len(email) > 254 or len(password) < 8 or len(password) > 256:
-                error = "Elektron pochta yoki parol noto‘g‘ri."
-            else:
-                try:
-                    tokens = _auth_request("token?grant_type=password", {
-                        "email": email, "password": password,
-                    })
-                    access_token = tokens.get("access_token")
-                    if not isinstance(access_token, str) or len(access_token) < 40:
-                        raise AuthServiceError("auth:invalid_session")
-                    user = _auth_user(access_token)
-                    verified_email = str(user.get("email") or "").strip().lower()
-                    app_metadata = user.get("app_metadata") if isinstance(user.get("app_metadata"), dict) else {}
-                    is_admin = (
-                        verified_email in ADMIN_EMAILS
-                        if ADMIN_EMAILS
-                        else app_metadata.get("role") == "admin" or app_metadata.get("integrix_admin") is True
-                    )
-                    if not is_admin:
-                        raise AuthServiceError("auth:not_admin")
-                    expires_in = tokens.get("expires_in", 3600)
-                    try:
-                        session_seconds = max(300, min(int(expires_in), 8 * 60 * 60))
-                    except (TypeError, ValueError, OverflowError):
-                        session_seconds = 3600
-                    session.clear()
-                    session.permanent = True
-                    session["user_id"] = str(user.get("id") or "")
-                    session["email"] = verified_email
-                    session["session_expires_at"] = time.time() + session_seconds
-                    _csrf_token()
-                    target = request.args.get("next", "")
-                    if not target.startswith("/") or target.startswith("//"):
-                        target = url_for("dashboard")
-                    return redirect(target)
-                except AuthServiceError as exc:
-                    # Do not reveal whether an email exists or the password was incorrect.
-                    if "not_admin" in str(exc):
-                        error = "Bu hisob INTEGRIX boshqaruvchisi sifatida ruxsat etilmagan."
-                    elif "auth:429" in str(exc):
-                        error = "Juda ko‘p urinish. Biroz kutib qayta urinib ko‘ring."
-                    elif "sozlanmagan" in str(exc):
-                        error = "Kirish xizmati hali sozlanmagan."
-                    else:
-                        error = "Kirish amalga oshmadi. Ma’lumotlarni tekshiring."
-    token = _csrf_token()
-    return render_template("login.html", error=error, csrf_token=token)
-
+    """Temporarily route browser users to the isolated W/D demo."""
+    return redirect(url_for("demo_login"))
 
 
 @app.route("/demo-login", methods=["GET", "POST"])
