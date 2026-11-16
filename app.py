@@ -217,8 +217,11 @@ def demo_login():
 
 @app.get("/demo/<mode>")
 def demo_workspace(mode: str):
-    if mode not in {"w", "d"} or session.get("demo_mode") != mode:
+    if mode not in {"w", "d"} or session.get("demo_mode") not in {"w", "d"}:
         return redirect(url_for("demo_login"))
+    # W va D — bir xil namoyish loyihasining ikki ko‘rinishi.
+    # Faol demo sessiyasida yuqoridagi almashish havolasi profilni darhol almashtiradi.
+    session["demo_mode"] = mode
     return render_template(
         "demo_workspace.html",
         mode=mode,
