@@ -1,0 +1,263 @@
+# INTEGRIX — GitHub large discovery batch 13
+
+Date: 2026-11-16
+
+Search-result discovery only. No repository in this list is certified as safe, licensed for reuse, or suitable until source and license review.
+
+## Counts
+
+- Queries: 12
+- Results per query: Windows DPAPI Python: 67; Windows file system watcher Rust notify: 22; Python secure file backup AES GCM: 5; Python encrypted SQLite backup restore: 1; Windows event log security parser EVTX: 21; CustomTkinter desktop security dashboard: 2; PySide6 system monitoring application: 27; Inno Setup Python desktop application: 6; Python audit log integrity HMAC: 7; ransomware detection honeypot canary files: 3; Windows process monitoring security tool: 100; file integrity monitoring agent cross platform: 2
+- Unique repositories across this batch: 241
+- Previously known names excluded: 1
+- New unique repository names: 240
+
+## New candidates
+
+- [zblurx/dploot](https://github.com/zblurx/dploot) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [jborean93/dpapi-ng](https://github.com/jborean93/dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [ProcessusT/HEKATOMB](https://github.com/ProcessusT/HEKATOMB) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [itzzkirito/Token-Grabber](https://github.com/itzzkirito/Token-Grabber) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Mohammad-Hasan-Kaman/kaman-ai-translator](https://github.com/Mohammad-Hasan-Kaman/kaman-ai-translator) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [1ronman101/VMP_Hunter](https://github.com/1ronman101/VMP_Hunter) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Cycloctane/BrowserPass](https://github.com/Cycloctane/BrowserPass) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [hallosleex/dpapi-key-extractor](https://github.com/hallosleex/dpapi-key-extractor) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [SecurityRonin/memory-forensic](https://github.com/SecurityRonin/memory-forensic) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [baska-pro/windows-app-locker](https://github.com/baska-pro/windows-app-locker) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [ali-montolalu/dpapi-toolkit](https://github.com/ali-montolalu/dpapi-toolkit) — branch `master`; source/license review pending; discovered by: Windows DPAPI Python.
+- [zha0/dpapi-ng](https://github.com/zha0/dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [RedTeams/dpapi-ng](https://github.com/RedTeams/dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [schorschii/dpapi-ng](https://github.com/schorschii/dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [cvlabsio/dpapi-ng](https://github.com/cvlabsio/dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [orakulzero/agy-secret-shield](https://github.com/orakulzero/agy-secret-shield) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [doytsujin/dpapi-ng](https://github.com/doytsujin/dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [riyue248/codex-claude-mail-assistant](https://github.com/riyue248/codex-claude-mail-assistant) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [jettywang/feedback-security-dpapi-ng](https://github.com/jettywang/feedback-security-dpapi-ng) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [caprice1026-disc/technocore-did-toolkit](https://github.com/caprice1026-disc/technocore-did-toolkit) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [investigato/dpuppy](https://github.com/investigato/dpuppy) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [PowerT-0704/window-quiz-helper](https://github.com/PowerT-0704/window-quiz-helper) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [wangzhongren/anthropic-enhancement-proxy](https://github.com/wangzhongren/anthropic-enhancement-proxy) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [liar-ac/YAU-AutoNet-Connect](https://github.com/liar-ac/YAU-AutoNet-Connect) — branch `master`; source/license review pending; discovered by: Windows DPAPI Python.
+- [anishvedant/Chrome-Browser-Data-Footprint-Extractor-Windows](https://github.com/anishvedant/Chrome-Browser-Data-Footprint-Extractor-Windows) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [lil-godb369/face-guard](https://github.com/lil-godb369/face-guard) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [bilisq/mimo-balance-widget](https://github.com/bilisq/mimo-balance-widget) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [lei11118/campus-autologin](https://github.com/lei11118/campus-autologin) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [AhsanUllahv/ChromePassDecryptor](https://github.com/AhsanUllahv/ChromePassDecryptor) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [jameel066/sentinel](https://github.com/jameel066/sentinel) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [zhentou777777/GaoGaoNetAUTO-Python](https://github.com/zhentou777777/GaoGaoNetAUTO-Python) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Luz7818/KeyVault](https://github.com/Luz7818/KeyVault) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [jycao2/wb-accounts](https://github.com/jycao2/wb-accounts) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [sensei-314/hideepseek](https://github.com/sensei-314/hideepseek) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [akimsullec/codex-telegram-mcp](https://github.com/akimsullec/codex-telegram-mcp) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [pes1ug23am910/gatehouse-local](https://github.com/pes1ug23am910/gatehouse-local) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [AddysEdge/ai-face-auth](https://github.com/AddysEdge/ai-face-auth) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Jimhow-01/uniasselvi-ava2-monitor](https://github.com/Jimhow-01/uniasselvi-ava2-monitor) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Mrio10086/sicau-net-login](https://github.com/Mrio10086/sicau-net-login) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Stivenarrow/time-analyst](https://github.com/Stivenarrow/time-analyst) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [SidLazy3106/Anti-virus-software](https://github.com/SidLazy3106/Anti-virus-software) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [carpe-diem-innovations-inc/doorman](https://github.com/carpe-diem-innovations-inc/doorman) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [MHJoy99/CCSwitcherX](https://github.com/MHJoy99/CCSwitcherX) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [owdeky017-ui/weibo-interaction-tool](https://github.com/owdeky017-ui/weibo-interaction-tool) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [doublegate/OTP-Local_CLI](https://github.com/doublegate/OTP-Local_CLI) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [SoLongAstoria/deepseek-balance-viewer](https://github.com/SoLongAstoria/deepseek-balance-viewer) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [morfiade-app/chrome-profile-check](https://github.com/morfiade-app/chrome-profile-check) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [catgirl3d/vscode-ext-accounts](https://github.com/catgirl3d/vscode-ext-accounts) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [R0mb0/OCS_Inventory_CSV_Exporter_GUI](https://github.com/R0mb0/OCS_Inventory_CSV_Exporter_GUI) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [zaidxahmed-cyber/EFS-Key-Parser](https://github.com/zaidxahmed-cyber/EFS-Key-Parser) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [wxc45/qqvolmail](https://github.com/wxc45/qqvolmail) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [ShaunMX/api-monitor](https://github.com/ShaunMX/api-monitor) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Cc1117-hh/tencent-exmail-readonly](https://github.com/Cc1117-hh/tencent-exmail-readonly) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [RicardoBiazin/sincronizador](https://github.com/RicardoBiazin/sincronizador) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [AI-Nikitka93/github-search-downloader](https://github.com/AI-Nikitka93/github-search-downloader) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [grit888/NeepuFlow](https://github.com/grit888/NeepuFlow) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [hsqyw86/campus-net-login](https://github.com/hsqyw86/campus-net-login) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [guangxiangdebizi/browser-cookie-pool](https://github.com/guangxiangdebizi/browser-cookie-pool) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [1988avinash/unlockcodex](https://github.com/1988avinash/unlockcodex) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [QianYiXi0723/HopOn](https://github.com/QianYiXi0723/HopOn) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [nekoFRE/bilibili-local-downloader](https://github.com/nekoFRE/bilibili-local-downloader) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Mormolykos/bedvibe-mail-bridge](https://github.com/Mormolykos/bedvibe-mail-bridge) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [Xsir688/YIT-DirectConnect](https://github.com/Xsir688/YIT-DirectConnect) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [sansuizhang786-beep/htu-campus-auto-login](https://github.com/sansuizhang786-beep/htu-campus-auto-login) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [devsoft/ChromePassDecryptor](https://github.com/devsoft/ChromePassDecryptor) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [RedTeams/ChromePassDecryptor](https://github.com/RedTeams/ChromePassDecryptor) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [bobo-824/chat-with-AI](https://github.com/bobo-824/chat-with-AI) — branch `main`; source/license review pending; discovered by: Windows DPAPI Python.
+- [klonnet23/helloy-word](https://github.com/klonnet23/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [dgafwyt223/helloy-word](https://github.com/dgafwyt223/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [benjiaminhanks2/helloy-word](https://github.com/benjiaminhanks2/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [Andrea-MariaDB-2/helloy-word](https://github.com/Andrea-MariaDB-2/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [Ravina658/helloy-word](https://github.com/Ravina658/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [olivertwist23/helloy-word](https://github.com/olivertwist23/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [shiva-p17/helloy-word](https://github.com/shiva-p17/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [Najm55/helloy-word](https://github.com/Najm55/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [maxprofs-llcio/helloy-word](https://github.com/maxprofs-llcio/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [imtiazjutt/helloy-word](https://github.com/imtiazjutt/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [O330oei/Zapy-word](https://github.com/O330oei/Zapy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [haribabu786/helloy-word](https://github.com/haribabu786/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [kadoned/helloy-word](https://github.com/kadoned/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [maxinsomniacs/helloy-word](https://github.com/maxinsomniacs/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [adamlaska/helloy-word](https://github.com/adamlaska/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [f705/helloy-word](https://github.com/f705/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [Scott282000/helloy-word](https://github.com/Scott282000/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [sniten/helloy-word](https://github.com/sniten/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [Naiyf5155/helloy-word](https://github.com/Naiyf5155/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [karimyah/helloy-word](https://github.com/karimyah/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [vijaysharma1996/helloy-word](https://github.com/vijaysharma1996/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [00mjk/helloy-word](https://github.com/00mjk/helloy-word) — branch `master`; source/license review pending; discovered by: Windows file system watcher Rust notify, Windows process monitoring security tool.
+- [Egyan07/GhostBackup](https://github.com/Egyan07/GhostBackup) — branch `main`; source/license review pending; discovered by: Python secure file backup AES GCM.
+- [usaiqa27-a11y/file-encryptor](https://github.com/usaiqa27-a11y/file-encryptor) — branch `main`; source/license review pending; discovered by: Python secure file backup AES GCM.
+- [dev-mohitbeniwal/ark](https://github.com/dev-mohitbeniwal/ark) — branch `main`; source/license review pending; discovered by: Python secure file backup AES GCM.
+- [Eswar-009/cryptographic-encryption-vault](https://github.com/Eswar-009/cryptographic-encryption-vault) — branch `main`; source/license review pending; discovered by: Python secure file backup AES GCM.
+- [senani-derradji/CRYPTERIA](https://github.com/senani-derradji/CRYPTERIA) — branch `main`; source/license review pending; discovered by: Python secure file backup AES GCM.
+- [susanthreddy2004/python-password-manager](https://github.com/susanthreddy2004/python-password-manager) — branch `main`; source/license review pending; discovered by: Python encrypted SQLite backup restore.
+- [0xHasanM/LogonSessionAuditor](https://github.com/0xHasanM/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [mattcasmith/windows-logon-session-evtx-parser](https://github.com/mattcasmith/windows-logon-session-evtx-parser) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [nickthelegend/evtx-usage](https://github.com/nickthelegend/evtx-usage) — branch `master`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [Query-farm/vgi-evtx](https://github.com/Query-farm/vgi-evtx) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [M-MOHAMED-IRFAN-MN/Windows-event-log-soc-parser](https://github.com/M-MOHAMED-IRFAN-MN/Windows-event-log-soc-parser) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [FoldupChaff3/evtx_analyzer](https://github.com/FoldupChaff3/evtx_analyzer) — branch `master`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [jettywang/feedback-security-eventlog](https://github.com/jettywang/feedback-security-eventlog) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [Vikram2003-07/LogParser](https://github.com/Vikram2003-07/LogParser) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [nnorian/log-threat-detector](https://github.com/nnorian/log-threat-detector) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [mykul2006/WinLogSentinel](https://github.com/mykul2006/WinLogSentinel) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [dotpedro/evtx-ai-analyzer](https://github.com/dotpedro/evtx-ai-analyzer) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [webberchance/windows-logs-threat-hunter](https://github.com/webberchance/windows-logs-threat-hunter) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [ans-inayat/LogonSessionAuditor](https://github.com/ans-inayat/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [Recarrdo/LogonSessionAuditor](https://github.com/Recarrdo/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [stark4n6/LogonSessionAuditor](https://github.com/stark4n6/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [IsmaelHMelville/LogonSessionAuditor](https://github.com/IsmaelHMelville/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [CyberSecOps/LogonSessionAuditor](https://github.com/CyberSecOps/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [Juniorpqp/LogonSessionAuditor](https://github.com/Juniorpqp/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [vjz3r/LogonSessionAuditor](https://github.com/vjz3r/LogonSessionAuditor) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [billsmonster/Enterprise-Log-Hunt-Engine-](https://github.com/billsmonster/Enterprise-Log-Hunt-Engine-) — branch `main`; source/license review pending; discovered by: Windows event log security parser EVTX.
+- [ArfaouiKhalil/Python-Network-Security-Toolkit](https://github.com/ArfaouiKhalil/Python-Network-Security-Toolkit) — branch `main`; source/license review pending; discovered by: CustomTkinter desktop security dashboard.
+- [hiskjuc/CyberIncidentManager](https://github.com/hiskjuc/CyberIncidentManager) — branch `main`; source/license review pending; discovered by: CustomTkinter desktop security dashboard.
+- [eddiedevin59-eddie/PRO-SHOOT](https://github.com/eddiedevin59-eddie/PRO-SHOOT) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [dhyey45/PC-Performance-Monitor](https://github.com/dhyey45/PC-Performance-Monitor) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [itsjeanxx12/SystemoScope](https://github.com/itsjeanxx12/SystemoScope) — branch `master`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [whilehat/ryujin-system-control](https://github.com/whilehat/ryujin-system-control) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [harshitpatilx/system_monitor](https://github.com/harshitpatilx/system_monitor) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [rhianne-st/cp-rtpmf-system](https://github.com/rhianne-st/cp-rtpmf-system) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [carlosjuniorcj16-code/deskops](https://github.com/carlosjuniorcj16-code/deskops) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [purvanshjoshi/jarvis-ai-assistant](https://github.com/purvanshjoshi/jarvis-ai-assistant) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [samadiamir/SysPulse](https://github.com/samadiamir/SysPulse) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [jasonbu163/Industrial_System_GUI](https://github.com/jasonbu163/Industrial_System_GUI) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [Siddhant0812-sid/System-Resource-Monitor](https://github.com/Siddhant0812-sid/System-Resource-Monitor) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [Moazamuddin12/BlackBox---Local-First-Activity-Tracker-with-Crash-Recovery](https://github.com/Moazamuddin12/BlackBox---Local-First-Activity-Tracker-with-Crash-Recovery) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [Ilyasahallal/ProcessLab](https://github.com/Ilyasahallal/ProcessLab) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [YHLeong/AI-Security-Camera-with-OpenCV-MediaPipe-and-PySide6](https://github.com/YHLeong/AI-Security-Camera-with-OpenCV-MediaPipe-and-PySide6) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [viktorasdf/PC_Control_Center_Pro](https://github.com/viktorasdf/PC_Control_Center_Pro) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [Robo-Toby/PerfMonitor](https://github.com/Robo-Toby/PerfMonitor) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [MeghavPatel/Halcyon-System-Monitor](https://github.com/MeghavPatel/Halcyon-System-Monitor) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [danielnnko/Satellit](https://github.com/danielnnko/Satellit) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [danielnnko/Satellit2](https://github.com/danielnnko/Satellit2) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [danielnnko/satellite](https://github.com/danielnnko/satellite) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [zyada7med2/ANCS](https://github.com/zyada7med2/ANCS) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [journalehsan/UptimeWatcher](https://github.com/journalehsan/UptimeWatcher) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [liujunctz123-jpg/PRO-SHOOT](https://github.com/liujunctz123-jpg/PRO-SHOOT) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [EssenseLogic/Manager](https://github.com/EssenseLogic/Manager) — branch `master`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [HarishPabbisetty/ondevice_ai](https://github.com/HarishPabbisetty/ondevice_ai) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [daniscript18/ssh-tunnel-manager](https://github.com/daniscript18/ssh-tunnel-manager) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [YUZAKIxNASA/Planet-weather](https://github.com/YUZAKIxNASA/Planet-weather) — branch `main`; source/license review pending; discovered by: PySide6 system monitoring application.
+- [george-mountain/ImageProcessor-DesktopApp](https://github.com/george-mountain/ImageProcessor-DesktopApp) — branch `main`; source/license review pending; discovered by: Inno Setup Python desktop application.
+- [EzerZuniga/BodegApp](https://github.com/EzerZuniga/BodegApp) — branch `main`; source/license review pending; discovered by: Inno Setup Python desktop application.
+- [kayatv40-source/DesktopRuler](https://github.com/kayatv40-source/DesktopRuler) — branch `main`; source/license review pending; discovered by: Inno Setup Python desktop application.
+- [Om-Sharma-sys/installer-building-demo](https://github.com/Om-Sharma-sys/installer-building-demo) — branch `main`; source/license review pending; discovered by: Inno Setup Python desktop application.
+- [Michael37-tech/To-do-List](https://github.com/Michael37-tech/To-do-List) — branch `main`; source/license review pending; discovered by: Inno Setup Python desktop application.
+- [DianaSaenz8/BodegApp](https://github.com/DianaSaenz8/BodegApp) — branch `main`; source/license review pending; discovered by: Inno Setup Python desktop application.
+- [CHAITHANYAHEGDE/file-integrity-monitor](https://github.com/CHAITHANYAHEGDE/file-integrity-monitor) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [CharlotteLevula/SecurityMonitor](https://github.com/CharlotteLevula/SecurityMonitor) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [uzairusman012/Military-Grade-Mission-Data-Locker](https://github.com/uzairusman012/Military-Grade-Mission-Data-Locker) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [theultimatederek/CFITDS](https://github.com/theultimatederek/CFITDS) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [Chetan-dev-coder/secure-file-encryption](https://github.com/Chetan-dev-coder/secure-file-encryption) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [ingDin/secure-message-gateway](https://github.com/ingDin/secure-message-gateway) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [hv280391-bit/Ai-Assistant](https://github.com/hv280391-bit/Ai-Assistant) — branch `main`; source/license review pending; discovered by: Python audit log integrity HMAC.
+- [felixcwj/Anti-Ransomware](https://github.com/felixcwj/Anti-Ransomware) — branch `main`; source/license review pending; discovered by: ransomware detection honeypot canary files.
+- [khairulrsli/ransomware_detection](https://github.com/khairulrsli/ransomware_detection) — branch `main`; source/license review pending; discovered by: ransomware detection honeypot canary files.
+- [winxtxrgit/honeyfile](https://github.com/winxtxrgit/honeyfile) — branch `main`; source/license review pending; discovered by: ransomware detection honeypot canary files.
+- [HackingLZ/gibson](https://github.com/HackingLZ/gibson) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [bowbarrel46/Process_Hacker_Pro_2026](https://github.com/bowbarrel46/Process_Hacker_Pro_2026) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [memues/Whitehat-Security-Tool](https://github.com/memues/Whitehat-Security-Tool) — branch `master`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [LittleGers214/sentinel-windows-monitor](https://github.com/LittleGers214/sentinel-windows-monitor) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Odin-XD/ProcessDisguise](https://github.com/Odin-XD/ProcessDisguise) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Bubbly2/Windows-Security-Monitoring-Agent](https://github.com/Bubbly2/Windows-Security-Monitoring-Agent) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [spidy45man/WindowsSec-Security-Toolkit](https://github.com/spidy45man/WindowsSec-Security-Toolkit) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [SHAKAR-AFZAL/CROSS-PLATFORM-OS-UTILITY-TOOL-PROJECT](https://github.com/SHAKAR-AFZAL/CROSS-PLATFORM-OS-UTILITY-TOOL-PROJECT) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [rangga-jakti/windows-security-monitor](https://github.com/rangga-jakti/windows-security-monitor) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [daxlerboi/Windows-Security-Toolkit](https://github.com/daxlerboi/Windows-Security-Toolkit) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [karemali202521-cell/Windows-Penetration-Tools](https://github.com/karemali202521-cell/Windows-Penetration-Tools) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Yashas1604/windows-process-monitoring-agent](https://github.com/Yashas1604/windows-process-monitoring-agent) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [bhuvaneshsam/Windows-Service-Process-Monitoring-Agent](https://github.com/bhuvaneshsam/Windows-Service-Process-Monitoring-Agent) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [DISHAN-cyber/Security-Monitoring-Tool](https://github.com/DISHAN-cyber/Security-Monitoring-Tool) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ComputerSecurity66/MalwareAnalysisToolkitLauncher](https://github.com/ComputerSecurity66/MalwareAnalysisToolkitLauncher) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [mattman059/Windows-Penetration-Tools](https://github.com/mattman059/Windows-Penetration-Tools) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ankithakunta/process_monitoring_agent](https://github.com/ankithakunta/process_monitoring_agent) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [joaocampbell/LogSentry-Network-Analyzer](https://github.com/joaocampbell/LogSentry-Network-Analyzer) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ASLAH-K/Personal-Device-Monitoring-Tool-PMon](https://github.com/ASLAH-K/Personal-Device-Monitoring-Tool-PMon) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [McCloudDesmond/AgentAIThreatHunter](https://github.com/McCloudDesmond/AgentAIThreatHunter) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Munesh120/security-response-system](https://github.com/Munesh120/security-response-system) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [wburolii/Discord-Token-Protector](https://github.com/wburolii/Discord-Token-Protector) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [25B13CD006/Task-2-OS-Security](https://github.com/25B13CD006/Task-2-OS-Security) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [kinnaridobariya/Sysinternals-Labs](https://github.com/kinnaridobariya/Sysinternals-Labs) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [AnuV6/process-analyzer](https://github.com/AnuV6/process-analyzer) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ComputerSecurity66/USB_Device_Monitoring](https://github.com/ComputerSecurity66/USB_Device_Monitoring) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [alexz006/Clipboard-Image-Logger](https://github.com/alexz006/Clipboard-Image-Logger) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [premdwt/discord-security](https://github.com/premdwt/discord-security) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ragul-rajendran18/AdminPilot](https://github.com/ragul-rajendran18/AdminPilot) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [14stella/USB_Realtime_Monitoring_System](https://github.com/14stella/USB_Realtime_Monitoring_System) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Sysinternals-Ad-Explorer/Sysinternals](https://github.com/Sysinternals-Ad-Explorer/Sysinternals) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [JoshuatheProgrammer/GlassView](https://github.com/JoshuatheProgrammer/GlassView) — branch `master`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ahmedbelaih11/Computer-Scanner-](https://github.com/ahmedbelaih11/Computer-Scanner-) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [haarumaaa-ux/sys-hacker](https://github.com/haarumaaa-ux/sys-hacker) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [siruili162/STM](https://github.com/siruili162/STM) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [J3KUB1/admin-toolbox](https://github.com/J3KUB1/admin-toolbox) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Harika6212/Elevate-Labs-Task-2-Understanding-OS-level-security-and-hardening](https://github.com/Harika6212/Elevate-Labs-Task-2-Understanding-OS-level-security-and-hardening) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [defalt781/WinMon](https://github.com/defalt781/WinMon) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [cameleonnbss/OptimizeKit](https://github.com/cameleonnbss/OptimizeKit) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [DevTools-Official/NetUtil-Portable](https://github.com/DevTools-Official/NetUtil-Portable) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [PwnTheStack/DisGuard](https://github.com/PwnTheStack/DisGuard) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [erastovdaniil969-afk/RealtekKiller-Anti-miner](https://github.com/erastovdaniil969-afk/RealtekKiller-Anti-miner) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [k3k3k3j3-cloud/1233z321vssddase](https://github.com/k3k3k3j3-cloud/1233z321vssddase) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [jenishs524/SysChaos-Suite](https://github.com/jenishs524/SysChaos-Suite) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [haladegol/Volatility-Based-Memory-Analysis-Automation](https://github.com/haladegol/Volatility-Based-Memory-Analysis-Automation) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [System-Internals-Suite/Sysinternals-Suite](https://github.com/System-Internals-Suite/Sysinternals-Suite) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [AGaevskiy/NMT-Hunter---Silent-Miner-Hunter](https://github.com/AGaevskiy/NMT-Hunter---Silent-Miner-Hunter) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [mikimaus39dayhawk/Winpooch-Watchdog](https://github.com/mikimaus39dayhawk/Winpooch-Watchdog) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Mooseman03/the_sauce](https://github.com/Mooseman03/the_sauce) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Fontailll/NetSentinel](https://github.com/Fontailll/NetSentinel) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [mallikarjunnatikar716-hue/Spyware-Detector-v1.0](https://github.com/mallikarjunnatikar716-hue/Spyware-Detector-v1.0) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [logzilla/winagent-releases](https://github.com/logzilla/winagent-releases) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [akshay-onfroy/Guard-Sweep](https://github.com/akshay-onfroy/Guard-Sweep) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Jerry9335/WTT](https://github.com/Jerry9335/WTT) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [rachits999003/AI-powered-Malware-Detector](https://github.com/rachits999003/AI-powered-Malware-Detector) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Don-No7/Hack-SQL](https://github.com/Don-No7/Hack-SQL) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ajay04323/cpanel_CPSP](https://github.com/ajay04323/cpanel_CPSP) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ManojKumarPatnaik/Major-project-list](https://github.com/ManojKumarPatnaik/Major-project-list) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Cashcoin123/Cashcoin123](https://github.com/Cashcoin123/Cashcoin123) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Buildsoftwaresphere/Window](https://github.com/Buildsoftwaresphere/Window) — branch `master`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Rastaman4e/-1](https://github.com/Rastaman4e/-1) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Sfedfcv/redesigned-pancake](https://github.com/Sfedfcv/redesigned-pancake) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [VarunKesarwani/VarunKesarwani](https://github.com/VarunKesarwani/VarunKesarwani) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [proxyhacker77/cpanel_CPSP](https://github.com/proxyhacker77/cpanel_CPSP) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [KevinGalacha/Major-project-list](https://github.com/KevinGalacha/Major-project-list) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [BenZ8454/Major-project-list](https://github.com/BenZ8454/Major-project-list) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [HannahSlaughterZacharski/Major-project-list](https://github.com/HannahSlaughterZacharski/Major-project-list) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [JhonyBrav/Major-project-list](https://github.com/JhonyBrav/Major-project-list) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [craigfarra023/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/craigfarra023/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Tabbas23/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/Tabbas23/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [ADRIAN63rd/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/ADRIAN63rd/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [tun-0-9-tap-0-9/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/tun-0-9-tap-0-9/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [langxiaolxl/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/langxiaolxl/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [rewindfreakshaw/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/rewindfreakshaw/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [kritmansingh/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/kritmansingh/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [molegend69xz/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/molegend69xz/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [dal2you/pull-request-templet](https://github.com/dal2you/pull-request-templet) — branch `main`; source/license review pending; discovered by: Windows process monitoring security tool.
+- [Rakesh18590/Wazuh-SIEM-Lab-Cross-Platform-Threat-Detection-Log-Analysis](https://github.com/Rakesh18590/Wazuh-SIEM-Lab-Cross-Platform-Threat-Detection-Log-Analysis) — branch `main`; source/license review pending; discovered by: file integrity monitoring agent cross platform.
+- [VAIXLNS/VAIXLNS](https://github.com/VAIXLNS/VAIXLNS) — branch `vaixlns-architecture`; source/license review pending; discovered by: file integrity monitoring agent cross platform.
+
+## Review gates
+
+- Verify repository exists, default branch, pinned commit, license file, relevant implementation paths, dependencies, maintenance and tests.
+- Unknown-license, GPL/AGPL, archived, irrelevant and unsafe projects are not direct-copy candidates.
+- No upstream tests or INTEGRIX tests were executed in this discovery batch.
+- No code or dependencies were copied into the INTEGRIX product branch.
