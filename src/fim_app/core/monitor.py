@@ -12,7 +12,7 @@ from pathlib import Path
 import os
 from typing import Callable
 
-from watchdog.events import FileSystemEvent, FileSystemEventHandler
+from watchdog.events import EventsLostEvent, FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
@@ -50,6 +50,10 @@ class _Handler(FileSystemEventHandler):
             self.owner._moved_directory(event.src_path, event.dest_path)
         else:
             self.owner._moved(event.src_path, event.dest_path)
+
+    def on_events_lost(self, event: EventsLostEvent) -> None:
+        """Watchdog Windows buferi to'lib, hodisalar yo'qolganda to'liq qayta tekshiradi."""
+        self.owner._events_lost(event.src_path)
 
 
 class FileMonitor:
@@ -381,6 +385,45 @@ class FileMonitor:
         if not self._path_is_within_root(candidate):
             return True
         return has_reparse_component(candidate)
+
+    def _events_lost(self, watch_path: str) -> None:
+        """Watchdog buferida yo'qolgan hodisalarni aniqlab, butun rootni qayta solishtiradi."""
+        lost_path = os.path.abspath(os.fspath(watch_path))
+        root = os.path.abspath(str(self.directory))
+        try:
+            common = os.path.normcase(os.path.commonpath((root, lost_path)))
+            root_key = os.path.normcase(root)
+        except ValueError:
+            return
+        if common != root_key:
+            return
+        with self._lock:
+            if self._closed:
+                return
+            already_reported = self._overflow_reported
+            self._overflow_reported = True
+        if not already_reported:
+            self._record(
+                "ERROR",
+                lost_path,
+                None,
+                details=(
+                    "Windows fayl kuzatuvchisi buferi to‘lib, ayrim hodisalar yo‘qoldi. "
+                    "Yo‘qolgan hodisalarni tiklash uchun kuzatilayotgan asosiy jild to‘liq qayta solishtiriladi."
+                ),
+            )
+        if self.database is None:
+            # Etalon bo'lmasa, yo'qolgan hodisalarni ishonchli tiklashning iloji yo'q.
+            self._record(
+                "SECURITY_ERROR",
+                lost_path,
+                None,
+                details="Etalon bazasi mavjud emas; hodisalar yo‘qolgandan keyin kuzatuv ishonchli davom eta olmaydi va xavfsiz to‘xtatiladi.",
+            )
+            self.stop(wait_timeout=10.0)
+            return
+        if not already_reported:
+            self._schedule_overflow_recovery()
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
         key = os.path.abspath(os.fspath(path))

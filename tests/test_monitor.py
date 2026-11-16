@@ -930,3 +930,53 @@ def test_monitor_rejects_non_finite_timing_configuration(tmp_path, kwargs):
 def test_monitor_rejects_boolean_timing_configuration(tmp_path, kwargs):
     with pytest.raises(ValueError, match="sozlamalari"):
         FileMonitor(tmp_path, **kwargs)
+
+
+def test_watchdog_lost_events_trigger_full_reconciliation(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    nested = watched / "nested"
+    nested.mkdir(parents=True)
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    scheduled = []
+    recorded = []
+    monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: scheduled.append(True))
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
+
+    monitor._events_lost(str(nested))
+
+    assert monitor._overflow_reported is True
+    assert scheduled == [True]
+    assert any("hodisalar yo‘qoldi" in item[1]["details"] for item in recorded)
+    monitor.stop()
+
+
+def test_watchdog_lost_events_outside_root_are_ignored(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    monitor = FileMonitor(watched)
+    scheduled = []
+    monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: scheduled.append(True))
+
+    monitor._events_lost(str(outside))
+
+    assert not monitor._overflow_reported
+    assert scheduled == []
+    monitor.stop()
+
+
+def test_watchdog_lost_events_without_baseline_stop_monitor(tmp_path: Path, monkeypatch) -> None:
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    monitor = FileMonitor(watched)
+    stopped = []
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: None)
+    monkeypatch.setattr(monitor, "stop", lambda **kwargs: stopped.append(kwargs))
+
+    monitor._events_lost(str(watched))
+
+    assert stopped == [{"wait_timeout": 10.0}]
