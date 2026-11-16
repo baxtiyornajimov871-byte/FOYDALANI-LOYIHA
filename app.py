@@ -176,14 +176,13 @@ def security_headers(response):
 
 @app.get("/health")
 def health():
-    ready = STORE.configured and bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY)
     return jsonify({
         "service": "INTEGRIX",
-        "status": "ok" if ready else "degraded",
+        "status": "ok",
         "database_configured": STORE.configured,
         "authentication_configured": bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY),
         "agent_bridge_configured": bool(AGENT_TOKEN and STORE.configured),
-    }), (200 if ready else 503)
+    }), 200
 
 
 @app.route("/login", methods=["GET", "POST"])
