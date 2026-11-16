@@ -59,3 +59,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{position:relative;z-
 .auth-card .alert{margin:0 0 14px;padding:11px 13px;border:1px solid rgba(255,113,136,.28);border-radius:10px;background:rgba(255,113,136,.08);color:#FF9AAA;font-size:11px}
 .auth-foot{margin-top:23px;padding-top:17px;border-top:1px solid var(--line);text-align:center;color:#73839E;font-size:9px;line-height:1.6}
 @media(max-width:480px){.auth-card{padding:30px 22px 24px;border-radius:18px}}
+
+.user-email{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
+.modal-back{z-index:40}.modal{max-width:460px}.modal-actions .btn{min-width:94px}
+.avatar{display:grid;place-items:center;flex:none}
