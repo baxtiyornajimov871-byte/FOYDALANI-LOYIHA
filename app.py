@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import timedelta
 from functools import wraps
 from typing import Any
 
@@ -39,7 +39,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    PERMANENT_SESSION_LIFETIME=8 * 60 * 60,
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     MAX_CONTENT_LENGTH=1_000_000,
 )
 ALLOWED_COMMANDS = {"refresh_state", "verify_integrity", "start_monitoring", "stop_monitoring"}
