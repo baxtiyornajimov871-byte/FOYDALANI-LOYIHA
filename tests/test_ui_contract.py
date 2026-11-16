@@ -29,3 +29,32 @@ def test_shared_ui_contract_has_valid_theme_and_window_dimensions():
     assert window["min_width"] <= window["max_width"]
     assert window["min_height"] <= window["max_height"]
     assert contract["layout"]["sidebar_width"] > 0
+
+
+
+def test_every_screen_has_shared_panels_and_renderable_content():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    for screen in contract["screens"]:
+        assert screen["eyebrow"]
+        assert screen["title"]
+        assert screen["description"]
+        assert screen["panels"]
+        for panel in screen["panels"]:
+            assert panel["title"]
+            assert "description" in panel
+            for action in panel.get("actions", []) + panel.get("secondaryActions", []):
+                assert len(action) == 2
+                assert action[0] and action[1]
+            if "table" in panel:
+                assert panel["table"]
+                assert all(isinstance(column, str) and column for column in panel["table"])
+
+
+def test_desktop_and_ww_both_consume_the_shared_contract():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    website = (root / "templates" / "demo_workspace.html").read_text(encoding="utf-8")
+    assert '_UI_SCREEN_BY_KEY = {screen["key"]: screen for screen in UI_CONTRACT["screens"]}' in desktop
+    assert '_ui_action_text(' in desktop
+    assert '{% for screen in ui_contract.screens %}' in website
+    assert '{% for panel in screen.panels %}' in website
