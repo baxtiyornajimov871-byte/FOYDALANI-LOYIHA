@@ -341,17 +341,39 @@ def run_background_worker(directory: str | Path) -> int:
         return 1
     finally:
         if web_reporter is not None:
-            web_reporter.stop()
+            try:
+                web_reporter.stop()
+            except Exception as stop_exc:
+                logger.exception("Masofaviy audit oqimini to‘xtatishda xato: %s", stop_exc)
+
         if monitor is not None:
-            monitor.stop()
+            # DBga yozishi mumkin bo‘lgan barcha monitoring oqimlari to‘liq
+            # tugamaguncha worker mutexini bo‘shatmaymiz. Aks holda tiklash
+            # jarayoni worker yo‘q deb o‘ylab, ayni DBni almashtirishi mumkin.
+            while True:
+                try:
+                    if monitor.stop(wait_timeout=10.0):
+                        break
+                    logger.warning(
+                        "Monitoring oqimlari hali yakunlanmadi; DB xavfsizligi uchun "
+                        "fon jarayoni himoya qulfini saqlab turibdi."
+                    )
+                except Exception as stop_exc:
+                    logger.exception(
+                        "Monitoringni to‘xtatish yakunlanmadi; himoya qulfi saqlanadi: %s",
+                        stop_exc,
+                    )
+                time.sleep(0.5)
+
+        if web_reporter is not None:
+            try:
+                web_reporter.send_once()
+            except Exception:
+                pass
+
         if owns_worker:
             try:
                 PID_FILE.unlink(missing_ok=True)
                 STOP_FILE.unlink(missing_ok=True)
             finally:
                 _release_worker_mutex()
-        if web_reporter is not None:
-            try:
-                web_reporter.send_once()
-            except Exception:
-                pass
