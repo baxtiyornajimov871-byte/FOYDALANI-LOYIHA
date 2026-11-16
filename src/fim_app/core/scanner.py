@@ -1,4 +1,4 @@
-"""Kataloglarni xatolarga çidamli va linklardan himoyalangan rekursiv skanerlaş."""
+"""Kataloglarni xatolarga chidamli va linklardan himoyalangan rekursiv skanerlash."""
 from __future__ import annotations
 
 import os
@@ -16,7 +16,7 @@ class ScanError(NamedTuple):
 
 
 def _is_link_or_reparse(path: Path) -> bool:
-    """Symlink, junction va boşqa Windows reparse-point obyektlarini aniqlaydi."""
+    """Symlink, junction va boshqa Windows reparse-point obyektlarini aniqlaydi."""
     try:
         info = path.lstat()
     except FileNotFoundError:
@@ -33,7 +33,7 @@ def scan_directory(
     directory: str | Path, *, follow_symlinks: bool = False,
     excluded_patterns: tuple[str, ...] = (),
 ) -> dict[str, str]:
-    """Faqat töliq skan muvaffaqiyatli bölsa {absolyut_yöl: SHA-256} qaytaradi."""
+    """Faqat to‘liq skan muvaffaqiyatli bo‘lsa {absolyut_yo‘l: SHA-256} qaytaradi."""
     results, errors = scan_directory_detailed(
         directory, follow_symlinks=follow_symlinks,
         excluded_patterns=excluded_patterns,
@@ -41,23 +41,23 @@ def scan_directory(
     if errors:
         preview = "; ".join(f"{item.path}: {item.error}" for item in errors[:5])
         suffix = f"; yana {len(errors) - 5} ta xato" if len(errors) > 5 else ""
-        raise OSError(f"Jildni töliq tekşiriş bajarilmadi: {preview}{suffix}")
+        raise OSError(f"Jildni to‘liq tekshirish bajarilmadi: {preview}{suffix}")
     return results
 
 
 def _stable_sha256(path: Path, attempts: int = 3) -> str:
-    """Fayl identifikatori, metadata va yöl xavfsizligini xeşlaş oldi/keyin tekşiradi."""
+    """Fayl identifikatori, metadata va yo‘l xavfsizligini xeshlash oldi/keyin tekshiradi."""
     if attempts < 1:
-        raise ValueError("Qayta urinişlar soni kamida 1 bölişi kerak")
+        raise ValueError("Qayta urinishlar soni kamida 1 bo‘lishi kerak")
     last_error: OSError | None = None
     for attempt in range(attempts):
         try:
             if has_reparse_component(path):
-                raise OSError(f"Ramziy havola yoki maxsus yönaltirilgan manzil rad etildi: {path}")
+                raise OSError(f"Ramziy havola yoki maxsus yo‘naltirilgan manzil rad etildi: {path}")
             before = path.stat()
             digest = calculate_sha256(path)
             if has_reparse_component(path):
-                raise OSError(f"Xeşlaş davomida manzil ramziy havola yoki maxsus yönaltirilgan manzil bilan almaştirildi: {path}")
+                raise OSError(f"Xeshlash davomida manzil ramziy havola yoki maxsus yo‘naltirilgan manzil bilan almashtirildi: {path}")
             after = path.stat()
             identity_before = (before.st_dev, before.st_ino, before.st_size,
                                before.st_mtime_ns, before.st_ctime_ns)
@@ -65,26 +65,26 @@ def _stable_sha256(path: Path, attempts: int = 3) -> str:
                               after.st_mtime_ns, after.st_ctime_ns)
             if identity_before == identity_after:
                 return digest
-            last_error = OSError(f"Fayl xeşlaş vaqtida özgardi: {path}")
+            last_error = OSError(f"Fayl xeshlash vaqtida o‘zgardi: {path}")
         except OSError as exc:
             last_error = exc
         if attempt + 1 < attempts:
             time.sleep(0.1 * (attempt + 1))
-    raise last_error or OSError(f"Faylni barqaror xeşlab bölmadi: {path}")
+    raise last_error or OSError(f"Faylni barqaror xeshlab bo‘lmadi: {path}")
 
 
 def scan_directory_detailed(
     directory: str | Path, *, follow_symlinks: bool = False,
     excluded_patterns: tuple[str, ...] = (),
 ) -> tuple[dict[str, str], list[ScanError]]:
-    """Xeşlar va öqib bölmagan fayllar xatolarini qaytaradi.
+    """Xeshlar va o‘qib bo‘lmagan fayllar xatolarini qaytaradi.
 
-    Symlink/junction böylab yuriş xavfsizlik sababli qöllab-quvvatlanmaydi.
+    Symlink/junction bo‘ylab yurish xavfsizlik sababli qo‘llab-quvvatlanmaydi.
     follow_symlinks=True aniq ValueError bilan rad etiladi.
     """
     if follow_symlinks:
         raise ValueError(
-            "Xavfsizlik sababli symlink/junction böylab skanerlaş qöllab-quvvatlanmaydi"
+            "Xavfsizlik sababli symlink/junction bo‘ylab skanerlash qo‘llab-quvvatlanmaydi"
         )
     root = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not root.exists():
@@ -92,7 +92,7 @@ def scan_directory_detailed(
     if not root.is_dir():
         raise NotADirectoryError(f"Katalog emas: {root}")
     if not follow_symlinks and has_reparse_component(root):
-        raise OSError(f"Kuzatuvning asosiy jildi ramziy havola yoki maxsus yönaltirilgan manzil bölişi mumkin emas: {root}")
+        raise OSError(f"Kuzatuvning asosiy jildi ramziy havola yoki maxsus yo‘naltirilgan manzil bo‘lishi mumkin emas: {root}")
 
     results: dict[str, str] = {}
     errors: list[ScanError] = []
