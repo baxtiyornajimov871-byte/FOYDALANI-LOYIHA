@@ -506,8 +506,7 @@ class FileMonitor:
         if not self._reconcile_lock.acquire(blocking=False):
             return False
         try:
-            self._reconcile_once()
-            return True
+            return self._reconcile_once()
         finally:
             self._reconcile_lock.release()
 
@@ -528,9 +527,10 @@ class FileMonitor:
                     details=f"Davriy yaxlitlik solishtiruvida kutilmagan xato: {exc}",
                 )
 
-    def _reconcile_once(self) -> None:
+    def _reconcile_once(self) -> bool:
+        """To‘liq va xatosiz skan yakunlansa True; aks holda recovery qayta urinishi uchun False."""
         if not self.database or not self._trusted(str(self.directory)):
-            return
+            return False
         try:
             from fim_app.core.scanner import scan_directory_detailed
             baseline_rows = self.database.get_all_baseline()
@@ -540,7 +540,7 @@ class FileMonitor:
             if errors:
                 self._record("ERROR", str(self.directory), None,
                              details=f"Boshlang‘ich taqqoslash to‘liq bajarilmadi: {len(errors)} ta skan xatosi")
-                return
+                return False
             # Dastlabki baseline bilan birga joriy sessiyada kuzatilgan yangi
             # fayllar va hali debounce navbatida turgan yo'llar ham reconciliation
             # holatiga kiradi. Aks holda overflow Watchdog o'tkazgan yangi faylni
@@ -561,23 +561,22 @@ class FileMonitor:
 
             for missing_key in sorted(expected.keys() - current.keys()):
                 if self._reconcile_cancel.is_set():
-                    return
+                    return False
                 self._deleted(expected[missing_key][0])
             for path, digest in current.items():
                 if self._reconcile_cancel.is_set():
-                    return
+                    return False
                 previous = expected.get(os.path.normcase(path))
                 old_digest = previous[1] if previous else None
                 if old_digest is None:
                     self._queue("CREATED", path)
                 elif old_digest != digest:
                     self._queue("MODIFIED", path)
+            return True
         except (OSError, PermissionError, ValueError) as exc:
             self._record("ERROR", str(self.directory), None,
                          details=f"Boshlang‘ich holatni taqqoslashda xato: {exc}")
-        finally:
-            # Overflow holatini recovery worker boshqaradi; bu yerda erta tozalamaymiz.
-            pass
+            return False
 
     def _schedule_overflow_recovery(self) -> None:
         """Navbat bo‘shagach baseline bilan qayta solishtirib, tushib qolgan hodisalarni topadi."""

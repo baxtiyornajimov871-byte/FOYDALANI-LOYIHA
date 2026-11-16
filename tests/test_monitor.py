@@ -859,6 +859,50 @@ def test_deleted_directory_includes_current_session_files_and_cancels_pending_jo
     monitor.stop()
 
 
+def test_reconciliation_reports_incomplete_scan_to_overflow_recovery(tmp_path, monkeypatch):
+    from fim_app.core.scanner import ScanError
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    visible = watched / "visible.txt"
+    visible.write_text("visible", encoding="utf-8")
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monkeypatch.setattr(
+        "fim_app.core.scanner.scan_directory_detailed",
+        lambda *_args, **_kwargs: (
+            {os.path.abspath(visible): hashlib.sha256(b"visible").hexdigest()},
+            [ScanError(str(watched / "unreadable.txt"), "access denied")],
+        ),
+    )
+
+    assert monitor._reconcile_startup_state() is False
+    assert any(
+        event["event_type"] == "ERROR"
+        and "to‘liq bajarilmadi" in (event["details"] or "")
+        for event in database.get_events(10)
+    )
+    monitor.stop()
+
+
+def test_reconciliation_reports_success_only_after_error_free_scan(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monkeypatch.setattr(
+        "fim_app.core.scanner.scan_directory_detailed",
+        lambda *_args, **_kwargs: ({}, []),
+    )
+
+    assert monitor._reconcile_startup_state() is True
+    monitor.stop()
+
+
 def test_reconciliation_detects_changes_to_files_created_after_baseline(tmp_path, monkeypatch):
     watched = tmp_path / "watched"
     watched.mkdir()
