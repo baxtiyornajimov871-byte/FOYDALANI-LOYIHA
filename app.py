@@ -260,6 +260,19 @@ def dashboard():
     )
 
 
+@app.get("/api/demo/w/state")
+def demo_w_state():
+    """Read-only live snapshot for the isolated W/W preview session."""
+    if session.get("demo_mode") != "w":
+        return jsonify({"error": "demo_session_required"}), 403
+    if not STORE.configured:
+        return jsonify({"connected": False, "reason": "database_not_configured"}), 503
+    try:
+        return jsonify(STORE.public_state())
+    except StoreUnavailable:
+        return jsonify({"connected": False, "reason": "database_unavailable"}), 503
+
+
 @app.get("/api/state")
 @_login_required
 def api_state():
