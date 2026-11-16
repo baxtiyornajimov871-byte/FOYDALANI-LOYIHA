@@ -173,3 +173,22 @@ Added `tests/test_upstream_threat_adaptation.py` to check:
 The existing INTEGRIX response remains alert-only. No process termination, file quarantine, network isolation, or automatic destructive response is introduced.
 
 **Validation:** source committed; test execution remains pending on local Python/Windows 11.
+
+## 2026-11-16 — Portable backup archive name-collision rejection
+
+**Upstream reference:** [mojtaba-py-code/vault-backup](https://github.com/mojtaba-py-code/vault-backup), MIT, reviewed commit `a94f36e685be83ebfc2ad2af6006fd2607815844`.
+
+**Adoption type:** defensive archive-validation extension informed by secure-backup review; no upstream source code copied.
+
+### INTEGRIX changes
+
+- ZIP validation now rejects member names that differ only by letter case, in addition to exact duplicate names.
+- This prevents a bundle from describing two distinct entries on a case-sensitive development system that collide when interpreted on the usual case-insensitive Windows file system.
+- Added a focused regression test using `database/fim.db` and `Database/FIM.DB`.
+
+### Validation
+
+- Changes committed on `integration/upstream-adaptations-01`.
+- Tests have not been executed locally; Windows validation remains pending.
+- Existing AES-256-GCM, DPAPI, HMAC and restore rollback formats are unchanged.
+
