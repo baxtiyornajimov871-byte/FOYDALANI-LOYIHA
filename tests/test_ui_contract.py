@@ -226,6 +226,17 @@ def test_event_search_and_risk_filters_cover_all_journal_pages():
     assert "Qidiruv yoki xavf filtri bo‘yicha mos hodisa topilmadi" in refresh
 
 
+def test_backup_history_reads_recent_backup_records_from_full_journal():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _refresh_backup_history")
+    end = desktop.index("def ", start + 8)
+    refresh = desktop[start:end]
+    assert "self.database.iter_events(limit=None, batch_size=512)" in refresh
+    assert "if len(backups) == 30:" in refresh
+    assert "self.database.get_events(500)" not in refresh
+
+
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
