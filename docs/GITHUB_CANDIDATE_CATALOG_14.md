@@ -1,0 +1,153 @@
+# INTEGRIX — GitHub large discovery batch 14
+
+Date: 2026-11-16
+
+Search discovery list only; not a source audit or license clearance.
+
+## Counts
+
+- Search areas: 12
+- Per-query result counts: Windows file integrity monitor C sharp: 0; Rust file integrity monitoring tool: 5; Go file integrity monitoring agent: 100; Linux audit file integrity monitoring: 22; Python directory change detection watchdog: 2; Windows filesystem notification API wrapper: 0; SQLite tamper detection audit log: 2; cryptographic append only log library: 0; Python backup encryption restore validation: 0; Windows credential manager DPAPI library: 1; Python system tray desktop application CustomTkinter: 1; Windows security event 4663 parser: 0
+- Unique repositories within this batch: 132
+
+## Candidate list
+
+- [Achiefs/fim](https://github.com/Achiefs/fim) — branch `main`; review pending; query: Rust file integrity monitoring tool.
+- [president-xd/moni-fim](https://github.com/president-xd/moni-fim) — branch `main`; review pending; query: Rust file integrity monitoring tool.
+- [M-Fareed-PT/rust-file-integrity-monitor](https://github.com/M-Fareed-PT/rust-file-integrity-monitor) — branch `main`; review pending; query: Rust file integrity monitoring tool.
+- [rahulxsh/filestat](https://github.com/rahulxsh/filestat) — branch `main`; review pending; query: Rust file integrity monitoring tool.
+- [VAIXLNS/VAIXLNS](https://github.com/VAIXLNS/VAIXLNS) — branch `vaixlns-architecture`; review pending; query: Rust file integrity monitoring tool, Linux audit file integrity monitoring.
+- [Niran-cy/Integrity-Watch](https://github.com/Niran-cy/Integrity-Watch) — branch `main`; review pending; query: Go file integrity monitoring agent.
+- [Rassimdou/FIM](https://github.com/Rassimdou/FIM) — branch `main`; review pending; query: Go file integrity monitoring agent.
+- [Kirov-Dynamics-Technology/kirov-endpoint-agent](https://github.com/Kirov-Dynamics-Technology/kirov-endpoint-agent) — branch `main`; review pending; query: Go file integrity monitoring agent.
+- [Jimzical/go-fim](https://github.com/Jimzical/go-fim) — branch `main`; review pending; query: Go file integrity monitoring agent.
+- [SAFEShane/botupdate](https://github.com/SAFEShane/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mosshai/botupdate](https://github.com/mosshai/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [ingramali/botupdate](https://github.com/ingramali/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [simhaonline/botupdate](https://github.com/simhaonline/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [AdJade/botupdate](https://github.com/AdJade/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Angelday8/botupdate](https://github.com/Angelday8/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Mario-Kart-Felix/botupdate](https://github.com/Mario-Kart-Felix/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [pjmorr/botupdate](https://github.com/pjmorr/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [kjeans-outlook-com/botupdate](https://github.com/kjeans-outlook-com/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [jadenfreude/botupdate](https://github.com/jadenfreude/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mushfiqur47/botupdate](https://github.com/mushfiqur47/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [robertdigital/botupdate](https://github.com/robertdigital/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [dcmr/botupdate](https://github.com/dcmr/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Dominique150/botupdate](https://github.com/Dominique150/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [WIEQLI/botupdate](https://github.com/WIEQLI/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [admdev8/botupdate](https://github.com/admdev8/botupdate) — branch `+master+master+master+`; review pending; query: Go file integrity monitoring agent.
+- [kevinwkc/botupdate](https://github.com/kevinwkc/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [sahwar/botupdate](https://github.com/sahwar/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [falzar/botupdate](https://github.com/falzar/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [02bx/botupdate](https://github.com/02bx/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Mercadojale/botupdate](https://github.com/Mercadojale/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [AmreshSinha/botupdate](https://github.com/AmreshSinha/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [kramermi601/botupdate](https://github.com/kramermi601/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [jochemstoel/botupdate](https://github.com/jochemstoel/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [CartoonFan/botupdate](https://github.com/CartoonFan/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [stonerhonest/botupdate](https://github.com/stonerhonest/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [tun-0-9-tap-0-9/botupdate](https://github.com/tun-0-9-tap-0-9/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [KJfamily33/botupdate](https://github.com/KJfamily33/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Bob0123456/botupdate](https://github.com/Bob0123456/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [sohan814/botupdate](https://github.com/sohan814/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [manjulive89/botupdate](https://github.com/manjulive89/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [fatihhelvaci/botupdate](https://github.com/fatihhelvaci/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [enggRahul8git/botupdate](https://github.com/enggRahul8git/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Daisey666/botupdate](https://github.com/Daisey666/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [131313zh22/botupdate](https://github.com/131313zh22/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Zintexiss/botupdate](https://github.com/Zintexiss/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [leiyu1980/botupdate](https://github.com/leiyu1980/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Stevenans985900/botupdate](https://github.com/Stevenans985900/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [anonopsbuilds/botupdate](https://github.com/anonopsbuilds/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mako34/botupdate](https://github.com/mako34/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mtdev2/botupdate](https://github.com/mtdev2/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [echotech/botupdate](https://github.com/echotech/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [liuhu666888/botupdate](https://github.com/liuhu666888/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [studuino/botupdate](https://github.com/studuino/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [rocketdbean/botupdate](https://github.com/rocketdbean/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [q88Y3SUzDABTDKv/botupdate](https://github.com/q88Y3SUzDABTDKv/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [waterfall/botupdate](https://github.com/waterfall/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [tux-tn/botupdate](https://github.com/tux-tn/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [MorganCosmicYang/botupdate](https://github.com/MorganCosmicYang/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [ftntrs/botupdate](https://github.com/ftntrs/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [untidy-mess/botupdate](https://github.com/untidy-mess/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [strawberrylady99/botupdate](https://github.com/strawberrylady99/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [ilzafh/botupdate](https://github.com/ilzafh/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [steel007/botupdate](https://github.com/steel007/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [yungmichael/botupdate](https://github.com/yungmichael/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [dwtcourses/botupdate](https://github.com/dwtcourses/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Net-Radiator/botupdate](https://github.com/Net-Radiator/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [MRGibson-code/botupdate](https://github.com/MRGibson-code/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Autobots-CEH/botupdate](https://github.com/Autobots-CEH/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [sgrimaldi93/botupdate](https://github.com/sgrimaldi93/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [ChenMaosheng92/botupdate](https://github.com/ChenMaosheng92/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [gokulsg/botupdate](https://github.com/gokulsg/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Grun60/botupdate](https://github.com/Grun60/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [JayUpadhyay-8/botupdate](https://github.com/JayUpadhyay-8/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [WarHammer0/botupdate](https://github.com/WarHammer0/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [bashiirhaaji/botupdate](https://github.com/bashiirhaaji/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [messofthe/botupdate](https://github.com/messofthe/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [odacristo/botupdate](https://github.com/odacristo/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [INOS-soft/botupdate](https://github.com/INOS-soft/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [OAKO-UCONN/botupdate](https://github.com/OAKO-UCONN/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [chmodawk/botupdate](https://github.com/chmodawk/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [kirtipanwar/botupdate](https://github.com/kirtipanwar/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [hackhit/botupdate](https://github.com/hackhit/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Sandy4321/botupdate](https://github.com/Sandy4321/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Lkskwlkr1/botupdate](https://github.com/Lkskwlkr1/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [armcknight/botupdate](https://github.com/armcknight/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [cawjr/botupdate](https://github.com/cawjr/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mujrim707/botupdate](https://github.com/mujrim707/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [t10-13rocket/botupdate](https://github.com/t10-13rocket/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [victorpdiez/botupdate](https://github.com/victorpdiez/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Tubbz-alt/botupdate](https://github.com/Tubbz-alt/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [wahidmounir/botupdate](https://github.com/wahidmounir/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [gl4ssesbo1/botupdate](https://github.com/gl4ssesbo1/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Kasha/botupdate](https://github.com/Kasha/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [very-stack/botupdate](https://github.com/very-stack/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [GjarAhmad88/botupdate](https://github.com/GjarAhmad88/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mmelotti/botupdate](https://github.com/mmelotti/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [ccianos/botupdate](https://github.com/ccianos/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [127161782/botupdate](https://github.com/127161782/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [PrakashKumar2005/botupdate](https://github.com/PrakashKumar2005/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [globalic/botupdate](https://github.com/globalic/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [blankxyz/botupdate](https://github.com/blankxyz/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [mcaj-git/botupdate](https://github.com/mcaj-git/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [handsofthecommunity/botupdate](https://github.com/handsofthecommunity/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [melony8307/botupdate](https://github.com/melony8307/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [yashodhank/botupdate](https://github.com/yashodhank/botupdate) — branch `master`; review pending; query: Go file integrity monitoring agent.
+- [Davidswrldzx/Linux-Auditd-File-Integrity-Monitoring](https://github.com/Davidswrldzx/Linux-Auditd-File-Integrity-Monitoring) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [BindhuKrishna/Monitoring-Linux-File-Integrity-using-Auditd-](https://github.com/BindhuKrishna/Monitoring-Linux-File-Integrity-using-Auditd-) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [vdo/ansible-audit-fim](https://github.com/vdo/ansible-audit-fim) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [Cyber-Bri/-File-Integrity-Monitoring-with-Linux-Audit-Daemon-HIDS-Implementation-](https://github.com/Cyber-Bri/-File-Integrity-Monitoring-with-Linux-Audit-Daemon-HIDS-Implementation-) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [iamenr0s/ansible-role-file-integrity](https://github.com/iamenr0s/ansible-role-file-integrity) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [ArifAli8866/linux-soc-monitor](https://github.com/ArifAli8866/linux-soc-monitor) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [lousclues-labs/vigil](https://github.com/lousclues-labs/vigil) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [RootCipherX/cybersecurity-wazuh-file-integrity-monitoring](https://github.com/RootCipherX/cybersecurity-wazuh-file-integrity-monitoring) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [Dinesh-Perera-X/Linux-Host-FIM-Auditor](https://github.com/Dinesh-Perera-X/Linux-Host-FIM-Auditor) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [aminuzz/Linux-Auditd](https://github.com/aminuzz/Linux-Auditd) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [YousefHassan123/linux-systems-toolkit](https://github.com/YousefHassan123/linux-systems-toolkit) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [vasundrasowmiya20/wazuh-security-monitoring-lab](https://github.com/vasundrasowmiya20/wazuh-security-monitoring-lab) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [uSerJakut-Hsk/integrity-security-toolkit](https://github.com/uSerJakut-Hsk/integrity-security-toolkit) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [ThomasUweMohr/linux-server-hardening-baseline](https://github.com/ThomasUweMohr/linux-server-hardening-baseline) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [MK-ULTRA-project-monarch/MK-Kali-Linux-Security-Check-](https://github.com/MK-ULTRA-project-monarch/MK-Kali-Linux-Security-Check-) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [Mandeep141206/KLSAT](https://github.com/Mandeep141206/KLSAT) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [zubairahm3d/auditnix](https://github.com/zubairahm3d/auditnix) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [Fort-fog/PortGuard-Mini](https://github.com/Fort-fog/PortGuard-Mini) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [ditikrushnaroutray/Sentinel-FIM](https://github.com/ditikrushnaroutray/Sentinel-FIM) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [annaufal-afif-seno/Python-Based-SIEM-Platform-for-Real-Time-Security-Monitoring-Threat-Detection-and-Alerting](https://github.com/annaufal-afif-seno/Python-Based-SIEM-Platform-for-Real-Time-Security-Monitoring-Threat-Detection-and-Alerting) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [Akshit0203/wazuh-siem-threat-detection](https://github.com/Akshit0203/wazuh-siem-threat-detection) — branch `main`; review pending; query: Linux audit file integrity monitoring.
+- [iBensusan/Real-Time-File-Change-Monitor](https://github.com/iBensusan/Real-Time-File-Change-Monitor) — branch `main`; review pending; query: Python directory change detection watchdog.
+- [1fzx23/snapguard](https://github.com/1fzx23/snapguard) — branch `main`; review pending; query: Python directory change detection watchdog.
+- [ralegionc/merkle-audit-log](https://github.com/ralegionc/merkle-audit-log) — branch `main`; review pending; query: SQLite tamper detection audit log.
+- [arpitpatel1364/PalmID](https://github.com/arpitpatel1364/PalmID) — branch `main`; review pending; query: SQLite tamper detection audit log.
+- [abrignoni/dpapiprobe](https://github.com/abrignoni/dpapiprobe) — branch `main`; review pending; query: Windows credential manager DPAPI library.
+- [oluwamay0wa/Aranse](https://github.com/oluwamay0wa/Aranse) — branch `main`; review pending; query: Python system tray desktop application CustomTkinter.
+
+## Review policy
+
+- Deduplicate against the entire master ledger before declaring cumulative unique totals.
+- Verify license and relevant source files before any code reuse.
+- Keep GPL/AGPL and unknown-license projects reference-only pending legal review.
+- No source code was copied, and no tests were run in this batch.
