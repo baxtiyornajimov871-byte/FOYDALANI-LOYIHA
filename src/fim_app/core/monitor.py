@@ -528,7 +528,7 @@ class FileMonitor:
                 )
 
     def _reconcile_once(self) -> bool:
-        """To‘liq va xatosiz skan yakunlansa True; aks holda recovery qayta urinishi uchun False."""
+        """To‘liq skan yakunlansa True; qisman natijada ham ko‘rinadigan fayllarni tekshiradi."""
         if not self.database or not self._trusted(str(self.directory)):
             return False
         try:
@@ -537,10 +537,10 @@ class FileMonitor:
             current, errors = scan_directory_detailed(
                 self.directory, excluded_patterns=self.exclude_patterns
             )
+            complete_scan = not errors
             if errors:
                 self._record("ERROR", str(self.directory), None,
-                             details=f"Boshlang‘ich taqqoslash to‘liq bajarilmadi: {len(errors)} ta skan xatosi")
-                return False
+                             details=f"Boshlang‘ich taqqoslash to‘liq bajarilmadi: {len(errors)} ta skan xatosi; ko‘rinadigan fayllar tekshiriladi, yo‘qolgan fayllar haqida xulosa chiqarilmaydi.")
             # Dastlabki baseline bilan birga joriy sessiyada kuzatilgan yangi
             # fayllar va hali debounce navbatida turgan yo'llar ham reconciliation
             # holatiga kiradi. Aks holda overflow Watchdog o'tkazgan yangi faylni
@@ -559,10 +559,13 @@ class FileMonitor:
                 original = os.path.abspath(os.fspath(pending_path))
                 expected.setdefault(os.path.normcase(original), (original, None))
 
-            for missing_key in sorted(expected.keys() - current.keys()):
-                if self._reconcile_cancel.is_set():
-                    return False
-                self._deleted(expected[missing_key][0])
+            # Qisman skanda ko‘rinmay qolgan fayllarni o‘chirilgan deb belgilash xavfli.
+            # Biroq skaner ko‘ra olgan fayllarning qo‘shilishi/o‘zgarishini baribir qayd etamiz.
+            if complete_scan:
+                for missing_key in sorted(expected.keys() - current.keys()):
+                    if self._reconcile_cancel.is_set():
+                        return False
+                    self._deleted(expected[missing_key][0])
             for path, digest in current.items():
                 if self._reconcile_cancel.is_set():
                     return False
@@ -572,7 +575,7 @@ class FileMonitor:
                     self._queue("CREATED", path)
                 elif old_digest != digest:
                     self._queue("MODIFIED", path)
-            return True
+            return complete_scan
         except Exception as exc:
             self._record("ERROR", str(self.directory), None,
                          details=f"Boshlang‘ich holatni taqqoslashda xato: {exc}")
@@ -592,7 +595,8 @@ class FileMonitor:
 
     def _recover_after_overflow(self) -> None:
         # Har bir qayta solishtirishdan oldin navbatning bo'shashini kutamiz.
-        # Katta kataloglarda bir necha sikl kerak bo‘lishi mumkin.
+        # Doimiy ruxsat xatosi bo‘lsa, qayta urinishlar eksponensial kutish bilan cheklanadi.
+        retry_attempt = 0
         while not self._reconcile_cancel.is_set():
             while not self._reconcile_cancel.is_set():
                 with self._lock:
@@ -621,8 +625,11 @@ class FileMonitor:
                 elif not self._overflow_reported:
                     return
             if retry_busy_reconcile:
-                self._reconcile_cancel.wait(0.5)
+                retry_attempt += 1
+                retry_delay = min(30.0, 0.5 * (2 ** min(retry_attempt - 1, 6)))
+                self._reconcile_cancel.wait(retry_delay)
                 continue
+            retry_attempt = 0
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
 
     def _halt_for_exclusion_policy_mismatch(self, path: str) -> None:

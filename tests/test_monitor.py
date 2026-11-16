@@ -866,22 +866,36 @@ def test_reconciliation_reports_incomplete_scan_to_overflow_recovery(tmp_path, m
     watched.mkdir()
     visible = watched / "visible.txt"
     visible.write_text("visible", encoding="utf-8")
+    inaccessible_baseline_path = watched / "restricted" / "important.txt"
     database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
     database.initialize()
-    database.replace_baseline([], root=watched)
+    database.replace_baseline(
+        [{
+            "path": str(inaccessible_baseline_path.resolve()),
+            "sha256": "a" * 64,
+        }],
+        root=watched,
+    )
     monitor = FileMonitor(watched, database)
+    queued = []
+    monkeypatch.setattr(
+        monitor, "_queue",
+        lambda kind, path, delay=None: queued.append((kind, os.path.normcase(os.path.abspath(path)))),
+    )
     monkeypatch.setattr(
         "fim_app.core.scanner.scan_directory_detailed",
         lambda *_args, **_kwargs: (
             {os.path.abspath(visible): hashlib.sha256(b"visible").hexdigest()},
-            [ScanError(str(watched / "unreadable.txt"), "access denied")],
+            [ScanError(str(watched / "restricted"), "access denied")],
         ),
     )
 
     assert monitor._reconcile_startup_state() is False
+    assert queued == [("CREATED", os.path.normcase(os.path.abspath(visible)))]
+    assert not any(event["event_type"] == "DELETED" for event in database.get_events(10))
     assert any(
         event["event_type"] == "ERROR"
-        and "to‘liq bajarilmadi" in (event["details"] or "")
+        and "ko‘rinadigan fayllar tekshiriladi" in (event["details"] or "")
         for event in database.get_events(10)
     )
     monitor.stop()

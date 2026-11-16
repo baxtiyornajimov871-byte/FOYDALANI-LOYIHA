@@ -93,3 +93,10 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - The method now propagates the actual scan result. Partial/error scans return `False`, so the overflow recovery worker keeps its recovery-needed state and retries rather than declaring the lost-event gap reconciled.
 - Unexpected ordinary exceptions during reconciliation are also converted into a logged failed attempt, not an unhandled recovery-thread exit.
 - Added regression coverage for partial scan status and retry-after-failure behavior.
+
+
+### Follow-up hardening — partial scans and bounded retry pressure
+
+- A partial scan now still queues create/modify checks for files it successfully read, while it deliberately avoids declaring unseen baseline files deleted until a complete scan succeeds.
+- Failed reconciliation retries now use exponential backoff capped at 30 seconds. This avoids a tight retry loop and repeated high-frequency scans when a protected directory remains inaccessible.
+- Regression coverage verifies visible-file processing, suppression of unsafe deletion conclusions, and retry after an incomplete scan.
