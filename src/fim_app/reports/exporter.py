@@ -22,6 +22,12 @@ def _safe_spreadsheet_cell(value):
     return value
 
 
+def _risk_label(event_type: str) -> str:
+    """Hisobotlarda xavf darajasini yagona o‘zbekcha yozuvda ko‘rsatadi."""
+    risk = classify_event_risk(event_type)
+    return {"KRITIK": "JIDDIY", "O'RTA": "O‘RTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk)
+
+
 EVENT_LABELS = {
     "CREATED": "Yangi fayl yaratildi",
     "MODIFIED": "Fayl o‘zgartirildi",
@@ -112,7 +118,7 @@ class ReportExporter:
                         "created_at": row.get("created_at"),
                         "event_type": event_type,
                         "event_type_label": EVENT_LABELS.get(event_type, "BOSHQA HODISA"),
-                        "risk_level": classify_event_risk(event_type),
+                        "risk_level": _risk_label(event_type),
                         "path": row.get("path"),
                         "old_sha256": row.get("old_sha256"),
                         "new_sha256": row.get("new_sha256"),
@@ -167,7 +173,7 @@ class ReportExporter:
                         "id": row.get("id"),
                         "created_at": row.get("created_at"),
                         "event_type": event_labels.get(event_type, "BOSHQA HODISA"),
-                        "risk_level": {"KRITIK": "JIDDIY", "O'RTA": "O‘RTA", "NOMA'LUM": "ANIQLANMAGAN"}.get(risk, risk),
+                        "risk_level": _risk_label(event_type),
                         "path": row.get("path"),
                         "old_sha256": row.get("old_sha256"),
                         "new_sha256": row.get("new_sha256"),

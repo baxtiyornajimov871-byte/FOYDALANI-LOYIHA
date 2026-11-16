@@ -91,7 +91,7 @@ def test_csv_export_translates_ransomware_and_exclusion_events(tmp_path: Path) -
     labels = {row["Hodisa turi"] for row in rows}
     assert "To‘lov dasturi hujumi alomati" in labels
     assert "Kuzatuv istisnolari yangilandi" in labels
-    assert all(row["Xavf darajasi"] == "JIDDIY" for row in rows if row["Hodisa turi"] == "Tölov dasturi hujumi alomati")
+    assert all(row["Xavf darajasi"] == "JIDDIY" for row in rows if row["Hodisa turi"] == "To‘lov dasturi hujumi alomati")
 
 def test_bulk_event_insert_preserves_hmac_chain_and_anchor(tmp_path: Path) -> None:
     database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
@@ -392,3 +392,16 @@ def test_csv_export_translates_unknown_event_and_risk_labels_consistently(tmp_pa
     assert by_path["C:/files/sample.txt"]["Hodisa turi"] == "BOSHQA HODISA"
     assert by_path["C:/files/retry.txt"]["Xavf darajasi"] == "O‘RTA"
 
+
+
+def test_json_export_uses_same_uzbek_medium_risk_label_as_csv(tmp_path: Path) -> None:
+    import json
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("RETRY", "C:/files/retry.txt")
+    destination = tmp_path / "medium-risk.json"
+
+    ReportExporter(database).export_json(destination)
+
+    payload = json.loads(destination.read_text(encoding="utf-8"))
+    assert payload["events"][0]["risk_level"] == "O‘RTA"
