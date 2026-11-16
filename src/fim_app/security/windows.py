@@ -45,11 +45,11 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
         return False, f"Ko‘rsatilgan manzil jild emas: {path}"
     if has_reparse_component(path):
         return False, (
-            "Jild yoki unga olib boruvçi yo‘llardan birida ramziy havola yoki maxsus yo‘naltirish mavjud. "
+            "Jild yoki unga olib boruvchi yo‘llardan birida ramziy havola yoki maxsus yo‘naltirish mavjud. "
             "Xavfsiz kuzatuv uchun oddiy jild tanlang."
         )
 
-    # Link/junction ichiga kirmaymiz; kirish xatosi bo'lsa qisman ruxsat bermaymiz.
+    # Link/junction ichiga kirmaymiz; kirish xatosi bo‘lsa, qisman ruxsat bermaymiz.
     stack = [path]
     while stack:
         current = stack.pop()
@@ -77,12 +77,12 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
 
 
 def protected_path_warning(directory: str | Path) -> str | None:
-    """Do not demand elevation solely because a path is under a protected root.
+    """Himoyalangan manzilning o‘zi administrator huquqini talab qilmaydi.
 
-    INTEGRIX reads and observes files; it does not need administrator rights
-    when the current token already has the required access. The caller must
-    run check_directory_access() and the actual scan, which fail closed on
-    inaccessible content. Windows ACLs/UAC are never modified or bypassed here.
+    Joriy foydalanuvchida kirish huquqi bo‘lsa, INTEGRIX fayllarni o‘qiydi va
+    kuzatadi. Chaqiruvchi avval check_directory_access(), keyin haqiqiy
+    tekshiruvni bajaradi; kirib bo‘lmaydigan tarkibda amal xavfsiz to‘xtaydi.
+    Windows ACL va UAC qoidalari o‘zgartirilmaydi yoki chetlab o‘tilmaydi.
     """
     del directory  # Kept for API compatibility with existing UI call sites.
     return None
