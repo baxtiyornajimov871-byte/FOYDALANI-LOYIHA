@@ -148,8 +148,12 @@ class SupabaseStore:
             key: self._safe_count(metrics.get(key))
             for key in ("files_count", "events_count", "scans_count", "backups_count", "risks_count")
         }
+        mode = str(monitoring.get("mode") or "off").lower()
+        if mode not in {"off", "local", "background"}:
+            mode = "off"
         safe_monitoring = {
             "active": bool(monitoring.get("active")),
+            "mode": mode,
             "sources_count": self._safe_count(monitoring.get("sources_count")),
             "folder_present": bool(monitoring.get("folder")),
             "sources": [],
@@ -294,6 +298,7 @@ class SupabaseStore:
             },
             "monitoring": {
                 "active": bool(monitoring.get("active")),
+                "mode": monitoring.get("mode") or "off",
                 "folder": "Himoyalangan jild" if monitoring.get("folder_present") else "—",
                 "sources_count": self._safe_count(monitoring.get("sources_count")),
                 "sources": monitoring.get("sources") if isinstance(monitoring.get("sources"), list) else [],
@@ -326,7 +331,7 @@ class SupabaseStore:
             "version": "—", "last_seen": "",
             "metrics": {key: 0 for key in ("files_count", "events_count", "scans_count", "backups_count", "risks_count")},
             "integrity": {"safe_count": 0, "changed_count": 0, "verified": None, "last_scan": "—"},
-            "monitoring": {"active": False, "folder": "—", "sources_count": 0, "sources": []},
+            "monitoring": {"active": False, "mode": "off", "folder": "—", "sources_count": 0, "sources": []},
             "files": [], "events": [],
         }
 
