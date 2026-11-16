@@ -15,6 +15,8 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 ## 2. Windows 11 funksional sinovlar
 
 - [ ] INTEGRIX oddiy foydalanuvchi sifatida ochiladi; per-user o'rnatish UAC talab qilmaydi.
+- [ ] Oddiy foydalanuvchi o‘qiy oladigan Windows himoyalangan katalogi faqat joylashuvi sababli administrator talab qilmaydi; amaldagi ACL tekshiriladi.
+- [ ] Haqiqatan ruxsat berilmagan ichki katalogda etalon qisman yozilmaydi; dastur UAC/ACL himoyasini chetlab o‘tmaydi va ruxsatni o‘zboshimchalik bilan o‘zgartirmaydi.
 - [ ] Birinchi ochilish, yopish, qayta ochish va bitta instance cheklovi ishlaydi.
 - [ ] Yuqori DPI va turli ekran o'lchamlarida oyna to'g'ri joylashadi, logotip ko'rinadi.
 - [ ] Tasdiqlangan maketdagi barcha 9 bo‘lim, ranglar, faol menyu belgisi va vertikal aylantirish tekshiriladi.
