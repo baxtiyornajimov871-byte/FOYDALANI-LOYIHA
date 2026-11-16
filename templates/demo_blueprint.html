@@ -194,7 +194,7 @@ table{min-width:660px;font-size:10px}th{background:#172741;color:#92a8ca;padding
 </div>
 <div class="pane active" id="set-general">
 <h3 class="section">Til va hudud</h3><div class="grid three">
-<div class="card"><label class="field">Dastur tili<select><option selected>O‘zbekcha</option><option>Русский</option><option>English</option></select></label><p class="muted">Barcha menyu, tugma va bildirishnomalar tanlangan tilga moslashadi.</p></div>
+<div class="card"><label class="field">Dastur tili<select id="languageSelect"><option selected>O‘zbekcha</option><option>Русский</option><option>English</option></select></label><p class="muted">Barcha menyu, tugma va bildirishnomalar tanlangan tilga moslashadi.</p></div>
 <div class="card"><label class="field">Mavzu<select><option>To‘q rang</option><option>Yorug‘ rang</option><option>Tizim mavzusiga mos</option></select></label><p class="muted">Ko‘rinish ranglarini foydalanuvchi xohishiga moslang.</p></div>
 <div class="card"><label class="field">Vaqt formati<select><option>24 soat</option><option>12 soat</option></select></label><p class="muted">Sana formati: KK.OO.YYYY · Mintaqa: mahalliy vaqt.</p></div>
 </div>
@@ -269,4 +269,5 @@ table{min-width:660px;font-size:10px}th{background:#172741;color:#92a8ca;padding
  </section>
 </div>
 <div class="footer"><span>INTEGRIX · D/D YAKUNIY MAHSULOT MAKETI</span><span>Windows 10 / 11 · O‘zbekcha · 1.0.0</span><span>Ko‘rinish maketi — haqiqiy tizim amallari bajarilmaydi</span></div></main>
-<script src="{{ url_for('static', filename='demo_blueprint.js') }}" defer></script></body></html>
+<script src="{{ url_for('static', filename='demo_blueprint.js') }}" defer></script>
+<script src="{{ url_for('static', filename='demo_language.js') }}" defer></script></body></html>
