@@ -368,25 +368,40 @@ class FIMDashboard:
         )
         self.pages: dict[str, tk.Frame] = {}
 
+        active_screen_key: str | None = None
+        active_panel_index = 0
+
         def page(key: str, eyebrow: str, title: str, description: str,
                  actions: tk.Frame | None = None) -> tk.Frame:
+            nonlocal active_screen_key, active_panel_index
+            active_screen_key = key
+            active_panel_index = 0
+            screen_spec = _UI_SCREEN_BY_KEY[key]
             frame = tk.Frame(self.page_host, bg=self.BG)
             self.pages[key] = frame
             heading = tk.Frame(frame, bg=self.BG)
             heading.pack(fill="x", pady=(4, 20))
             copy = tk.Frame(heading, bg=self.BG)
             copy.pack(side="left", fill="x", expand=True)
-            tk.Label(copy, text=eyebrow, bg=self.BG, fg="#8DA8FF",
+            tk.Label(copy, text=screen_spec["eyebrow"], bg=self.BG, fg="#8DA8FF",
                      font=("Segoe UI Semibold", 8)).pack(anchor="w", pady=(0, 7))
-            tk.Label(copy, text=title, bg=self.BG, fg=self.TEXT,
+            tk.Label(copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
                      font=("Segoe UI Semibold", 27)).pack(anchor="w")
-            tk.Label(copy, text=description, bg=self.BG, fg=self.MUTED,
+            tk.Label(copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
                      font=("Segoe UI", 9)).pack(anchor="w", pady=(5, 0))
             if actions is not None:
                 actions.pack(in_=heading, side="right", anchor="e")
             return frame
 
         def panel(parent: tk.Widget, title: str, subtitle: str = "") -> tk.Frame:
+            nonlocal active_panel_index
+            screen_spec = _UI_SCREEN_BY_KEY.get(active_screen_key or "", {})
+            panel_specs = screen_spec.get("panels", [])
+            if active_panel_index < len(panel_specs):
+                panel_spec = panel_specs[active_panel_index]
+                title = panel_spec.get("title", title)
+                subtitle = panel_spec.get("description", subtitle)
+            active_panel_index += 1
             box = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
                            highlightthickness=1)
             box.pack(fill="x", pady=(0, 14))
