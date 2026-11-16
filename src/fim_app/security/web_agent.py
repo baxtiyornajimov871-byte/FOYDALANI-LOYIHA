@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -12,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fim_app.background import background_worker_status
+from fim_app.background import background_worker_status, start_background_worker, stop_background_worker
 from fim_app.config.settings import APP_VERSION
 
 
@@ -136,6 +137,7 @@ class WebAgentReporter:
             },
             "monitoring": {
                 "active": bool(worker_active or local_monitor_active),
+                "mode": "local" if local_monitor_active else ("background" if worker_active else "off"),
                 "folder": bool(root),
                 "sources_count": 1 if root else 0,
                 "sources": ([{"type": "DIRECTORY", "status": "active"}] if root else []),
@@ -183,10 +185,103 @@ class WebAgentReporter:
             self.last_error = type(exc).__name__
         return False
 
+
+    def _execute_command(self, command: dict[str, Any]) -> dict[str, Any]:
+        command_type = str(command.get("command_type") or "")
+        if command_type == "refresh_state":
+            return {"success": True, "message": "Holat yangilandi."}
+        if command_type == "verify_integrity":
+            baseline_ok = bool(self.database.verify_baseline_integrity())
+            journal_ok = bool(self.database.verify_event_integrity())
+            root = self.database.get_baseline_root()
+            root_ok = bool(root and self.database.verify_baseline_root(root))
+            success = baseline_ok and journal_ok and root_ok
+            return {
+                "success": success,
+                "message": "Etalon va jurnal yaxlitligi tasdiqlandi." if success
+                           else "Etalon, jurnal yoki jild bog‘lanishi tekshiruvdan o‘tmadi.",
+                "error_code": "" if success else "INTEGRITY_CHECK_FAILED",
+            }
+        if command_type == "start_monitoring":
+            try:
+                if self.monitor_active_provider and self.monitor_active_provider():
+                    return {"success": False, "message": "Mahalliy monitoring faol. Avval Windows oynasidagi monitoringni to‘xtating.", "error_code": "LOCAL_MONITOR_ACTIVE"}
+                root = self.database.get_baseline_root()
+                if not root:
+                    return {"success": False, "message": "Etalon jildi topilmadi.", "error_code": "BASELINE_NOT_FOUND"}
+                if not self.database.verify_event_integrity():
+                    return {"success": False, "message": "Audit jurnali yaxlitligi tasdiqlanmadi.", "error_code": "JOURNAL_INTEGRITY_FAILED"}
+                ok, message = start_background_worker(root)
+                return {"success": bool(ok), "message": str(message)[:500],
+                        "error_code": "" if ok else "MONITOR_START_FAILED"}
+            except Exception as exc:
+                return {"success": False, "message": str(exc)[:500], "error_code": "MONITOR_START_ERROR"}
+        if command_type == "stop_monitoring":
+            try:
+                ok, message = stop_background_worker()
+                return {"success": bool(ok), "message": str(message)[:500],
+                        "error_code": "" if ok else "MONITOR_STOP_FAILED"}
+            except Exception as exc:
+                return {"success": False, "message": str(exc)[:500], "error_code": "MONITOR_STOP_ERROR"}
+        return {
+            "success": False,
+            "message": "Bu masofaviy amal hali Windows agentida yoqilmagan.",
+            "error_code": "COMMAND_NOT_SUPPORTED",
+        }
+
+    def poll_commands(self) -> None:
+        if not self.enabled:
+            return
+        url = self.endpoint.rsplit("/api/agent/report", 1)[0] + "/api/agent/commands"
+        req = urllib.request.Request(
+            url,
+            headers={"Authorization": "Bearer " + self.token, "Accept": "application/json"},
+            method="GET",
+        )
+        try:
+            with self._opener.open(req, timeout=7) as response:
+                raw = response.read(64_001)
+            if len(raw) > 64_000:
+                return
+            data = json.loads(raw.decode("utf-8"))
+            commands = data.get("commands", []) if isinstance(data, dict) else []
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError):
+            return
+        for command in commands[:5]:
+            if not isinstance(command, dict) or not command.get("id"):
+                continue
+            try:
+                result = self._execute_command(command)
+            except Exception:
+                result = {"success": False, "message": "Windows agent amalni bajara olmadi.", "error_code": "AGENT_COMMAND_ERROR"}
+            command_id = urllib.parse.quote(str(command["id"]), safe="")
+            result_url = url.rsplit("/api/agent/commands", 1)[0] + "/api/agent/commands/" + command_id + "/result"
+            body = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            result_req = urllib.request.Request(
+                result_url,
+                data=body,
+                headers={
+                    "Authorization": "Bearer " + self.token,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                method="POST",
+            )
+            try:
+                with self._opener.open(result_req, timeout=7) as response:
+                    response.read(4096)
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError):
+                continue
+
     def _run(self) -> None:
+        last_report = 0.0
         while not self._stop.is_set():
-            self.send_once()
-            self._stop.wait(self.interval_seconds)
+            now = time.monotonic()
+            if now - last_report >= self.interval_seconds:
+                self.send_once()
+                last_report = now
+            self.poll_commands()
+            self._stop.wait(8.0)
 
     def start(self) -> bool:
         if not self.enabled:
