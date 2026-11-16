@@ -3,6 +3,7 @@ from fim_app.config.settings import APP_NAME, APP_VERSION, DATABASE_PATH
 from fim_app.storage.database import Database
 from fim_app.ui.app import FIMDashboard
 from fim_app.security.instance_lock import SingleInstanceGuard
+from fim_app.security.web_agent import WebAgentReporter
 
 
 def main() -> None:
@@ -12,16 +13,21 @@ def main() -> None:
             import ctypes
             ctypes.windll.user32.MessageBoxW(
                 None,
-                "INTEGRIX grafik oynasi allaqaçon işlayapti. Yangi oyna oçilmadi.",
+                "INTEGRIX grafik oynasi allaqachon ishlayapti. Yangi oyna ochilmadi.",
                 f"{APP_NAME}  ·  v{APP_VERSION}",
                 0x40,
             )
         except Exception:
-            print("INTEGRIX grafik oynasi allaqaçon işlayapti.", flush=True)
+            print("INTEGRIX grafik oynasi allaqachon ishlayapti.", flush=True)
         return
+    reporter = None
     try:
         database = Database(DATABASE_PATH)
         database.initialize()
+        reporter = WebAgentReporter(database, interval_seconds=60)
+        reporter.start()
         FIMDashboard(database).run()
     finally:
+        if reporter is not None:
+            reporter.stop()
         instance_guard.release()
