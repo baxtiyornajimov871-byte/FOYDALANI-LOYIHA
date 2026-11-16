@@ -214,9 +214,11 @@ class SupabaseStore:
             if not isinstance(item, dict):
                 continue
             path = str(item.get("path") or item.get("name") or "")
-            if not path:
+            fingerprint = str(item.get("file_fingerprint") or "").lower()
+            if not fingerprint and path:
+                fingerprint = hashlib.sha256(path.encode("utf-8", "replace")).hexdigest()
+            if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
                 continue
-            fingerprint = hashlib.sha256(path.encode("utf-8", "replace")).hexdigest()
             status = str(item.get("status") or "PENDING").upper()
             if status not in {"SAFE", "OK", "NORMAL", "CHANGED", "MODIFIED", "NEW", "ADDED", "PENDING"}:
                 status = "PENDING"
