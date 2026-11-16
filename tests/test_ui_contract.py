@@ -58,3 +58,12 @@ def test_desktop_and_ww_both_consume_the_shared_contract():
     assert '_ui_action_text(' in desktop
     assert '{% for screen in ui_contract.screens %}' in website
     assert '{% for panel in screen.panels %}' in website
+
+
+def test_ww_contract_actions_are_explicit_preview_buttons():
+    root = CONTRACT_PATH.parents[1]
+    website = (root / "templates" / "demo_workspace.html").read_text(encoding="utf-8")
+    assert 'class="btnx preview-action' in website
+    assert 'data-preview-action="{{ action[0] }}"' in website
+    assert "Haqiqiy amal mahalliy Windows ilovasida bajariladi." in website
+    assert '<span class="btnx{% if loop.first %}' not in website
