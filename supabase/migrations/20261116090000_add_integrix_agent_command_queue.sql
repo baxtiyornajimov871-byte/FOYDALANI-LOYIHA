@@ -36,7 +36,5 @@ create unique index if not exists idx_integrix_events_event_key
 create unique index if not exists idx_integrix_files_fingerprint
   on public.integrix_protected_files(agent_id, file_fingerprint)
   where file_fingerprint is not null;
-create index if not exists idx_integrix_reports_agent_received
-  on public.integrix_agent_reports(agent_id, received_at desc);
 alter table public.integrix_agent_commands enable row level security;
 revoke all on public.integrix_agent_commands from anon, authenticated;
