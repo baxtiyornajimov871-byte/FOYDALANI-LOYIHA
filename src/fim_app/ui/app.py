@@ -140,7 +140,7 @@ class FIMDashboard:
             value=(
                 "XAVFSIZLIK XATOSI: istisnolar sozlamasi ishonchli emas yoki o‘qilmadi — F10 orqali tuzating"
                 if self.exclusion_load_error
-                else "Tayyor — kuzatish uchun jild tanlang"
+                else "Boshlash uchun: 1) Jildni tanlang  2) Etalon yarating  3) Monitoringni boshlang."
             )
         )
         self.monitor: FileMonitor | None = None
