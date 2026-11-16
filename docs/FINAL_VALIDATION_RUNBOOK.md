@@ -1,4 +1,4 @@
-# INTEGRIX 0.6.0 — yakuniy 6 bosqichli validatsiya
+# INTEGRIX 0.7.0 — yakuniy validatsiya (5 majburiy + 1 ixtiyoriy bosqich)
 
 Bu runbook kod tayyorligi bilan amalda tekshirilgan release'ni ajratadi. Belgilar faqat dalil saqlangandan keyin qo'yiladi. Sinovlar faqat alohida test katalogi va alohida collector instansiyasida bajariladi; haqiqiy foydalanuvchi ma'lumotlari ustida restore/rollback tajribasi o'tkazilmaydi.
 
@@ -54,7 +54,7 @@ Sinovdan oldin test katalogining mustaqil nusxasini oling. Asl foydalanuvchi DB 
 - Yakunda diskdagi haqiqiy holat va baseline/jurnal holatini solishtiring.
 - CPU, RAM, umumiy vaqt, qayd etilmagan yoki takrorlangan hodisalarni yozib boring.
 
-## 5. Masofaviy audit TLS sinovi
+## 5. Ixtiyoriy: masofaviy audit TLS sinovi
 
 - Avval collector'ni localhost yoki alohida sinov hostida ishga tushiring; internetga ochiq qilinmasin.
 - Test sertifikati faqat lokal sinov uchun; production'da host nomiga mos ishonchli sertifikat ishlating.
@@ -88,4 +88,4 @@ Har bir bosqich uchun quyidagilarni yozing:
 - Dalil fayllari (log, screenshot, event XML, checksum):
 - Xato va tuzatish commit'i:
 
-Barcha 6 bosqich PASS bo'lmaguncha loyiha release-ready deb belgilanmaydi. PR merge qilinmaydi; merge alohida aniq ruxsat talab qiladi.
+Mahalliy Windows ilovasini topshirish uchun 1–4 va 6-bosqichlar PASS bo‘lishi kerak. 5-bosqichdagi masofaviy audit collector ixtiyoriy: offline INTEGRIX topshirig‘i uchun server yoki TLS deploy talab qilinmaydi. PR merge qilinmaydi; merge alohida aniq ruxsat talab qiladi.
