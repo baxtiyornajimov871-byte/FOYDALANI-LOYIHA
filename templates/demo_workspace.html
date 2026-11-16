@@ -30,7 +30,7 @@
 <p class="desc">Bu bo‘lim oddiy 18 bandli hisobot emas. W maketidagi barcha 9 ekran va ularning ichki imkoniyatlari alohida qurilish vazifalariga ajratilgan. Holatlar repozitoriyda ko‘rilgan manbalar asosida berilgan; maketdagi namuna amaliy ishlayotgan Windows funksiyasi deb hisoblanmaydi.</p>
 <div class="grid summarygrid">
 <div class="summarybox"><small>LOYIHA ARXITEKTURASI</small><strong>9 ta bo‘lim</strong><span class="muted">W maketidagi barcha ekranlar</span></div>
-<div class="summarybox"><small>ICHKI IMKONIYATLAR</small><strong>54 ta vazifa</strong><span class="muted">Har bir funksiya alohida kuzatiladi</span></div>
+<div class="summarybox"><small>ICHKI IMKONIYATLAR</small><strong>53 ta vazifa</strong><span class="muted">Har bir funksiya alohida kuzatiladi</span></div>
 <div class="summarybox"><small>SERVER HOLATI</small><strong style="color:var(--yellow)">Tasdiqlanmagan</strong><span class="muted">Oxirgi ma’lum /health: database_configured=false</span></div>
 </div>
 <h3 class="section-title">Qurilish qavatlari — mahsulotning to‘liq loyihasi</h3>
@@ -96,7 +96,7 @@ const actions={
 function filterRows(inputId,tableId){const input=document.getElementById(inputId),table=document.getElementById(tableId);if(!input||!table)return;input.addEventListener('input',()=>{const q=input.value.toLowerCase();table.querySelectorAll('tbody tr').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none')})}
 filterRows('fileSearch','fileTable');filterRows('eventSearch','eventTable');
 const ef=document.getElementById('eventFilter');if(ef)ef.addEventListener('change',()=>document.querySelectorAll('#eventTable tbody tr').forEach(r=>r.style.display=ef.value==='all'||r.dataset.risk===ef.value?'':'none'));
-const floor=document.getElementById('floorMap');if(floor){for(let i=1;i<=18;i++){const el=document.createElement('i');el.style.height=(20+(i%5)*12)+'px';if([1,2,3,4,12].includes(i))el.className='done';else if([5,6,7,9,10,11,13,15,17].includes(i))el.className='partial';floor.appendChild(el)}}
+const floor=document.getElementById('floorMap');if(floor){for(let i=1;i<=30;i++){const el=document.createElement('i');el.style.height=(24+(i%6)*9)+'px';el.title='Qavat '+String(i).padStart(2,'0');floor.appendChild(el)}}
 
 document.querySelectorAll('[data-dtab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dtab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-dpanel]').forEach(x=>x.classList.toggle('active',x.dataset.dpanel===b.dataset.dtab));}));
 })();
