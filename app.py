@@ -259,7 +259,7 @@ def logout():
 def dashboard():
     return render_template(
         "index.html",
-        version="0.8.0",
+        version="0.7.0",
         user_email=session.get("email", ""),
         csrf_token=_csrf_token(),
     )
