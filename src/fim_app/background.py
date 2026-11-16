@@ -342,10 +342,6 @@ def run_background_worker(directory: str | Path) -> int:
     finally:
         if web_reporter is not None:
             web_reporter.stop()
-            try:
-                web_reporter.send_once()
-            except Exception:
-                pass
         if monitor is not None:
             monitor.stop()
         if owns_worker:
@@ -354,3 +350,8 @@ def run_background_worker(directory: str | Path) -> int:
                 STOP_FILE.unlink(missing_ok=True)
             finally:
                 _release_worker_mutex()
+        if web_reporter is not None:
+            try:
+                web_reporter.send_once()
+            except Exception:
+                pass
