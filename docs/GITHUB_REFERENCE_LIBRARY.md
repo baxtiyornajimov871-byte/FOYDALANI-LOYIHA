@@ -79,3 +79,5 @@ This catalogue is an initial shortlist, not a claim that every listed project ha
 - [Fifth source review](GITHUB_REFERENCE_REVIEW_05.md) — encrypted backup/restore, ransomware behavior signals, and CustomTkinter dashboard patterns; includes file-level security caveats and adoption decisions.
 
 - [Sixth source review](GITHUB_REFERENCE_REVIEW_06.md) — Windows API bindings, ETW consumers, Sysmon event taxonomy and Inno Setup references; includes privilege and license gates.
+
+- [Seventh source review](GITHUB_REFERENCE_REVIEW_07.md) — dedicated FIM projects, tamper-evident audit logs, anti-truncation checkpoints and resource-limit test patterns.
