@@ -59,7 +59,18 @@ def _load_ui_contract() -> dict:
 UI_CONTRACT = _load_ui_contract()
 _UI_THEME = UI_CONTRACT["theme"]
 _UI_LAYOUT = UI_CONTRACT["layout"]
-_UI_SCREEN_TITLES = {screen["key"]: screen["title"] for screen in UI_CONTRACT["screens"]}
+_UI_SCREEN_BY_KEY = {screen["key"]: screen for screen in UI_CONTRACT["screens"]}
+_UI_SCREEN_TITLES = {key: screen["title"] for key, screen in _UI_SCREEN_BY_KEY.items()}
+
+def _ui_action_text(screen_key: str, action_key: str, fallback: str) -> str:
+    """Read visible action labels from the shared Windows/W/W UI contract."""
+    screen = _UI_SCREEN_BY_KEY.get(screen_key, {})
+    for panel in screen.get("panels", []):
+        for action in panel.get("actions", []) + panel.get("secondaryActions", []):
+            if action[0] == action_key:
+                return action[1]
+    return fallback
+
 
 
 def _enable_windows_dpi_awareness() -> None:
@@ -468,16 +479,16 @@ class FIMDashboard:
                       "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
         quick_row = tk.Frame(quick, bg=self.PANEL)
         quick_row.pack(fill="x", padx=17, pady=(0, 16))
-        ttk.Button(quick_row, text="＋  Jildni tanlash",
+        ttk.Button(quick_row, text=_ui_action_text("dashboard", "choose_folder", "＋  Jildni tanlash"),
                    command=self._choose_folder).pack(side="left", padx=(0, 8))
-        ttk.Button(quick_row, text="◉  Etalon yaratish",
+        ttk.Button(quick_row, text=_ui_action_text("dashboard", "create_baseline", "◉  Etalon yaratish"),
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=4)
-        ttk.Button(quick_row, text="▶  Monitoringni boshlash",
+        ttk.Button(quick_row, text=_ui_action_text("dashboard", "start_monitor", "▶  Monitoringni boshlash"),
                    command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(quick_row, text="✓  Imzolarni tekshirish",
+        ttk.Button(quick_row, text=_ui_action_text("dashboard", "verify_signatures", "✓  Imzolarni tekshirish"),
                    command=self._verify_integrity).pack(side="left", padx=4)
         dashboard_full_scan = ttk.Button(
-            quick_row, text="⌕  Fayllarni solishtirish",
+            quick_row, text=_ui_action_text("dashboard", "compare_files", "⌕  Fayllarni solishtirish"),
             command=self._scan_files_against_baseline,
         )
         dashboard_full_scan.pack(side="left", padx=4)
@@ -559,9 +570,9 @@ class FIMDashboard:
         folder_line = tk.Frame(folder_panel, bg=self.PANEL)
         folder_line.pack(fill="x", padx=17, pady=(0, 12))
         ttk.Entry(folder_line, textvariable=self.folder).pack(side="left", fill="x", expand=True)
-        ttk.Button(folder_line, text="Jildni tanlash  ↗",
+        ttk.Button(folder_line, text=_ui_action_text("monitor", "choose_folder", "Jildni tanlash  ↗"),
                    command=self._choose_folder).pack(side="left", padx=(8, 0))
-        ttk.Button(folder_line, text="Istisnolar",
+        ttk.Button(folder_line, text=_ui_action_text("monitor", "exclusions", "Istisnolar"),
                    command=self._manage_exclusions).pack(side="left", padx=(8, 0))
         self.local_monitor_status_label = tk.Label(
             folder_panel, text="Mahalliy kuzatuv: O‘CHIQ", bg=self.PANEL,
@@ -570,11 +581,11 @@ class FIMDashboard:
         self.local_monitor_status_label.pack(anchor="w", padx=17, pady=(0, 10))
         local_actions = tk.Frame(folder_panel, bg=self.PANEL)
         local_actions.pack(fill="x", padx=17, pady=(0, 15))
-        ttk.Button(local_actions, text="①  Etalon yaratish",
+        ttk.Button(local_actions, text=_ui_action_text("monitor", "create_baseline", "①  Etalon yaratish"),
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=(0, 8))
         ttk.Button(local_actions, text="▶  Monitoringni boshlash",
                    command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(local_actions, text="■  Monitoringni to‘xtatish",
+        ttk.Button(local_actions, text=_ui_action_text("monitor", "stop_monitor", "■  Monitoringni to‘xtatish"),
                    style="Danger.TButton", command=self._stop_monitor).pack(side="left", padx=4)
 
         background = panel(monitor, "Fon monitoringi va avtomatlashtirish",
@@ -588,17 +599,17 @@ class FIMDashboard:
         bg_actions.pack(fill="x", padx=17, pady=(0, 15))
         bg_monitor_row = tk.Frame(bg_actions, bg=self.PANEL)
         bg_monitor_row.pack(fill="x")
-        ttk.Button(bg_monitor_row, text="Fon kuzatuvini boshlash",
+        ttk.Button(bg_monitor_row, text=_ui_action_text("monitor", "start_background", "Fon kuzatuvini boshlash"),
                    style="Accent.TButton", command=self._start_background).pack(side="left", padx=(0, 8))
-        ttk.Button(bg_monitor_row, text="Fon kuzatuvini to‘xtatish",
+        ttk.Button(bg_monitor_row, text=_ui_action_text("monitor", "stop_background", "Fon kuzatuvini to‘xtatish"),
                    style="Danger.TButton", command=self._stop_background).pack(side="left")
         bg_startup_row = tk.Frame(bg_actions, bg=self.PANEL)
         bg_startup_row.pack(fill="x", pady=(8, 0))
-        ttk.Button(bg_startup_row, text="Avto-ishga tushirishni yoqish",
+        ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "enable_autostart", "Avto-ishga tushirishni yoqish"),
                    command=self._install_autostart).pack(side="left", padx=(0, 8))
-        ttk.Button(bg_startup_row, text="Avto-ishga tushirishni o‘chirish",
+        ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "disable_autostart", "Avto-ishga tushirishni o‘chirish"),
                    command=self._remove_autostart).pack(side="left")
-        ttk.Button(bg_startup_row, text="Fon qaydlari",
+        ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "worker_log", "Fon qaydlari"),
                    command=self._open_worker_log).pack(side="right")
 
         # Files
@@ -631,7 +642,7 @@ class FIMDashboard:
         )
         file_search_entry.bind("<KeyRelease>", self._schedule_file_refresh)
         ttk.Button(
-            file_search_row, text="Tozalash", command=self._clear_file_search,
+            file_search_row, text=_ui_action_text("files", "clear", "Tozalash"), command=self._clear_file_search,
         ).pack(side="left", padx=(0, 8))
         self.file_summary = tk.Label(
             file_search_row, text="Tayyor", bg=self.PANEL,
@@ -640,14 +651,14 @@ class FIMDashboard:
         self.file_summary.pack(side="right", padx=(8, 0))
         file_actions = tk.Frame(file_tools, bg=self.PANEL)
         file_actions.pack(fill="x", pady=(8, 0))
-        ttk.Button(file_actions, text="Ro‘yxatni yangilash",
+        ttk.Button(file_actions, text=_ui_action_text("files", "refresh", "Ro‘yxatni yangilash"),
                    command=self._refresh_files).pack(side="left", padx=(0, 8))
         self.file_verify_button = ttk.Button(
-            file_actions, text="Tanlangan faylni tekshirish",
+            file_actions, text=_ui_action_text("files", "verify_selected", "Tanlangan faylni tekshirish"),
             command=self._verify_selected_file,
         )
         self.file_verify_button.pack(side="left", padx=(0, 8))
-        ttk.Button(file_actions, text="Etalonni qayta yaratish",
+        ttk.Button(file_actions, text=_ui_action_text("files", "rebuild", "Etalonni qayta yaratish"),
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left")
         page_controls = tk.Frame(file_actions, bg=self.PANEL)
         page_controls.pack(side="right")
@@ -730,13 +741,13 @@ class FIMDashboard:
         self.event_summary.pack(side="right", padx=(8, 0))
         event_actions = tk.Frame(events_box, bg=self.PANEL)
         event_actions.pack(fill="x", padx=14, pady=(0, 10))
-        ttk.Button(event_actions, text="Yangilash",
+        ttk.Button(event_actions, text=_ui_action_text("events", "refresh", "Yangilash"),
                    command=self._refresh_events).pack(side="left", padx=(0, 8))
-        ttk.Button(event_actions, text="Filtrlarni tozalash",
+        ttk.Button(event_actions, text=_ui_action_text("events", "clear_filters", "Filtrlarni tozalash"),
                    command=self._clear_event_filters).pack(side="left", padx=(0, 8))
-        ttk.Button(event_actions, text="Tanlangan faylni tiklash",
+        ttk.Button(event_actions, text=_ui_action_text("events", "restore_event", "Tanlangan faylni tiklash"),
                    command=self._restore_selected_event).pack(side="left", padx=(0, 8))
-        ttk.Button(event_actions, text="CSV eksport",
+        ttk.Button(event_actions, text=_ui_action_text("events", "export", "CSV eksport"),
                    command=self._export).pack(side="left")
         event_page_controls = tk.Frame(event_actions, bg=self.PANEL)
         event_page_controls.pack(side="right")
@@ -792,11 +803,11 @@ class FIMDashboard:
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         integrity_box = panel(security, "Yaxlitlik nazorati",
                               "Etalon va jurnal imzolarini tekshiring yoki tanlangan jilddagi fayllarni to‘liq solishtiring")
-        ttk.Button(integrity_box, text="✓  Etalon va jurnal imzolarini tekshirish",
+        ttk.Button(integrity_box, text=_ui_action_text("security", "verify_signatures", "✓  Etalon va jurnal imzolarini tekshirish"),
                    style="Accent.TButton", command=self._verify_integrity).pack(
                        anchor="w", padx=17, pady=(0, 8))
         security_full_scan = ttk.Button(
-            integrity_box, text="⌕  Fayllarni etalon bilan to‘liq solishtirish",
+            integrity_box, text=_ui_action_text("security", "full_scan", "⌕  Fayllarni etalon bilan to‘liq solishtirish"),
             command=self._scan_files_against_baseline,
         )
         security_full_scan.pack(anchor="w", padx=17, pady=(0, 15))
@@ -826,7 +837,7 @@ class FIMDashboard:
             state.pack(side="right", padx=(8, 0))
             self.security_status_labels[key] = state
             setattr(self, f"_security_dot_{key}", dot)
-        ttk.Button(modules_box, text="Istisnolarni boshqarish",
+        ttk.Button(modules_box, text=_ui_action_text("settings", "exclusions", "Istisnolarni boshqarish"),
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
 
         # Backups
@@ -835,12 +846,12 @@ class FIMDashboard:
                       "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
         backup_box = panel(backup, "Himoyalangan zaxira",
                            "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi")
-        ttk.Button(backup_box, text="＋  Himoyalangan zaxira yaratish",
+        ttk.Button(backup_box, text=_ui_action_text("backup", "create_backup", "＋  Himoyalangan zaxira yaratish"),
                    style="Accent.TButton", command=self._export_secure_backup).pack(
                        anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(backup_box, text="✓  Zaxira arxivini tekshirish",
+        ttk.Button(backup_box, text=_ui_action_text("backup", "verify_backup", "✓  Zaxira arxivini tekshirish"),
                    command=self._verify_secure_backup).pack(anchor="w", padx=17, pady=8)
-        ttk.Button(backup_box, text="↻  Zaxiradan to‘liq tiklash",
+        ttk.Button(backup_box, text=_ui_action_text("backup", "restore_backup", "↻  Zaxiradan to‘liq tiklash"),
                    style="Danger.TButton", command=self._restore_secure_backup).pack(
                        anchor="w", padx=17, pady=(8, 15))
         backup_history_box = panel(
@@ -849,7 +860,7 @@ class FIMDashboard:
         )
         backup_history_tools = tk.Frame(backup_history_box, bg=self.PANEL)
         backup_history_tools.pack(fill="x", padx=12, pady=(0, 8))
-        ttk.Button(backup_history_tools, text="Tarixni yangilash",
+        ttk.Button(backup_history_tools, text=_ui_action_text("backup", "refresh", "Tarixni yangilash"),
                    command=self._refresh_backup_history).pack(side="left")
         self.backup_history_table = ttk.Treeview(
             backup_history_box, columns=("time", "action", "path"),
@@ -900,13 +911,13 @@ class FIMDashboard:
         )
         report_box = panel(reports, "Audit hisoboti",
                            "CSV va JSON hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
-        ttk.Button(report_box, text="↓  Hodisalar hisobotini CSV formatida saqlash",
+        ttk.Button(report_box, text=_ui_action_text("reports", "export_csv", "↓  Hodisalar hisobotini CSV formatida saqlash"),
                    style="Accent.TButton", command=self._export).pack(
                        anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text="JSON  Hodisalar hisobotini saqlash",
+        ttk.Button(report_box, text=_ui_action_text("reports", "export_json", "JSON  Hodisalar hisobotini saqlash"),
                    command=self._export_json).pack(
                        anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text="▤  Etalon fayllari ro‘yxatini CSV formatida saqlash",
+        ttk.Button(report_box, text=_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"),
                    command=self._export_baseline).pack(
                        anchor="w", padx=17, pady=(0, 15))
 
@@ -927,8 +938,8 @@ class FIMDashboard:
                             "Avtomatik ishga tushirish faqat tekshirilgan etalon bilan yoqiladi")
         startup_row = tk.Frame(startup_box, bg=self.PANEL)
         startup_row.pack(fill="x", padx=17, pady=(0, 15))
-        ttk.Button(startup_row, text="Yoqish", command=self._install_autostart).pack(side="left")
-        ttk.Button(startup_row, text="O‘chirish", command=self._remove_autostart).pack(
+        ttk.Button(startup_row, text=_ui_action_text("settings", "enable_autostart", "Yoqish"), command=self._install_autostart).pack(side="left")
+        ttk.Button(startup_row, text=_ui_action_text("settings", "disable_autostart", "O‘chirish"), command=self._remove_autostart).pack(
             side="left", padx=8)
         self.autostart_status_label = tk.Label(
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
