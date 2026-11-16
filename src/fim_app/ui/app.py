@@ -910,7 +910,13 @@ class FIMDashboard:
                  text="INTEGRIX fayl va papkalarning yaxlitligini nazorat qilish, o‘zgarishlarni aniqlash, xavfsizlik hodisalarini qayd etish hamda himoyalangan zaxira nusxalarini yaratish uchun ishlab chiqilgan.",
                  bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
                  font=("Segoe UI", 9)).pack(anchor="w", padx=17, pady=(0, 16))
-        tk.Label(about_box,\n                 text="Mustaqil va bepul dastur. Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi.",\n                 bg=self.PANEL, fg=self.ACCENT, wraplength=760, justify="left",\n                 font=("Segoe UI Semibold", 9)).pack(anchor="w", padx=17, pady=(0, 16))\n        tk.Label(about_box, text="Loyiha muallifi: BAXTIYOR NAJIMOV",
+        tk.Label(
+            about_box,
+            text="Mustaqil va bepul dastur. Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi.",
+            bg=self.PANEL, fg=self.ACCENT, wraplength=760, justify="left",
+            font=("Segoe UI Semibold", 9),
+        ).pack(anchor="w", padx=17, pady=(0, 16))
+        tk.Label(about_box, text="Loyiha muallifi: BAXTIYOR NAJIMOV",
                  bg=self.PANEL, fg=self.TEXT,
                  font=("Segoe UI Semibold", 9)).pack(anchor="w", padx=17, pady=(0, 18))
 
