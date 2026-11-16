@@ -4,6 +4,7 @@ from __future__ import annotations
 import ctypes
 from collections import deque
 import getpass
+import json
 import os
 import socket
 import sys
@@ -35,6 +36,31 @@ from fim_app.security.scheduler import (
 from fim_app.config.settings import APP_NAME, APP_VERSION, EXCLUSIONS_PATH
 
 
+def _load_ui_contract() -> dict:
+    """Load the shared design contract used by both desktop UI and W/W."""
+    candidates = []
+    bundle_root = getattr(sys, "_MEIPASS", None)
+    if bundle_root:
+        candidates.append(Path(bundle_root) / "static" / "ui_contract.json")
+    candidates.append(Path(__file__).resolve().parents[3] / "static" / "ui_contract.json")
+    for contract_path in candidates:
+        try:
+            payload = json.loads(contract_path.read_text(encoding="utf-8"))
+            if payload.get("schema_version") == 1 and payload.get("navigation"):
+                return payload
+        except (OSError, ValueError, TypeError):
+            continue
+    raise RuntimeError(
+        "Umumiy interfeys dizayni topilmadi: static/ui_contract.json. "
+        "INTEGRIX fayllari to‘liq o‘rnatilganini tekshiring."
+    )
+
+
+UI_CONTRACT = _load_ui_contract()
+_UI_THEME = UI_CONTRACT["theme"]
+_UI_LAYOUT = UI_CONTRACT["layout"]
+
+
 def _enable_windows_dpi_awareness() -> None:
     """Avoid blurry Tk rendering on scaled/high-DPI Windows displays."""
     if os.name != "nt":
@@ -49,17 +75,17 @@ def _enable_windows_dpi_awareness() -> None:
 
 
 class FIMDashboard:
-    BG = "#0A0F1C"
-    PANEL = "#111A2E"
-    PANEL_ALT = "#17243B"
-    BORDER = "#263650"
-    TEXT = "#F2F5FC"
-    MUTED = "#91A0B8"
-    ACCENT = "#43D6A0"
-    BLUE = "#5B8DEF"
-    PURPLE = "#8B7CFF"
-    RED = "#FF7188"
-    YELLOW = "#F5C66A"
+    BG = _UI_THEME["background"]
+    PANEL = _UI_THEME["panel"]
+    PANEL_ALT = _UI_THEME["panel_alt"]
+    BORDER = _UI_THEME["border"]
+    TEXT = _UI_THEME["text"]
+    MUTED = _UI_THEME["muted"]
+    ACCENT = _UI_THEME["accent"]
+    BLUE = _UI_THEME["blue"]
+    PURPLE = _UI_THEME["purple"]
+    RED = _UI_THEME["red"]
+    YELLOW = _UI_THEME["yellow"]
 
     def __init__(self, database: Database) -> None:
         self.database = database
@@ -76,14 +102,21 @@ class FIMDashboard:
         self.root.update_idletasks()
         screen_width = self.root.winfo_screenwidth()
         screen_height = self.root.winfo_screenheight()
-        window_width = min(1440, max(1000, screen_width - 64))
-        window_height = min(940, max(680, screen_height - 88))
+        window_spec = _UI_LAYOUT["window"]
+        window_width = min(
+            window_spec["max_width"],
+            max(window_spec["min_width"], screen_width - window_spec["screen_margin_width"]),
+        )
+        window_height = min(
+            window_spec["max_height"],
+            max(window_spec["min_height"], screen_height - window_spec["screen_margin_height"]),
+        )
         window_x = max(0, (screen_width - window_width) // 2)
         window_y = max(0, (screen_height - window_height) // 2)
         self.root.geometry(
             f"{window_width}x{window_height}+{window_x}+{window_y}"
         )
-        self.root.minsize(min(1040, window_width), min(680, window_height))
+        self.root.minsize(min(window_spec["min_width"] + 40, window_width), min(window_spec["min_height"], window_height))
         self.root.configure(bg=self.BG)
         self._apply_window_icon()
         try:
@@ -206,7 +239,7 @@ class FIMDashboard:
         shell = tk.Frame(self.root, bg=self.BG)
         shell.pack(fill="both", expand=True)
 
-        sidebar = tk.Frame(shell, bg="#0A0F1C", width=248,
+        sidebar = tk.Frame(shell, bg=_UI_THEME["sidebar_background"], width=_UI_LAYOUT["sidebar_width"],
                            highlightbackground=self.BORDER, highlightthickness=1)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
@@ -229,22 +262,12 @@ class FIMDashboard:
         nav_host.pack(fill="both", expand=True, padx=12)
         self._nav_buttons: dict[str, tk.Button] = {}
         self._nav_markers: dict[str, tk.Frame] = {}
-        groups = (
-            ("ASOSIY", (
-                ("dashboard", "▦", "Boshqaruv paneli"),
-                ("monitor", "◉", "Real vaqt monitoringi"),
-                ("files", "▤", "Fayllar va papkalar"),
-                ("events", "◷", "Hodisalar jurnali"),
-            )),
-            ("HIMOYA VA TAHLIL", (
-                ("security", "⬡", "Xavfsizlik markazi"),
-                ("backup", "▣", "Zaxira nusxalari"),
-                ("reports", "▥", "Hisobotlar"),
-            )),
-            ("TIZIM", (
-                ("settings", "⚙", "Sozlamalar"),
-                ("about", "ⓘ", "Dastur haqida"),
-            )),
+        groups = tuple(
+            (
+                group["label"],
+                tuple((item["key"], item["icon"], item["label"]) for item in group["items"]),
+            )
+            for group in UI_CONTRACT["navigation"]
         )
         for group_title, items in groups:
             tk.Label(nav_host, text=group_title, bg="#0A0F1C", fg="#65738f",
@@ -258,7 +281,7 @@ class FIMDashboard:
                 marker.pack_propagate(False)
                 button = tk.Button(
                     nav_item, text=f"  {glyph}     {label}", anchor="w",
-                    bg="#0A0F1C", fg="#a9b5cb", activebackground="#1b2942",
+                    bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=10, cursor="hand2",
                     font=("Segoe UI", 9),
