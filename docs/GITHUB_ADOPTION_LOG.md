@@ -154,3 +154,22 @@ The tests assert that root replacement and policy changes fail closed without ap
 - Source and test files committed to `integration/upstream-adaptations-01`.
 - Test execution has not been performed in this GitHub-only step; run locally on Windows and a non-Windows development environment before considering these regressions validated.
 - No product dependency, privilege, service, server or database migration was added.
+
+
+## 2026-11-16 — Ransomware burst detection regression suite
+
+**Upstream references:**
+- [mojtaba-py-code/ransomwareshield](https://github.com/mojtaba-py-code/ransomwareshield), MIT, reviewed commit `13f2261a5d7e08b0974ef10297e59f9d1aafc8d5`.
+- [felipewatter/sentinel-fim](https://github.com/felipewatter/sentinel-fim), MIT, reviewed commit `fabef496f96df5001074f76a199fbdabc4e3c19`.
+
+**Adoption type:** independently authored tests of INTEGRIX's existing bounded detector; no third-party runtime code copied.
+
+Added `tests/test_upstream_threat_adaptation.py` to check:
+- repeated events against one path do not satisfy a multi-file burst threshold;
+- events expire just beyond the configured rolling-window boundary;
+- extension summaries remain sorted and bounded;
+- create-only activity does not trigger a ransomware-like modification/deletion signal.
+
+The existing INTEGRIX response remains alert-only. No process termination, file quarantine, network isolation, or automatic destructive response is introduced.
+
+**Validation:** source committed; test execution remains pending on local Python/Windows 11.
