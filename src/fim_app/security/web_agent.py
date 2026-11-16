@@ -347,8 +347,15 @@ class WebAgentReporter:
         self._thread.start()
         return True
 
-    def stop(self) -> None:
+    def stop(self, *, wait_timeout: float = 2.0) -> bool:
+        """To‘xtashni so‘raydi; oqim tirik bo‘lsa, uni yashirmaydi."""
         self._stop.set()
-        if self._thread and self._thread.is_alive():
-            self._thread.join(timeout=2.0)
+        thread = self._thread
+        if thread is None:
+            return True
+        if thread is not threading.current_thread() and thread.is_alive():
+            thread.join(timeout=max(0.0, float(wait_timeout)))
+        if thread.is_alive():
+            return False
         self._thread = None
+        return True
