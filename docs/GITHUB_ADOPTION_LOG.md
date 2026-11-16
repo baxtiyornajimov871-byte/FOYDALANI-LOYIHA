@@ -114,3 +114,11 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - Reconciliation now recognizes paths already waiting in the debounce queue and leaves their existing timer untouched.
 - This prevents a reconciliation pass from continually canceling/restarting a timer for a file whose normal worker is already scheduled to hash it.
 - Added regression coverage for pending-path timer preservation.
+
+
+## 2026-11-16 — Task Scheduler removal status accuracy
+
+- Reviewed the Windows logon-task lifecycle and found that `remove_logon_task()` returned a generic success if even one of the current/legacy task deletion commands succeeded.
+- It now reports exactly which task names were removed and which failed; if all fail, it returns failure with bounded command diagnostics.
+- Added regression tests for partial and total deletion failures.
+- No privilege elevation, task ownership changes, or unrelated scheduled-task deletion is introduced.

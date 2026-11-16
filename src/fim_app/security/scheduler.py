@@ -115,6 +115,25 @@ def remove_logon_task() -> tuple[bool, str]:
         return False, "Windows vazifalar rejalashtirgichi 30 soniyada javob bermadi; vazifa holatini tekshiring."
     except OSError as exc:
         return False, f"Avtomatik boshlash vazifasini o‘chirib bo‘lmadi: {exc}"
-    if all(result.returncode for result in results):
-        return False, "Avtomatik boshlash vazifasi topilmadi yoki o‘chirilmadi."
-    return True, "Avtomatik boshlash vazifasi o‘chirildi."
+    removed = [
+        name for name, result in zip((TASK_NAME, *LEGACY_TASK_NAMES), results)
+        if result.returncode == 0
+    ]
+    failed = [
+        name for name, result in zip((TASK_NAME, *LEGACY_TASK_NAMES), results)
+        if result.returncode != 0
+    ]
+    if not removed:
+        details = "; ".join(
+            f"{name}: {(result.stderr or result.stdout or 'o‘chirilmadi').strip()[:240]}"
+            for name, result in zip((TASK_NAME, *LEGACY_TASK_NAMES), results)
+            if result.returncode != 0
+        )
+        return False, "Hech bir avtomatik boshlash vazifasi o‘chirilmadi. " + details
+    if failed:
+        return True, (
+            "Quyidagi vazifalar o‘chirildi: " + ", ".join(removed)
+            + ". Quyidagilarni o‘chirish amalga oshmadi: " + ", ".join(failed)
+            + ". Ularning holatini alohida tekshiring."
+        )
+    return True, "INTEGRIX va eski avtomatik boshlash vazifalari o‘chirildi."

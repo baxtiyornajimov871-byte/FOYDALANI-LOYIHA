@@ -148,3 +148,43 @@ def test_get_logon_task_status_reports_unknown_when_query_fails(monkeypatch):
     assert status is None
     assert detail == "Access is denied"
 
+
+
+def test_remove_logon_task_reports_partial_failure(monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+
+    def partial(args, **kwargs):
+        calls.append((args, kwargs))
+        failed = args[args.index("/TN") + 1] == "FIM Fon Kuzatuvi"
+        return SimpleNamespace(
+            returncode=1 if failed else 0,
+            stderr="Access is denied" if failed else "",
+            stdout="",
+        )
+
+    monkeypatch.setattr(scheduler.subprocess, "run", partial)
+    success, message = scheduler.remove_logon_task()
+
+    assert success
+    assert "INTEGRIX Fon Kuzatuvi" in message
+    assert "FIM Background Monitor" in message
+    assert "FIM Fon Kuzatuvi" in message
+    assert "alohida tekshiring" in message
+
+
+def test_remove_logon_task_reports_all_failures(monkeypatch):
+    calls = []
+    _mock_windows(monkeypatch, calls)
+    monkeypatch.setattr(
+        scheduler.subprocess, "run",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            returncode=1, stderr="Access is denied", stdout="",
+        ),
+    )
+
+    success, message = scheduler.remove_logon_task()
+
+    assert not success
+    assert "Hech bir" in message
+    assert "Access is denied" in message
