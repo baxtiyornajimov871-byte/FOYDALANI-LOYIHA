@@ -218,6 +218,8 @@ def test_event_search_and_risk_filters_cover_all_journal_pages():
     end = desktop.index("def _clear_event_filters", start)
     refresh = desktop[start:end]
     assert "filters_active = bool(query) or selected_risk != \"Barcha darajalar\"" in refresh
+    assert "if selected_risk_label != self._last_event_risk_filter:" in refresh
+    assert "self._event_page = 0" in refresh
     assert "self.database.iter_events(limit=None)" in refresh
     assert "if not matches_filters(row):" in refresh
     assert "page_offset <= matched_total < page_offset + self._event_page_size" in refresh
