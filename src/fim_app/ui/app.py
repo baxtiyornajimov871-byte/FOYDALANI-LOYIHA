@@ -46,9 +46,28 @@ def _load_ui_contract() -> dict:
     for contract_path in candidates:
         try:
             payload = json.loads(contract_path.read_text(encoding="utf-8"))
-            if payload.get("schema_version") == 1 and payload.get("navigation"):
-                return payload
-        except (OSError, ValueError, TypeError):
+            screens = payload.get("screens")
+            navigation = payload.get("navigation")
+            if payload.get("schema_version") != 1 or not isinstance(screens, list) or not isinstance(navigation, list):
+                continue
+            screen_keys = [item.get("key") for item in screens if isinstance(item, dict)]
+            nav_keys = [
+                item.get("key")
+                for group in navigation if isinstance(group, dict)
+                for item in group.get("items", []) if isinstance(item, dict)
+            ]
+            if (
+                len(screen_keys) != len(screens)
+                or not screen_keys
+                or len(set(screen_keys)) != len(screen_keys)
+                or set(nav_keys) != set(screen_keys)
+                or len(nav_keys) != len(screen_keys)
+                or not isinstance(payload.get("theme"), dict)
+                or not isinstance(payload.get("layout"), dict)
+            ):
+                continue
+            return payload
+        except (OSError, UnicodeError, ValueError, TypeError, AttributeError):
             continue
     raise RuntimeError(
         "Umumiy interfeys dizayni topilmadi: static/ui_contract.json. "
