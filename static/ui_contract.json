@@ -115,39 +115,475 @@
   "screens": [
     {
       "key": "dashboard",
-      "title": "Boshqaruv paneli"
+      "title": "Boshqaruv paneli",
+      "eyebrow": "XAVFSIZLIK MONITORINGI",
+      "description": "Etalon va nazorat jurnalining kriptografik holati, monitoring hamda xavfsizlik hodisalari.",
+      "layout": "dashboard",
+      "banner": {
+        "title": "INTEGRIX himoya holati",
+        "status": "TEKSHIRILMOQDA",
+        "description": "Holat bazadan va xavfsizlik tekshiruvlaridan yangilanadi."
+      },
+      "metrics": [
+        [
+          "ETALON FAYLLAR",
+          "0",
+          "SHA-256 nazorati"
+        ],
+        [
+          "HODISALAR",
+          "0",
+          "Audit jurnali"
+        ],
+        [
+          "KRIPTOGRAFIK HOLAT",
+          "Tekshirilmagan",
+          "Etalon va jurnal HMAC imzolari"
+        ],
+        [
+          "MONITORING HOLATI",
+          "O‘chiq",
+          "Mahalliy va fon kuzatuvi"
+        ],
+        [
+          "XAVFLI HODISALAR",
+          "0",
+          "So‘nggi 24 soat"
+        ]
+      ],
+      "panels": [
+        {
+          "title": "Tezkor amallar",
+          "description": "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari",
+          "actions": [
+            [
+              "choose_folder",
+              "＋  Jildni tanlash"
+            ],
+            [
+              "create_baseline",
+              "◉  Etalon yaratish"
+            ],
+            [
+              "start_monitor",
+              "▶  Monitoringni boshlash"
+            ],
+            [
+              "verify_signatures",
+              "✓  Imzolarni tekshirish"
+            ],
+            [
+              "compare_files",
+              "⌕  Fayllarni solishtirish"
+            ]
+          ]
+        },
+        {
+          "title": "Himoya imkoniyatlari",
+          "description": "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar",
+          "cards": [
+            [
+              "SHA-256 etalon",
+              "Fayl xeshlarini solishtirish"
+            ],
+            [
+              "Audit jurnali",
+              "HMAC zanjiri bilan himoyalangan qaydlar"
+            ],
+            [
+              "Shifrlangan zaxira",
+              "AES-256-GCM va Windows DPAPI"
+            ],
+            [
+              "Fon monitoringi",
+              "Alohida jarayonda kuzatuv"
+            ]
+          ]
+        },
+        {
+          "title": "Monitoring faolligi",
+          "description": "Oxirgi 7 kun · nazorat jurnalidagi so‘nggi 500 ta yozuv asosida",
+          "chart": true
+        },
+        {
+          "title": "So‘nggi etalon fayllari",
+          "description": "Haqiqiy bazadan olingan oxirgi yangilangan yozuvlar",
+          "table": [
+            "FAYL MANZILI",
+            "SHA-256"
+          ]
+        },
+        {
+          "title": "So‘nggi hodisalar",
+          "description": "Nazorat jurnalidagi eng yangi qaydlar",
+          "table": [
+            "VAQT",
+            "HODISA",
+            "OBYEKT"
+          ]
+        }
+      ]
     },
     {
       "key": "monitor",
-      "title": "Real vaqt monitoringi"
+      "title": "Real vaqt monitoringi",
+      "eyebrow": "REAL VAQT NAZORATI",
+      "description": "Kuzatuv manbasini tanlang va mahalliy yoki fon monitoringini boshqaring.",
+      "layout": "standard",
+      "panels": [
+        {
+          "title": "Kuzatuv manbasi",
+          "description": "Etalon yaratish va monitoring uchun jild manzili",
+          "field": "Tanlangan jild manzili",
+          "actions": [
+            [
+              "choose_folder",
+              "Jildni tanlash  ↗"
+            ],
+            [
+              "exclusions",
+              "Istisnolar"
+            ]
+          ],
+          "status": "Mahalliy kuzatuv: O‘CHIQ",
+          "secondaryActions": [
+            [
+              "create_baseline",
+              "①  Etalon yaratish"
+            ],
+            [
+              "start_monitor",
+              "▶  Monitoringni boshlash"
+            ],
+            [
+              "stop_monitor",
+              "■  Monitoringni to‘xtatish"
+            ]
+          ]
+        },
+        {
+          "title": "Fon monitoringi va avtomatlashtirish",
+          "description": "Windows tizimiga kirishda avtomatik ishga tushirish",
+          "status": "Fon kuzatuvi holati",
+          "actions": [
+            [
+              "start_background",
+              "Fon kuzatuvini boshlash"
+            ],
+            [
+              "stop_background",
+              "Fon kuzatuvini to‘xtatish"
+            ],
+            [
+              "enable_autostart",
+              "Avto-ishga tushirishni yoqish"
+            ],
+            [
+              "disable_autostart",
+              "Avto-ishga tushirishni o‘chirish"
+            ],
+            [
+              "worker_log",
+              "Fon qaydlari"
+            ]
+          ]
+        }
+      ]
     },
     {
       "key": "files",
-      "title": "Fayllar va papkalar"
+      "title": "Fayllar va papkalar",
+      "eyebrow": "SHA-256 YAXLITLIK NAZORATI",
+      "description": "Joriy etalon bazasiga kiritilgan fayllar va ularning SHA-256 qiymatlari.",
+      "layout": "table",
+      "panels": [
+        {
+          "title": "Etalon fayllari",
+          "description": "Ma’lumotlar bazasidagi haqiqiy yozuvlar · 500 tadan sahifalar",
+          "search": "Fayl yoki manzilni qidirish...",
+          "actions": [
+            [
+              "clear",
+              "Tozalash"
+            ],
+            [
+              "refresh",
+              "Ro‘yxatni yangilash"
+            ],
+            [
+              "verify_selected",
+              "Tanlangan faylni tekshirish"
+            ],
+            [
+              "rebuild",
+              "Etalonni qayta yaratish"
+            ]
+          ],
+          "table": [
+            "FAYL MANZILI",
+            "HAJMI",
+            "SHA-256"
+          ],
+          "pagination": true
+        }
+      ]
     },
     {
       "key": "events",
-      "title": "Hodisalar jurnali"
+      "title": "Hodisalar jurnali",
+      "eyebrow": "NAZORAT JURNALI",
+      "description": "Fayl faoliyati, xavfsizlik ogohlantirishlari va tizim amallari.",
+      "layout": "table",
+      "panels": [
+        {
+          "title": "Hodisalar jurnali",
+          "description": "Barcha jurnal yozuvlari · 500 tadan sahifalar · eng yangi yozuvlar birinchi",
+          "search": "Hodisani qidirish...",
+          "filter": [
+            "Barcha darajalar",
+            "JIDDIY",
+            "YUQORI",
+            "O‘RTA",
+            "PAST",
+            "ANIQLANMAGAN"
+          ],
+          "actions": [
+            [
+              "refresh",
+              "Yangilash"
+            ],
+            [
+              "clear_filters",
+              "Filtrlarni tozalash"
+            ],
+            [
+              "restore_event",
+              "Tanlangan faylni tiklash"
+            ],
+            [
+              "export",
+              "CSV eksport"
+            ]
+          ],
+          "table": [
+            "ID",
+            "SANA VA VAQT",
+            "HODISA TURI",
+            "XAVF DARAJASI",
+            "FAYL MANZILI",
+            "SHA-256"
+          ],
+          "pagination": true
+        }
+      ]
     },
     {
       "key": "security",
-      "title": "Xavfsizlik markazi"
+      "title": "Xavfsizlik markazi",
+      "eyebrow": "HIMOYA MARKAZI",
+      "description": "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.",
+      "layout": "standard",
+      "panels": [
+        {
+          "title": "Yaxlitlik nazorati",
+          "description": "Etalon va jurnal imzolarini tekshiring yoki tanlangan jilddagi fayllarni to‘liq solishtiring",
+          "actions": [
+            [
+              "verify_signatures",
+              "✓  Etalon va jurnal imzolarini tekshirish"
+            ],
+            [
+              "full_scan",
+              "⌕  Fayllarni etalon bilan to‘liq solishtirish"
+            ]
+          ]
+        },
+        {
+          "title": "Himoya qatlamlari",
+          "description": "Holatlar haqiqiy tekshiruv natijasiga ko‘ra yangilanadi",
+          "statusRows": [
+            [
+              "Etalon imzosi",
+              "HMAC bilan tasdiqlanadigan SHA-256 bazasi",
+              "Tekshirilmoqda"
+            ],
+            [
+              "Audit jurnali",
+              "HMAC zanjiri va alohida himoya belgisi",
+              "Tekshirilmoqda"
+            ],
+            [
+              "Zaxira shifrlashi",
+              "AES-256-GCM va Windows DPAPI kaliti",
+              "Arxiv tanlanganda tekshiriladi"
+            ],
+            [
+              "Jildga kirish huquqi",
+              "Tanlangan jild va ichki kataloglarga kirish tekshiruvi",
+              "Jild tanlanganda tekshiriladi"
+            ]
+          ],
+          "actions": [
+            [
+              "exclusions",
+              "Istisnolarni boshqarish"
+            ]
+          ]
+        }
+      ]
     },
     {
       "key": "backup",
-      "title": "Zaxira nusxalari"
+      "title": "Zaxira nusxalari",
+      "eyebrow": "TIKLASH VA ZAXIRA",
+      "description": "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.",
+      "layout": "standard",
+      "panels": [
+        {
+          "title": "Himoyalangan zaxira",
+          "description": "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi",
+          "actions": [
+            [
+              "create_backup",
+              "＋  Himoyalangan zaxira yaratish"
+            ],
+            [
+              "verify_backup",
+              "✓  Zaxira arxivini tekshirish"
+            ],
+            [
+              "restore_backup",
+              "↻  Zaxiradan to‘liq tiklash"
+            ]
+          ]
+        },
+        {
+          "title": "Zaxira amallari tarixi",
+          "description": "So‘nggi 500 ta jurnal yozuvidagi yaratish, tekshirish va tiklash amallari",
+          "actions": [
+            [
+              "refresh",
+              "Tarixni yangilash"
+            ]
+          ],
+          "table": [
+            "SANA VA VAQT",
+            "AMAL",
+            "ARXIV MANZILI"
+          ]
+        }
+      ]
     },
     {
       "key": "reports",
-      "title": "Hisobotlar"
+      "title": "Hisobotlar",
+      "eyebrow": "HISOBOTLAR",
+      "description": "Xavfsizlik hodisalari va audit ma’lumotlarini eksport qiling.",
+      "layout": "standard",
+      "metrics": [
+        [
+          "ETALON FAYLLAR",
+          "—",
+          "HMAC bilan himoyalangan"
+        ],
+        [
+          "JURNAL HODISALARI",
+          "—",
+          "Haqiqiy qaydlar"
+        ],
+        [
+          "ETALON IMZOSI",
+          "—",
+          "SHA-256 bazasi"
+        ],
+        [
+          "JURNAL IMZOSI",
+          "—",
+          "HMAC zanjiri"
+        ]
+      ],
+      "panels": [
+        {
+          "title": "Audit hisoboti",
+          "description": "CSV va JSON hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi",
+          "actions": [
+            [
+              "export_csv",
+              "↓  Hodisalar hisobotini CSV formatida saqlash"
+            ],
+            [
+              "export_json",
+              "JSON  Hodisalar hisobotini saqlash"
+            ],
+            [
+              "export_baseline",
+              "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"
+            ]
+          ]
+        }
+      ]
     },
     {
       "key": "settings",
-      "title": "Sozlamalar"
+      "title": "Sozlamalar",
+      "eyebrow": "DASTUR SOZLAMALARI",
+      "description": "Kuzatuv istisnolari va Windows bilan avtomatik ishga tushirish.",
+      "layout": "standard",
+      "panels": [
+        {
+          "title": "Kuzatuv istisnolari",
+          "description": "Imzolangan istisnolar ro‘yxatini ko‘rish va boshqarish",
+          "status": "Joriy istisnolar ro‘yxati",
+          "actions": [
+            [
+              "exclusions",
+              "Istisnolarni boshqarish"
+            ]
+          ]
+        },
+        {
+          "title": "Windows avtomatik ishga tushirish",
+          "description": "Avtomatik ishga tushirish faqat tekshirilgan etalon bilan yoqiladi",
+          "status": "Oxirgi amal natijasi: hali tekshirilmagan",
+          "actions": [
+            [
+              "enable_autostart",
+              "Yoqish"
+            ],
+            [
+              "disable_autostart",
+              "O‘chirish"
+            ]
+          ]
+        }
+      ]
     },
     {
       "key": "about",
-      "title": "Dastur haqida"
+      "title": "Dastur haqida",
+      "eyebrow": "INTEGRIX HAQIDA",
+      "description": "INTEGRIX — fayllar yaxlitligi va tahdidlarni kuzatish tizimi.",
+      "layout": "standard",
+      "panels": [
+        {
+          "title": "INTEGRIX",
+          "description": "Fayl yaxlitligi nazorati",
+          "cards": [
+            [
+              "SHA-256",
+              "Haqiqiy vaqtdagi kuzatuv · AES-256-GCM"
+            ],
+            [
+              "MUALLIF",
+              "BAXTIYOR NAJIMOV"
+            ]
+          ]
+        },
+        {
+          "title": "Mustaqil va bepul dastur",
+          "description": "Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi."
+        }
+      ]
     }
   ],
   "sync": {
