@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any
 
 
@@ -351,7 +351,7 @@ class SupabaseStore:
             return []
         now_dt = datetime.now(timezone.utc)
         now = now_dt.isoformat()
-        lease_cutoff = (now_dt - __import__("datetime").timedelta(minutes=2)).isoformat()
+        lease_cutoff = (now_dt - timedelta(minutes=2)).isoformat()
         self._request("integrix_agent_commands", method="PATCH", query={
             "agent_id": "eq." + agent["id"], "status": "eq.claimed",
             "claimed_at": "lt." + lease_cutoff, "expires_at": "gt." + now,
