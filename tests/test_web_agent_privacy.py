@@ -103,3 +103,38 @@ def test_event_keys_are_deterministic_and_event_specific():
     other = {**first, "id": 11}
     assert SupabaseStore._stable_event_key(first) == SupabaseStore._stable_event_key(same)
     assert SupabaseStore._stable_event_key(first) != SupabaseStore._stable_event_key(other)
+
+
+
+def test_remote_integrity_command_checks_baseline_journal_and_root():
+    reporter = web_agent.WebAgentReporter(FakeDatabase())
+    result = reporter._execute_command({"command_type": "verify_integrity"})
+    assert result["success"] is True
+    assert "tasdiqlandi" in result["message"]
+
+
+def test_remote_monitor_start_refuses_to_duplicate_local_monitor(monkeypatch):
+    reporter = web_agent.WebAgentReporter(
+        FakeDatabase(), monitor_active_provider=lambda: True
+    )
+    result = reporter._execute_command({"command_type": "start_monitoring"})
+    assert result["success"] is False
+    assert result["error_code"] == "LOCAL_MONITOR_ACTIVE"
+
+
+def test_remote_monitor_start_waits_for_real_worker_mutex(monkeypatch):
+    monkeypatch.setattr(web_agent, "background_worker_status", lambda: (True, 321))
+    monkeypatch.setattr(web_agent, "start_background_worker", lambda root: (True, "started"))
+    reporter = web_agent.WebAgentReporter(
+        FakeDatabase(), monitor_active_provider=lambda: False
+    )
+    result = reporter._execute_command({"command_type": "start_monitoring"})
+    assert result["success"] is True
+
+
+def test_remote_monitor_stop_requires_running_background_worker(monkeypatch):
+    monkeypatch.setattr(web_agent, "background_worker_status", lambda: (False, None))
+    reporter = web_agent.WebAgentReporter(FakeDatabase())
+    result = reporter._execute_command({"command_type": "stop_monitoring"})
+    assert result["success"] is False
+    assert result["error_code"] == "MONITOR_NOT_ACTIVE"
