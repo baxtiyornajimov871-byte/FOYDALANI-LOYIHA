@@ -95,3 +95,5 @@ This catalogue is an initial shortlist, not a claim that every listed project ha
 - [Large discovery batch 13](GITHUB_CANDIDATE_CATALOG_13.md) — 12 additional search areas, 241 unique repositories in this batch and 240 new names after excluding one known repository; all are discovery leads pending source/license review.
 
 - [Large discovery batch 14](GITHUB_CANDIDATE_CATALOG_14.md) — 12 search areas covering C#/Rust/Go FIM, audit logs, backups, DPAPI, desktop UI and Windows Security 4663; 132 unique repositories within this batch, awaiting full-ledger deduplication and review.
+
+- [Large discovery batch 15](GITHUB_CANDIDATE_CATALOG_15.md) and [supplement 15B](GITHUB_CANDIDATE_CATALOG_15B.md) — 22 search areas total; 273 unique repository names across the two lists after within-batch deduplication; full cross-catalog deduplication and license/source review pending.
