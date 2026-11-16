@@ -63,7 +63,7 @@
 <div class="grid two">
 {% for panel in screen.panels[:2] %}
 <div class="card"><b>{{ panel.title }}</b><p class="muted">{{ panel.description }}</p>
-{% if panel.actions %}<div class="action-row">{% for action in panel.actions %}<span class="btnx{% if loop.index == 2 %} primary{% endif %}">{{ action[1] }}</span>{% endfor %}</div>{% endif %}
+{% if panel.actions %}<div class="action-row">{% for action in panel.actions %}<button type="button" class="btnx preview-action{% if loop.index == 2 %} primary{% endif %}" data-preview-action="{{ action[0] }}">{{ action[1] }}</button>{% endfor %}</div>{% endif %}
 {% if panel.cards %}<div class="grid two">{% for item in panel.cards %}<div class="card"><b>{{ item[0] }}</b><p class="muted">{{ item[1] }}</p></div>{% endfor %}</div>{% endif %}
 </div>
 {% endfor %}
@@ -83,8 +83,8 @@
 {% if panel.field %}<div class="action-row"><span class="preview-input">{{ panel.field }}</span></div>{% endif %}
 {% if panel.statusRows %}<div class="list">{% for item in panel.statusRows %}<div class="listitem"><div><b>{{ item[0] }}</b><p class="muted">{{ item[1] }}</p></div><span class="status warn">{{ item[2] }}</span></div>{% endfor %}</div>{% endif %}
 {% if panel.cards %}<div class="grid two">{% for item in panel.cards %}<div class="card"><b>{{ item[0] }}</b><p class="muted">{{ item[1] }}</p></div>{% endfor %}</div>{% endif %}
-{% if panel.actions %}<div class="action-row">{% for action in panel.actions %}<span class="btnx{% if loop.first %} primary{% endif %}">{{ action[1] }}</span>{% endfor %}</div>{% endif %}
-{% if panel.secondaryActions %}<div class="action-row">{% for action in panel.secondaryActions %}<span class="btnx{% if loop.index == 1 %} primary{% endif %}">{{ action[1] }}</span>{% endfor %}</div>{% endif %}
+{% if panel.actions %}<div class="action-row">{% for action in panel.actions %}<button type="button" class="btnx preview-action{% if loop.first %} primary{% endif %}" data-preview-action="{{ action[0] }}">{{ action[1] }}</button>{% endfor %}</div>{% endif %}
+{% if panel.secondaryActions %}<div class="action-row">{% for action in panel.secondaryActions %}<button type="button" class="btnx preview-action{% if loop.index == 1 %} primary{% endif %}" data-preview-action="{{ action[0] }}">{{ action[1] }}</button>{% endfor %}</div>{% endif %}
 {% if panel.table %}<table><thead><tr>{% for col in panel.table %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody><tr><td colspan="{{ panel.table|length }}" class="muted">Haqiqiy ma’lumotlar Windows ilovasida ko‘rsatiladi</td></tr></tbody></table>{% endif %}
 {% if panel.pagination %}<div class="action-row"><span class="btnx">‹ Oldingi sahifa</span><span class="btnx">1 / n</span><span class="btnx">Keyingi sahifa ›</span></div>{% endif %}
 </div>
@@ -200,6 +200,7 @@ const windowPreviews={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-window]');if(!b)return;const item=windowPreviews[b.dataset.window];if(!item)return;const old=document.getElementById('demoModalBackdrop');if(old)old.remove();const back=document.createElement('div');back.id='demoModalBackdrop';back.className='demo-modal-backdrop open';back.innerHTML='<section class="demo-modal" role="dialog" aria-modal="true"><h2></h2><div class="modal-body"></div><div class="modal-actions"><button class="btnx primary" type="button">Yopish</button></div></section>';back.querySelector('h2').textContent=item[0];back.querySelector('.modal-body').textContent=item[1]+'\n\nBu W/W brauzer ko‘rinishidagi tavsifiy namuna. Haqiqiy Windows oynasi faqat desktop ilovada ochiladi.';back.querySelector('button').onclick=()=>back.remove();back.addEventListener('click',ev=>{if(ev.target===back)back.remove()});document.body.appendChild(back)});
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-preview-action]');if(!b)return;notify('“'+b.textContent.trim()+'” — bu W/W ko‘rinish namunasi. Haqiqiy amal mahalliy Windows ilovasida bajariladi.');});
 document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-screen]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='screen-'+btn.dataset.screen))}));
 const picker=document.getElementById('demoFilePicker');
 if(picker)picker.addEventListener('change',async()=>{for(const file of Array.from(picker.files||[])){try{const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest('SHA-256',bytes);const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');const row=document.createElement('tr');row.className='file-row-new';[file.name,file.webkitRelativePath||'Brauzer tanlagan fayl',hash,'<span class="status">Brauzerda xeshlangan</span>','<button class="btnx" data-action="details">Batafsil</button>'].forEach((v,i)=>{const td=document.createElement('td');if(i>=3)td.innerHTML=v;else td.textContent=v;row.appendChild(td)});row.dataset.hash=hash;document.querySelector('#fileTable tbody').prepend(row);addEvent('DEMO_FILE_HASHED',file.name,'safe','Brauzer demo');}catch(e){notify('Fayl xeshlanmadi: brauzer kriptografiya funksiyasi mavjud emas.')}}picker.value='';notify('Tanlangan fayllar brauzer ichida SHA-256 bilan hisoblandi. Hech qayerga yuklanmadi.')});
