@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
+import math
 import os
 import threading
 import time
@@ -33,10 +34,21 @@ class RansomwareDetector:
         cooldown_seconds: float = 120.0,
         max_samples: int = 4096,
     ) -> None:
+        numeric_limits = (window_seconds, cooldown_seconds)
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+            for value in numeric_limits
+        ):
+            raise ValueError("Tahdid aniqlash vaqt chegaralari chekli son bo‘lishi kerak.")
+        integer_limits = (minimum_events, minimum_unique_paths, max_samples)
+        if any(type(value) is not int for value in integer_limits):
+            raise ValueError("Tahdid aniqlash hodisa va xotira chegaralari butun son bo‘lishi kerak.")
         if window_seconds <= 0 or minimum_events < 2 or minimum_unique_paths < 2:
-            raise ValueError("Tahdid aniqlash chegaralari nötöğri.")
+            raise ValueError("Tahdid aniqlash chegaralari noto‘g‘ri.")
         if cooldown_seconds < 0 or max_samples < minimum_events:
-            raise ValueError("Tahdid aniqlash xotira yoki vaqt chegarasi nötöğri.")
+            raise ValueError("Tahdid aniqlash xotira yoki vaqt chegarasi noto‘g‘ri.")
         self.window_seconds = float(window_seconds)
         self.minimum_events = int(minimum_events)
         self.minimum_unique_paths = int(minimum_unique_paths)
@@ -57,7 +69,17 @@ class RansomwareDetector:
         if kind not in self.WATCHED_EVENTS:
             return None
         normalized = os.path.normcase(os.path.abspath(os.fspath(path)))
-        timestamp = time.monotonic() if now is None else float(now)
+        if now is None:
+            timestamp = time.monotonic()
+        else:
+            if isinstance(now, bool):
+                raise ValueError("Tahdid hodisasi vaqti chekli son bo‘lishi kerak.")
+            try:
+                timestamp = float(now)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError("Tahdid hodisasi vaqti son bo‘lishi kerak.") from exc
+            if not math.isfinite(timestamp):
+                raise ValueError("Tahdid hodisasi vaqti chekli son bo‘lishi kerak.")
         extension = Path(normalized).suffix.lower()[:24] or "[kengaytmasiz]"
         with self._lock:
             cutoff = timestamp - self.window_seconds

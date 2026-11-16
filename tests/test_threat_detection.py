@@ -61,3 +61,41 @@ def test_first_alert_is_not_suppressed_during_first_two_minutes_after_boot(tmp_p
     for index in range(3):
         signal = detector.observe("MODIFIED", tmp_path / f"boot-{index}.txt", now=5 + index)
     assert signal is not None
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"window_seconds": float("nan")},
+        {"window_seconds": float("inf")},
+        {"cooldown_seconds": float("-inf")},
+        {"window_seconds": True},
+        {"cooldown_seconds": False},
+    ],
+)
+def test_detector_rejects_non_finite_or_boolean_time_limits(kwargs):
+    with pytest.raises(ValueError, match="vaqt chegaralari"):
+        RansomwareDetector(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"minimum_events": True},
+        {"minimum_unique_paths": 3.5},
+        {"max_samples": False},
+    ],
+)
+def test_detector_rejects_non_integer_count_limits(kwargs):
+    with pytest.raises(ValueError, match="butun son"):
+        RansomwareDetector(**kwargs)
+
+
+@pytest.mark.parametrize("timestamp", [float("nan"), float("inf"), float("-inf"), True])
+def test_detector_rejects_non_finite_or_boolean_event_timestamp(tmp_path, timestamp):
+    detector = RansomwareDetector(minimum_events=2, minimum_unique_paths=2)
+    with pytest.raises(ValueError, match="vaqti"):
+        detector.observe("MODIFIED", tmp_path / "sample.txt", now=timestamp)
