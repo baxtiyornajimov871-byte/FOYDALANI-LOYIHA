@@ -39,6 +39,18 @@
 </div>
 <div class="notice">Muhim: bu W/W — Windows dasturining GitHub’dagi joriy kodiga asoslangan brauzer ko‘rinishi. U kompyuteringizdagi ishga tushgan ilovaga yoki dron kamerasiga bevosita ulanmagan. Namuna sonlari va soxta jonli hodisalar ishlatilmaydi.</div>
 </div>
+<div class="card" id="ww-live-panel" style="margin:0 0 18px;border-color:#38527a">
+<div class="row"><div><div class="eyebrow">WINDOWS AGENT · SUPABASE ORQALI</div><b style="display:block;margin-top:6px">Haqiqiy qurilmadan kelayotgan holat</b><small id="ww-live-detail" class="muted">Server bilan aloqa tekshirilmoqda…</small></div><span class="status warn" id="ww-live-status">Tekshirilmoqda</span></div>
+<div class="grid three" style="margin-top:14px">
+<div><small>HIMOYALANGAN FAYLLAR</small><b id="ww-files-count" style="display:block;margin-top:5px">—</b></div>
+<div><small>HODISALAR</small><b id="ww-events-count" style="display:block;margin-top:5px">—</b></div>
+<div><small>MONITORING</small><b id="ww-monitor-state" style="display:block;margin-top:5px">—</b></div>
+<div><small>YAXLITLIK TEKSHIRUVI</small><b id="ww-integrity-state" style="display:block;margin-top:5px">—</b></div>
+<div><small>DASTUR VERSIYASI</small><b id="ww-agent-version" style="display:block;margin-top:5px">—</b></div>
+<div><small>OXIRGI ALOQA</small><b id="ww-last-seen" style="display:block;margin-top:5px">—</b></div>
+</div>
+<p class="muted" style="font-size:10px;margin:12px 0 0">Bu ko‘rsatkichlar Windows agenti hisobotidan olinadi. Agent yoki Supabase ulanmagan bo‘lsa, raqamlar ko‘rsatilmaydi.</p>
+</div>
 <section class="screen active" id="screen-dashboard">
 <div class="eyebrow">ASOSIY OYNA · 01</div><h1>Boshqaruv paneli</h1><p class="desc">Kodda yaratilgan bosh sahifa. Etalon, monitoring va xavfsizlik holatini umumlashtirish uchun boshqaruv oynasi.</p>
 <div class="grid two">
@@ -218,6 +230,37 @@ else if(action==='report'){const lines=['INTEGRIX — DEMO HISOBOTI','Yaratilgan
 else if(action==='save-settings'){const values=Array.from(document.querySelectorAll('#screen-settings input[type=checkbox],#screen-settings select')).map(x=>({type:x.type||'select',value:x.type==='checkbox'?x.checked:x.value}));try{sessionStorage.setItem('integrix-demo-settings',JSON.stringify(values));notify('Sozlamalar shu demo seansi uchun saqlandi.')}catch(e){notify('Brauzer sozlamani saqlashga ruxsat bermadi.')}}
 else if(action==='reset-settings'){document.querySelectorAll('#screen-settings input[type=checkbox]').forEach((x,i)=>x.checked=i<3);document.querySelectorAll('#screen-settings select').forEach(x=>x.selectedIndex=0);sessionStorage.removeItem('integrix-demo-settings');notify('Demo sozlamalari standart holatga qaytarildi.')}
 });
+async function refreshWindowsLiveState(){
+const status=document.getElementById('ww-live-status');
+if(!status)return;
+try{
+const response=await fetch('/api/demo/w/state',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+if(!response.ok)throw new Error(response.status===503?'server_unavailable':'not_connected');
+const data=await response.json();
+if(!data.connected){
+status.textContent='Windows agent ulanmagan';status.className='status warn';
+document.getElementById('ww-live-detail').textContent=data.reason==='database_not_configured'?'Supabase server bazasi sozlanmagan.':'Agentdan yangi hisobot kelmagan yoki aloqa uzilgan.';
+['ww-files-count','ww-events-count','ww-monitor-state','ww-integrity-state','ww-agent-version','ww-last-seen'].forEach(id=>document.getElementById(id).textContent='—');
+return;
+}
+const metrics=data.metrics||{}, monitoring=data.monitoring||{}, integrity=data.integrity||{};
+status.textContent='Windows agent ulangan';status.className='status';
+document.getElementById('ww-live-detail').textContent='Haqiqiy Windows agenti bilan server orqali aloqa faol.';
+document.getElementById('ww-files-count').textContent=Number(metrics.files_count||0).toLocaleString('uz-UZ');
+document.getElementById('ww-events-count').textContent=Number(metrics.events_count||0).toLocaleString('uz-UZ');
+document.getElementById('ww-monitor-state').textContent=monitoring.active?'Faol':'To‘xtatilgan';
+document.getElementById('ww-integrity-state').textContent=integrity.verified===true?'Tasdiqlangan':integrity.verified===false?'XATO':'Tekshirilmagan';
+document.getElementById('ww-agent-version').textContent=data.version||'—';
+const seen=data.last_seen?new Date(data.last_seen):null;
+document.getElementById('ww-last-seen').textContent=seen&&!Number.isNaN(seen.getTime())?seen.toLocaleString('uz-UZ'):'—';
+}catch(error){
+status.textContent='Jonli aloqa yo‘q';status.className='status warn';
+document.getElementById('ww-live-detail').textContent=error.message==='server_unavailable'?'Supabase hozir javob bermayapti yoki sozlanmagan.':'W/W sessiyasi yoki server bilan aloqa mavjud emas.';
+['ww-files-count','ww-events-count','ww-monitor-state','ww-integrity-state','ww-agent-version','ww-last-seen'].forEach(id=>document.getElementById(id).textContent='—');
+}
+}
+refreshWindowsLiveState();
+setInterval(refreshWindowsLiveState,15000);
 function download(name,data,type){const blob=new Blob([data],{type:type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function filterRows(inputId,tableId){const input=document.getElementById(inputId),table=document.getElementById(tableId);if(!input||!table)return;input.addEventListener('input',()=>{const q=input.value.toLowerCase();table.querySelectorAll('tbody tr').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none')})}
 filterRows('fileSearch','fileTable');filterRows('eventSearch','eventTable');
