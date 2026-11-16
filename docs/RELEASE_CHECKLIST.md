@@ -44,7 +44,10 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Audit jurnaliga yozish xatosida monitoring to‘xtaydi va JOURNAL_WRITE_ERROR kritik ogohlantirishi ko‘rsatiladi.
 - [ ] Setup uninstall/reinstall'dan keyin `%LOCALAPPDATA%\FIM` DB, DPAPI kaliti va audit tarixi saqlanadi.
 
-## 4. Remote audit collector
+## 4. Ixtiyoriy masofaviy audit yig‘uvchisi — OFFLINE loyiha uchun shart emas
+
+INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig‘ini bajarish, o‘rnatish va himoya qilish uchun server, internet, Render yoki masofaviy baza talab qilinmaydi. Quyidagi bandlar faqat kelajakda alohida masofaviy audit infratuzilmasi qo‘shilsa qo‘llanadi; ularni asosiy release mezoni deb hisoblamang.
+
 
 - [ ] Collector alohida host yoki server hisobida joylashtiriladi.
 - [ ] Collector DB va `.hmac.key` uchun faqat collector fayllari bo'lgan alohida katalog ishlatiladi.
@@ -58,7 +61,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Collector DB + integrity key shifrlangan off-host backup qilinadi; mustaqil checkpoint/immutability butun snapshot rollback xavfiga qarshi belgilanadi.
 - [ ] Service manager, log rotation/monitoring, rate limit va retention siyosati hosting qatlamida sozlanadi.
 
-## 5. Tarqatish
+## 5. Tarqatish — mahalliy Windows ilovasi
 
 - [ ] EXE va Setup trusted code-signing sertifikati bilan imzolanadi.
 - [ ] Build skripti yaratgan `dist\\INTEGRIX.exe.sha256` checksum fayli EXE bilan solishtirib tekshiriladi.
