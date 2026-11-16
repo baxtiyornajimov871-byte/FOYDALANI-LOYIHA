@@ -33,26 +33,26 @@ def test_login_page_uses_csrf_and_supabase_auth(monkeypatch):
         },
     )
     client = web_console.app.test_client()
-    page = client.get("/login")
+    page = client.get("/login", base_url="https://localhost")
     assert page.status_code == 200
     match = re.search(r'name="csrf_token" value="([^"]+)"', page.get_data(as_text=True))
     assert match
     csrf = match.group(1)
 
-    bad = client.post("/login", data={
+    bad = client.post("/login", base_url="https://localhost", data={
         "email": "admin@example.com", "password": "long-enough-password",
         "csrf_token": "incorrect",
     })
     assert bad.status_code == 200
     assert "Xavfsizlik tekshiruvi" in bad.get_data(as_text=True)
 
-    good = client.post("/login", data={
+    good = client.post("/login", base_url="https://localhost", data={
         "email": "admin@example.com", "password": "long-enough-password",
         "csrf_token": csrf,
     })
     assert good.status_code == 302
     assert good.headers["Location"] == "/"
-    protected = client.get("/")
+    protected = client.get("/", base_url="https://localhost")
     assert protected.status_code == 200
 
 
@@ -74,15 +74,15 @@ def test_authenticated_user_without_admin_role_is_rejected(monkeypatch):
         },
     )
     client = web_console.app.test_client()
-    page = client.get("/login")
+    page = client.get("/login", base_url="https://localhost")
     csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.get_data(as_text=True)).group(1)
-    denied = client.post("/login", data={
+    denied = client.post("/login", base_url="https://localhost", data={
         "email": "user@example.com", "password": "long-enough-password",
         "csrf_token": csrf,
     })
     assert denied.status_code == 200
     assert "boshqaruvchisi sifatida ruxsat etilmagan" in denied.get_data(as_text=True)
-    assert client.get("/").status_code == 302
+    assert client.get("/", base_url="https://localhost").status_code == 302
 
 
 def test_agent_report_requires_bearer_token(monkeypatch):
