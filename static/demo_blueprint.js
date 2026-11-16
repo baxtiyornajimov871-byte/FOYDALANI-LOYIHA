@@ -79,11 +79,12 @@
      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
      let node;
      while((node=walker.nextNode())){
-       const raw=node.nodeValue, trimmed=raw.trim();
+       if(!window.__integrixOriginalText)window.__integrixOriginalText=new WeakMap();
+       if(!window.__integrixOriginalText.has(node))window.__integrixOriginalText.set(node,node.nodeValue);
+       const original=window.__integrixOriginalText.get(node), trimmed=original.trim();
        if(!trimmed)continue;
        const translated=dict[trimmed];
-       if(translated)node.nodeValue=raw.replace(trimmed,translated);
-       else if(lang==='uz' && node.parentElement?.dataset.originalUz)node.nodeValue=node.parentElement.dataset.originalUz;
+       node.nodeValue=translated?original.replace(trimmed,translated):original;
      }
      document.documentElement.lang=lang;
      document.querySelectorAll('[data-language-control]').forEach(el=>{el.value=lang;});
