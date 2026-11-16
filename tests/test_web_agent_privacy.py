@@ -141,3 +141,30 @@ def test_remote_monitor_stop_requires_running_background_worker(monkeypatch):
     result = reporter._execute_command({"command_type": "stop_monitoring"})
     assert result["success"] is False
     assert result["error_code"] == "MONITOR_NOT_ACTIVE"
+
+
+
+def test_reporter_stop_keeps_reference_until_thread_really_exits():
+    reporter = web_agent.WebAgentReporter(FakeDatabase())
+
+    class SlowThread:
+        def __init__(self):
+            self.alive = True
+            self.join_timeouts = []
+
+        def is_alive(self):
+            return self.alive
+
+        def join(self, timeout=None):
+            self.join_timeouts.append(timeout)
+
+    thread = SlowThread()
+    reporter._thread = thread
+
+    assert reporter.stop(wait_timeout=0.1) is False
+    assert reporter._thread is thread
+    assert thread.join_timeouts == [0.1]
+
+    thread.alive = False
+    assert reporter.stop(wait_timeout=0.1) is True
+    assert reporter._thread is None
