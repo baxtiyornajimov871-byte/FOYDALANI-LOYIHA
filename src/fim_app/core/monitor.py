@@ -283,7 +283,15 @@ class FileMonitor:
             self._remote_audit_cancel.wait(15.0)
 
     def stop(self, *, wait_timeout: float = 10.0) -> bool:
-        deadline = time.monotonic() + max(0.0, float(wait_timeout))
+        if isinstance(wait_timeout, bool):
+            raise ValueError("Monitoringni to'xtatish kutish vaqti noto'g'ri.")
+        try:
+            timeout = float(wait_timeout)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Monitoringni to'xtatish kutish vaqti son bo'lishi kerak.") from exc
+        if not math.isfinite(timeout):
+            raise ValueError("Monitoringni to'xtatish kutish vaqti chekli son bo'lishi kerak.")
+        deadline = time.monotonic() + max(0.0, timeout)
         with self._lock:
             self._closed = True
             self._reconcile_cancel.set()
