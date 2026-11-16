@@ -245,6 +245,50 @@ def login():
     return render_template("login.html", error=error, csrf_token=token)
 
 
+
+@app.route("/demo-login", methods=["GET", "POST"])
+def demo_login():
+    """Isolated visual-preview accounts; never grants administrator/API access."""
+    error = None
+    if request.method == "POST":
+        if not _csrf_valid():
+            error = "Xavfsizlik tekshiruvi muddati tugadi. Sahifani yangilang."
+        else:
+            username = request.form.get("username", "").strip().lower()
+            password = request.form.get("password", "")
+            demo_accounts = {
+                "w": os.environ.get("INTEGRIX_W_DEMO_PASSWORD", "w"),
+                "d": os.environ.get("INTEGRIX_D_DEMO_PASSWORD", "d"),
+            }
+            if username in demo_accounts and hmac.compare_digest(password, demo_accounts[username]):
+                session.clear()
+                session.permanent = True
+                session["demo_mode"] = username
+                _csrf_token()
+                return redirect(url_for("demo_workspace", mode=username))
+            error = "Demo login yoki parol noto‘g‘ri."
+    return render_template("demo_login.html", error=error, csrf_token=_csrf_token())
+
+
+@app.get("/demo/<mode>")
+def demo_workspace(mode: str):
+    if mode not in {"w", "d"} or session.get("demo_mode") != mode:
+        return redirect(url_for("demo_login"))
+    return render_template(
+        "demo_workspace.html",
+        mode=mode,
+        csrf_token=_csrf_token(),
+        version="0.7.0",
+    )
+
+
+@app.post("/demo-logout")
+def demo_logout():
+    if session.get("demo_mode") and _csrf_valid():
+        session.clear()
+    return redirect(url_for("demo_login"))
+
+
 @app.post("/logout")
 @_login_required
 def logout():
