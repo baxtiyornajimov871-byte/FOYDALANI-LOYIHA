@@ -291,15 +291,21 @@ def test_local_and_background_monitoring_require_a_trusted_matching_baseline():
     assert "self.database.count_baseline()" in helper_source
     assert "self.database.verify_baseline_exclusions(current_exclusions)" in helper_source
     assert "self.database.verify_event_integrity()" in helper_source
-    for name in ("_start_monitor", "_start_background"):
-        method = methods[name]
-        calls = [
+    def validation_calls(method):
+        return [
             node for node in ast.walk(method)
             if isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
             and node.func.attr == "_validate_monitor_baseline"
         ]
-        assert calls, f"{name} must validate the trusted baseline before startup"
+
+    for name in ("_start_monitor", "_start_background"):
+        assert validation_calls(methods[name]), (
+            f"{name} must validate the trusted baseline before startup"
+        )
+    assert not validation_calls(methods["_scan_baseline"]), (
+        "Baseline creation must remain possible before a trusted baseline exists"
+    )
 
 
 def test_full_backup_restore_updates_the_desktop_to_the_restored_baseline_root():
