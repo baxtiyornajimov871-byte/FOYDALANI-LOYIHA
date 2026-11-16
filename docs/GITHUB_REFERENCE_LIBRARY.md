@@ -66,3 +66,8 @@ For every candidate file or module, record:
 - [ ] Port only approved, tested improvements
 
 This catalogue is an initial shortlist, not a claim that every listed project has been audited or is safe to copy.
+
+
+## Additional review batches
+
+- [Second source and license review](GITHUB_REFERENCE_REVIEW_02.md) — HMAC-based FIM candidates, ETW and Task Scheduler references.
