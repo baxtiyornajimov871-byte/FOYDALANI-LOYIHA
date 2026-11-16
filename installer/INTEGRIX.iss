@@ -29,7 +29,26 @@ VersionInfoProductName=INTEGRIX
 VersionInfoDescription=Fayl yaxlitligi va tahdidlar nazorati
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "uzbek"; MessagesFile: "compiler:Default.isl"
+
+
+[Messages]
+WelcomeLabel1=INTEGRIX dasturini o‘rnatish ustasiga xush kelibsiz
+WelcomeLabel2=Ushbu dastur INTEGRIX’ni kompyuteringizga o‘rnatadi.%n%nDavom etish uchun Keyingi tugmasini bosing.
+ButtonNext=Keyingi >
+ButtonBack=< Orqaga
+ButtonCancel=Bekor qilish
+ButtonInstall=O‘rnatish
+ButtonFinish=Yakunlash
+SelectDirLabel3=INTEGRIX qaysi jildga o‘rnatilsin?
+SelectDirBrowseLabel=O‘rnatish uchun boshqa jildni tanlash uchun Ko‘rib chiqish tugmasini bosing.
+ReadyLabel1=INTEGRIX’ni o‘rnatishga tayyor
+PreparingLabel1=INTEGRIX’ni o‘rnatishga tayyorlanmoqda
+InstallingLabel=INTEGRIX o‘rnatilmoqda, kuting.
+FinishedHeadingLabel=INTEGRIX o‘rnatish yakunlandi
+FinishedLabel=INTEGRIX kompyuteringizga o‘rnatildi. Dasturni hozir ishga tushirishingiz mumkin.
+ExitSetupTitle=O‘rnatishdan chiqish
+ExitSetupMessage=O‘rnatish yakunlanmagan. Haqiqatan ham chiqmoqchimisiz?
 
 [Tasks]
 Name: "desktopicon"; Description: "Ish stolida yorliq yaratish"; GroupDescription: "Qo‘shimcha yorliqlar:"; Flags: unchecked
