@@ -283,7 +283,8 @@ class WebAgentReporter:
             if now - last_report >= self.interval_seconds:
                 self.send_once()
                 last_report = now
-            self.poll_commands()
+            if self.last_success:
+                self.poll_commands()
             self._stop.wait(15.0)
 
     def start(self) -> bool:
