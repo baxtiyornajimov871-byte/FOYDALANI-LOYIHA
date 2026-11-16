@@ -1,4 +1,5 @@
 """Shared desktop/web UI contract regression checks."""
+import ast
 import json
 import re
 from pathlib import Path
@@ -155,6 +156,59 @@ def test_core_security_diagnostics_use_consistent_uzbek_orthography():
     for path in paths:
         source = path.read_text(encoding="utf-8")
         assert not any(letter in source for letter in "öşçğÖŞÇĞ"), path.name
+
+
+def test_every_shared_desktop_action_has_a_real_button_callback():
+    root = CONTRACT_PATH.parents[1]
+    desktop_path = root / "src" / "fim_app" / "ui" / "app.py"
+    source = desktop_path.read_text(encoding="utf-8")
+    tree = ast.parse(source, filename=str(desktop_path))
+    dashboard = next(
+        node for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "FIMDashboard"
+    )
+    methods = {
+        node.name for node in dashboard.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    callbacks_by_action = {}
+    for node in ast.walk(dashboard):
+        if not isinstance(node, ast.Call):
+            continue
+        if not isinstance(node.func, ast.Attribute) or node.func.attr != "Button":
+            continue
+        keywords = {item.arg: item.value for item in node.keywords if item.arg}
+        label = keywords.get("text")
+        command = keywords.get("command")
+        if not isinstance(label, ast.Call):
+            continue
+        if not isinstance(label.func, ast.Name) or label.func.id != "_ui_action_text":
+            continue
+        if len(label.args) < 2:
+            continue
+        screen_key, action_key = label.args[:2]
+        if not (
+            isinstance(screen_key, ast.Constant)
+            and isinstance(action_key, ast.Constant)
+            and isinstance(screen_key.value, str)
+            and isinstance(action_key.value, str)
+        ):
+            continue
+        assert command is not None, f"Button has no callback: {screen_key.value}:{action_key.value}"
+        assert isinstance(command, ast.Attribute) and isinstance(command.value, ast.Name) and command.value.id == "self", (
+            f"Action must call a dashboard method: {screen_key.value}:{action_key.value}"
+        )
+        callbacks_by_action.setdefault((screen_key.value, action_key.value), set()).add(command.attr)
+        assert command.attr in methods, (
+            f"Callback method does not exist: {screen_key.value}:{action_key.value} -> {command.attr}"
+        )
+
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    for screen in contract["screens"]:
+        for panel in screen["panels"]:
+            for action in panel.get("actions", []) + panel.get("secondaryActions", []):
+                key = (screen["key"], action[0])
+                assert key in callbacks_by_action, f"Action is not wired to a button: {key}"
 
 
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
