@@ -209,3 +209,10 @@ The existing INTEGRIX response remains alert-only. No process termination, file 
 - Added parameterized regression coverage proving invalid inputs do not close the monitor and a subsequent valid stop still succeeds.
 - No change to the monitoring lifecycle, worker-drain policy or Windows permission model.
 - Tests are added but have not yet been executed in a local Windows environment.
+
+## 2026-11-16 — Per-user Inno Setup discovery
+
+- Windows build packaging now checks `%LOCALAPPDATA%\\Programs\\Inno Setup 6\\ISCC.exe` before machine-wide Inno Setup locations.
+- This covers standard non-administrator installations and avoids incorrectly reporting that Inno Setup is missing when it is installed only for the current user.
+- Added a regression test for all supported discovery paths and updated the Windows build guide.
+- The PowerShell build and actual Setup creation still require execution on Windows; no installer artifact is claimed yet.
