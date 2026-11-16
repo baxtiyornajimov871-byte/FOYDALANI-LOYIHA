@@ -579,7 +579,7 @@ class FIMDashboard:
         local_actions.pack(fill="x", padx=17, pady=(0, 15))
         ttk.Button(local_actions, text=_ui_action_text("monitor", "create_baseline", "①  Etalon yaratish"),
                    style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=(0, 8))
-        ttk.Button(local_actions, text="▶  Monitoringni boshlash",
+        ttk.Button(local_actions, text=_ui_action_text("monitor", "start_monitor", "▶  Monitoringni boshlash"),
                    command=self._start_monitor).pack(side="left", padx=4)
         ttk.Button(local_actions, text=_ui_action_text("monitor", "stop_monitor", "■  Monitoringni to‘xtatish"),
                    style="Danger.TButton", command=self._stop_monitor).pack(side="left", padx=4)
