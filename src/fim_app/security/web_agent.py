@@ -93,9 +93,13 @@ class WebAgentReporter:
             if not raw_path:
                 continue
             fingerprint = hashlib.sha256(raw_path.encode("utf-8", "replace")).hexdigest()
+            try:
+                file_size = max(0, int(row.get("size") or 0))
+            except (TypeError, ValueError, OverflowError):
+                file_size = 0
             safe_files.append({
                 "file_fingerprint": fingerprint,
-                "size": max(0, int(row.get("size") or 0)),
+                "size": file_size,
                 "status": "PENDING",
                 "modified_at": row.get("updated_at"),
             })
@@ -109,13 +113,18 @@ class WebAgentReporter:
                 "severity": "UNKNOWN",
             })
 
+        try:
+            event_count = self.database.count_events()
+        except Exception:
+            event_count = len(events)
+
         return {
             "host": "Windows qurilma",
             "platform": "Windows",
             "version": str(APP_VERSION),
             "metrics": {
                 "files_count": len(baseline),
-                "events_count": self.database.count_events(),
+                "events_count": event_count,
                 "scans_count": len(scan_events),
                 "backups_count": 0,
                 "risks_count": changed_count,
