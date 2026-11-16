@@ -59,6 +59,7 @@ def _load_ui_contract() -> dict:
 UI_CONTRACT = _load_ui_contract()
 _UI_THEME = UI_CONTRACT["theme"]
 _UI_LAYOUT = UI_CONTRACT["layout"]
+_UI_SCREEN_TITLES = {screen["key"]: screen["title"] for screen in UI_CONTRACT["screens"]}
 
 
 def _enable_windows_dpi_awareness() -> None:
@@ -400,7 +401,7 @@ class FIMDashboard:
 
         # Dashboard
         dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
-                    "Boshqaruv paneli",
+                    _UI_SCREEN_TITLES["dashboard"],
                     "Etalon va nazorat jurnalining kriptografik holati, monitoring hamda xavfsizlik hodisalari.")
         banner = tk.Frame(dash, bg="#142b2b", highlightbackground="#28534b",
                           highlightthickness=1)
@@ -536,7 +537,7 @@ class FIMDashboard:
 
         # Monitoring
         monitor = page("monitor", "REAL VAQT NAZORATI",
-                       "Real vaqt monitoringi",
+                       _UI_SCREEN_TITLES["monitor"],
                        "Kuzatuv manbasini tanlang va mahalliy yoki fon monitoringini boshqaring.")
         folder_panel = panel(monitor, "Kuzatuv manbasi",
                              "Etalon yaratish va monitoring uchun jild manzili")
@@ -587,7 +588,7 @@ class FIMDashboard:
 
         # Files
         files = page("files", "SHA-256 YAXLITLIK NAZORATI",
-                     "Fayllar va papkalar",
+                     _UI_SCREEN_TITLES["files"],
                      "Joriy etalon bazasiga kiritilgan fayllar va ularning SHA-256 qiymatlari.")
         files_box = panel(files, "Etalon fayllari",
                           "Ma’lumotlar bazasidagi haqiqiy yozuvlar")
@@ -677,7 +678,7 @@ class FIMDashboard:
 
         # Events
         events = page("events", "NAZORAT JURNALI",
-                      "Hodisalar jurnali",
+                      _UI_SCREEN_TITLES["events"],
                       "Fayl faoliyati, xavfsizlik ogohlantirishlari va tizim amallari.")
         events_box = panel(events, "Hodisalar jurnali",
                            "Barcha jurnal yozuvlari · 500 tadan sahifalar · eng yangi yozuvlar birinchi · qidiruv va xavf filtri tanlangan sahifaga qo‘llanadi")
@@ -772,7 +773,7 @@ class FIMDashboard:
 
         # Security
         security = page("security", "HIMOYA MARKAZI",
-                        "Xavfsizlik markazi",
+                        _UI_SCREEN_TITLES["security"],
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         integrity_box = panel(security, "Yaxlitlik nazorati",
                               "Etalon va jurnal imzolarini tekshiring yoki tanlangan jilddagi fayllarni to‘liq solishtiring")
@@ -815,7 +816,7 @@ class FIMDashboard:
 
         # Backups
         backup = page("backup", "TIKLASH VA ZAXIRA",
-                      "Zaxira nusxalari",
+                      _UI_SCREEN_TITLES["backup"],
                       "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
         backup_box = panel(backup, "Himoyalangan zaxira",
                            "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi")
@@ -864,7 +865,7 @@ class FIMDashboard:
 
         # Reports
         reports = page("reports", "HISOBOTLAR",
-                       "Hisobotlar",
+                       _UI_SCREEN_TITLES["reports"],
                        "Xavfsizlik hodisalari va audit ma’lumotlarini eksport qiling.")
         report_stats = tk.Frame(reports, bg=self.BG)
         report_stats.pack(fill="x", pady=(0, 16))
@@ -896,7 +897,7 @@ class FIMDashboard:
 
         # Settings
         settings = page("settings", "DASTUR SOZLAMALARI",
-                        "Sozlamalar",
+                        _UI_SCREEN_TITLES["settings"],
                         "Kuzatuv istisnolari va Windows bilan avtomatik ishga tushirish.")
         exclusion_box = panel(settings, "Kuzatuv istisnolari",
                               "Imzolangan istisnolar ro‘yxatini ko‘rish va boshqarish")
@@ -922,7 +923,7 @@ class FIMDashboard:
 
         # About
         about = page("about", "INTEGRIX HAQIDA",
-                     "Dastur haqida",
+                     _UI_SCREEN_TITLES["about"],
                      "INTEGRIX — fayllar yaxlitligi va tahdidlarni kuzatish tizimi.")
         about_box = panel(about, "INTEGRIX",
                           f"Fayl yaxlitligi nazorati  ·  {APP_VERSION}-versiya")
