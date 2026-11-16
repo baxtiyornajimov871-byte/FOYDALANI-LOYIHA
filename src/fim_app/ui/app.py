@@ -25,7 +25,7 @@ from fim_app.core.alerts import AlertManager
 from fim_app.core.backups import BackupStore
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
-from fim_app.security.windows import check_directory_access, protected_path_warning
+from fim_app.security.windows import check_directory_access
 from fim_app.background import (
     start_background_worker, stop_background_worker,
     background_worker_status, WORKER_LOG,
@@ -2115,10 +2115,6 @@ class FIMDashboard:
                 parent=self.root,
             )
             return
-        warning = protected_path_warning(folder)
-        if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning)
-            return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
             "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
@@ -2308,10 +2304,6 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
-            return
-        warning = protected_path_warning(folder)
-        if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
@@ -3246,10 +3238,6 @@ class FIMDashboard:
                 parent=self.root,
             )
             return
-        warning = protected_path_warning(folder)
-        if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning, parent=self.root)
-            return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
             "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
@@ -3996,10 +3984,6 @@ class FIMDashboard:
             except Exception as exc:
                 self._show_error(f"Mahalliy monitoring oqimlari yakunlanmadi: {exc}")
                 return
-        warning = protected_path_warning(folder)
-        if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning)
-            return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
             "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
@@ -4112,10 +4096,6 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
-            return
-        warning = protected_path_warning(folder)
-        if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning, parent=self.root)
             return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
