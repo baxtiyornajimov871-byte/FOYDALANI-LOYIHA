@@ -70,17 +70,21 @@ def _local_name(tag: str) -> str:
 def _parse_process_id(value: str) -> int | None:
     value = value.strip()
     try:
-        return int(value, 16) if value.lower().startswith("0x") else int(value, 10)
+        parsed = int(value, 16) if value.lower().startswith("0x") else int(value, 10)
     except ValueError:
         return None
+    # Windows process IDs are DWORD values; reject negative or out-of-range XML data.
+    return parsed if 0 < parsed <= 0xFFFFFFFF else None
 
 
 def _parse_access_mask(value: str) -> int | None:
     value = value.strip()
     try:
-        return int(value, 16) if value.lower().startswith("0x") else int(value, 10)
+        parsed = int(value, 16) if value.lower().startswith("0x") else int(value, 10)
     except ValueError:
         return None
+    # ACCESS_MASK is a 32-bit unsigned value, not an arbitrary Python integer.
+    return parsed if 0 <= parsed <= 0xFFFFFFFF else None
 
 
 def parse_security_4663_events(

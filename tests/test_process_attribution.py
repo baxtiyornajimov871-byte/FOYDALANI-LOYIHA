@@ -265,3 +265,17 @@ def test_resolver_rejects_boolean_or_non_numeric_time_settings(settings):
 def test_resolver_rejects_non_integer_event_limits(max_events):
     with pytest.raises(ValueError, match="butun son"):
         attribution.WindowsAuditProcessResolver(max_events=max_events)
+
+
+@pytest.mark.parametrize("process_id", ["-1", "0x100000000", "4294967296"])
+def test_parser_rejects_out_of_range_process_ids(process_id):
+    xml = _event_xml().replace(
+        '<Data Name="ProcessId">0x1A4</Data>',
+        f'<Data Name="ProcessId">{process_id}</Data>',
+    )
+    assert parse_security_4663_events(xml) == []
+
+
+@pytest.mark.parametrize("access_mask", ["-1", "0x100000000", "4294967296"])
+def test_parser_rejects_out_of_range_access_masks(access_mask):
+    assert parse_security_4663_events(_event_xml(access_mask=access_mask)) == []

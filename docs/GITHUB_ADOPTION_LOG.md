@@ -124,3 +124,9 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - No privilege elevation, task ownership changes, or unrelated scheduled-task deletion is introduced.
 
 - The Windows settings UI now distinguishes partial task removal from complete success and uses a warning dialog for partial results instead of showing a full-success message.
+
+
+## 2026-11-16 — Windows audit field range validation
+
+- Windows Security 4663 parsing now enforces the native 32-bit unsigned ranges for process IDs and access masks, rejecting negative and oversized values instead of accepting arbitrary Python integers.
+- Added parameterized regression tests for malformed process IDs and access masks.
