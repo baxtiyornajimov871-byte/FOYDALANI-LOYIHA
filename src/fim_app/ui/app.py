@@ -2539,18 +2539,72 @@ class FIMDashboard:
         if query != self._last_event_query:
             self._event_page = 0
             self._last_event_query = query
+        selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
+        selected_risk = {
+            "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "O‘RTA": "O'RTA",
+            "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
+        }.get(selected_risk_label, selected_risk_label)
+        filters_active = bool(query) or selected_risk != "Barcha darajalar"
+
+        def matches_filters(event: dict[str, object]) -> bool:
+            event_type = str(event.get("event_type") or "")
+            risk = classify_event_risk(event_type)
+            if selected_risk != "Barcha darajalar" and risk != selected_risk:
+                return False
+            if not query:
+                return True
+            event_type_search = event_type
+            if event.get("integrity_status") == "Eski yozuv — imzosiz":
+                event_type_search += " [ESKI YOZUV, IMZOSIZ]"
+            event_label = self._event_label(event_type.split(" [", 1)[0])
+            if " [ESKI YOZUV, IMZOSIZ]" in event_type_search:
+                event_label += " [ESKI YOZUV, IMZOSIZ]"
+            searchable = " ".join((
+                str(event.get("created_at") or ""),
+                event_type_search,
+                event_label,
+                risk,
+                self._risk_label(risk),
+                str(event.get("path") or ""),
+                str(event.get("new_sha256") or ""),
+                str(event.get("old_sha256") or ""),
+                str(event.get("details") or ""),
+            )).casefold()
+            return query in searchable
+
         try:
             offset = self._event_page * self._event_page_size
-            events, total = self.database.get_events_page(
-                limit=self._event_page_size, offset=offset,
-            )
-            page_count = max(1, (total + self._event_page_size - 1) // self._event_page_size)
-            if self._event_page >= page_count:
-                self._event_page = page_count - 1
+            if filters_active:
+                # Filtrlar barcha jurnal yozuvlariga tatbiq qilinadi, xotirada esa
+                # faqat joriy sahifa saqlanadi. iter_events HMAC zanjirini avval tekshiradi.
+                def load_filtered_page(page_offset: int) -> tuple[list[dict[str, object]], int]:
+                    selected: list[dict[str, object]] = []
+                    matched_total = 0
+                    for row in self.database.iter_events(limit=None):
+                        if not matches_filters(row):
+                            continue
+                        if page_offset <= matched_total < page_offset + self._event_page_size:
+                            selected.append(row)
+                        matched_total += 1
+                    return selected, matched_total
+
+                events, total = load_filtered_page(offset)
+                page_count = max(1, (total + self._event_page_size - 1) // self._event_page_size)
+                if self._event_page >= page_count:
+                    self._event_page = page_count - 1
+                    offset = self._event_page * self._event_page_size
+                    events, total = load_filtered_page(offset)
+            else:
                 events, total = self.database.get_events_page(
-                    limit=self._event_page_size,
-                    offset=self._event_page * self._event_page_size,
+                    limit=self._event_page_size, offset=offset,
                 )
+                page_count = max(1, (total + self._event_page_size - 1) // self._event_page_size)
+                if self._event_page >= page_count:
+                    self._event_page = page_count - 1
+                    events, total = self.database.get_events_page(
+                        limit=self._event_page_size,
+                        offset=self._event_page * self._event_page_size,
+                    )
             self._event_page_count = page_count
         except Exception as exc:
             if hasattr(self, "event_summary"):
@@ -2566,11 +2620,6 @@ class FIMDashboard:
             )
             return
 
-        selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
-        selected_risk = {
-            "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "O‘RTA": "O'RTA",
-            "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
-        }.get(selected_risk_label, selected_risk_label)
         visible_count = 0
         for event in events:
             digest = event.get("new_sha256") or "—"
@@ -2604,10 +2653,10 @@ class FIMDashboard:
             visible_count += 1
 
         if visible_count == 0:
-            empty_label = "JURNAL BO‘SH" if total == 0 else "HODISA TOPILMADI"
+            empty_label = "HODISA TOPILMADI" if filters_active else "JURNAL BO‘SH"
             empty_detail = (
-                "Hozircha nazorat jurnalida qayd yo‘q"
-                if total == 0 else "Bu sahifada qidiruv yoki xavf filtri bo‘yicha natija topilmadi"
+                "Qidiruv yoki xavf filtri bo‘yicha mos hodisa topilmadi"
+                if filters_active else "Hozircha nazorat jurnalida qayd yo‘q"
             )
             self.table.insert(
                 "", "end", values=(0, "—", empty_label, "—", empty_detail, "—"),
