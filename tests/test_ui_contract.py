@@ -101,3 +101,19 @@ def test_first_run_guidance_explains_the_three_required_steps():
     assert "kuzatiladigan jildni tanlang" in banner
     assert "SHA-256 etalonini yarating" in banner
     assert "monitoringni boshlang" in banner
+
+def test_every_contract_action_uses_a_shared_desktop_label_binding():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    bound_actions = set(re.findall(
+        r'_ui_action_text\\(\\s*"([^"]+)"\\s*,\\s*"([^"]+)"',
+        desktop,
+    ))
+    for screen in contract["screens"]:
+        for panel in screen["panels"]:
+            for action in panel.get("actions", []) + panel.get("secondaryActions", []):
+                assert (screen["key"], action[0]) in bound_actions, (
+                    f"Desktop action label is not bound to shared contract: "
+                    f"{screen['key']}:{action[0]}"
+                )
