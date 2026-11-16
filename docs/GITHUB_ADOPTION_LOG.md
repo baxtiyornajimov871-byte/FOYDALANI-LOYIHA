@@ -192,3 +192,13 @@ The existing INTEGRIX response remains alert-only. No process termination, file 
 - Tests have not been executed locally; Windows validation remains pending.
 - Existing AES-256-GCM, DPAPI, HMAC and restore rollback formats are unchanged.
 
+## 2026-11-16 — Windows ZIP member portability hardening
+
+**Reference:** `mojtaba-py-code/vault-backup` (MIT; reviewed commit `a94f36e685be83ebfc2ad2af6006fd2607815844`), used for secure-backup validation patterns only.
+
+- ZIP validation now rejects Windows reserved device names (`CON`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, including the superscript variants), trailing spaces/dots, control characters and Win32-forbidden filename characters.
+- Existing traversal, symlink, exact duplicate, case-insensitive collision, compression-ratio and total-size checks remain in place.
+- Added nine parameterized regression cases for reserved and ambiguous path components.
+- No upstream runtime code was copied; existing AES-256-GCM, DPAPI and rollback design remain unchanged.
+- Changes are committed to `integration/upstream-adaptations-01`; local test execution and Windows installer validation are still outstanding.
+
