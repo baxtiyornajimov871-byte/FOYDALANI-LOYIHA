@@ -1013,18 +1013,8 @@ class FIMDashboard:
             frame.pack_forget()
         self.pages[key].pack(fill="both", expand=True)
         self.page_canvas.yview_moveto(0)
-        labels = {
-            "dashboard": "Boshqaruv paneli",
-            "monitor": "Real vaqt monitoringi",
-            "files": "Fayllar va papkalar",
-            "events": "Hodisalar jurnali",
-            "security": "Xavfsizlik markazi",
-            "backup": "Zaxira nusxalari",
-            "reports": "Hisobotlar",
-            "settings": "Sozlamalar",
-            "about": "Dastur haqida",
-        }
-        self.page_crumb.config(text=labels[key])
+        # Breadcrumb nomlari ham W/W va Windows uchun yagona shartnomadan olinadi.
+        self.page_crumb.config(text=_UI_SCREEN_TITLES[key])
         for name, button in self._nav_buttons.items():
             active = name == key
             button.config(
