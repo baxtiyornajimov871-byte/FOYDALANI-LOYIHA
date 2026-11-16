@@ -71,3 +71,5 @@ This catalogue is an initial shortlist, not a claim that every listed project ha
 ## Additional review batches
 
 - [Second source and license review](GITHUB_REFERENCE_REVIEW_02.md) — HMAC-based FIM candidates, ETW and Task Scheduler references.
+
+- [Third source review](GITHUB_REFERENCE_REVIEW_03.md) — Windows AES-GCM backup/restore and process-monitoring references.
