@@ -275,7 +275,7 @@ class SupabaseStore:
             age = (datetime.now(timezone.utc) - datetime.fromisoformat(last_seen.replace("Z", "+00:00"))).total_seconds()
         except (AttributeError, TypeError, ValueError):
             age = float("inf")
-        connected = 0 <= age < 45
+        connected = 0 <= age < 150
         return {
             "connected": connected,
             "agent_status": "Windows agent ulangan" if connected else "Windows agent ulanmagan",
