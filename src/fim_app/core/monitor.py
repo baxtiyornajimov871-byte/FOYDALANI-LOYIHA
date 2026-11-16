@@ -573,7 +573,7 @@ class FileMonitor:
                 elif old_digest != digest:
                     self._queue("MODIFIED", path)
             return True
-        except (OSError, PermissionError, ValueError) as exc:
+        except Exception as exc:
             self._record("ERROR", str(self.directory), None,
                          details=f"Boshlang‘ich holatni taqqoslashda xato: {exc}")
             return False

@@ -887,6 +887,31 @@ def test_reconciliation_reports_incomplete_scan_to_overflow_recovery(tmp_path, m
     monitor.stop()
 
 
+def test_overflow_recovery_retries_after_incomplete_reconciliation(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    monitor._overflow_reported = True
+    attempts = []
+
+    def reconcile():
+        attempts.append(True)
+        return len(attempts) > 1
+
+    monkeypatch.setattr(monitor, "_reconcile_startup_state", reconcile)
+    worker = threading.Thread(target=monitor._recover_after_overflow, daemon=True)
+    worker.start()
+    worker.join(timeout=3)
+
+    assert not worker.is_alive()
+    assert len(attempts) == 2
+    assert monitor._overflow_reported is False
+    monitor.stop()
+
+
 def test_reconciliation_reports_success_only_after_error_free_scan(tmp_path, monkeypatch):
     watched = tmp_path / "watched"
     watched.mkdir()

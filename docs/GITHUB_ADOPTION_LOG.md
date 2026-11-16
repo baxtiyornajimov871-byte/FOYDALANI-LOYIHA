@@ -85,3 +85,11 @@ For future entries, record the upstream repository, exact commit, file paths, li
 - This is a test-only adoption; no schema migration or new dependency is introduced.
 - Test execution is pending; Windows file timestamp behavior still needs a Windows 10/11 run.
 - The upstream project advertises MIT and its root license file was reviewed. Its environment-variable HMAC key model is not adopted; INTEGRIX keeps DPAPI-protected key handling.
+
+
+### Follow-up hardening — incomplete reconciliation must not clear overflow
+
+- Code review found that `_reconcile_startup_state()` previously returned `True` whenever it acquired the reconciliation lock, even if the underlying scan reported unreadable files or aborted with an error.
+- The method now propagates the actual scan result. Partial/error scans return `False`, so the overflow recovery worker keeps its recovery-needed state and retries rather than declaring the lost-event gap reconciled.
+- Unexpected ordinary exceptions during reconciliation are also converted into a logged failed attempt, not an unhandled recovery-thread exit.
+- Added regression coverage for partial scan status and retry-after-failure behavior.
