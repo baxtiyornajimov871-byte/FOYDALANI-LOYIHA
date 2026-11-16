@@ -1733,7 +1733,7 @@ class FIMDashboard:
                 ("Dastur nima qiladi?",
                  "INTEGRIX tanlangan jilddagi fayllarni tekshiradi, ularning SHA-256 xeshlarini etalon sifatida saqlaydi va keyingi o‘zgarishlarni aniqlaydi. Fayl o‘zgartirilsa, o‘chirilsa yoki joyi almashtirilsa, hodisa nazorat jurnaliga yoziladi. Dastur o‘zgarishni o‘zi bloklamaydi."),
                 ("1-qadam — jild tanlash",
-                 "«Jildni tanlash» tugmasini bosing va kuzatmoqchi bo‘lgan jildni belgilang. Shaxsiy hujjatlar yoki loyiha jildi kabi kerakli manzilni tanlang. Windows tizimining himoyalangan jildlari uchun administrator ruxsati talab qilinishi mumkin."),
+                 "«Jildni tanlash» tugmasini bosing va kuzatmoqchi bo‘lgan jildni belgilang. Shaxsiy hujjatlar yoki loyiha jildi kabi kerakli manzilni tanlang. Windows himoyalangan jildi faqat joriy foydalanuvchiga kirish taqiqlangan bo‘lsa cheklanadi; dastur administrator huquqini asossiz talab qilmaydi."),
                 ("2-qadam — etalon yaratish",
                  "«Etalon yaratish» tugmasini bosing. Dastur jild ichidagi fayllarni tekshiradi, har birining SHA-256 xeshini hisoblaydi va mazmunini tiklash uchun zaxira omboriga saqlaydi. Tekshiruv xatosiz tugamaguncha avvalgi etalon o‘zgarmaydi. Jarayon davomida fayllarni tahrirlamang."),
                 ("3-qadam — kuzatuvni boshlash",
@@ -1823,7 +1823,7 @@ class FIMDashboard:
             ]),
             ("Yechimlar", [
                 ("Jildni tanlab bo‘lmayapti",
-                 "Jild mavjudligini va unga kirish huquqingiz borligini tekshiring. Windows himoyalangan jildi bo‘lsa, dasturni administrator sifatida ishga tushirish talab qilinishi mumkin. Belgili havola yoki maxsus yo‘naltiruvchi jildlar xavfsizlik sababli qabul qilinmaydi."),
+                 "Jild mavjudligini tekshiring. Dastur faqat joriy foydalanuvchi o‘qiy oladigan manzillarni kuzatadi; kirish taqiqlangan bo‘lsa, Windows ruxsatini o‘zgartirish uchun administrator roziligi kerak bo‘lishi mumkin. INTEGRIX UAC yoki ACL himoyasini chetlab o‘tmaydi. Belgili havola va maxsus yo‘naltiruvchi jildlar xavfsizlik sababli qabul qilinmaydi."),
                 ("Etalon yaratish xato bilan tugadi",
                  "Xato oynasidagi manzil va sababni o‘qing. Fayl ochiq yoki band bo‘lishi, ruxsat yetishmasligi yoki tekshiruv vaqtida o‘zgarishi mumkin. Muammoni bartaraf etib, etalon yaratishni qayta bajaring. Chala natija eski etalonni almashtirmaydi."),
                 ("Fon kuzatuvi boshlanmayapti",
