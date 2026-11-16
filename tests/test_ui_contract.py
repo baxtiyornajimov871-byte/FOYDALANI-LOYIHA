@@ -107,7 +107,7 @@ def test_every_contract_action_uses_a_shared_desktop_label_binding():
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     bound_actions = set(re.findall(
-        r'_ui_action_text\\(\\s*"([^"]+)"\\s*,\\s*"([^"]+)"',
+        r'_ui_action_text\(\s*"([^"]+)"\s*,\s*"([^"]+)"',
         desktop,
     ))
     for screen in contract["screens"]:
