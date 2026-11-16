@@ -29,8 +29,76 @@
 
 /* D/D: har bir ichki oynaning ko‘rinadigan boshqaruv elementlari */
 .mock-controls{margin-top:14px;padding:14px;border:1px solid #304665;border-radius:11px;background:#101c30}.mock-controls-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:10px;font-weight:700;color:#dce7fb}.mock-controls-head small{font-size:8px;letter-spacing:1px;color:#8294b2}.mock-control-row{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.mock-field{display:grid;gap:6px;min-width:220px;flex:1;color:#91a0b8;font-size:9px}.mock-field input{width:100%;background:#0b1424;color:#dce7fb;border:1px solid #344968;border-radius:7px;padding:10px;font:10px "Segoe UI",sans-serif}.mock-actions{display:flex;gap:7px;flex-wrap:wrap}.mock-action{border:1px solid #3b5278;background:#1a2d4b;color:#dce7fb;border-radius:7px;padding:9px 11px;font:10px "Segoe UI",sans-serif;cursor:pointer}.mock-action:hover{border-color:#5B8DEF;background:#24395b}.mock-action[data-open-dialog]{background:#243b63;border-color:#5B8DEF}.btn[data-open-dialog]{cursor:pointer}@media(max-width:650px){.mock-control-row{align-items:stretch}.mock-field{min-width:100%}.mock-actions{width:100%}.mock-action{flex:1}}
+
+/* INTEGRIX D/D · premium visual refinement */
+:root{--bg:#080d18;--p:#101a2c;--p2:#142239;--line:#263a58;--txt:#f4f7ff;--muted:#94a5c2;--blue:#6d9cff;--green:#4ce0ae;--purple:#a18bff;--red:#ff748f;--yellow:#ffd078;--glow:0 18px 48px #02071380}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 78% -10%,#1b3154 0,transparent 36%),radial-gradient(ellipse at 0% 45%,#14213a66 0,transparent 32%),#080d18;color:var(--txt);font-family:Inter,"Segoe UI Variable","Segoe UI",sans-serif;letter-spacing:.05px}
+.wrap{max-width:1740px;padding:24px clamp(12px,2.2vw,34px) 28px}
+.top{position:relative;isolation:isolate;padding:14px 16px;margin-bottom:18px;border:1px solid #2b4162;border-radius:18px;background:linear-gradient(115deg,#111d31ed,#0e1929ed 70%,#15233aee);box-shadow:0 12px 38px #02071370;backdrop-filter:blur(18px)}
+.top:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;border-radius:18px 0 0 18px;background:linear-gradient(180deg,#8caeff,#5b8def,#8b7cff);z-index:-1}
+.brand{gap:13px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#79a5ff 0%,#4169b2 48%,#263a66 100%);box-shadow:0 8px 24px #4778d94a,inset 0 1px #ffffff66;font-size:23px;color:#fff}
+.brand b{font-size:17px;letter-spacing:3px;font-weight:850}.brand small{font-size:8px;letter-spacing:1.25px;color:#91a7c9}
+.topright{gap:7px}.pill,.btn{border-color:#344968;background:#172741;color:#c7d6ee;border-radius:10px;padding:10px 13px;font-size:10px;font-weight:650;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.btn{cursor:pointer}.btn:hover,.btn.action:hover,.mock-action:hover{transform:translateY(-1px);box-shadow:0 7px 18px #0004}
+.btn.primary{background:linear-gradient(135deg,#6d9cff,#5278d4);border-color:#80a9ff;box-shadow:0 7px 20px #4e7de64d;color:#fff}
+.quicksearch{border-color:#334969;background:#0d182a;border-radius:11px;padding-left:12px}.quicksearch:focus-within{border-color:#6d9cff;box-shadow:0 0 0 3px #6d9cff22}.quicksearch input{font-size:11px}
+.shell{grid-template-columns:258px minmax(0,1fr);border:1px solid #2a3e5d;border-radius:20px;min-height:900px;background:linear-gradient(145deg,#0d1728,#0b1422 65%);box-shadow:0 28px 90px #0008}
+.side{position:relative;background:linear-gradient(180deg,#111e32,#0c1626 72%);border-right:1px solid #283c59;padding:19px 14px}
+.sidecap{font-size:9px;letter-spacing:1.7px;color:#8298bb;padding:10px 11px 17px}
+.group{margin:19px 10px 8px;color:#6f86aa;font-size:8px;letter-spacing:1.7px;font-weight:800}
+.nav{position:relative;gap:12px;border:1px solid transparent;border-radius:11px;padding:12px 12px;margin:4px 0;color:#aabbd6;font-size:11px;font-weight:600;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.nav:hover{background:#1a2b45;border-color:#2c4263;color:#fff;transform:translateX(2px)}
+.nav.active{background:linear-gradient(100deg,#2c4772,#1d3151 78%);border:1px solid #42639a;color:#fff;box-shadow:inset 3px 0 #83a9ff,0 8px 22px #0002}
+.nav .ico{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#1c2d49;color:#9cb9ed;font-size:14px}
+.nav.active .ico{background:#6d9cff2b;color:#c5d8ff}
+.sideinfo{margin:24px 5px 0;border-color:#2c4262;background:linear-gradient(145deg,#14243c,#101c2e);border-radius:12px;padding:13px;color:#a4b5d0;font-size:9px;line-height:1.8}
+.main{position:relative;overflow:hidden;padding:clamp(18px,2.2vw,34px);background:radial-gradient(ellipse at 100% 0%,#1a2d4a30,transparent 38%)}
+.main:before{content:"";position:absolute;top:0;right:0;width:280px;height:220px;pointer-events:none;background:radial-gradient(circle,#5b8def10,transparent 70%)}
+.titleline{align-items:center;margin-bottom:8px}.eyebrow{font-size:9px;letter-spacing:1.8px;color:#76ddb8;font-weight:800}
+.main h1{font-size:clamp(23px,2.1vw,31px);font-weight:780;letter-spacing:-.7px;margin:8px 0 7px}
+.desc{font-size:11px;line-height:1.8;color:#9aabc5;max-width:850px;margin:0 0 22px}
+.grid{gap:14px}.card{position:relative;overflow:hidden;background:linear-gradient(145deg,#172741,#111d30 82%);border:1px solid #2c4262;border-radius:15px;padding:17px;box-shadow:0 8px 24px #02071330;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);border-color:#3d5b86;box-shadow:0 14px 32px #02071355}
+.card small{font-size:8px;letter-spacing:1.15px;font-weight:800;color:#91a7c7}
+.metric{font-size:clamp(24px,2.2vw,31px);font-weight:800;letter-spacing:-1px;margin:11px 0 5px}
+.card .good,.card .muted,.card .warn,.card .bad{font-size:10px}
+.section{font-size:13px;font-weight:750;letter-spacing:-.1px;margin:25px 0 11px;color:#e6edfb}
+.list{gap:9px}.item{border-color:#2a3f5e;background:#101d31;border-radius:11px;padding:13px}
+.tag{font-size:8px;font-weight:800;letter-spacing:.45px;padding:5px 8px;border:1px solid #43d6a02c;background:#43d6a014;color:#70e6bd}
+.tag.yellow{border-color:#f5c66a38;background:#f5c66a12;color:#ffd17a}.tag.red{border-color:#ff71883d;background:#ff718814;color:#ff91a5}.tag.blue{border-color:#6d9cff40;background:#6d9cff16;color:#abc5ff}
+.tablewrap{border-color:#2b4160;border-radius:13px;background:#0e192a;box-shadow:0 8px 25px #02071325}
+table{min-width:660px;font-size:10px}th{background:#172741;color:#92a8ca;padding:13px 14px;font-size:8px;letter-spacing:1px;border-bottom:1px solid #314969}td{padding:13px 14px;color:#d0dbee;border-bottom:1px solid #243751}tbody tr{transition:background .16s}tbody tr:hover{background:#1b2e4a}
+.tabs{gap:8px;margin:13px 0 14px;padding-bottom:14px}.tab{border-color:#2c4261;background:#111e31;color:#aabbd4;border-radius:10px;padding:10px 14px;font-size:10px;font-weight:650;transition:.18s}.tab:hover{border-color:#587bb1;color:#fff}.tab.active{background:linear-gradient(120deg,#34568a,#243c63);border-color:#6d9cff;color:#fff;box-shadow:0 5px 16px #4778d933}
+.pane.active{animation:fadeUp .22s ease-out}@keyframes fadeUp{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.chart{height:165px;gap:12px;padding:18px 10px 0;border-bottom-color:#344a6a}.chart i{background:linear-gradient(180deg,#9ab7ff 0%,#638ee9 55%,#344e85 100%);box-shadow:0 0 18px #6d9cff25;opacity:.9;transition:opacity .2s}.chart i:hover{opacity:1}
+.labels{font-size:9px;color:#8499ba}
+.device,.room{border-color:#2c4261;background:linear-gradient(145deg,#172741,#111d30);border-radius:11px}
+.room{min-height:84px;padding:13px}.room b{font-size:10px;color:#e5edfb}.room small{color:#93a7c5}
+.hint{border-color:#3d5274;background:linear-gradient(110deg,#1b2d49,#15243b);border-radius:12px;color:#c3d2e9}
+.mock-controls{margin-top:16px;padding:16px;border:1px solid #344c70;border-radius:14px;background:linear-gradient(145deg,#152640,#101b2e);box-shadow:inset 0 1px #ffffff08}
+.mock-controls-head{margin-bottom:13px;font-size:11px}.mock-controls-head small{font-size:8px;color:#8198bc}
+.mock-field{font-size:9px;font-weight:650;color:#9aacc8}.mock-field input{border-color:#344b6e;background:#0a1424;border-radius:9px;padding:11px 12px;font-size:10px}
+.mock-field input:focus{outline:2px solid #6d9cff55;border-color:#6d9cff}
+.mock-action{border-color:#3b557c;background:linear-gradient(145deg,#203959,#182b46);border-radius:9px;padding:10px 13px;font-size:10px;font-weight:650;transition:.18s}
+.mock-action[data-open-dialog]{background:linear-gradient(135deg,#2d4e80,#223b63);border-color:#547bb7}
+.mock-action:focus-visible,.nav:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #8ab0ff;outline-offset:2px}
+.modalback{background:#020713d9;backdrop-filter:blur(10px)}
+.modal{background:linear-gradient(145deg,#15243a,#0e192a);border-color:#405a80;border-radius:18px;box-shadow:0 30px 100px #000c}
+.modalhead{padding:22px 24px;border-color:#2b4160}.modalhead h2{font-size:19px;letter-spacing:-.3px}.modalbody{padding:22px 24px}.modalfoot{border-color:#2b4160}
+.field input,.field select,.field textarea{border-color:#344b6e;background:#0a1424;border-radius:9px;padding:12px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #6d9cff44;border-color:#6d9cff}
+.checkline{border-color:#304766;background:#13233a;border-radius:10px;padding:12px}
+.dialogitem{border-color:#304766;background:#13233a;border-radius:10px;padding:13px}
+.searchresults{top:84px;background:#111e32;border-color:#3b5276;border-radius:13px;box-shadow:0 20px 60px #000b}
+.searchresults button{font-size:11px;padding:12px}.searchresults button:hover{background:#203858}
+.footer{border-top:1px solid #253954;margin-top:18px;padding-top:16px;color:#7d91b1}
+@media(max-width:1100px){.shell{grid-template-columns:224px minmax(0,1fr)}.main{padding:22px}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.wrap{padding:9px}.top{padding:12px;border-radius:14px;align-items:flex-start}.topright{width:100%;gap:6px}.pill{order:5}.shell{grid-template-columns:1fr;border-radius:15px;min-height:0}.side{display:flex;overflow-x:auto;gap:5px;padding:9px;border-right:0;border-bottom:1px solid #2b4160;scrollbar-width:thin}.sidecap,.group,.sideinfo{display:none}.nav{flex:0 0 auto;width:auto;white-space:nowrap;margin:0;padding:10px 11px}.nav:hover{transform:none}.nav .ico{width:21px;height:21px}.main{padding:17px 13px}.titleline{align-items:flex-start}.main h1{font-size:23px}.desc{font-size:10px}.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px;border-radius:12px}.metric{font-size:24px}.two,.three,.split{grid-template-columns:1fr}.tablewrap{margin-left:-1px;margin-right:-1px}.mock-controls{padding:12px}.mock-control-row{align-items:stretch}.mock-field{min-width:100%}.mock-actions{width:100%}.mock-action{flex:1;min-width:120px}.topright .quicksearch{flex:1;min-width:160px}.quicksearch input{width:100%}.searchresults{top:132px;right:9px;width:calc(100vw - 18px)}.modalback{padding:10px}.modalhead,.modalbody{padding:17px}.modalfoot{padding:12px 17px}}
+@media(max-width:390px){.brand b{font-size:15px}.brand small{font-size:7px}.topright .btn,.topright .pill{font-size:9px;padding:9px}.four{grid-template-columns:1fr 1fr}.nav{font-size:10px;padding:9px}.nav .ico{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style></head><body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">⬡</div><div><b>INTEGRIX</b><small>HIMOYALANGAN FAYL YAXLITLIGI PLATFORMASI</small></div></div><div class="topright"><label class="quicksearch"><span>⌕</span><input id="blueprintSearch" type="search" placeholder="Bo‘lim yoki amalni izlash…" aria-label="Makет ichidan izlash"></label><button class="btn" data-open-dialog="notifications">Bildirishnomalar <b class="notifdot">3</b></button><button class="btn" data-open-dialog="help">Yordam</button><span class="pill">D/D · WINDOWS ILOVASINING TO‘LIQ MAKETI</span><a class="btn primary" href="/demo/w">W/W · JONLI QURILISH</a><a class="btn" href="/demo-login">Profilni almashtirish</a></div></header>
+<header class="top"><div class="brand"><div class="logo" aria-label="INTEGRIX belgisi">I</div><div><b>INTEGRIX</b><small>HIMOYALANGAN FAYL YAXLITLIGI PLATFORMASI</small></div></div><div class="topright"><label class="quicksearch"><span>⌕</span><input id="blueprintSearch" type="search" placeholder="Bo‘lim yoki amalni izlash…" aria-label="Makет ichidan izlash"></label><button class="btn" data-open-dialog="notifications">Bildirishnomalar <b class="notifdot">3</b></button><button class="btn" data-open-dialog="help">Yordam</button><span class="pill">D/D · WINDOWS ILOVASINING TO‘LIQ MAKETI</span><a class="btn primary" href="/demo/w">W/W · JONLI QURILISH</a><a class="btn" href="/demo-login">Profilni almashtirish</a></div></header>
 <div class="shell"><aside class="side"><div class="sidecap">INTEGRIX · LOYIHA MAKETI</div>
 <div class="group">ASOSIY BO‘LIMLAR</div>
 <button class="nav active" data-screen="dashboard"><span class="ico">▦</span>Boshqaruv paneli</button>
@@ -44,7 +112,7 @@
 <div class="group">TIZIM</div>
 <button class="nav" data-screen="settings"><span class="ico">⚙</span>Sozlamalar</button>
 <button class="nav" data-screen="about"><span class="ico">ⓘ</span>Dastur haqida</button>
-<div class="sideinfo">● TO‘LIQ LOYIHA MAKETI<br>Bu — kelajakdagi Windows dasturining yakuniy ko‘rinish loyihasi. Menyular va ichki ko‘rinishlar namoyish uchun ochiladi; haqiqiy fayl amallari bajarilmaydi.</div></aside>
+<div class="sideinfo">● TO‘LIQ LOYIHA MAKETI<br>D/D — Windows ilovasining to‘liq yakuniy dizayn chizmasi. Barcha sahifalar va ichki oynalar shu loyiha asosida quriladi; amallar namoyish rejimida ko‘rsatiladi.</div></aside>
 <div class="main">
 <section class="screen active" id="dashboard"><div class="titleline"><div><div class="eyebrow">01 / UMUMIY NAZORAT</div><h1>Boshqaruv paneli</h1><p class="desc">Qurilma himoyasi, fayllar yaxlitligi, xavfsizlik hodisalari va xizmatlar holatining yagona boshqaruv oynasi.</p></div><span class="tag blue">MAKET · YAKUNIY KO‘RINISH</span></div>
 <div class="grid four"><div class="card"><small>HIMOYALANGAN FAYLLAR</small><div class="metric">1 284</div><span class="good">↑ 24 ta yangi etalon</span></div><div class="card"><small>BUGUNGI HODISALAR</small><div class="metric">18</div><span class="muted">12 tasi tekshirildi</span></div><div class="card"><small>XAVFLI O‘ZGARISHLAR</small><div class="metric bad">03</div><span class="tag yellow">E’tibor talab qiladi</span></div><div class="card"><small>YAXLITLIK DARAJASI</small><div class="metric">98.7%</div><span class="good">Etalon bilan moslik</span></div></div>
