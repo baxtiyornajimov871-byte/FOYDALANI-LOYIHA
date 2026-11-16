@@ -131,7 +131,7 @@ class WebAgentReporter:
                 "files_count": len(baseline),
                 "events_count": event_count,
                 "scans_count": len(scan_events),
-                "backups_count": 0,
+                "backups_count": sum(1 for event in events if str(event.get("event_type") or "").upper() == "BACKUP_CREATED"),
                 "risks_count": changed_count,
             },
             "monitoring": {
