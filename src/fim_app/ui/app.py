@@ -851,7 +851,7 @@ class FIMDashboard:
                        anchor="w", padx=17, pady=(8, 15))
         backup_history_box = panel(
             backup, "Zaxira amallari tarixi",
-            "So‘nggi 500 ta jurnal yozuvidagi yaratish, tekshirish va tiklash amallari",
+            "Jurnaldagi eng so‘nggi 30 ta zaxira yaratish, tekshirish va tiklash amali",
         )
         backup_history_tools = tk.Frame(backup_history_box, bg=self.PANEL)
         backup_history_tools.pack(fill="x", padx=12, pady=(0, 8))
