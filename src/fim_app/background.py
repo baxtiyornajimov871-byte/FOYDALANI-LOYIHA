@@ -274,6 +274,7 @@ def run_background_worker(directory: str | Path) -> int:
     database = Database(DATABASE_PATH)
     monitor: FileMonitor | None = None
     owns_worker = False
+    web_reporter = None
     try:
         policy = ExclusionPolicy(EXCLUSIONS_PATH)
         monitor = FileMonitor(directory, database, exclude_patterns=policy.load())
@@ -297,6 +298,14 @@ def run_background_worker(directory: str | Path) -> int:
                 raise PermissionError("Fon jarayoni uchun tanlangan jild etalon bilan mos emas.")
             logger.info("Fon kuzatuvi ishga tushmoqda: %s", directory)
             monitor.start()
+            try:
+                from fim_app.security.web_agent import WebAgentReporter
+                web_reporter = WebAgentReporter(
+                    database, interval_seconds=60, background_worker_owner=True
+                )
+                web_reporter.start()
+            except Exception as web_exc:
+                logger.warning("Veb agenti fon jarayonida yoqilmadi: %s", web_exc)
             try:
                 user = getpass.getuser()
             except Exception:
@@ -331,6 +340,8 @@ def run_background_worker(directory: str | Path) -> int:
             pass
         return 1
     finally:
+        if web_reporter is not None:
+            web_reporter.stop()
         if monitor is not None:
             monitor.stop()
         if owns_worker:
