@@ -8,7 +8,7 @@
 .d-tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;margin:10px 0}.d-tab{flex:0 0 auto;border:1px solid var(--line);background:#121e32;color:#aebdd4;border-radius:9px;padding:10px 12px;font-size:10px;cursor:pointer}.d-tab.active{background:#243a60;color:#fff;border-color:#5b8def}.d-panel{display:none;border:1px solid var(--line);background:#0f1a2d;border-radius:13px;padding:16px;margin:10px 0 18px}.d-panel.active{display:block}.d-panel h2{font-size:18px;margin:5px 0}.d-panel .tracker{margin-top:12px}.d-panel .milestone{background:#142139}.mstatus.done{background:#43d6a018;color:var(--green)}.mstatus.part{background:#5b8def20;color:#a9c0f4}.mstatus.wait{background:#f5c66a18;color:var(--yellow)}
 
 .demo-modal-backdrop{position:fixed;inset:0;background:#050a14d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.demo-modal-backdrop.open{display:flex}.demo-modal{width:min(560px,100%);max-height:82vh;overflow:auto;background:#111a2e;border:1px solid #385071;border-radius:15px;padding:20px;box-shadow:0 25px 80px #000b}.demo-modal h2{font-size:17px;margin:0 0 12px}.demo-modal p,.demo-modal li{font-size:11px;line-height:1.7;color:#c0cce0}.demo-modal .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.demo-modal pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1424;border:1px solid #263650;border-radius:9px;padding:12px;color:#c7d5ed;font-size:10px}.file-row-new{background:#1b2d49}.mini-tag{font-size:9px;color:#91a0b8;margin-left:6px}
-</style></head><body><main class="wrap">
+.preview-input{display:inline-block;min-width:220px;padding:10px 12px;margin:8px 8px 8px 0;background:#0D1628;border:1px solid var(--line);border-radius:9px;color:var(--muted);font:inherit}.five{grid-template-columns:repeat(5,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.listitem{display:flex;justify-content:space-between;align-items:center;gap:14px}.listitem p{margin:4px 0 0}@media(max-width:900px){.five,.four{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body><main class="wrap">
 <header class="head"><div class="brand"><div class="mark">⬡</div><div><b>INTEGRIX</b><small>HIMOYALANGAN FAYL YAXLITLIGI PLATFORMASI</small></div></div><div class="head-actions"><span class="tag">{{ 'W · WINDOWS ILOVASINING JORIY HOLATI' if mode == 'w' else 'D · TO‘LIQ ORIGINAL MAKET' }}</span><a class="btnx primary" href="{{ '/demo/d' if mode == 'w' else '/demo/w' }}">{{ 'To‘liq loyiha maketi' if mode == 'w' else 'Windows ilovasining joriy holati' }}</a><a class="btnx" href="/demo-login">Profilni almashtirish</a><form method="post" action="/demo-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btnx" type="submit">Chiqish</button></form></div></header>
 <section class="window"><div class="windowbar"><span>● INTEGRIX — {{ 'Windows ilovasining ayni paytdagi ko‘rinishi' if mode == 'w' else 'To‘liq original mahsulot maketi' }}</span><div class="lights"><i></i><i></i><i></i></div></div>
 {% if mode == 'w' %}
@@ -42,63 +42,56 @@
 </div>
 <p class="muted" style="font-size:10px;margin:12px 0 0">Umumiy ranglar, oynaning asosiy o‘lchamlari va menyu nomlari Windows ilovasi hamda W/W tomonidan bitta JSON fayldan olinadi. Windows’dagi barcha ichki vidjetlarning joylashuvi hozircha alohida Tkinter kodida qoladi.</p>
 </div>
-<section class="screen active" id="screen-dashboard">
-<div class="eyebrow">ASOSIY OYNA · 01</div><h1>Boshqaruv paneli</h1><p class="desc">Kodda yaratilgan bosh sahifa. Etalon, monitoring va xavfsizlik holatini umumlashtirish uchun boshqaruv oynasi.</p>
-<div class="grid two">
-<div class="card"><small>HIMOYA HOLATI BANNERI</small><div class="metric" style="font-size:20px">INTEGRIX himoya holati</div><span class="status warn">Ishga tushganda tekshiriladi</span><p class="muted">Holat bazadan va xavfsizlik tekshiruvlaridan yangilanadi.</p></div>
-<div class="card"><small>TEZKOR AMALLAR</small><div class="list" style="margin-top:10px"><div class="listitem">Jildni tanlash</div><div class="listitem">Etalon yaratish</div><div class="listitem">Monitoringni boshlash</div><div class="listitem">Imzolarni tekshirish</div><div class="listitem">Fayllarni etalon bilan solishtirish</div></div></div>
+{% for screen in ui_contract.screens %}
+<section class="screen{% if loop.first %} active{% endif %}" id="screen-{{ screen.key }}">
+<div class="eyebrow">{{ screen.eyebrow }}</div>
+<h1>{{ screen.title }}</h1>
+<p class="desc">{{ screen.description }}</p>
+{% if screen.banner %}
+<div class="card" style="border-color:#28534b;background:#142b2b">
+<div class="row"><div><small>HIMOYA HOLATI</small><div class="metric" style="font-size:20px">{{ screen.banner.title }}</div><p class="muted">{{ screen.banner.description }}</p></div><span class="status warn">{{ screen.banner.status }}</span></div>
 </div>
-<div class="grid two">
-<div class="card"><b>Himoya imkoniyatlari</b><p class="muted">SHA-256, HMAC nazorati, fayl monitoringi va xavfsizlik hodisalari uchun interfeys bloklari kodda mavjud.</p></div>
-<div class="card"><b>Oxirgi fayllar va hodisalar</b><p class="muted">Bosh sahifada fayllar va hodisalar jadvali yaratiladi; haqiqiy satrlar mahalliy ma’lumotlar bazasidan olinadi.</p></div>
+{% endif %}
+{% if screen.metrics %}
+<div class="grid {% if screen.metrics|length == 5 %}five{% else %}four{% endif %}" style="margin-bottom:16px">
+{% for metric in screen.metrics %}
+<div class="card"><small>{{ metric[0] }}</small><div class="metric">{{ metric[1] }}</div><p class="muted">{{ metric[2] }}</p></div>
+{% endfor %}
 </div>
-<div class="notice">Ko‘rsatkichlar bu yerda ataylab raqam bilan to‘ldirilmagan: haqiqiy kompyuter ma’lumotlari brauzerga uzatilmaydi.</div>
-</section>
-<section class="screen" id="screen-monitor">
-<div class="eyebrow">KUZATUV BOSHQARUVI · 02</div><h1>Real vaqt monitoringi</h1><p class="desc">Kuzatiladigan jildni tanlash, mahalliy kuzatuv va mustaqil fon kuzatuvini boshqarish.</p>
-<div class="card"><small>KUZATUV MANBASI</small><p class="muted">Tanlangan jild manzili ma’lumotlar bazasidan tiklanadi.</p><div class="action-row"><span class="btnx">Jildni tanlash</span><span class="btnx">Istisnolar</span></div></div>
+{% endif %}
+{% if screen.layout == "dashboard" %}
 <div class="grid two">
-<div class="card"><b>Mahalliy kuzatuv</b><p class="muted">Etalon yaratish · Monitoringni boshlash · Monitoringni to‘xtatish</p><span class="status">Uchta boshqaruv amali kodda mavjud</span></div>
-<div class="card"><b>Fon monitoringi va avtomatlashtirish</b><p class="muted">Fon kuzatuvini boshlash/to‘xtatish, Windows bilan avtomatik ishga tushirishni yoqish/o‘chirish, fon qaydlarini ochish.</p><span class="status">Boshqaruv amallari kodda mavjud</span></div>
+{% for panel in screen.panels[:2] %}
+<div class="card"><b>{{ panel.title }}</b><p class="muted">{{ panel.description }}</p>
+{% if panel.actions %}<div class="action-row">{% for action in panel.actions %}<span class="btnx{% if loop.index == 2 %} primary{% endif %}">{{ action[1] }}</span>{% endfor %}</div>{% endif %}
+{% if panel.cards %}<div class="grid two">{% for item in panel.cards %}<div class="card"><b>{{ item[0] }}</b><p class="muted">{{ item[1] }}</p></div>{% endfor %}</div>{% endif %}
 </div>
-</section>
-<section class="screen" id="screen-files">
-<div class="eyebrow">ETALON FAYLLARI · 03</div><h1>Fayllar va papkalar</h1><p class="desc">Etalon fayllarini ko‘rish, qidirish, sahifalash va tanlangan fayl yaxlitligini tekshirish.</p>
-<div class="card"><div class="row"><b>Etalon fayllari jadvali</b><span class="status">Treeview jadvali kodda mavjud</span></div><p class="muted">Ustunlar: fayl nomi, manzil, SHA-256 va tekshiruv holati.</p><div class="action-row"><span class="btnx">Ro‘yxatni yangilash</span><span class="btnx">Tanlangan faylni tekshirish</span><span class="btnx primary">Etalonni qayta yaratish</span></div><div class="action-row" style="margin-top:10px"><span class="btnx">‹ Oldingi sahifa</span><span class="btnx">1 / n</span><span class="btnx">Keyingi sahifa ›</span></div></div>
-</section>
-<section class="screen" id="screen-events">
-<div class="eyebrow">AUDIT JURNALI · 04</div><h1>Hodisalar jurnali</h1><p class="desc">Hodisalarni qidirish, filtrlarni tozalash, faylni tiklash va CSV eksport qilish boshqaruvlari.</p>
-<div class="card"><b>Jurnal filtrlari</b><p class="muted">Matn bo‘yicha qidiruv · hodisalarni yangilash · filtrlarni tozalash</p><div class="action-row"><span class="btnx">Yangilash</span><span class="btnx">Filtrlarni tozalash</span><span class="btnx">Tanlangan faylni tiklash</span><span class="btnx primary">CSV eksport</span></div></div>
-<div class="card"><b>Hodisalar jadvali</b><p class="muted">Jurnal yozuvlari, sahifalash va gorizontal/vertikal aylantirish uchun jadval kodda mavjud.</p></div>
-</section>
-<section class="screen" id="screen-security">
-<div class="eyebrow">HIMOYA MEXANIZMLARI · 05</div><h1>Xavfsizlik markazi</h1><p class="desc">Etalon va jurnal imzolarini tekshirish, fayllarni etalon bilan to‘liq solishtirish hamda himoya qatlamlari holatini ko‘rish.</p>
+{% endfor %}
+</div>
+<div class="card"><b>{{ screen.panels[2].title }}</b><p class="muted">{{ screen.panels[2].description }}</p><div style="height:140px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,var(--line) 35px)"></div></div>
 <div class="grid two">
-<div class="card"><b>Yaxlitlik nazorati</b><p class="muted">Etalon va jurnal imzolarini tekshirish; fayllarni etalon bilan to‘liq solishtirish.</p><span class="status">Amal chaqiruvlari kodda mavjud</span></div>
-<div class="card"><b>Himoya qatlamlari</b><p class="muted">Xavfsizlik modullari holatini ko‘rsatadigan ro‘yxat va istisnolarni boshqarish tugmasi.</p><span class="status">Interfeys kodda mavjud</span></div>
+{% for panel in screen.panels[3:] %}
+<div class="card"><b>{{ panel.title }}</b><p class="muted">{{ panel.description }}</p><table><thead><tr>{% for col in panel.table %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody><tr><td colspan="{{ panel.table|length }}" class="muted">Haqiqiy yozuvlar Windows ilovasining mahalliy bazasida ko‘rsatiladi</td></tr></tbody></table></div>
+{% endfor %}
 </div>
-</section>
-<section class="screen" id="screen-backup">
-<div class="eyebrow">ZAXIRA VA TIKLASH · 06</div><h1>Zaxira nusxalari</h1><p class="desc">Himoyalangan zaxira yaratish, arxivni tekshirish, to‘liq tiklash va zaxira tarixini ko‘rish.</p>
-<div class="card"><b>Himoyalangan zaxira</b><div class="action-row" style="margin-top:12px"><span class="btnx primary">Himoyalangan zaxira yaratish</span><span class="btnx">Zaxira arxivini tekshirish</span><span class="btnx">Zaxiradan to‘liq tiklash</span></div></div>
-<div class="card"><b>Zaxira tarixi</b><p class="muted">Tarixni yangilash tugmasi va zaxiralar jadvali kodda mavjud. Haqiqiy yozuvlar ishga tushgan ilovada bazadan olinadi.</p></div>
-</section>
-<section class="screen" id="screen-reports">
-<div class="eyebrow">HISOBOT EKSPORTI · 07</div><h1>Hisobotlar</h1><p class="desc">Audit hisobotlarini va etalon fayllari ro‘yxatini eksport qilish.</p>
-<div class="card"><b>Audit hisoboti</b><div class="list" style="margin-top:12px"><div class="listitem">Hodisalar hisobotini CSV formatida saqlash</div><div class="listitem">JSON hodisalar hisobotini saqlash</div><div class="listitem">Etalon fayllari ro‘yxatini CSV formatida saqlash</div></div><span class="status">Uchta eksport boshqaruvi kodda mavjud</span></div>
-</section>
-<section class="screen" id="screen-settings">
-<div class="eyebrow">ISHGA TUSHISH VA ISTISNOLAR · 08</div><h1>Sozlamalar</h1><p class="desc">Manba kodida hozir ko‘rinadigan sozlamalar: kuzatuv istisnolari va Windows avtomatik ishga tushirish.</p>
-<div class="grid two">
-<div class="card"><b>Kuzatuv istisnolari</b><p class="muted">Istisnolar muharririni ochish, mavjud qoidalarni ko‘rish va boshqarish.</p><span class="status">Alohida oyna kodi mavjud</span></div>
-<div class="card"><b>Windows avtomatik ishga tushirish</b><p class="muted">Yoqish/o‘chirish tugmalari va oxirgi amal natijasi uchun holat yozuvi.</p><span class="status">Boshqaruv kodi mavjud</span></div>
+{% else %}
+{% for panel in screen.panels %}
+<div class="card">
+<div class="row"><div><b>{{ panel.title }}</b><p class="muted">{{ panel.description }}</p></div>{% if panel.status %}<span class="status warn">{{ panel.status }}</span>{% endif %}</div>
+{% if panel.search %}<input class="preview-input" type="text" placeholder="{{ panel.search }}" disabled>{% endif %}
+{% if panel.filter %}<select class="preview-input" disabled>{% for option in panel.filter %}<option>{{ option }}</option>{% endfor %}</select>{% endif %}
+{% if panel.field %}<div class="action-row"><span class="preview-input">{{ panel.field }}</span></div>{% endif %}
+{% if panel.statusRows %}<div class="list">{% for item in panel.statusRows %}<div class="listitem"><div><b>{{ item[0] }}</b><p class="muted">{{ item[1] }}</p></div><span class="status warn">{{ item[2] }}</span></div>{% endfor %}</div>{% endif %}
+{% if panel.cards %}<div class="grid two">{% for item in panel.cards %}<div class="card"><b>{{ item[0] }}</b><p class="muted">{{ item[1] }}</p></div>{% endfor %}</div>{% endif %}
+{% if panel.actions %}<div class="action-row">{% for action in panel.actions %}<span class="btnx{% if loop.first %} primary{% endif %}">{{ action[1] }}</span>{% endfor %}</div>{% endif %}
+{% if panel.secondaryActions %}<div class="action-row">{% for action in panel.secondaryActions %}<span class="btnx{% if loop.index == 1 %} primary{% endif %}">{{ action[1] }}</span>{% endfor %}</div>{% endif %}
+{% if panel.table %}<table><thead><tr>{% for col in panel.table %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody><tr><td colspan="{{ panel.table|length }}" class="muted">Haqiqiy ma’lumotlar Windows ilovasida ko‘rsatiladi</td></tr></tbody></table>{% endif %}
+{% if panel.pagination %}<div class="action-row"><span class="btnx">‹ Oldingi sahifa</span><span class="btnx">1 / n</span><span class="btnx">Keyingi sahifa ›</span></div>{% endif %}
 </div>
-<div class="notice">Til, rang mavzusi, ko‘p bo‘limli umumiy sozlamalar va boshqa kengaytirilgan parametrlar hozirgi Windows app.py ekranida ko‘rinmadi; D/D kelajak loyihasi bilan aralashtirilmaydi.</div>
+{% endfor %}
+{% endif %}
 </section>
-<section class="screen" id="screen-about">
-<div class="eyebrow">MAHSULOT MA’LUMOTI · 09</div><h1>Dastur haqida</h1><p class="desc">INTEGRIX nomi, versiyasi, vazifasi va loyiha muallifi ko‘rsatiladigan haqiqiy Windows sahifasi.</p>
-<div class="card"><div class="row"><div><div style="font-size:22px;font-weight:800;letter-spacing:3px">INTEGRIX</div><p class="muted">Fayl va papkalar yaxlitligini nazorat qilish dasturi</p></div><span class="status">app.py da mavjud</span></div><div class="grid two" style="margin-top:15px"><div><small>ASOSIY ALGORITM</small><b>SHA-256</b></div><div><small>MUALLIF</small><b>BAXTIYOR NAJIMOV</b></div></div></div>
-</section>
+{% endfor %}
 <section class="card" id="w-window-inventory" style="margin-top:22px">
   <div class="row"><div><div class="eyebrow">WINDOWS ILOVASINING ICHKI OYNALARI</div><h2 style="font-size:18px;margin:7px 0">Oynalar, dialoglar va kontekst menyulari</h2><p class="desc" style="margin:0">Ro‘yxat <b>src/fim_app/ui/app.py</b> kodidan aniqlandi. Tugmalar brauzerda faqat ko‘rinish namunasini ochadi; haqiqiy Windows oynasi emas.</p></div><span class="status">Koddan aniqlangan</span></div>
   <div class="grid three" style="margin-top:14px">
