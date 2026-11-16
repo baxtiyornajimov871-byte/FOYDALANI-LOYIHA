@@ -24,9 +24,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class WebAgentReporter:
     """Sends aggregate health and redacted inventory; never uploads file contents or SHA-256 hashes."""
 
-    def __init__(self, database, *, interval_seconds: int = 20):
+    def __init__(self, database, *, interval_seconds: int = 60, monitor_active_provider=None):
         self.database = database
-        self.interval_seconds = max(15, min(int(interval_seconds), 120))
+        self.monitor_active_provider = monitor_active_provider
+        self.interval_seconds = max(30, min(int(interval_seconds), 180))
         raw_url = os.environ.get("INTEGRIX_WEB_API_URL", "https://integrix-pi.vercel.app").strip()
         token = os.environ.get("INTEGRIX_AGENT_TOKEN", "").strip()
         parsed = urllib.parse.urlsplit(raw_url)
@@ -71,6 +72,10 @@ class WebAgentReporter:
             worker_active, _worker_pid = background_worker_status()
         except Exception:
             worker_active = False
+        try:
+            local_monitor_active = bool(self.monitor_active_provider()) if self.monitor_active_provider else False
+        except Exception:
+            local_monitor_active = False
 
         changed_types = {
             "FILE_INTEGRITY_MISMATCH", "FILE_MODIFIED", "FILE_DELETED",
@@ -130,7 +135,7 @@ class WebAgentReporter:
                 "risks_count": changed_count,
             },
             "monitoring": {
-                "active": bool(worker_active),
+                "active": bool(worker_active or local_monitor_active),
                 "folder": bool(root),
                 "sources_count": 1 if root else 0,
                 "sources": ([{"type": "DIRECTORY", "status": "active"}] if root else []),
