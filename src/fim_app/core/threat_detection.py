@@ -10,6 +10,15 @@ import threading
 import time
 
 
+def _is_finite_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, ValueError):
+        return False
+
+
 @dataclass(frozen=True)
 class ThreatSignal:
     event_count: int
@@ -35,12 +44,7 @@ class RansomwareDetector:
         max_samples: int = 4096,
     ) -> None:
         numeric_limits = (window_seconds, cooldown_seconds)
-        if any(
-            isinstance(value, bool)
-            or not isinstance(value, (int, float))
-            or not math.isfinite(float(value))
-            for value in numeric_limits
-        ):
+        if any(not _is_finite_number(value) for value in numeric_limits):
             raise ValueError("Tahdid aniqlash vaqt chegaralari chekli son bo‘lishi kerak.")
         integer_limits = (minimum_events, minimum_unique_paths, max_samples)
         if any(type(value) is not int for value in integer_limits):

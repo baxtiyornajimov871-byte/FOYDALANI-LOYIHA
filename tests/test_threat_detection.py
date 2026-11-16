@@ -1,5 +1,6 @@
 from fim_app.core.threat_detection import RansomwareDetector
 from fim_app.core.risk import classify_event_risk
+import pytest
 
 
 def test_detector_requires_both_burst_and_unique_file_thresholds(tmp_path):
@@ -63,9 +64,6 @@ def test_first_alert_is_not_suppressed_during_first_two_minutes_after_boot(tmp_p
     assert signal is not None
 
 
-import pytest
-
-
 @pytest.mark.parametrize(
     "kwargs",
     [
@@ -74,6 +72,7 @@ import pytest
         {"cooldown_seconds": float("-inf")},
         {"window_seconds": True},
         {"cooldown_seconds": False},
+        {"window_seconds": 10**10000},
     ],
 )
 def test_detector_rejects_non_finite_or_boolean_time_limits(kwargs):
