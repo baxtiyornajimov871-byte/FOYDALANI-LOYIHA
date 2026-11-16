@@ -3722,7 +3722,7 @@ class FIMDashboard:
         )
 
     def _restore_secure_backup(self) -> None:
-        """Tasdiqlangan zaxirani UI'ni uzoq bloklamasdan to‘liq tiklaydi."""
+        """Avval zaxirani xavfsiz tekshiradi, keyin foydalanuvchi tasdig‘i bilan tiklaydi."""
         if self._scan_active:
             messagebox.showwarning(
                 "Tekshiruv bajarilmoqda",
@@ -3737,17 +3737,11 @@ class FIMDashboard:
         if not source:
             return
         if not messagebox.askyesno(
-            "To‘liq tiklashni tasdiqlang",
-            "Tanlangan arxivdagi ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalari "
-            "joriy holat bilan almashtiriladi.\n\nTiklashdan oldin arxiv to‘liq tekshiriladi. Davom etasizmi?",
+            "Zaxirani tekshirish",
+            "Tanlangan arxiv avval to‘liq tekshiriladi. Tekshiruvdan o‘tsa, uning tarkibi va yaratilgan vaqti ko‘rsatiladi; "
+            "tiklashdan oldin alohida tasdiq so‘raladi. Davom etasizmi?",
             icon="warning", parent=self.root,
         ):
-            return
-        try:
-            # Tk vidjetlariga tegadigan mahalliy kuzatuv to‘xtatish UI oqimida bajariladi.
-            self._stop_monitor(require_drained=True)
-        except Exception as exc:
-            self._show_error(f"Mahalliy kuzatuv xavfsiz to‘xtamadi; tiklash boshlanmadi: {exc}")
             return
 
         self._scan_active = True
@@ -3755,44 +3749,122 @@ class FIMDashboard:
         self.file_verify_button.config(state="disabled")
         for button in self.full_scan_buttons:
             button.config(state="disabled")
-        self.status.set("Zaxira tekshirilmoqda, kuzatuvlar to‘xtatilmoqda va tiklanmoqda…")
+        self.status.set("Zaxira arxivi tiklashdan oldin tekshirilmoqda…")
 
-        def worker() -> None:
+        def preflight_worker() -> None:
             payload = None
             error = None
-            restore_completed = False
             try:
-                # Noto‘g‘ri arxiv uchun fon kuzatuvini behuda to‘xtatmaymiz.
-                self.database.verify_secure_backup_bundle(source)
-                active, _pid = background_worker_status()
-                if active:
-                    stopped, message = stop_background_worker()
-                    if not stopped:
-                        raise RuntimeError(f"Fon kuzatuvini to‘xtatib bo‘lmadi: {message}")
-                    deadline = time.monotonic() + 15.0
-                    while time.monotonic() < deadline:
-                        active, _pid = background_worker_status()
-                        if not active:
-                            break
-                        time.sleep(0.1)
-                    if active:
-                        raise TimeoutError(
-                            "Fon kuzatuvi 15 soniyada to‘xtamadi. Ma’lumotlar bazasiga tegilmadi."
-                        )
-                payload = self.database.restore_secure_backup_bundle(source)
-                restore_completed = True
+                payload = self.database.verify_secure_backup_bundle(source)
             except Exception as exc:
                 error = str(exc)
             try:
-                self.root.after(
-                    0, self._finish_secure_restore, source, payload, error, restore_completed,
-                )
+                self.root.after(0, finish_preflight, payload, error)
             except (tk.TclError, RuntimeError):
                 pass
 
+        def finish_preflight(payload, error: str | None) -> None:
+            if not self.root.winfo_exists():
+                return
+            if error is not None or payload is None:
+                self._scan_active = False
+                self._stop_scan_progress()
+                self.file_verify_button.config(state="normal")
+                for button in self.full_scan_buttons:
+                    button.config(state="normal")
+                self._set_security_status("backup", "XATO", self.RED)
+                self.status.set("Zaxira arxivi tekshiruvdan o‘tmadi; kuzatuv holati o‘zgartirilmadi")
+                self._show_error(
+                    "Zaxira arxivi ishonchli emas yoki tekshirib bo‘lmadi. "
+                    "Mahalliy va fon kuzatuvi to‘xtatilmadi; ma’lumotlar bazasiga tegilmadi.\n\n"
+                    f"Sabab: {error or 'Tekshiruv natijasi olinmadi.'}"
+                )
+                return
+
+            created_at = str(payload.get("created_at") or "Noma’lum")
+            original_path = str(payload.get("original_database_path") or "Manzil ko‘rsatilmagan")
+            file_count = len(payload.get("files", {}))
+            if not messagebox.askyesno(
+                "Tiklash tarkibini tasdiqlang",
+                "Zaxira arxivi tekshiruvdan muvaffaqiyatli o‘tdi.\n\n"
+                f"Yaratilgan vaqt: {created_at}\n"
+                f"Arxiv tarkibi: {file_count} ta fayl\n"
+                f"Asl ma’lumotlar bazasi: {original_path}\n\n"
+                "Tiklash joriy ma’lumotlar bazasi, DPAPI kaliti, jurnal himoyasi va istisno sozlamalarini "
+                "arxivdagi holat bilan almashtiradi. Davom etasizmi?",
+                icon="warning", parent=self.root,
+            ):
+                self._scan_active = False
+                self._stop_scan_progress()
+                self.file_verify_button.config(state="normal")
+                for button in self.full_scan_buttons:
+                    button.config(state="normal")
+                self.status.set("Zaxiradan tiklash foydalanuvchi tomonidan bekor qilindi")
+                return
+
+            try:
+                # Tk vidjetlariga tegadigan mahalliy kuzatuv faqat tekshiruv va tasdiqdan keyin to‘xtatiladi.
+                self._stop_monitor(require_drained=True)
+            except Exception as exc:
+                self._scan_active = False
+                self._stop_scan_progress()
+                self.file_verify_button.config(state="normal")
+                for button in self.full_scan_buttons:
+                    button.config(state="normal")
+                self._show_error(f"Mahalliy kuzatuv xavfsiz to‘xtamadi; tiklash boshlanmadi: {exc}")
+                return
+
+            self.status.set("Tekshirilgan zaxira tiklanmoqda; fon kuzatuvi xavfsiz to‘xtatilmoqda…")
+
+            def restore_worker() -> None:
+                restored_payload = None
+                restore_error = None
+                restore_completed = False
+                try:
+                    # Tekshiruvdan keyin arxiv o‘zgartirilmaganini tiklash oldidan yana tasdiqlaymiz.
+                    self.database.verify_secure_backup_bundle(source)
+                    active, _pid = background_worker_status()
+                    if active:
+                        stopped, message = stop_background_worker()
+                        if not stopped:
+                            raise RuntimeError(f"Fon kuzatuvini to‘xtatib bo‘lmadi: {message}")
+                        deadline = time.monotonic() + 15.0
+                        while time.monotonic() < deadline:
+                            active, _pid = background_worker_status()
+                            if not active:
+                                break
+                            time.sleep(0.1)
+                        if active:
+                            raise TimeoutError(
+                                "Fon kuzatuvi 15 soniyada to‘xtamadi. Ma’lumotlar bazasiga tegilmadi."
+                            )
+                    restored_payload = self.database.restore_secure_backup_bundle(source)
+                    restore_completed = True
+                except Exception as exc:
+                    restore_error = str(exc)
+                try:
+                    self.root.after(
+                        0, self._finish_secure_restore, source,
+                        restored_payload, restore_error, restore_completed,
+                    )
+                except (tk.TclError, RuntimeError):
+                    pass
+
+            try:
+                threading.Thread(
+                    target=restore_worker, name="fim-secure-backup-restore", daemon=True,
+                ).start()
+            except RuntimeError as exc:
+                self._scan_active = False
+                self._stop_scan_progress()
+                self.file_verify_button.config(state="normal")
+                for button in self.full_scan_buttons:
+                    button.config(state="normal")
+                self._show_error(f"Tiklash oqimini boshlash imkonsiz: {exc}")
+
         try:
             threading.Thread(
-                target=worker, name="fim-secure-backup-restore", daemon=True,
+                target=preflight_worker, name="fim-backup-restore-preflight", daemon=True,
             ).start()
         except RuntimeError as exc:
             self._scan_active = False
@@ -3800,7 +3872,7 @@ class FIMDashboard:
             self.file_verify_button.config(state="normal")
             for button in self.full_scan_buttons:
                 button.config(state="normal")
-            self._show_error(f"Tiklash oqimini boshlash imkonsiz: {exc}")
+            self._show_error(f"Zaxira tekshiruv oqimini boshlash imkonsiz: {exc}")
 
     def _finish_secure_restore(
         self, source: str, payload, error: str | None, restore_completed: bool,

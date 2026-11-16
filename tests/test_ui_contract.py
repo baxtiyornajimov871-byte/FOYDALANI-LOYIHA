@@ -344,3 +344,19 @@ def test_event_restore_reloads_exact_verified_journal_row_before_restore():
     assert "self.database.verify_event_integrity()" not in restore
     assert "def get_verified_event(self, event_id: int)" in database
     assert "self._verify_event_integrity_connection(connection)" in database
+
+
+def test_full_backup_restore_preflights_archive_before_stopping_local_monitor():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _restore_secure_backup")
+    end = desktop.index("def _finish_secure_restore", start)
+    restore = desktop[start:end]
+    assert "def preflight_worker" in restore
+    assert "verify_secure_backup_bundle(source)" in restore
+    assert "Mahalliy va fon kuzatuvi to‘xtatilmadi" in restore
+    assert restore.index("verify_secure_backup_bundle(source)") < restore.index(
+        "self._stop_monitor(require_drained=True)"
+    )
+    assert "Tekshirishdan muvaffaqiyatli o‘tdi" not in restore
+    assert "Tiklash tarkibini tasdiqlang" in restore
