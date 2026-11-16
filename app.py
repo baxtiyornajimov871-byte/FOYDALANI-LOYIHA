@@ -12,6 +12,7 @@ import urllib.parse
 import urllib.request
 from datetime import timedelta
 from functools import wraps
+from pathlib import Path
 from typing import Any
 
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for
@@ -32,6 +33,9 @@ ADMIN_EMAILS = {
     if item.strip()
 }
 STORE = SupabaseStore(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVER_KEY)
+
+UI_CONTRACT_PATH = Path(__file__).resolve().parent / "static" / "ui_contract.json"
+UI_CONTRACT = json.loads(UI_CONTRACT_PATH.read_text(encoding="utf-8"))
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("INTEGRIX_SESSION_SECRET") or os.urandom(32)
@@ -224,12 +228,13 @@ def demo_workspace(mode: str):
     # orqali ochilishi mumkin. Bu sessiya hech qanday API/admin huquqini bermaydi.
     session["demo_mode"] = mode
     if mode == "d":
-        return render_template("demo_blueprint.html", version="1.0.0")
+        return render_template("demo_blueprint.html", version="1.0.0", ui_contract=UI_CONTRACT)
     return render_template(
         "demo_workspace.html",
         mode=mode,
         csrf_token=_csrf_token(),
-        version="0.7.0",
+        version=UI_CONTRACT["app"]["version"],
+        ui_contract=UI_CONTRACT,
     )
 
 
