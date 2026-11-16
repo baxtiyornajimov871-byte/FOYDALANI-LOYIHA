@@ -1,45 +1,136 @@
-"""INTEGRIX secure web console and Windows-agent bridge."""
+"""INTEGRIX secure web console and persistent Windows-agent API."""
 from __future__ import annotations
 
 import hmac
+import json
 import os
-import copy
-import re
-import threading
+import secrets
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from functools import wraps
 from typing import Any
 
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 
+from supabase_store import StoreUnavailable, SupabaseStore
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+SUPABASE_SERVER_KEY = (
+    os.environ.get("SUPABASE_SECRET_KEY")
+    or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    or ""
+).strip()
+AGENT_TOKEN = os.environ.get("INTEGRIX_AGENT_TOKEN", "").strip()
+ADMIN_EMAILS = {
+    item.strip().lower()
+    for item in os.environ.get("INTEGRIX_ADMIN_EMAILS", "").split(",")
+    if item.strip()
+}
+STORE = SupabaseStore(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVER_KEY)
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("INTEGRIX_SESSION_SECRET") or os.urandom(32)
-AGENT_TOKEN = os.environ.get("INTEGRIX_AGENT_TOKEN", "")
-STATE_LOCK = threading.Lock()
-STATE: dict[str, Any] = {
-    "agent_id": None,
-    "host": None,
-    "platform": None,
-    "version": None,
-    "received_at": None,
-    "metrics": {},
-    "monitoring": {},
-    "events": [],
-    "files": [],
-    "integrity": {},
-}
+app.config.update(
+    SESSION_COOKIE_NAME="integrix_session",
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=8 * 60 * 60,
+    MAX_CONTENT_LENGTH=1_000_000,
+)
+ALLOWED_COMMANDS = SupabaseStore.COMMANDS
 
-def _agent_online() -> bool:
-    received = STATE.get("received_at")
-    return bool(received and time.time() - received < 45)
+
+class AuthServiceError(RuntimeError):
+    pass
+
+
+def _auth_request(path: str, payload: dict[str, Any], bearer: str | None = None) -> dict[str, Any]:
+    if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
+        raise AuthServiceError("Kirish xizmati sozlanmagan")
+    headers = {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    if bearer:
+        headers["Authorization"] = "Bearer " + bearer
+    req = urllib.request.Request(
+        SUPABASE_URL + "/auth/v1/" + path.lstrip("/"),
+        data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as response:
+            raw = response.read(256_001)
+            if len(raw) > 256_000:
+                raise AuthServiceError("Kirish javobi hajmi ruxsat etilgan chegaradan katta")
+            result = json.loads(raw.decode("utf-8"))
+            return result if isinstance(result, dict) else {}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(2048).decode("utf-8", "replace")
+        raise AuthServiceError(f"auth:{exc.code}:{detail[:300]}") from exc
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        raise AuthServiceError("Supabase Auth bilan aloqa o‘rnatilmadi") from exc
+
+
+def _csrf_token() -> str:
+    token = session.get("csrf_token")
+    if not isinstance(token, str) or len(token) < 32:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+    return token
+
+
+def _csrf_valid() -> bool:
+    supplied = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
+    expected = session.get("csrf_token", "")
+    return bool(
+        isinstance(supplied, str)
+        and isinstance(expected, str)
+        and expected
+        and hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
+    )
+
+
+def _is_authenticated() -> bool:
+    user_id = session.get("user_id")
+    expiry = session.get("session_expires_at")
+    if not isinstance(user_id, str) or not user_id:
+        return False
+    try:
+        return float(expiry) > time.time()
+    except (TypeError, ValueError, OverflowError):
+        return False
+
 
 def _login_required(fn):
-    """Public preview mode: the user requested a password-free web console."""
     @wraps(fn)
     def wrapped(*args, **kwargs):
+        if not _is_authenticated():
+            session.clear()
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "authentication_required"}), 401
+            return redirect(url_for("login", next=request.path))
         return fn(*args, **kwargs)
     return wrapped
+
+
+def _agent_token_from_request() -> str | None:
+    supplied = request.headers.get("Authorization", "")
+    prefix = "Bearer "
+    if not supplied.startswith(prefix):
+        return None
+    token = supplied[len(prefix):].strip()
+    if len(token) < 32 or len(token) > 512 or not token.isascii():
+        return None
+    return token
+
 
 @app.after_request
 def security_headers(response):
@@ -48,191 +139,218 @@ def security_headers(response):
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Cache-Control"] = "no-store"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+        "frame-ancestors 'none'; form-action 'self'"
+    )
+    if request.is_secure or os.environ.get("VERCEL") == "1":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
+
 
 @app.get("/health")
 def health():
-    return jsonify({"service": "INTEGRIX", "status": "ok"})
+    ready = STORE.configured and bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY)
+    return jsonify({
+        "service": "INTEGRIX",
+        "status": "ok" if ready else "degraded",
+        "database_configured": STORE.configured,
+        "authentication_configured": bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY),
+        "agent_bridge_configured": bool(AGENT_TOKEN and STORE.configured),
+    }), (200 if ready else 503)
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    return redirect(url_for("dashboard"))
+    if _is_authenticated():
+        return redirect(url_for("dashboard"))
+    error = None
+    if request.method == "POST":
+        if not _csrf_valid():
+            error = "Xavfsizlik tekshiruvi muddati tugadi. Sahifani yangilab qayta urinib ko‘ring."
+        else:
+            email = request.form.get("email", "").strip().lower()
+            password = request.form.get("password", "")
+            if len(email) > 254 or len(password) < 8 or len(password) > 256:
+                error = "Elektron pochta yoki parol noto‘g‘ri."
+            else:
+                try:
+                    tokens = _auth_request("token?grant_type=password", {
+                        "email": email, "password": password,
+                    })
+                    access_token = tokens.get("access_token")
+                    if not isinstance(access_token, str) or len(access_token) < 40:
+                        raise AuthServiceError("auth:invalid_session")
+                    user = _auth_request("user", {}, bearer=access_token)
+                    verified_email = str(user.get("email") or "").strip().lower()
+                    app_metadata = user.get("app_metadata") if isinstance(user.get("app_metadata"), dict) else {}
+                    is_admin = (
+                        verified_email in ADMIN_EMAILS
+                        if ADMIN_EMAILS
+                        else app_metadata.get("role") == "admin" or app_metadata.get("integrix_admin") is True
+                    )
+                    if not is_admin:
+                        raise AuthServiceError("auth:not_admin")
+                    expires_in = tokens.get("expires_in", 3600)
+                    try:
+                        session_seconds = max(300, min(int(expires_in), 8 * 60 * 60))
+                    except (TypeError, ValueError, OverflowError):
+                        session_seconds = 3600
+                    session.clear()
+                    session.permanent = True
+                    session["user_id"] = str(user.get("id") or "")
+                    session["email"] = verified_email
+                    session["session_expires_at"] = time.time() + session_seconds
+                    _csrf_token()
+                    target = request.args.get("next", "")
+                    if not target.startswith("/") or target.startswith("//"):
+                        target = url_for("dashboard")
+                    return redirect(target)
+                except AuthServiceError as exc:
+                    # Do not reveal whether an email exists or the password was incorrect.
+                    if "not_admin" in str(exc):
+                        error = "Bu hisob INTEGRIX boshqaruvchisi sifatida ruxsat etilmagan."
+                    elif "auth:429" in str(exc):
+                        error = "Juda ko‘p urinish. Biroz kutib qayta urinib ko‘ring."
+                    elif "sozlanmagan" in str(exc):
+                        error = "Kirish xizmati hali sozlanmagan."
+                    else:
+                        error = "Kirish amalga oshmadi. Ma’lumotlarni tekshiring."
+    token = _csrf_token()
+    return render_template("login.html", error=error, csrf_token=token)
 
-@app.route("/logout", methods=["GET", "POST"])
+
+@app.post("/logout")
+@_login_required
 def logout():
-    return redirect(url_for("dashboard"))
+    if not _csrf_valid():
+        return jsonify({"error": "csrf_validation_failed"}), 400
+    session.clear()
+    return redirect(url_for("login"))
+
 
 @app.get("/")
-@_login_required
+@login_required
 def dashboard():
-    return render_template("index.html", version="0.7.0")
-
-def _public_state() -> dict[str, Any]:
-    """Ommaviy ko‘rinish faqat umumiy raqamlarni beradi; maxfiy yo‘l va xeshlarni yashiradi."""
-    with STATE_LOCK:
-        raw = copy.deepcopy(STATE)
-
-    def safe_count(value: Any) -> int:
-        try:
-            return max(0, int(value))
-        except (TypeError, ValueError, OverflowError):
-            return 0
-
-    def safe_timestamp(value: Any) -> str:
-        if not isinstance(value, str) or not re.fullmatch(r"[0-9TtZz:+.\\- ]{10,40}", value.strip()):
-            return "—"
-        return value.strip()[:40]
-
-    raw_metrics = raw.get("metrics") if isinstance(raw.get("metrics"), dict) else {}
-    raw_integrity = raw.get("integrity") if isinstance(raw.get("integrity"), dict) else {}
-    raw_monitoring = raw.get("monitoring") if isinstance(raw.get("monitoring"), dict) else {}
-    safe_statuses = {"SAFE", "OK", "NORMAL", "CHANGED", "MODIFIED", "NEW", "ADDED", "PENDING"}
-    safe_risks = {"KRITIK", "JIDDIY", "YUQORI", "O'RTA", "O‘RTA", "PAST", "UNKNOWN"}
-    safe_event_types = {
-        "CREATED", "MODIFIED", "DELETED", "MOVED", "FILE_CREATED",
-        "FILE_MODIFIED", "FILE_DELETED", "FILE_MOVED", "DIRECTORY_CREATED",
-        "DIRECTORY_DELETED", "DIRECTORY_MOVED", "FILE_INTEGRITY_MISMATCH",
-        "RANSOMWARE_ALERT", "RANSOMWARE_SUSPECTED", "SECURITY_ERROR",
-        "JOURNAL_INTEGRITY_ERROR", "JOURNAL_WRITE_ERROR", "FULL_SCAN_COMPLETED",
-        "MONITOR_STARTED", "MONITOR_STOPPED", "ROOT_UNAVAILABLE",
-        "BASELINE_CREATED", "DATABASE_TAMPERED", "BACKUP_CREATED",
-        "BACKUP_VERIFIED", "BACKUP_RESTORED", "REPORT_EXPORTED",
-    }
-
-    files = []
-    raw_files = raw.get("files", [])
-    for index, item in enumerate(raw_files[:100] if isinstance(raw_files, list) else []):
-        if not isinstance(item, dict):
-            continue
-        status = str(item.get("status") or "PENDING").strip().upper()
-        files.append({
-            "name": f"Himoyalangan fayl {index + 1:03d}",
-            "path": "Himoyalangan manzil",
-            "size": safe_count(item.get("size")),
-            "sha256": "Maxfiy",
-            "status": status if status in safe_statuses else "PENDING",
-            "modified_at": safe_timestamp(item.get("modified_at")),
-        })
-
-    events = []
-    raw_events = raw.get("events", [])
-    for item in raw_events[:100] if isinstance(raw_events, list) else []:
-        if not isinstance(item, dict):
-            continue
-        raw_type = str(item.get("event_type") or item.get("type") or item.get("event") or "HODISA")
-        event_type = re.sub(r"[^A-Za-z0-9_]", "", raw_type).upper()[:48] or "HODISA"
-        if event_type not in safe_event_types:
-            event_type = "HODISA"
-        risk = str(item.get("severity") or item.get("risk") or "UNKNOWN").strip().upper()
-        risk = risk if risk in safe_risks else "UNKNOWN"
-        events.append({
-            "timestamp": safe_timestamp(item.get("timestamp") or item.get("time")),
-            "title": event_type,
-            "type": event_type,
-            "event": event_type,
-            "object": "Himoyalangan obyekt",
-            "path": "Himoyalangan manzil",
-            "detail": "Tafsilotlar maxfiy",
-            "severity": risk,
-            "risk": risk,
-        })
-
-    sources = []
-    raw_sources = raw_monitoring.get("sources", [])
-    for index, item in enumerate(raw_sources[:100] if isinstance(raw_sources, list) else []):
-        if not isinstance(item, dict):
-            continue
-        sources.append({
-            "name": f"Kuzatuv manbasi {index + 1:03d}",
-            "path": "Himoyalangan jild",
-            "type": str(item.get("type") or "Fayl").strip().upper()
-            if str(item.get("type") or "FAYL").strip().upper() in {"FILE", "DIRECTORY", "FOLDER"}
-            else "MANBA",
-            "status": str(item.get("status") or "active").strip().lower()
-            if str(item.get("status") or "active").strip().lower() in {"active", "inactive", "error", "pending"}
-            else "unknown",
-            "added_at": safe_timestamp(item.get("added_at")),
-        })
-
-    received_at = raw.get("received_at")
-    try:
-        age = time.time() - float(received_at) if received_at is not None else float("inf")
-    except (TypeError, ValueError, OverflowError):
-        age = float("inf")
-    connected = 0 <= age < 45
-    try:
-        last_seen = datetime.fromtimestamp(float(received_at), timezone.utc).isoformat() if received_at is not None else ""
-    except (TypeError, ValueError, OverflowError, OSError):
-        last_seen = ""
-
-    return {
-        "connected": connected,
-        "agent_status": "Windows agent ulangan" if connected else "Windows agent ulanmagan",
-        "host": "Windows qurilma",
-        "agent_id": "Maxfiy",
-        "platform": "Windows",
-        "version": str(raw.get("version") or "")[:32]
-        if re.fullmatch(r"\d+(?:\.\d+){1,3}", str(raw.get("version") or ""))
-        else "—",
-        "last_seen": last_seen,
-        "metrics": {
-            key: safe_count(raw_metrics.get(key))
-            for key in ("files_count", "events_count", "scans_count", "backups_count")
-        },
-        "integrity": {
-            "safe_count": safe_count(raw_integrity.get("safe_count")),
-            "changed_count": safe_count(raw_integrity.get("changed_count")),
-            "last_scan": safe_timestamp(raw_integrity.get("last_scan")),
-        },
-        "monitoring": {
-            "active": bool(raw_monitoring.get("active")),
-            "folder": "Himoyalangan jild" if raw_monitoring.get("folder") else "—",
-            "sources_count": safe_count(raw_monitoring.get("sources_count")),
-            "sources": sources,
-        },
-        "files": files,
-        "events": events,
-    }
+    return render_template(
+        "index.html",
+        version="0.8.0",
+        user_email=session.get("email", ""),
+        csrf_token=_csrf_token(),
+    )
 
 
 @app.get("/api/state")
-@_login_required
+@login_required
 def api_state():
-    return jsonify(_public_state())
+    if not STORE.configured:
+        return jsonify({"error": "database_not_configured"}), 503
+    try:
+        return jsonify(STORE.public_state())
+    except StoreUnavailable:
+        return jsonify({"error": "database_unavailable"}), 503
+
+
+@app.post("/api/commands")
+@login_required
+def create_command():
+    if not _csrf_valid():
+        return jsonify({"error": "csrf_validation_failed"}), 400
+    if not STORE.configured:
+        return jsonify({"error": "database_not_configured"}), 503
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "invalid_json"}), 400
+    command_type = str(body.get("command_type") or "")
+    payload = body.get("payload") if isinstance(body.get("payload"), dict) else {}
+    if command_type not in ALLOWED_COMMANDS or len(json.dumps(payload)) > 4000:
+        return jsonify({"error": "invalid_command"}), 400
+    try:
+        state = STORE.public_state()
+        # Only send remote commands when exactly one agent is online.
+        if not state.get("connected"):
+            return jsonify({"error": "agent_offline"}), 409
+        agent_rows = STORE._request("integrix_agents", query={
+            "select": "id,status,last_seen_at",
+            "order": "last_seen_at.desc.nullslast",
+            "limit": "1",
+        })
+        if not agent_rows:
+            return jsonify({"error": "agent_not_found"}), 404
+        key = secrets.token_urlsafe(24)
+        row = STORE.enqueue_command(
+            agent_rows[0]["id"], command_type, payload,
+            session["user_id"], key,
+        )
+        return jsonify({"accepted": True, "command_id": row.get("id"), "status": row.get("status", "queued")}), 202
+    except (StoreUnavailable, ValueError):
+        return jsonify({"error": "command_queue_unavailable"}), 503
+
 
 @app.post("/api/agent/report")
 def agent_report():
-    if not AGENT_TOKEN:
-        return jsonify({"error": "agent_bridge_not_configured"}), 503
-    supplied = request.headers.get("Authorization", "")
-    expected = "Bearer " + AGENT_TOKEN
-    if not hmac.compare_digest(supplied.encode(), expected.encode()):
+    token = _agent_token_from_request()
+    if not token or not AGENT_TOKEN or not hmac.compare_digest(token, AGENT_TOKEN):
         return jsonify({"error": "unauthorized"}), 401
-    if request.content_length and request.content_length > 1_000_000:
-        return jsonify({"error": "payload_too_large"}), 413
+    if not STORE.configured:
+        return jsonify({"error": "database_not_configured"}), 503
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "invalid_json"}), 400
-    with STATE_LOCK:
-        STATE["agent_id"] = str(payload.get("agent_id", "windows-agent"))[:80]
-        STATE["host"] = str(payload.get("host", ""))[:120]
-        STATE["platform"] = str(payload.get("platform", ""))[:80]
-        STATE["version"] = str(payload.get("version", ""))[:32]
-        STATE["metrics"] = payload.get("metrics", {}) if isinstance(payload.get("metrics"), dict) else {}
-        STATE["monitoring"] = payload.get("monitoring", {}) if isinstance(payload.get("monitoring"), dict) else {}
-        STATE["integrity"] = payload.get("integrity", {}) if isinstance(payload.get("integrity"), dict) else {}
-        events = payload.get("events", [])
-        files = payload.get("files", [])
-        if isinstance(events, list):
-            STATE["events"] = [e for e in events[:100] if isinstance(e, dict)]
-        if isinstance(files, list):
-            STATE["files"] = [f for f in files[:500] if isinstance(f, dict)]
-        STATE["received_at"] = time.time()
-    return jsonify({"accepted": True, "received_at": STATE["received_at"]})
+    if len(json.dumps(payload, ensure_ascii=False, default=str)) > 900_000:
+        return jsonify({"error": "payload_too_large"}), 413
+    try:
+        result = STORE.ingest_report(token, payload)
+        return jsonify(result), 202
+    except StoreUnavailable:
+        return jsonify({"error": "database_unavailable"}), 503
+
+
+@app.get("/api/agent/commands")
+def agent_commands():
+    token = _agent_token_from_request()
+    if not token or not AGENT_TOKEN or not hmac.compare_digest(token, AGENT_TOKEN):
+        return jsonify({"error": "unauthorized"}), 401
+    if not STORE.configured:
+        return jsonify({"error": "database_not_configured"}), 503
+    try:
+        return jsonify({"commands": STORE.claim_commands(token)})
+    except StoreUnavailable:
+        return jsonify({"error": "database_unavailable"}), 503
+
+
+@app.post("/api/agent/commands/<command_id>/result")
+def agent_command_result(command_id: str):
+    token = _agent_token_from_request()
+    if not token or not AGENT_TOKEN or not hmac.compare_digest(token, AGENT_TOKEN):
+        return jsonify({"error": "unauthorized"}), 401
+    if not STORE.configured:
+        return jsonify({"error": "database_not_configured"}), 503
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("success"), bool):
+        return jsonify({"error": "invalid_result"}), 400
+    result = {
+        "success": body["success"],
+        "message": str(body.get("message") or "")[:500],
+        "error_code": str(body.get("error_code") or "")[:80],
+    }
+    try:
+        updated = STORE.finish_command(token, command_id, result)
+        return jsonify({"accepted": updated}), (200 if updated else 404)
+    except StoreUnavailable:
+        return jsonify({"error": "database_unavailable"}), 503
+
 
 @app.get("/api/agent/health")
 def agent_health():
-    return jsonify({"connected": _agent_online()})
+    if not STORE.configured:
+        return jsonify({"connected": False})
+    try:
+        return jsonify({"connected": bool(STORE.public_state().get("connected"))})
+    except StoreUnavailable:
+        return jsonify({"connected": False})
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
