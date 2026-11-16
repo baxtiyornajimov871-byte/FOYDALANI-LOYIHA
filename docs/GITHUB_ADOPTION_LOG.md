@@ -130,3 +130,27 @@ For future entries, record the upstream repository, exact commit, file paths, li
 
 - Windows Security 4663 parsing now enforces the native 32-bit unsigned ranges for process IDs and access masks, rejecting negative and oversized values instead of accepting arbitrary Python integers.
 - Added parameterized regression tests for malformed process IDs and access masks.
+
+
+## 2026-11-16 — Upstream-inspired full-scan race and fail-closed regressions
+
+**Upstream references:**
+- [felipewatter/sentinel-fim](https://github.com/felipewatter/sentinel-fim), MIT, reviewed commit `fabef496f96df5001074f76a199fbdabc4e3c19`.
+- [jj375600/file-sentry](https://github.com/jj375600/file-sentry), MIT, reviewed commit `77db265275fbca316e9363162076ab2ff887674c`.
+
+**Adoption type:** independently authored regression tests inspired by upstream behavior and threat-model review; no third-party source code copied.
+
+### INTEGRIX changes
+
+Added `tests/test_upstream_adaptation_regressions.py` with cases for:
+- replacing the monitored root directory while a full scan is running;
+- changing the exclusion policy during a scan;
+- surfacing an audit-journal write failure instead of silently treating the operation as a cleanly journaled scan.
+
+The tests assert that root replacement and policy changes fail closed without appending misleading events. The journal failure is explicitly returned in `FullIntegrityScanResult.journal_error`.
+
+### Validation
+
+- Source and test files committed to `integration/upstream-adaptations-01`.
+- Test execution has not been performed in this GitHub-only step; run locally on Windows and a non-Windows development environment before considering these regressions validated.
+- No product dependency, privilege, service, server or database migration was added.
