@@ -266,7 +266,7 @@ def dashboard():
 
 
 @app.get("/api/state")
-@login_required
+@_login_required
 def api_state():
     if not STORE.configured:
         return jsonify({"error": "database_not_configured"}), 503
@@ -277,7 +277,7 @@ def api_state():
 
 
 @app.post("/api/commands")
-@login_required
+@_login_required
 def create_command():
     if not _csrf_valid():
         return jsonify({"error": "csrf_validation_failed"}), 400
