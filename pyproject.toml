@@ -24,4 +24,3 @@ testpaths = ["tests"]
 
 [project.scripts]
 integrix = "fim_app.main:main"
-integrix-collector = "fim_app.security.remote_audit_collector:main"
