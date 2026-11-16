@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "app": {
+    "name": "INTEGRIX",
+    "version": "0.7.0",
+    "language": "uz"
+  },
+  "theme": {
+    "background": "#0A0F1C",
+    "panel": "#111A2E",
+    "panel_alt": "#17243B",
+    "border": "#263650",
+    "text": "#F2F5FC",
+    "muted": "#91A0B8",
+    "accent": "#43D6A0",
+    "blue": "#5B8DEF",
+    "purple": "#8B7CFF",
+    "red": "#FF7188",
+    "yellow": "#F5C66A",
+    "sidebar_background": "#0A0F1C",
+    "sidebar_text": "#A9B5CB",
+    "sidebar_muted": "#65738F",
+    "entry_background": "#0D1628",
+    "selection": "#24476A"
+  },
+  "layout": {
+    "window": {
+      "max_width": 1440,
+      "min_width": 1000,
+      "max_height": 940,
+      "min_height": 680,
+      "screen_margin_width": 64,
+      "screen_margin_height": 88
+    },
+    "sidebar_width": 248,
+    "auxiliary_windows": {
+      "help": {
+        "width": 1000,
+        "height": 680
+      },
+      "exclusions": {
+        "width": 700,
+        "height": 560
+      },
+      "alert": {
+        "kind": "transient"
+      }
+    }
+  },
+  "navigation": [
+    {
+      "key": "main",
+      "label": "ASOSIY",
+      "items": [
+        {
+          "key": "dashboard",
+          "icon": "▦",
+          "label": "Boshqaruv paneli"
+        },
+        {
+          "key": "monitor",
+          "icon": "◉",
+          "label": "Real vaqt monitoringi"
+        },
+        {
+          "key": "files",
+          "icon": "▤",
+          "label": "Fayllar va papkalar"
+        },
+        {
+          "key": "events",
+          "icon": "◷",
+          "label": "Hodisalar jurnali"
+        }
+      ]
+    },
+    {
+      "key": "protection",
+      "label": "HIMOYA VA TAHLIL",
+      "items": [
+        {
+          "key": "security",
+          "icon": "⬡",
+          "label": "Xavfsizlik markazi"
+        },
+        {
+          "key": "backup",
+          "icon": "▣",
+          "label": "Zaxira nusxalari"
+        },
+        {
+          "key": "reports",
+          "icon": "▥",
+          "label": "Hisobotlar"
+        }
+      ]
+    },
+    {
+      "key": "system",
+      "label": "TIZIM",
+      "items": [
+        {
+          "key": "settings",
+          "icon": "⚙",
+          "label": "Sozlamalar"
+        },
+        {
+          "key": "about",
+          "icon": "ⓘ",
+          "label": "Dastur haqida"
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "key": "dashboard",
+      "title": "Boshqaruv paneli"
+    },
+    {
+      "key": "monitor",
+      "title": "Real vaqt monitoringi"
+    },
+    {
+      "key": "files",
+      "title": "Fayllar va papkalar"
+    },
+    {
+      "key": "events",
+      "title": "Hodisalar jurnali"
+    },
+    {
+      "key": "security",
+      "title": "Xavfsizlik markazi"
+    },
+    {
+      "key": "backup",
+      "title": "Zaxira nusxalari"
+    },
+    {
+      "key": "reports",
+      "title": "Hisobotlar"
+    },
+    {
+      "key": "settings",
+      "title": "Sozlamalar"
+    },
+    {
+      "key": "about",
+      "title": "Dastur haqida"
+    }
+  ],
+  "sync": {
+    "source": "static/ui_contract.json",
+    "mode": "shared-design-contract",
+    "desktop": "Tkinter",
+    "web": "W/W"
+  }
+}
