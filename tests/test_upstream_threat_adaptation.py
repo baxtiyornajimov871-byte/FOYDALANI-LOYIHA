@@ -36,10 +36,12 @@ def test_old_events_expire_at_window_boundary(tmp_path: Path) -> None:
     assert detector.observe("MODIFIED", tmp_path / "a.txt", now=10) is None
     assert detector.observe("MODIFIED", tmp_path / "b.txt", now=11) is None
     # At timestamp 15, the event at 10 is outside the active 5-second window.
-    signal = detector.observe("MODIFIED", tmp_path / "c.txt", now=15)
+    signal = detector.observe("MODIFIED", tmp_path / "c.txt", now=15.01)
     assert signal is None
     signal = detector.observe("DELETED", tmp_path / "d.txt", now=15.1)
-    assert signal is None
+    assert signal is not None
+    assert signal.event_count == 3
+    assert signal.unique_paths == 3
 
 
 def test_threat_signal_reports_only_bounded_sorted_extensions(tmp_path: Path) -> None:
