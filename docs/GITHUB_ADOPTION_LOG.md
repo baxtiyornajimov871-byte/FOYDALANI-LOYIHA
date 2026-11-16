@@ -30,7 +30,7 @@ This log records each upstream implementation idea or code dependency intentiona
 - This change does not add a server, network requirement, new service, or new database.
 - Dependency upgrade and Windows runtime behavior still require validation on a Windows 10/11 machine with Watchdog 7.1.0 or newer.
 
-**Product commit:** `c8465bcb940b870a42c29d51bf0462a8edde4756` (test callback routing adjustment is in the following commit).
+**Product commits:** `c8465bcb940b870a42c29d51bf0462a8edde4756`, `62f39a74bd40245c54aeac7584835ce24f4393f2`, `5acae300ca89134bdffbbd96a378f987281f5f89` (implementation, handler-level regression tests/adoption log, and recovery retry hardening).
 
 ## Adoption policy
 
