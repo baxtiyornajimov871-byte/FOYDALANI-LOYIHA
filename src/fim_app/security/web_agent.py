@@ -25,9 +25,11 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class WebAgentReporter:
     """Sends aggregate health and redacted inventory; never uploads file contents or SHA-256 hashes."""
 
-    def __init__(self, database, *, interval_seconds: int = 60, monitor_active_provider=None):
+    def __init__(self, database, *, interval_seconds: int = 60, monitor_active_provider=None,
+                 background_worker_owner: bool = False):
         self.database = database
         self.monitor_active_provider = monitor_active_provider
+        self.background_worker_owner = bool(background_worker_owner)
         self.interval_seconds = max(30, min(int(interval_seconds), 180))
         raw_url = os.environ.get("INTEGRIX_WEB_API_URL", "https://integrix-pi.vercel.app").strip()
         token = os.environ.get("INTEGRIX_AGENT_TOKEN", "").strip()
@@ -317,6 +319,14 @@ class WebAgentReporter:
     def _run(self) -> None:
         last_report = 0.0
         while not self._stop.is_set():
+            if not self.background_worker_owner:
+                try:
+                    worker_active, _worker_pid = background_worker_status()
+                except Exception:
+                    worker_active = False
+                if worker_active:
+                    self._stop.wait(15.0)
+                    continue
             now = time.monotonic()
             if now - last_report >= self.interval_seconds:
                 self.send_once()
