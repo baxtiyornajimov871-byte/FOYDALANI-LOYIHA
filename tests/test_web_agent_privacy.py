@@ -31,6 +31,9 @@ class FakeDatabase:
     def get_baseline_root(self):
         return r"C:\Users\Sample"
 
+    def verify_baseline_root(self, root):
+        return True
+
     def count_events(self):
         return 1
 
