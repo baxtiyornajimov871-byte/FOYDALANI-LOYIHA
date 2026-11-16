@@ -157,6 +157,7 @@ class FIMDashboard:
         self._event_page = 0
         self._event_page_size = 500
         self._last_event_query = ""
+        self._last_event_risk_filter = "Barcha darajalar"
         self._active_alert: tk.Toplevel | None = None
         self.background_status = tk.StringVar(value="Fon kuzatuvi: tekshirilmoqda")
         self._background_was_active = False
@@ -2540,6 +2541,9 @@ class FIMDashboard:
             self._event_page = 0
             self._last_event_query = query
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
+        if selected_risk_label != self._last_event_risk_filter:
+            self._event_page = 0
+            self._last_event_risk_filter = selected_risk_label
         selected_risk = {
             "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "O‘RTA": "O'RTA",
             "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
