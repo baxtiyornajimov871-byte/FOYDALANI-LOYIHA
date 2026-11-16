@@ -862,8 +862,8 @@ class FIMDashboard:
         )
         for col, label, width in (
             ("time", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][0], 155),
-            ("action", "AMAL", 190),
-            ("path", "ARXIV MANZILI", 390),
+            ("action", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][1], 190),
+            ("path", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][2], 390),
         ):
             self.backup_history_table.heading(col, text=label)
             self.backup_history_table.column(col, width=width, minwidth=80,
