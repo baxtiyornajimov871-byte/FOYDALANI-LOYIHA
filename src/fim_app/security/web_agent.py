@@ -218,6 +218,9 @@ class WebAgentReporter:
                 return {"success": False, "message": str(exc)[:500], "error_code": "MONITOR_START_ERROR"}
         if command_type == "stop_monitoring":
             try:
+                active, _pid = background_worker_status()
+                if not active:
+                    return {"success": False, "message": "Fon monitoringi faol emas.", "error_code": "MONITOR_NOT_ACTIVE"}
                 ok, message = stop_background_worker()
                 return {"success": bool(ok), "message": str(message)[:500],
                         "error_code": "" if ok else "MONITOR_STOP_FAILED"}
@@ -281,7 +284,7 @@ class WebAgentReporter:
                 self.send_once()
                 last_report = now
             self.poll_commands()
-            self._stop.wait(8.0)
+            self._stop.wait(15.0)
 
     def start(self) -> bool:
         if not self.enabled:
