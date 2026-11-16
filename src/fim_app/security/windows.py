@@ -77,8 +77,12 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
 
 
 def protected_path_warning(directory: str | Path) -> str | None:
-    if is_protected_path(directory) and not is_windows_admin():
-        return ("Tanlangan manzil Windows himoyalangan jildiga kiradi. "
-                "Töliq tekşiriş va kuzatuv uçun FIM dasturini "
-                "administrator sifatida işga tuşiring. Amal bajarilmadi.")
+    """Do not demand elevation solely because a path is under a protected root.
+
+    INTEGRIX reads and observes files; it does not need administrator rights
+    when the current token already has the required access. The caller must
+    run check_directory_access() and the actual scan, which fail closed on
+    inaccessible content. Windows ACLs/UAC are never modified or bypassed here.
+    """
+    del directory  # Kept for API compatibility with existing UI call sites.
     return None
