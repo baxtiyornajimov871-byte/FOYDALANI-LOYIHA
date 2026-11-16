@@ -222,6 +222,8 @@ def demo_workspace(mode: str):
     # W va D faqat ko‘rgazmali rejimlar: to‘g‘ridan-to‘g‘ri havola
     # orqali ochilishi mumkin. Bu sessiya hech qanday API/admin huquqini bermaydi.
     session["demo_mode"] = mode
+    if mode == "d":
+        return render_template("demo_blueprint.html", version="1.0.0")
     return render_template(
         "demo_workspace.html",
         mode=mode,
