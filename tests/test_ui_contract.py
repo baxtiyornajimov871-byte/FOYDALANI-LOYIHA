@@ -386,3 +386,16 @@ def test_autostart_partial_removal_is_not_presented_as_full_success():
     assert "partial = ok and" in rendered
     assert "ayrim vazifalar o‘chirilmadi" in rendered
     assert "messagebox.showwarning if partial or not ok" in rendered
+
+def test_desktop_ui_contract_loader_rejects_malformed_or_incomplete_contracts():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _load_ui_contract")
+    end = desktop.index("\n\nUI_CONTRACT", start)
+    loader = desktop[start:end]
+    assert "except (OSError, UnicodeError, ValueError, TypeError, AttributeError)" in loader
+    assert "len(set(screen_keys)) != len(screen_keys)" in loader
+    assert "set(nav_keys) != set(screen_keys)" in loader
+    assert "not isinstance(payload.get(\"theme\"), dict)" in loader
+    assert "not isinstance(payload.get(\"layout\"), dict)" in loader
+
