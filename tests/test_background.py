@@ -130,7 +130,7 @@ def test_worker_mutex_is_released_and_handle_cleared(monkeypatch):
 def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path, monkeypatch):
     from contextlib import contextmanager
 
-    state = {"locked": False, "mutex_acquired": False, "monitor_started": False}
+    state = {"locked": False, "mutex_acquired": False, "monitor_started": False, "monitor_stopped": False, "mutex_released": False}
     class FakeLogger:
         def info(self, *args, **kwargs):
             pass
@@ -166,8 +166,11 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
         def start(self):
             assert state["locked"] is True
             state["monitor_started"] = True
-        def stop(self):
-            pass
+        def stop(self, *, wait_timeout=10.0):
+            assert state["mutex_acquired"] is True
+            assert state["mutex_released"] is False
+            state["monitor_stopped"] = True
+            return True
 
     @contextmanager
     def fake_control_lock():
@@ -198,7 +201,7 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
     monkeypatch.setattr(background, "_acquire_worker_mutex", lambda: (
         state.__setitem__("mutex_acquired", state["locked"]) or True
     ))
-    monkeypatch.setattr(background, "_release_worker_mutex", lambda: None)
+    monkeypatch.setattr(background, "_release_worker_mutex", lambda: state.__setitem__("mutex_released", True))
     monkeypatch.setattr(background, "Database", lambda *_args, **_kwargs: FakeDatabase())
     monkeypatch.setattr(background, "ExclusionPolicy", FakePolicy)
     monkeypatch.setattr(background, "FileMonitor", FakeMonitor)
@@ -206,6 +209,8 @@ def test_worker_acquires_mutex_inside_control_lock_before_monitor_start(tmp_path
     assert background.run_background_worker(tmp_path) == 0
     assert state["mutex_acquired"] is True
     assert state["monitor_started"] is True
+    assert state["monitor_stopped"] is True
+    assert state["mutex_released"] is True
     assert state["locked"] is False
     assert not pid_file.exists()
     assert not stop_file.exists()
