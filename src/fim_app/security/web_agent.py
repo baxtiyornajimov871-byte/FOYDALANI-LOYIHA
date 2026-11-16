@@ -212,6 +212,14 @@ class WebAgentReporter:
                 if not self.database.verify_event_integrity():
                     return {"success": False, "message": "Audit jurnali yaxlitligi tasdiqlanmadi.", "error_code": "JOURNAL_INTEGRITY_FAILED"}
                 ok, message = start_background_worker(root)
+                if ok:
+                    for _ in range(10):
+                        time.sleep(0.25)
+                        active, _pid = background_worker_status()
+                        if active:
+                            break
+                    if not active:
+                        return {"success": False, "message": "Fon jarayoni ishga tushmadi. Windows ilovasidagi holat jurnalini tekshiring.", "error_code": "MONITOR_START_TIMEOUT"}
                 return {"success": bool(ok), "message": str(message)[:500],
                         "error_code": "" if ok else "MONITOR_START_FAILED"}
             except Exception as exc:
@@ -245,7 +253,7 @@ class WebAgentReporter:
             with self._opener.open(req, timeout=7) as response:
                 raw = response.read(64_001)
             if len(raw) > 64_000:
-                return
+                return False
             data = json.loads(raw.decode("utf-8"))
             commands = data.get("commands", []) if isinstance(data, dict) else []
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError):
