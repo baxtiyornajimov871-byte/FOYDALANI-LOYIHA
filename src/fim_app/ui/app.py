@@ -2137,10 +2137,6 @@ class FIMDashboard:
                 parent=self.root,
             )
             return
-        baseline_error = self._validate_monitor_baseline(folder)
-        if baseline_error:
-            messagebox.showwarning("Ishonchli etalon talab qilinadi", baseline_error, parent=self.root)
-            return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
             "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
@@ -2359,6 +2355,10 @@ class FIMDashboard:
         folder = self.folder.get().strip()
         if not folder:
             messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            return
+        baseline_error = self._validate_monitor_baseline(folder)
+        if baseline_error:
+            messagebox.showwarning("Ishonchli etalon talab qilinadi", baseline_error, parent=self.root)
             return
         accessible, access_error = check_directory_access(folder)
         self._set_security_status(
