@@ -144,6 +144,19 @@ def test_desktop_risk_labels_are_consistent_uzbek():
     assert "Tölov" not in desktop
 
 
+def test_core_security_diagnostics_use_consistent_uzbek_orthography():
+    root = CONTRACT_PATH.parents[1]
+    paths = (
+        root / "src" / "fim_app" / "core" / "monitor.py",
+        root / "src" / "fim_app" / "core" / "scanner.py",
+        root / "src" / "fim_app" / "core" / "hash_engine.py",
+        root / "src" / "fim_app" / "ui" / "app.py",
+    )
+    for path in paths:
+        source = path.read_text(encoding="utf-8")
+        assert not any(letter in source for letter in "öşçğÖŞÇĞ"), path.name
+
+
 def test_desktop_breadcrumb_titles_come_from_shared_contract():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
