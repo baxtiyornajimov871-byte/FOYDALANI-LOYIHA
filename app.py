@@ -307,7 +307,9 @@ def create_command():
             agent_rows[0]["id"], command_type, payload,
             session["user_id"], key,
         )
-        return jsonify({"accepted": True, "command_id": row.get("id"), "status": row.get("status", "queued")}), 202
+        if not row.get("id"):
+            return jsonify({"error": "command_queue_unavailable"}), 503
+        return jsonify({"accepted": True, "command_id": row["id"], "status": row.get("status", "queued")}), 202
     except (StoreUnavailable, ValueError):
         return jsonify({"error": "command_queue_unavailable"}), 503
 
