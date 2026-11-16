@@ -83,3 +83,5 @@ This catalogue is an initial shortlist, not a claim that every listed project ha
 - [Seventh source review](GITHUB_REFERENCE_REVIEW_07.md) — dedicated FIM projects, tamper-evident audit logs, anti-truncation checkpoints and resource-limit test patterns.
 
 - [Eighth source review](GITHUB_REFERENCE_REVIEW_08.md) — NTFS/USN Journal tools, Windows FIM projects, canary detection, signed baselines and audit-chain references; includes additional unreviewed discovery leads.
+
+- [Ninth source review](GITHUB_REFERENCE_REVIEW_09.md) — EVTX evidence preservation and timeline analysis, cryptographic audit libraries, event completeness and trust-level semantics.
