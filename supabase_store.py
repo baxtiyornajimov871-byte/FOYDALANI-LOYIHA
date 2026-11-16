@@ -349,7 +349,17 @@ class SupabaseStore:
         agent = self._agent_for_token(token)
         if not agent:
             return []
-        now = datetime.now(timezone.utc).isoformat()
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat()
+        lease_cutoff = (now_dt - __import__("datetime").timedelta(minutes=2)).isoformat()
+        self._request("integrix_agent_commands", method="PATCH", query={
+            "agent_id": "eq." + agent["id"], "status": "eq.claimed",
+            "claimed_at": "lt." + lease_cutoff, "expires_at": "gt." + now,
+        }, payload={"status": "queued", "claimed_at": None}, prefer="return=minimal")
+        self._request("integrix_agent_commands", method="PATCH", query={
+            "agent_id": "eq." + agent["id"], "status": "eq.queued",
+            "expires_at": "lt." + now,
+        }, payload={"status": "expired"}, prefer="return=minimal")
         rows = self._request("integrix_agent_commands", query={
             "select": "id,command_type,payload,created_at,expires_at",
             "agent_id": "eq." + agent["id"], "status": "eq.queued",
@@ -358,7 +368,7 @@ class SupabaseStore:
         claimed = []
         for row in rows:
             result = self._request("integrix_agent_commands", method="PATCH",
-                query={"id": "eq." + row["id"], "status": "eq.queued"},
+                query={"id": "eq." + row["id"], "status": "eq.queued", "expires_at": "gt." + now},
                 payload={"status": "claimed", "claimed_at": now},
                 prefer="return=representation")
             if result:
