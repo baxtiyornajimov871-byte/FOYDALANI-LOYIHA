@@ -47,6 +47,10 @@ class WebAgentReporter:
         self._opener = urllib.request.build_opener(_NoRedirect())
         self.last_error: str | None = None
         self.last_success: str | None = None
+        self._last_inventory_signature: str | None = None
+        self._pending_inventory_signature: str | None = None
+        self._seen_event_ids: set[str] = set()
+        self._pending_event_ids: set[str] = set()
 
     def _snapshot(self) -> dict[str, Any]:
         try:
@@ -93,31 +97,47 @@ class WebAgentReporter:
         ]
         last_scan = scan_events[0].get("created_at") if scan_events else None
 
-        safe_files = []
+        inventory_rows = []
+        inventory_fingerprints = []
         for row in baseline[:500]:
             raw_path = str(row.get("path") or "")
             if not raw_path:
                 continue
             fingerprint = hashlib.sha256(raw_path.encode("utf-8", "replace")).hexdigest()
+            inventory_fingerprints.append(fingerprint)
             try:
                 file_size = max(0, int(row.get("size") or 0))
             except (TypeError, ValueError, OverflowError):
                 file_size = 0
-            safe_files.append({
+            inventory_rows.append({
                 "file_fingerprint": fingerprint,
                 "size": file_size,
                 "status": "PENDING",
                 "modified_at": row.get("updated_at"),
             })
+        inventory_signature = hashlib.sha256(
+            "\n".join(sorted(inventory_fingerprints)).encode("ascii")
+        ).hexdigest()
+        include_inventory = inventory_signature != self._last_inventory_signature
+        self._pending_inventory_signature = inventory_signature if include_inventory else None
+        safe_files = inventory_rows if include_inventory else []
 
         safe_events = []
+        pending_ids = set()
         for row in events[:100]:
+            event_id = str(row.get("id") or hashlib.sha256(
+                json.dumps(row, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest())
+            if event_id in self._seen_event_ids:
+                continue
+            pending_ids.add(event_id)
             safe_events.append({
-                "id": row.get("id"),
+                "id": event_id,
                 "event_type": str(row.get("event_type") or "UNKNOWN")[:48],
                 "timestamp": row.get("created_at"),
                 "severity": "UNKNOWN",
             })
+        self._pending_event_ids = pending_ids
 
         try:
             event_count = self.database.count_events()
@@ -178,6 +198,13 @@ class WebAgentReporter:
                 response.read(4096)
             self.last_success = datetime.now(timezone.utc).isoformat()
             self.last_error = None
+            if self._pending_inventory_signature is not None:
+                self._last_inventory_signature = self._pending_inventory_signature
+            self._pending_inventory_signature = None
+            self._seen_event_ids.update(self._pending_event_ids)
+            self._pending_event_ids.clear()
+            if len(self._seen_event_ids) > 5000:
+                self._seen_event_ids = set(list(self._seen_event_ids)[-2000:])
             return True
         except urllib.error.HTTPError as exc:
             self.last_error = f"Server xatosi: {exc.code}"
