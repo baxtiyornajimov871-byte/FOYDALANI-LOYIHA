@@ -232,9 +232,9 @@ class WebAgentReporter:
             "error_code": "COMMAND_NOT_SUPPORTED",
         }
 
-    def poll_commands(self) -> None:
+    def poll_commands(self) -> bool:
         if not self.enabled:
-            return
+            return False
         url = self.endpoint.rsplit("/api/agent/report", 1)[0] + "/api/agent/commands"
         req = urllib.request.Request(
             url,
@@ -249,10 +249,12 @@ class WebAgentReporter:
             data = json.loads(raw.decode("utf-8"))
             commands = data.get("commands", []) if isinstance(data, dict) else []
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError):
-            return
+            return False
+        handled = False
         for command in commands[:5]:
             if not isinstance(command, dict) or not command.get("id"):
                 continue
+            handled = True
             try:
                 result = self._execute_command(command)
             except Exception:
@@ -275,6 +277,7 @@ class WebAgentReporter:
                     response.read(4096)
             except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError):
                 continue
+        return handled
 
     def _run(self) -> None:
         last_report = 0.0
@@ -283,8 +286,8 @@ class WebAgentReporter:
             if now - last_report >= self.interval_seconds:
                 self.send_once()
                 last_report = now
-            if self.last_success:
-                self.poll_commands()
+            if self.last_success and self.poll_commands():
+                self.send_once()
             self._stop.wait(15.0)
 
     def start(self) -> bool:
