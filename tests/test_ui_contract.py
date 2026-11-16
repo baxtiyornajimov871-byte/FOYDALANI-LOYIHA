@@ -90,3 +90,14 @@ def test_desktop_panel_count_matches_shared_contract_per_screen():
             f"{screen['key']}: desktop has {panel_calls} panels, "
             f"contract has {len(screen['panels'])}"
         )
+
+
+def test_first_run_guidance_explains_the_three_required_steps():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    assert "1) Jildni tanlang  2) Etalon yarating  3) Monitoringni boshlang." in desktop
+    banner = contract["screens"][0]["banner"]["description"]
+    assert "kuzatiladigan jildni tanlang" in banner
+    assert "SHA-256 etalonini yarating" in banner
+    assert "monitoringni boshlang" in banner
