@@ -87,3 +87,5 @@ This catalogue is an initial shortlist, not a claim that every listed project ha
 - [Ninth source review](GITHUB_REFERENCE_REVIEW_09.md) — EVTX evidence preservation and timeline analysis, cryptographic audit libraries, event completeness and trust-level semantics.
 
 - [Discovery batch 10](GITHUB_CANDIDATE_CATALOG_10.md) — additional FIM, file-hash, Windows HIDS, registry-monitoring and forensic GUI leads; metadata-only candidates clearly marked pending review.
+
+- [Discovery batch 11](GITHUB_CANDIDATE_CATALOG_11.md) — Windows event logging, extra FIM GUI and file-comparison leads; metadata and follow-up checks recorded.
