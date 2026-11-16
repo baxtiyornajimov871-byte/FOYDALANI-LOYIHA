@@ -358,5 +358,8 @@ def test_full_backup_restore_preflights_archive_before_stopping_local_monitor():
     assert restore.index("verify_secure_backup_bundle(source)") < restore.index(
         "self._stop_monitor(require_drained=True)"
     )
-    assert "Tekshirishdan muvaffaqiyatli o‘tdi" not in restore
+    assert restore.count("verify_secure_backup_bundle(source)") == 2
+    assert restore.index("Tiklash tarkibini tasdiqlang") < restore.index(
+        "self._stop_monitor(require_drained=True)"
+    )
     assert "Tiklash tarkibini tasdiqlang" in restore
