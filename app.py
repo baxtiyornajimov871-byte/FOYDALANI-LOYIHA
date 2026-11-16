@@ -42,7 +42,7 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=8 * 60 * 60,
     MAX_CONTENT_LENGTH=1_000_000,
 )
-ALLOWED_COMMANDS = SupabaseStore.COMMANDS - {"restore_backup"}
+ALLOWED_COMMANDS = {"refresh_state", "verify_integrity", "start_monitoring", "stop_monitoring"}
 
 
 class AuthServiceError(RuntimeError):
