@@ -202,3 +202,10 @@ The existing INTEGRIX response remains alert-only. No process termination, file 
 - No upstream runtime code was copied; existing AES-256-GCM, DPAPI and rollback design remain unchanged.
 - Changes are committed to `integration/upstream-adaptations-01`; local test execution and Windows installer validation are still outstanding.
 
+## 2026-11-16 — Monitoring shutdown timeout validation
+
+- `FileMonitor.stop()` now rejects boolean, non-numeric and non-finite timeout values before changing monitor state.
+- Negative finite values retain the existing immediate-shutdown behavior.
+- Added parameterized regression coverage proving invalid inputs do not close the monitor and a subsequent valid stop still succeeds.
+- No change to the monitoring lifecycle, worker-drain policy or Windows permission model.
+- Tests are added but have not yet been executed in a local Windows environment.
