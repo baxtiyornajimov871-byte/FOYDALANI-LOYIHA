@@ -411,7 +411,8 @@ class FIMDashboard:
             if active_panel_index < len(panel_specs):
                 panel_spec = panel_specs[active_panel_index]
                 title = panel_spec.get("title", title)
-                subtitle = panel_spec.get("description", subtitle)
+                if active_screen_key != "about":
+                    subtitle = panel_spec.get("description", subtitle)
             active_panel_index += 1
             box = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
                            highlightthickness=1)
@@ -498,12 +499,7 @@ class FIMDashboard:
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
         modules = tk.Frame(info, bg=self.PANEL)
         modules.pack(fill="x", padx=17, pady=(0, 15))
-        for label, detail in (
-            ("SHA-256 etalon", "Fayl xeshlarini solishtirish"),
-            ("Audit jurnali", "HMAC zanjiri bilan himoyalangan qaydlar"),
-            ("Shifrlangan zaxira", "AES-256-GCM va Windows DPAPI"),
-            ("Fon monitoringi", "Alohida jarayonda kuzatuv"),
-        ):
+        for label, detail in _UI_SCREEN_BY_KEY["dashboard"]["panels"][1]["cards"]:
             tile = tk.Frame(modules, bg="#172238", highlightbackground=self.BORDER,
                             highlightthickness=1)
             tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
@@ -545,8 +541,8 @@ class FIMDashboard:
         self.dashboard_file_table = ttk.Treeview(
             recent_files_box, columns=("path", "hash"), show="headings", height=5,
         )
-        self.dashboard_file_table.heading("path", text="FAYL MANZILI")
-        self.dashboard_file_table.heading("hash", text="SHA-256")
+        self.dashboard_file_table.heading("path", text=_UI_SCREEN_BY_KEY["dashboard"]["panels"][3]["table"][0])
+        self.dashboard_file_table.heading("hash", text=_UI_SCREEN_BY_KEY["dashboard"]["panels"][3]["table"][1])
         self.dashboard_file_table.column("path", width=190, minwidth=100, stretch=True)
         self.dashboard_file_table.column("hash", width=105, minwidth=80, stretch=False)
         self.dashboard_file_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
@@ -554,7 +550,7 @@ class FIMDashboard:
             recent_events_box, columns=("time", "event", "path"), show="headings", height=5,
         )
         for col, label, width in (
-            ("time", "VAQT", 80), ("event", "HODISA", 110), ("path", "OBYEKT", 120),
+            ("time", _UI_SCREEN_BY_KEY["dashboard"]["panels"][4]["table"][0], 80), ("event", _UI_SCREEN_BY_KEY["dashboard"]["panels"][4]["table"][1], 110), ("path", _UI_SCREEN_BY_KEY["dashboard"]["panels"][4]["table"][2], 120),
         ):
             self.dashboard_event_table.heading(col, text=label)
             self.dashboard_event_table.column(col, width=width, minwidth=70,
@@ -815,11 +811,9 @@ class FIMDashboard:
         modules_box = panel(security, "Himoya qatlamlari",
                             "Holatlar haqiqiy tekshiruv natijasiga ko‘ra yangilanadi")
         self.security_status_labels: dict[str, tk.Label] = {}
-        for key, label, detail, initial_status in (
-            ("baseline", "Etalon imzosi", "HMAC bilan tasdiqlanadigan SHA-256 bazasi", "Tekshirilmoqda"),
-            ("journal", "Audit jurnali", "HMAC zanjiri va alohida himoya belgisi", "Tekshirilmoqda"),
-            ("backup", "Zaxira shifrlashi", "AES-256-GCM va Windows DPAPI kaliti", "Arxiv tanlanganda tekshiriladi"),
-            ("acl", "Jildga kirish huquqi", "Tanlangan jild va ichki kataloglarga kirish tekshiruvi", "Jild tanlanganda tekshiriladi"),
+        for key, (label, detail, initial_status) in zip(
+            ("baseline", "journal", "backup", "acl"),
+            _UI_SCREEN_BY_KEY["security"]["panels"][1]["statusRows"],
         ):
             line = tk.Frame(modules_box, bg=self.PANEL)
             line.pack(fill="x", padx=17, pady=6)
