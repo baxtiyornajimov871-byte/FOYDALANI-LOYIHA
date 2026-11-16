@@ -1,0 +1,240 @@
+# INTEGRIX — GitHub large discovery batch 15B
+
+Supplementary search set for batch 15. Discovery leads only; not vetted.
+
+## Counts
+
+- Search areas: 10
+- Results per query: host intrusion detection open source agent: 80; file activity monitoring cross platform: 38; ransomware detection filesystem events open source: 0; integrity monitoring cryptographic hashes directory: 15; Windows endpoint monitoring open source Python: 5; security audit trail append only database: 2; secure backup tool authenticated encryption: 2; file change monitor desktop application: 43; Windows system event log viewer open source: 48; Python Windows API security monitoring: 40
+- Unique repositories within this supplementary set: 224
+
+## Candidate repositories
+
+- [EBWi11/AgentSmith-HIDS](https://github.com/EBWi11/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [pspn/AgentSmith-HIDS](https://github.com/pspn/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [lw1988/AgentSmith-HIDS](https://github.com/lw1988/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [fwxiong/AgentSmith-HIDS](https://github.com/fwxiong/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [tianjiayue/AgentSmith-HIDS](https://github.com/tianjiayue/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [devSearchGS/AgentSmith-HIDS](https://github.com/devSearchGS/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [longspring1604/AgentSmith-HIDS](https://github.com/longspring1604/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [bigbrobro/AgentSmith-HIDS](https://github.com/bigbrobro/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [reilf/AgentSmith-HIDS](https://github.com/reilf/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [Le1Feng/AgentSmith-HIDS](https://github.com/Le1Feng/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [A11en4/AgentSmith-HIDS](https://github.com/A11en4/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [RunOnceEx/AgentSmith-HIDS](https://github.com/RunOnceEx/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [laozhudetui/AgentSmith-HIDS](https://github.com/laozhudetui/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [beike2020/AgentSmith-HIDS](https://github.com/beike2020/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [xirotech/AgentSmith-HIDS](https://github.com/xirotech/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [rahmiy/AgentSmith-HIDS](https://github.com/rahmiy/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [panlaoda/AgentSmith-HIDS](https://github.com/panlaoda/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [trojx/AgentSmith-HIDS](https://github.com/trojx/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [longfeide2008/AgentSmith-HIDS](https://github.com/longfeide2008/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [flycrab/AgentSmith-HIDS](https://github.com/flycrab/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [kelurzhangge/AgentSmith-HIDS](https://github.com/kelurzhangge/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [windows1988/AgentSmith-HIDS](https://github.com/windows1988/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [xiao812/AgentSmith-HIDS](https://github.com/xiao812/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [peter17919/AgentSmith-HIDS](https://github.com/peter17919/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [truebasic2011/AgentSmith-HIDS](https://github.com/truebasic2011/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [Jackypeng66/AgentSmith-HIDS](https://github.com/Jackypeng66/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [zimo1988/AgentSmith-HIDS](https://github.com/zimo1988/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [Sw1ng19/AgentSmith-HIDS](https://github.com/Sw1ng19/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [yangdengyuan/AgentSmith-HIDS](https://github.com/yangdengyuan/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [ptyspawn/AgentSmith-HIDS](https://github.com/ptyspawn/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [w2n1ck/AgentSmith-HIDS](https://github.com/w2n1ck/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [foxhack/AgentSmith-HIDS](https://github.com/foxhack/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [long-zhu/AgentSmith-HIDS](https://github.com/long-zhu/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [coder965/AgentSmith-HIDS](https://github.com/coder965/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [newaynewlife/AgentSmith-HIDS](https://github.com/newaynewlife/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [soulfy/AgentSmith-HIDS](https://github.com/soulfy/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [chimingdd/AgentSmith-HIDS](https://github.com/chimingdd/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [jymcheong/AgentSmith-HIDS](https://github.com/jymcheong/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [wandec/AgentSmith-HIDS](https://github.com/wandec/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [toyandong/AgentSmith-HIDS](https://github.com/toyandong/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [tempbottle/AgentSmith-HIDS](https://github.com/tempbottle/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [CrackerCat/AgentSmith-HIDS](https://github.com/CrackerCat/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [giantank/AgentSmith-HIDS](https://github.com/giantank/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [driverxdw/AgentSmith-HIDS](https://github.com/driverxdw/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [userxpgh/AgentSmith-HIDS](https://github.com/userxpgh/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [KnowNo/AgentSmith-HIDS](https://github.com/KnowNo/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [ArcherLyu/AgentSmith-HIDS](https://github.com/ArcherLyu/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [mmillerxyz/AgentSmith-HIDS](https://github.com/mmillerxyz/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [harite/AgentSmith-HIDS](https://github.com/harite/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [kernux/AgentSmith-HIDS](https://github.com/kernux/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [xianlimei/AgentSmith-HIDS](https://github.com/xianlimei/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [fitnesses/AgentSmith-HIDS](https://github.com/fitnesses/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [Product/AgentSmith-HIDS](https://github.com/Product/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [wanglibin1314/AgentSmith-HIDS](https://github.com/wanglibin1314/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [chengfuming/AgentSmith-HIDS](https://github.com/chengfuming/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [datougui2020/AgentSmith-HIDS](https://github.com/datougui2020/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [asadiqbal8597/AgentSmith-HIDS](https://github.com/asadiqbal8597/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [fire-flying/AgentSmith-HIDS](https://github.com/fire-flying/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [zhouyu0615/AgentSmith-HIDS](https://github.com/zhouyu0615/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [libin8412/AgentSmith-HIDS](https://github.com/libin8412/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [zerolugithub/AgentSmith-HIDS](https://github.com/zerolugithub/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [keyman9848/AgentSmith-HIDS](https://github.com/keyman9848/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [ra2003/AgentSmith-HIDS](https://github.com/ra2003/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [gkfnf/AgentSmith-HIDS](https://github.com/gkfnf/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [phil-fly/AgentSmith-HIDS](https://github.com/phil-fly/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [majl/AgentSmith-HIDS](https://github.com/majl/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [Cutler-Mamba/AgentSmith-HIDS](https://github.com/Cutler-Mamba/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [fzxcp3/AgentSmith-HIDS](https://github.com/fzxcp3/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [yssam-mtibaa/AgentSmith-HIDS](https://github.com/yssam-mtibaa/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [vipliushuangrong/AgentSmith-HIDS](https://github.com/vipliushuangrong/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [soh0ro0t/AgentSmith-HIDS](https://github.com/soh0ro0t/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [awesome-docs/AgentSmith-HIDS](https://github.com/awesome-docs/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [ZMDProgrom/AgentSmith-HIDS](https://github.com/ZMDProgrom/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [lhr88899/AgentSmith-HIDS](https://github.com/lhr88899/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [lixin1234qqq/AgentSmith-HIDS](https://github.com/lixin1234qqq/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [RedTeamExp/AgentSmith-HIDS](https://github.com/RedTeamExp/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [zhaoshiling1017/AgentSmith-HIDS](https://github.com/zhaoshiling1017/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [sanholy/AgentSmith-HIDS](https://github.com/sanholy/AgentSmith-HIDS) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [CIAMI6/AgentSmith-HIDS-1](https://github.com/CIAMI6/AgentSmith-HIDS-1) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [hhy5277/AgentSmith-HIDS-1](https://github.com/hhy5277/AgentSmith-HIDS-1) — branch `master`; source/license review pending; query: host intrusion detection open source agent.
+- [jhickner/hobbes](https://github.com/jhickner/hobbes) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [AndyFree96/FileMind](https://github.com/AndyFree96/FileMind) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [rgrinberg/hobbes](https://github.com/rgrinberg/hobbes) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [rob-b/hobbes](https://github.com/rob-b/hobbes) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [prajavkrish/USBSHADOW](https://github.com/prajavkrish/USBSHADOW) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [Rounak091/Real-Time-Ransomware-Defense-Advanced-File-System-Monitoring](https://github.com/Rounak091/Real-Time-Ransomware-Defense-Advanced-File-System-Monitoring) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [PrasannaKumar-589/os-file-system-project](https://github.com/PrasannaKumar-589/os-file-system-project) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [Sanju01231/keylogger](https://github.com/Sanju01231/keylogger) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [gerardvincelillo/guard-sweep](https://github.com/gerardvincelillo/guard-sweep) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [nvijaykmr2024/Trojan-](https://github.com/nvijaykmr2024/Trojan-) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [Real-J/Network-Device-Scanner](https://github.com/Real-J/Network-Device-Scanner) — branch `main`; source/license review pending; query: file activity monitoring cross platform.
+- [jettbrains/-L-](https://github.com/jettbrains/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Sfedfcv/redesigned-pancake](https://github.com/Sfedfcv/redesigned-pancake) — branch `main`; source/license review pending; query: file activity monitoring cross platform, file change monitor desktop application.
+- [Sandy4321/-L-](https://github.com/Sandy4321/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [VAIXLNS/VAIXLNS](https://github.com/VAIXLNS/VAIXLNS) — branch `vaixlns-architecture`; source/license review pending; query: file activity monitoring cross platform.
+- [00mjk/-L-](https://github.com/00mjk/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [gershonjabedo/-L-](https://github.com/gershonjabedo/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Tune-714/-L-](https://github.com/Tune-714/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [mrtkswat/-L-](https://github.com/mrtkswat/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [samaJean/-L-](https://github.com/samaJean/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [trinhgiahuy/-L-](https://github.com/trinhgiahuy/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [ashudwi/-L-](https://github.com/ashudwi/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [BirgittKleinschmit/-L-](https://github.com/BirgittKleinschmit/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [orgPatentRoot/-L-](https://github.com/orgPatentRoot/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [byrdhousestudio/-L-](https://github.com/byrdhousestudio/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Ronsekaon/-L-](https://github.com/Ronsekaon/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [sniten/-L-](https://github.com/sniten/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Zintexiss/-L-](https://github.com/Zintexiss/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Omar11233/-L-](https://github.com/Omar11233/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [bonomali/-L-](https://github.com/bonomali/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [lkn4wrk/-L-](https://github.com/lkn4wrk/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Sakina55/-L-](https://github.com/Sakina55/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [bbrsdr/-L-](https://github.com/bbrsdr/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [brikkho-net/-L-](https://github.com/brikkho-net/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [Jacobvvtoo/-L-](https://github.com/Jacobvvtoo/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [fatihhelvaci/-L-](https://github.com/fatihhelvaci/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [michelkk96/-L-](https://github.com/michelkk96/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [madhurie4/-L-](https://github.com/madhurie4/-L-) — branch `master`; source/license review pending; query: file activity monitoring cross platform.
+- [olatunbosun-iyare/file_integrity_checker](https://github.com/olatunbosun-iyare/file_integrity_checker) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [maybeJLorenz/FileGuard-File-Integrity-Monitoring-Service](https://github.com/maybeJLorenz/FileGuard-File-Integrity-Monitoring-Service) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [KiryuJiiro/Integrity-Watch-Integrity-Monitoring-Application-v1.0](https://github.com/KiryuJiiro/Integrity-Watch-Integrity-Monitoring-Application-v1.0) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [enigma87-stack/File-Integrity-Monitor](https://github.com/enigma87-stack/File-Integrity-Monitor) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [Sanket2307/-File-Integrity-Monitoring-FIM-System](https://github.com/Sanket2307/-File-Integrity-Monitoring-FIM-System) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [amanyadav889/File-Integrity-Monitor](https://github.com/amanyadav889/File-Integrity-Monitor) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [ghafer-khalfaoui/file-integrity-monitor](https://github.com/ghafer-khalfaoui/file-integrity-monitor) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [asurcore/file-integrity-monitor](https://github.com/asurcore/file-integrity-monitor) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [DonkRonk17/HashGuard](https://github.com/DonkRonk17/HashGuard) — branch `master`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [Elly81/Real-Time-File-Integrity-Monitoring-System](https://github.com/Elly81/Real-Time-File-Integrity-Monitoring-System) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [mtayeb89/File_Integrity_Checker](https://github.com/mtayeb89/File_Integrity_Checker) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [JasonMendes28/File-Integrity-Monitor](https://github.com/JasonMendes28/File-Integrity-Monitor) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [sumitwaghmare01/Endpoint-Security-Monitor](https://github.com/sumitwaghmare01/Endpoint-Security-Monitor) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [patxrick/Distributed-Hash-Table-Simulation-for-Peer-to-Peer-Networks-](https://github.com/patxrick/Distributed-Hash-Table-Simulation-for-Peer-to-Peer-Networks-) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [Ronak-biswas/CODTECH-Cybersecurity-Task1](https://github.com/Ronak-biswas/CODTECH-Cybersecurity-Task1) — branch `main`; source/license review pending; query: integrity monitoring cryptographic hashes directory.
+- [dibyapp/sentinel-local](https://github.com/dibyapp/sentinel-local) — branch `main`; source/license review pending; query: Windows endpoint monitoring open source Python.
+- [BabyJ723/blast-ON](https://github.com/BabyJ723/blast-ON) — branch `main`; source/license review pending; query: Windows endpoint monitoring open source Python, Python Windows API security monitoring.
+- [Freakysosa420/LALM_LOAD-GRoK-ASSET-LM777](https://github.com/Freakysosa420/LALM_LOAD-GRoK-ASSET-LM777) — branch `main`; source/license review pending; query: Windows endpoint monitoring open source Python, Python Windows API security monitoring.
+- [Generasi-muda/blast-ON](https://github.com/Generasi-muda/blast-ON) — branch `main`; source/license review pending; query: Windows endpoint monitoring open source Python, Python Windows API security monitoring.
+- [Alaareeby/blast-ON](https://github.com/Alaareeby/blast-ON) — branch `main`; source/license review pending; query: Windows endpoint monitoring open source Python, Python Windows API security monitoring.
+- [Robbin360/reins-platform](https://github.com/Robbin360/reins-platform) — branch `main`; source/license review pending; query: security audit trail append only database.
+- [Robbin360/reins-mcp](https://github.com/Robbin360/reins-mcp) — branch `main`; source/license review pending; query: security audit trail append only database.
+- [Dishant-Pawar/PD-Manager-Android-APK-And-Windows-setup](https://github.com/Dishant-Pawar/PD-Manager-Android-APK-And-Windows-setup) — branch `main`; source/license review pending; query: secure backup tool authenticated encryption.
+- [muneeb-shafique/Passwords-Manager](https://github.com/muneeb-shafique/Passwords-Manager) — branch `main`; source/license review pending; query: secure backup tool authenticated encryption.
+- [GeoffreyFClark/GatorSec](https://github.com/GeoffreyFClark/GatorSec) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [SoftDryzz/FileSystemMonitor](https://github.com/SoftDryzz/FileSystemMonitor) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [DublinGreen/DesktopMonitoringJavaApp](https://github.com/DublinGreen/DesktopMonitoringJavaApp) — branch `master`; source/license review pending; query: file change monitor desktop application.
+- [monahanj09/file-integrity-monitor](https://github.com/monahanj09/file-integrity-monitor) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [Leviox428/FileWatcher](https://github.com/Leviox428/FileWatcher) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [dandr94/electron-folder-monitoring](https://github.com/dandr94/electron-folder-monitoring) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [luluzsp/MESFileProcessor](https://github.com/luluzsp/MESFileProcessor) — branch `master`; source/license review pending; query: file change monitor desktop application.
+- [Johndenisnyagah/file-integrity-checker](https://github.com/Johndenisnyagah/file-integrity-checker) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [Shaheedie/fim-guard](https://github.com/Shaheedie/fim-guard) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [Kumarshubham2007/FIM_Enterprise](https://github.com/Kumarshubham2007/FIM_Enterprise) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [sr4priyanshu/SYNCVAULT-Local-File-Synchronization-Version-Control-System](https://github.com/sr4priyanshu/SYNCVAULT-Local-File-Synchronization-Version-Control-System) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [klonnet23/helloy-word](https://github.com/klonnet23/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [cihan53/chy-google-drive-for-desktop](https://github.com/cihan53/chy-google-drive-for-desktop) — branch `dev`; source/license review pending; query: file change monitor desktop application.
+- [mohammed773535769-blip/ESP32-Live-Light-Monitor](https://github.com/mohammed773535769-blip/ESP32-Live-Light-Monitor) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [Shanmitha2006/Forest-Management-System](https://github.com/Shanmitha2006/Forest-Management-System) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [askeet/DSMonitor](https://github.com/askeet/DSMonitor) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [gvsurenderreddy/DataCenterManager](https://github.com/gvsurenderreddy/DataCenterManager) — branch `master`; source/license review pending; query: file change monitor desktop application.
+- [00mjk/DataCenterManager](https://github.com/00mjk/DataCenterManager) — branch `master`; source/license review pending; query: file change monitor desktop application.
+- [Cashcoin123/Cashcoin123](https://github.com/Cashcoin123/Cashcoin123) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [ajay04323/cpanel_CPSP](https://github.com/ajay04323/cpanel_CPSP) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [dgafwyt223/helloy-word](https://github.com/dgafwyt223/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [benjiaminhanks2/helloy-word](https://github.com/benjiaminhanks2/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [olivertwist23/helloy-word](https://github.com/olivertwist23/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [Najm55/helloy-word](https://github.com/Najm55/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [shiva-p17/helloy-word](https://github.com/shiva-p17/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [Andrea-MariaDB-2/helloy-word](https://github.com/Andrea-MariaDB-2/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [Ravina658/helloy-word](https://github.com/Ravina658/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [maxprofs-llcio/helloy-word](https://github.com/maxprofs-llcio/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [imtiazjutt/helloy-word](https://github.com/imtiazjutt/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [O330oei/Zapy-word](https://github.com/O330oei/Zapy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [haribabu786/helloy-word](https://github.com/haribabu786/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [adamlaska/helloy-word](https://github.com/adamlaska/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [f705/helloy-word](https://github.com/f705/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [Naiyf5155/helloy-word](https://github.com/Naiyf5155/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [karimyah/helloy-word](https://github.com/karimyah/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [vijaysharma1996/helloy-word](https://github.com/vijaysharma1996/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [00mjk/helloy-word](https://github.com/00mjk/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [maxinsomniacs/helloy-word](https://github.com/maxinsomniacs/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [kadoned/helloy-word](https://github.com/kadoned/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [Scott282000/helloy-word](https://github.com/Scott282000/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [sniten/helloy-word](https://github.com/sniten/helloy-word) — branch `master`; source/license review pending; query: file change monitor desktop application, Windows system event log viewer open source, Python Windows API security monitoring.
+- [proxyhacker77/cpanel_CPSP](https://github.com/proxyhacker77/cpanel_CPSP) — branch `main`; source/license review pending; query: file change monitor desktop application.
+- [chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [craigfarra023/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/craigfarra023/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [Tabbas23/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/Tabbas23/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [ADRIAN63rd/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/ADRIAN63rd/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [tun-0-9-tap-0-9/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/tun-0-9-tap-0-9/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [rewindfreakshaw/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/rewindfreakshaw/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [langxiaolxl/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/langxiaolxl/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [kritmansingh/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/kritmansingh/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [TMf124857/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/TMf124857/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [majacQ/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/majacQ/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [molegend69xz/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/molegend69xz/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [orcad/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/orcad/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [RHeezy29/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/RHeezy29/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [Azzam2futuerdev/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/Azzam2futuerdev/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [dal2you/pull-request-templet](https://github.com/dal2you/pull-request-templet) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [vehicular/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/vehicular/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [m121330/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/m121330/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [samahDD/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/samahDD/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [ChrisAFRcrew/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/ChrisAFRcrew/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [ilyas-cyber/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/ilyas-cyber/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [SeshuAdimulam/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/SeshuAdimulam/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [renuacpro/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/renuacpro/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [Jackie5683/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020](https://github.com/Jackie5683/FTC-SKYSTONE-TEAM-DARK-ANGELS-ROMANIA-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [WhatsUper52/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/WhatsUper52/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [Sariohara/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/Sariohara/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [LydiaHearne/FTC-Skystone-Dark-Angels-Romania-2020](https://github.com/LydiaHearne/FTC-Skystone-Dark-Angels-Romania-2020) — branch `main`; source/license review pending; query: Windows system event log viewer open source.
+- [niraj-cmd/python-keylogger](https://github.com/niraj-cmd/python-keylogger) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [AbinNazer/sentinal](https://github.com/AbinNazer/sentinal) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [realsympatel/SAKHLOGGER](https://github.com/realsympatel/SAKHLOGGER) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [Atharv62/proctor-system](https://github.com/Atharv62/proctor-system) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [rahul-1909/skillbridge-attendance-management-api](https://github.com/rahul-1909/skillbridge-attendance-management-api) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [Akhil-0209-tech/Mini-SIEM](https://github.com/Akhil-0209-tech/Mini-SIEM) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [iq4u8/CLM-Sensor](https://github.com/iq4u8/CLM-Sensor) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [trinetra110/vt-sentinel](https://github.com/trinetra110/vt-sentinel) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [SYasJ/StackRadar](https://github.com/SYasJ/StackRadar) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [CyberPriyanshu/-Rootkit-Detection-System](https://github.com/CyberPriyanshu/-Rootkit-Detection-System) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [Aswini08-alt/-Ransomware-Detection-and-Prevention-System-](https://github.com/Aswini08-alt/-Ransomware-Detection-and-Prevention-System-) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [rachits999003/AI-powered-Malware-Detector](https://github.com/rachits999003/AI-powered-Malware-Detector) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+- [swati1024/torrents](https://github.com/swati1024/torrents) — branch `master`; source/license review pending; query: Python Windows API security monitoring.
+- [VarunKesarwani/VarunKesarwani](https://github.com/VarunKesarwani/VarunKesarwani) — branch `main`; source/license review pending; query: Python Windows API security monitoring.
+
+## Review note
+
+Deduplicate this list with batch 15 and all previous catalogs before any cumulative unique count. No code copied and no tests run.
