@@ -117,3 +117,12 @@ def test_every_contract_action_uses_a_shared_desktop_label_binding():
                     f"Desktop action label is not bound to shared contract: "
                     f"{screen['key']}:{action[0]}"
                 )
+
+def test_desktop_breadcrumb_titles_come_from_shared_contract():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    show_page_start = desktop.index("def _show_page")
+    show_page_end = desktop.index("def _on_page_mousewheel", show_page_start)
+    show_page = desktop[show_page_start:show_page_end]
+    assert "self.page_crumb.config(text=_UI_SCREEN_TITLES[key])" in show_page
+    assert 'labels = {' not in show_page
