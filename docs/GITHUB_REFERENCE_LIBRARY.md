@@ -89,3 +89,5 @@ This catalogue is an initial shortlist, not a claim that every listed project ha
 - [Discovery batch 10](GITHUB_CANDIDATE_CATALOG_10.md) — additional FIM, file-hash, Windows HIDS, registry-monitoring and forensic GUI leads; metadata-only candidates clearly marked pending review.
 
 - [Discovery batch 11](GITHUB_CANDIDATE_CATALOG_11.md) — Windows event logging, extra FIM GUI and file-comparison leads; metadata and follow-up checks recorded.
+
+- [Large discovery batch 12](GITHUB_CANDIDATE_CATALOG_12.md) — ten GitHub search areas, 836 unique repositories in this batch and 817 new names after excluding 19 known entries; search leads are not yet source/license audited.
