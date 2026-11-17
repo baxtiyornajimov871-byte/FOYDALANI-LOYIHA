@@ -24,6 +24,7 @@ def test_release_manifest_describes_and_verifies_artifact(tmp_path, monkeypatch)
         "product": "INTEGRIX",
         "version": manifest_module.VERSION,
         "architecture_bits": 64,
+        "tests_passed": True,
         "artifacts": [{
             **manifest_module.describe(exe),
             "file": "INTEGRIX.exe",
@@ -47,6 +48,7 @@ def test_manifest_rejects_path_traversal(tmp_path, monkeypatch):
         "product": "INTEGRIX",
         "version": manifest_module.VERSION,
         "architecture_bits": 64,
+        "tests_passed": True,
         "artifacts": [{"file": "../outside.exe", "sha256": "0" * 64, "size_bytes": 1}],
     }), encoding="utf-8")
     import sys
@@ -87,6 +89,7 @@ def test_manifest_generator_writes_atomic_release_metadata(tmp_path, monkeypatch
     payload = json.loads(output.read_text(encoding="utf-8"))
     assert payload["product"] == "INTEGRIX"
     assert payload["version"] == "0.7.0"
+    assert payload["tests_passed"] is False
     assert payload["artifacts"][0]["sha256"] == manifest_module.sha256_file(exe)
 
 
@@ -133,6 +136,7 @@ def test_manifest_verification_rejects_invalid_hash_and_size(tmp_path):
         "product": "INTEGRIX",
         "version": manifest_module.VERSION,
         "architecture_bits": 64,
+        "tests_passed": True,
         "artifacts": [{"file": "missing.exe", "sha256": "invalid", "size_bytes": -1}],
     }), encoding="utf-8")
     import sys
