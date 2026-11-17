@@ -291,7 +291,7 @@ def test_hmac_baseline_rejects_malformed_records_and_metadata(tmp_path: Path) ->
     invalid_records = [
         [None],
         [{"path": valid["path"], "sha256": 123}],
-        [{"path": valid["path"] + "\\x00", "sha256": "a" * 64}],
+        [{"path": valid["path"] + "\x00", "sha256": "a" * 64}],
         [{**valid, "size": True}],
         [{**valid, "mtime_ns": -1}],
         [{**valid, "updated_at": 123}],
