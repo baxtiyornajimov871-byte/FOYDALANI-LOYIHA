@@ -103,7 +103,7 @@ def test_monitor_requires_same_root_as_signed_baseline(tmp_path: Path) -> None:
     database.initialize()
     database.replace_baseline([], root=watched)
     wrong_monitor = FileMonitor(other, database)
-    with pytest.raises(PermissionError, match="boşqa jild"):
+    with pytest.raises(PermissionError, match="boshqa jild"):
         wrong_monitor.start()
     right_monitor = FileMonitor(watched, database)
     right_monitor.start()
@@ -489,7 +489,7 @@ def test_monitor_audit_records_observer_context(tmp_path: Path) -> None:
     event = database.get_events(1)[0]
     details = event["details"] or ""
     assert "Kuzatuv muhiti:" in details
-    assert "foydalanuvçi=" in details
+    assert "foydalanuvchi=" in details
     assert "kompyuter=" in details
     assert "PID=" in details
 
@@ -636,7 +636,7 @@ def test_move_from_excluded_to_monitored_path_is_seen_as_created(tmp_path: Path)
     destination.write_text("new", encoding="utf-8")
     monitor = FileMonitor(watched, exclude_patterns=("ignored/",))
     monitor._moved(str(source), str(destination))
-    assert os.path.abspath(str(destination)) in monitor._timers
+    assert monitor._path_key(destination) in monitor._timers
     monitor.stop()
 
 
