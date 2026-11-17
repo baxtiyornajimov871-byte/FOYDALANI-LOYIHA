@@ -568,3 +568,34 @@ def test_authenticated_backup_rejects_zip_crc_corruption(tmp_path):
     with pytest.raises(ValueError, match="CRC"):
         _materialize_backup_zip(encrypted, destination)
     assert not destination.exists()
+
+
+
+def test_durable_copy_rejects_hardlinked_source_and_leaves_no_partial_file(tmp_path):
+    from fim_app.storage.database import _copy_file_durable
+
+    source = tmp_path / "source.bin"
+    source.write_bytes(b"protected content")
+    linked = tmp_path / "linked.bin"
+    os.link(source, linked)
+    destination = tmp_path / "copy.bin"
+
+    with pytest.raises(PermissionError, match="bitta havolali"):
+        _copy_file_durable(linked, destination)
+    assert not destination.exists()
+
+
+def test_durable_copy_removes_partial_destination_when_flush_fails(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    source = tmp_path / "source.bin"
+    source.write_bytes(b"rollback snapshot payload")
+    destination = tmp_path / "snapshot.bin"
+
+    def fail_fsync(_fd):
+        raise OSError("injected disk flush failure")
+
+    monkeypatch.setattr(database_module.os, "fsync", fail_fsync)
+    with pytest.raises(OSError, match="injected disk flush failure"):
+        database_module._copy_file_durable(source, destination)
+    assert not destination.exists()
