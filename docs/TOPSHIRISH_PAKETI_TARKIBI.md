@@ -56,3 +56,5 @@ Topshirish paketiga quyidagilarni kiritmang:
 
 ## 5. Release dalillari\n\n`RELEASE-EVIDENCE.json` build yakunida manifest va checksum tekshiruvlaridan so‘ng yaratiladi. Unda Windows build, commit, fayl versiyalari, Authenticode holati va artefakt xeshlari qayd etiladi. Qo‘lda bajariladigan sinovlar ataylab `NOT_RECORDED` holatida qoladi; ularni faqat haqiqiy sinovdan keyin alohida hisobotda tasdiqlang.\n\n## 6. Hozirgi holat
 Ushbu hujjat topshirish tarkibi uchun shablon. EXE, Setup, sinov hisoboti va skrinshotlar real yaratilmaguncha ularni tayyor deb hisoblamang.
+
+**Muhim:** `RELEASE-EVIDENCE.json` faqat to‘liq testli EXE+Setup release build'da yaratiladi. `-SkipInstaller` yoki testlarni o‘tkazib yuboruvchi debug build topshirish paketi hisoblanmaydi.
