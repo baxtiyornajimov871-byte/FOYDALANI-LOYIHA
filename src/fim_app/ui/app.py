@@ -203,6 +203,8 @@ class FIMDashboard:
         self._file_verify_active = False
         self._autostart_check_active = False
         self._autostart_check_generation = 0
+        self._folder_access_check_active = False
+        self._folder_access_check_generation = 0
         self._build_styles()
         self._build_layout()
         self._refresh_events()
@@ -1062,6 +1064,16 @@ class FIMDashboard:
         ttk.Button(
             compatibility_box, text="Windows muhitini tekshirish",
             command=self._show_windows_compatibility,
+        ).pack(anchor="w", padx=17, pady=(0, 15))
+        self.folder_access_summary = tk.Label(
+            compatibility_box, text="Tanlangan jild ruxsati hali tekshirilmagan",
+            bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8), justify="left",
+            wraplength=760,
+        )
+        self.folder_access_summary.pack(anchor="w", padx=17, pady=(0, 9))
+        ttk.Button(
+            compatibility_box, text="Tanlangan jild ruxsatlarini tekshirish",
+            command=self._check_selected_folder_access,
         ).pack(anchor="w", padx=17, pady=(0, 15))
 
         status_row = tk.Frame(main, bg="#0d1421")
@@ -4566,6 +4578,66 @@ class FIMDashboard:
             messagebox.showinfo("Windows muhiti diagnostikasi", "\n".join(lines), parent=self.root)
         except Exception as exc:
             self._show_error(f"Windows muhitini tekshirib bo‘lmadi: {exc}")
+
+    def _check_selected_folder_access(self) -> None:
+        """Tanlangan jild ruxsatlarini UI'ni muzlatmasdan to'liq tekshiradi."""
+        if self._folder_access_check_active:
+            return
+        folder = self.folder.get().strip()
+        if not folder:
+            messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.", parent=self.root)
+            return
+        self._folder_access_check_active = True
+        self._folder_access_check_generation += 1
+        generation = self._folder_access_check_generation
+        self.folder_access_summary.config(text="Jild tarkibi va ruxsatlari tekshirilmoqda…", fg=self.YELLOW)
+
+        def worker() -> None:
+            try:
+                accessible, detail = check_directory_access(folder)
+            except Exception as exc:
+                accessible, detail = False, f"{type(exc).__name__}: {exc}"
+            try:
+                self.root.after(0, self._finish_folder_access_check, generation, folder, accessible, detail)
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(
+                target=worker, name="fim-folder-access-check", daemon=True,
+            ).start()
+        except RuntimeError as exc:
+            self._folder_access_check_active = False
+            self.folder_access_summary.config(text=f"Tekshiruv boshlanmadi: {exc}", fg=self.RED)
+
+    def _finish_folder_access_check(
+        self, generation: int, folder: str, accessible: bool, detail: str | None,
+    ) -> None:
+        if generation != self._folder_access_check_generation:
+            return
+        self._folder_access_check_active = False
+        try:
+            if not self.root.winfo_exists():
+                return
+            if folder != self.folder.get().strip():
+                self.folder_access_summary.config(
+                    text="Jild tanlovi o‘zgardi — yangi jild uchun tekshiruvni qayta boshlang.",
+                    fg=self.YELLOW,
+                )
+                return
+            self.folder_access_summary.config(
+                text=(
+                    f"Ruxsat mavjud · {folder}" if accessible
+                    else f"Ruxsat cheklangan · {detail or folder}"
+                ),
+                fg=self.ACCENT if accessible else self.RED,
+            )
+            self._set_security_status(
+                "acl", "Ruxsat mavjud" if accessible else "Ruxsat xatosi",
+                self.ACCENT if accessible else self.RED,
+            )
+        except tk.TclError:
+            return
 
     def _open_application_log(self) -> None:
         """Dastur jurnalini yo‘naltirilmagan oddiy fayl bo‘lsa ochadi."""
