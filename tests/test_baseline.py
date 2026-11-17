@@ -616,7 +616,7 @@ def test_add_events_rejects_non_mapping_and_coerced_values(tmp_path: Path) -> No
         [None],
         [{"event_type": object(), "path": "safe.txt"}],
         [{"event_type": "CREATED", "path": object()}],
-        [{"event_type": "CREATED", "path": "bad\\x00path"}],
+        [{"event_type": "CREATED", "path": "bad\x00path"}],
         [{"event_type": "CREATED", "path": "safe.txt", "new_sha256": 123}],
         [{"event_type": "CREATED", "path": "safe.txt", "details": object()}],
         [{"event_type": "CREATED", "path": "safe.txt", "created_at": 123}],
