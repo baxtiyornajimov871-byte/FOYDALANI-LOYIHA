@@ -56,8 +56,8 @@ def test_directory_access_skips_linked_children_without_following_them(tmp_path)
     except (OSError, NotImplementedError) as exc:
         pytest.skip(f"Ushbu muhitda ramziy havola yaratib bo‘lmadi: {exc}")
     accessible, detail = windows.check_directory_access(root)
-    assert accessible is True
-    assert detail is None
+    assert accessible is False
+    assert "maxsus yo‘naltirilgan" in (detail or "").lower()
 
 
 def test_admin_detection_is_false_off_windows(monkeypatch):
@@ -101,3 +101,39 @@ def test_protected_windows_folder_detection_uses_path_boundaries(tmp_path, monke
     monkeypatch.delenv("ProgramFiles(x86)", raising=False)
     assert windows.is_protected_path(nested) is True
     assert windows.is_protected_path(sibling) is False
+
+
+def test_directory_access_rejects_unreadable_regular_file(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    root.mkdir()
+    sample = root / "secret.txt"
+    sample.write_text("secret", encoding="utf-8")
+    real_open = windows.os.open
+
+    def denied_open(path, flags, *args, **kwargs):
+        if Path(path) == sample:
+            raise PermissionError("access denied")
+        return real_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(windows.os, "open", denied_open)
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is False
+    assert "o‘qish ruxsati" in (detail or "").lower()
+
+
+def test_directory_access_opens_only_regular_files(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "readable.txt").write_text("data", encoding="utf-8")
+    calls = []
+    real_open = windows.os.open
+
+    def tracked_open(path, flags, *args, **kwargs):
+        calls.append(Path(path).name)
+        return real_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(windows.os, "open", tracked_open)
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is True
+    assert detail is None
+    assert calls == ["readable.txt"]
