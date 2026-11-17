@@ -224,3 +224,10 @@ The existing INTEGRIX response remains alert-only. No process termination, file 
 - Without a trusted baseline, the monitor records a security error and stops rather than silently continuing after a potentially missed event.
 - Added regression tests for both recovery paths.
 - Tests are committed but have not been executed in a local Windows environment.
+
+## 2026-11-17 — Release branch and installer gate
+
+- README, Windows build guide, release checklist and final validation runbook now point to `integration/upstream-adaptations-01`, the branch that contains the current integrated work. This avoids accidentally building the unchanged product branch.
+- The default Windows release script now fails if Inno Setup is missing or the expected Setup artifact is not produced. `-SkipInstaller` remains available only for an explicitly portable-only development build.
+- Added a source-level regression test for the installer gate.
+- This is a build-policy guard; no Windows installer or test pass is claimed until the script is executed on Windows.
