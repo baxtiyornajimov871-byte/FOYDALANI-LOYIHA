@@ -45,3 +45,15 @@ def test_manifest_generator_is_included_in_dev_build_contract():
     script = ROOT / "scripts" / "create_release_manifest.py"
     assert script.is_file()
     assert 'version = "0.7.0"' in project
+
+def test_untested_build_cannot_create_submission_installer():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "$SkipTests -and -not $SkipInstaller" in build
+    assert "Testsiz build Setup.exe release sifatida yaratilmaydi" in build
+
+
+def test_release_verifier_requires_manifest_to_list_installer():
+    verify = (ROOT / "scripts" / "verify_release.ps1").read_text(encoding="utf-8")
+    assert 'ManifestFiles -notcontains "INTEGRIX.exe"' in verify
+    assert 'ManifestFiles -notcontains "installer/INTEGRIX-Setup-0.7.0.exe"' in verify
+    assert '$Manifest.architecture_bits -ne 64' in verify
