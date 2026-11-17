@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [switch]$RequireInstaller
+    [switch]$RequireInstaller,
+    [string]$PythonPath = "python"
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,9 +40,11 @@ if (Test-Path -LiteralPath $InstallerPath -PathType Leaf) {
     Write-Warning "Setup.exe yo‘q; faqat portable EXE tekshirildi."
 }
 
-$Python = Get-Command python -ErrorAction SilentlyContinue
-if (-not $Python) { throw "Manifest tekshiruvi uchun Python topilmadi." }
-& python scripts/create_release_manifest.py --output $ManifestPath --verify
+if (-not (Test-Path -LiteralPath $PythonPath -PathType Leaf) -and $PythonPath -eq "python") {
+    $Python = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $Python) { throw "Manifest tekshiruvi uchun Python topilmadi." }
+}
+& $PythonPath scripts/create_release_manifest.py --output $ManifestPath --verify
 if ($LASTEXITCODE -ne 0) { throw "Release manifest tekshiruvi muvaffaqiyatsiz." }
 
 Write-Host "INTEGRIX release artefaktlari tekshiruvdan o‘tdi." -ForegroundColor Green
