@@ -990,6 +990,15 @@ class FIMDashboard:
             command=self._open_data_folder,
         ).pack(anchor="w", padx=17, pady=(0, 15))
 
+        app_log_box = panel(
+            settings, "Dastur qaydlari",
+            "INTEGRIX ishga tushishi va ichki xatolar haqidagi mahalliy qaydlar",
+        )
+        ttk.Button(
+            app_log_box, text=_ui_action_text("settings", "open_app_log", "Dastur qaydlarini ochish"),
+            command=self._open_application_log,
+        ).pack(anchor="w", padx=17, pady=(0, 15))
+
         worker_log_box = panel(
             settings, "Fon kuzatuvi qaydlari",
             "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
@@ -4502,6 +4511,20 @@ class FIMDashboard:
             label.config(text=f"Holat: mavjud · {size_kb:,} KB · Yangilangan: {updated}", fg=self.ACCENT)
         except OSError as exc:
             label.config(text=f"Holatni aniqlab bo‘lmadi: {exc}", fg=self.YELLOW)
+
+    def _open_application_log(self) -> None:
+        """Dastur jurnalini yo‘naltirilmagan oddiy fayl bo‘lsa ochadi."""
+        try:
+            if has_reparse_component(LOG_PATH.parent):
+                raise PermissionError("Dastur qaydlari jildi maxsus yo‘naltirilgan manzil.")
+            if LOG_PATH.is_symlink():
+                raise PermissionError("Dastur qaydlari fayli ramziy havola bo‘lishi mumkin emas.")
+            if not LOG_PATH.is_file():
+                messagebox.showinfo("Dastur qaydlari", "Hozircha dastur qaydlari fayli yaratilmagan.", parent=self.root)
+                return
+            os.startfile(str(LOG_PATH))
+        except OSError as exc:
+            self._show_error(f"Dastur qaydlarini ochib bo‘lmadi: {exc}")
 
     def _open_worker_log(self) -> None:
         self._refresh_worker_log_summary()
