@@ -151,6 +151,9 @@ $ManifestArgs = @(
     "--exe", $ExePath,
     "--output", $ManifestPath
 )
+if (-not $SkipTests) {
+    $ManifestArgs += "--tests-passed"
+}
 if (Test-Path $InstallerPath) {
     $InstallerHash = (Get-FileHash -LiteralPath $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $InstallerChecksumPath = "$InstallerPath.sha256"
