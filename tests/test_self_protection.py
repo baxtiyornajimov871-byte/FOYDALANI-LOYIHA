@@ -46,7 +46,9 @@ def test_key_acl_removes_broad_groups_and_grants_only_user_and_system(monkeypatc
         baseline.subprocess, "run",
         lambda command, **kwargs: calls.append(command),
     )
-    baseline._restrict_acl(tmp_path / "security.key")
+    key_path = tmp_path / "security.key"
+    key_path.write_bytes(b"test-key")
+    baseline._restrict_acl(key_path)
     command = calls[0]
     import base64
     script = base64.b64decode(command[-1]).decode("utf-16le")
@@ -148,7 +150,13 @@ def test_key_creation_restricts_parent_before_writing(tmp_path, monkeypatch):
     monkeypatch.setattr(baseline, "_restrict_acl", lambda path: calls.append(("file", Path(path))))
     key_path = tmp_path / "security.key"
     baseline.BaselineIntegrity(key_path)._create_key()
-    assert calls == [("directory", tmp_path), ("file", key_path)]
+    assert calls[0] == ("directory", tmp_path)
+    assert calls[1][0] == "file"
+    staged_path = calls[1][1]
+    assert staged_path.parent == tmp_path
+    assert staged_path.name.startswith(".security.key.")
+    assert staged_path.suffix == ".tmp"
+    assert key_path.is_file()
     # Windows stores a DPAPI-protected blob, not the raw 32-byte HMAC key.
     assert len(baseline.BaselineIntegrity(key_path)._load_existing_key()) == 32
 
