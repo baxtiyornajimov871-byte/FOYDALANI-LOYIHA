@@ -1560,3 +1560,25 @@ def test_repeated_timer_queue_overflow_always_requests_reconciliation(
     assert recovery_requests == [True]
     assert len(monitor._timers) == 1
     assert monitor.stop(wait_timeout=1) is True
+
+def test_watchdog_file_deletion_is_dispatched_to_bounded_worker(tmp_path, monkeypatch):
+    from watchdog.events import FileDeletedEvent
+
+    monitor = FileMonitor(tmp_path)
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_delete(path):
+        entered.set()
+        assert release.wait(2)
+
+    monkeypatch.setattr(monitor, "_deleted", slow_delete)
+    event = FileDeletedEvent(str(tmp_path / "removed.txt"))
+
+    _Handler(monitor).on_deleted(event)
+
+    assert entered.wait(1)
+    assert monitor._active_jobs == 1
+    release.set()
+    assert monitor._jobs_drained.wait(2)
+    assert monitor.stop(wait_timeout=2) is True
