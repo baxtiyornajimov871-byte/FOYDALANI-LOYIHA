@@ -102,12 +102,12 @@ $isDirectory = {"$true" if directory else "$false"}
 $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
 $user = $identity.User
 if ($null -eq $user) {{ throw 'Current Windows token has no user SID.' }}
-if (-not (Test-Path -LiteralPath $targetPath)) { throw 'Protected path does not exist.' }
+if (-not (Test-Path -LiteralPath $targetPath)) {{ throw 'Protected path does not exist.' }}
 $attributes = [System.IO.File]::GetAttributes($targetPath)
 $isReparse = (($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)
 $isActualDirectory = (($attributes -band [System.IO.FileAttributes]::Directory) -ne 0)
-if ($isReparse) { throw 'Protected path is a reparse point.' }
-if ($isActualDirectory -ne $isDirectory) { throw 'Protected path type does not match the requested ACL mode.' }
+if ($isReparse) {{ throw 'Protected path is a reparse point.' }}
+if ($isActualDirectory -ne $isDirectory) {{ throw 'Protected path type does not match the requested ACL mode.' }}
 $acl = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
 $acl.SetAccessRuleProtection($true, $false)
 foreach ($existingRule in @($acl.Access)) {{
@@ -137,12 +137,24 @@ $rules = @($verified.Access)
 if ($rules.Count -ne 2) {{
     throw 'Protected DACL contains unexpected access rules.'
 }}
-$allowedSids = @($user.Value, $system.Value)
+$allowedSids = @($user.Value, $system.Value) | Sort-Object -Unique
+$actualSids = @($rules | ForEach-Object {{
+    $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+}} | Sort-Object -Unique)
+if ((Compare-Object $allowedSids $actualSids).Count -ne 0) {{
+    throw 'Protected DACL identities do not exactly match the current user and SYSTEM.'
+}}
+$expectedInheritance = [System.Security.AccessControl.InheritanceFlags]::None
+if ($isDirectory) {{
+    $expectedInheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+}}
 foreach ($rule in $rules) {{
     $sid = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
     if ($sid -notin $allowedSids -or $rule.AccessControlType -ne $allow -or
-        (($rule.FileSystemRights -band $rights) -ne $rights)) {{
-        throw 'Protected DACL contains an unexpected identity or permission.'
+        $rule.FileSystemRights -ne $rights -or
+        $rule.InheritanceFlags -ne $expectedInheritance -or
+        $rule.PropagationFlags -ne $propagation) {{
+        throw 'Protected DACL contains an unexpected identity, right, or inheritance rule.'
     }}
 }}
 """
