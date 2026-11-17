@@ -4059,6 +4059,7 @@ class FIMDashboard:
             "events_csv": "Hodisalar CSV hisoboti",
             "events_json": "Hodisalar JSON hisoboti",
             "events_html": "Brauzer uchun HTML xavfsizlik hisoboti",
+            "events_pdf": "Mustaqil PDF xavfsizlik hisoboti",
             "baseline_csv": "Etalon fayllari CSV hisoboti",
         }
         self.status.set(f"{labels[kind]} tayyorlanmoqda…")
@@ -4073,6 +4074,8 @@ class FIMDashboard:
                     exporter.export_json(destination)
                 elif kind == "events_html":
                     exporter.export_html(destination)
+                elif kind == "events_pdf":
+                    exporter.export_pdf(destination)
                 elif kind == "baseline_csv":
                     exporter.export_baseline_csv(destination)
                 else:
@@ -4112,6 +4115,7 @@ class FIMDashboard:
             "events_csv": "Hodisalar jurnali CSV formatida eksport qilindi",
             "events_json": "HMAC bilan tekshirilgan hodisalar jurnali JSON formatida eksport qilindi",
             "events_html": "Xavfsizlik hodisalari brauzer uchun HTML hisobotga eksport qilindi",
+            "events_pdf": "Xavfsizlik hodisalari mustaqil PDF hisobotga eksport qilindi",
             "baseline_csv": "HMAC bilan tasdiqlangan etalon fayllari CSV formatida eksport qilindi",
         }
         journal_saved = self._record_ui_action("REPORT_EXPORTED", destination, descriptions[kind])
@@ -4170,6 +4174,22 @@ class FIMDashboard:
         )
         if destination:
             self._start_report_export("events_html", destination)
+
+    def _export_pdf(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Boshqa amal bajarilmoqda", "Avval joriy tekshiruv yoki eksport yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
+        destination = filedialog.asksaveasfilename(
+            title="Xavfsizlik hisobotini PDF formatida saqlash",
+            defaultextension=".pdf",
+            filetypes=[("PDF hujjati", "*.pdf")],
+            initialfile="integrix_xavfsizlik_hisoboti.pdf",
+        )
+        if destination:
+            self._start_report_export("events_pdf", destination)
 
     def _export_baseline(self) -> None:
         if self._scan_active:
