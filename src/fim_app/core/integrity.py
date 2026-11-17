@@ -10,6 +10,20 @@ from typing import Any, Mapping
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
+def _validated_path(raw_path: object, label: str) -> tuple[str, str]:
+    try:
+        value = os.fspath(raw_path)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{label} fayl manzili noto‘g‘ri.") from exc
+    if not isinstance(value, str) or not value.strip() or "\\x00" in value:
+        raise ValueError(f"{label} fayl manzili bo‘sh yoki noto‘g‘ri.")
+    try:
+        path = os.path.abspath(value)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{label} fayl manzilini me’yorlashtirib bo‘lmadi.") from exc
+    return path, os.path.normcase(path)
+
+
 @dataclass(frozen=True)
 class FileIntegrityDiff:
     """Etalondan farq qiladigan fayllarning aniq ro‘yxati."""
@@ -34,27 +48,26 @@ def compare_baseline_to_scan(
     """
     expected: dict[str, tuple[str, str]] = {}
     for row in baseline_rows:
-        raw_path = os.fspath(row.get("path") or "")
-        digest = str(row.get("sha256") or "")
-        if not raw_path or not _SHA256_RE.fullmatch(digest):
-            raise ValueError("Etalondagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri.")
-        path = os.path.abspath(raw_path)
-        key = os.path.normcase(path)
+        if not isinstance(row, Mapping):
+            raise ValueError("Etalon yozuvi lug‘at ko‘rinishida bo‘lishi kerak.")
+        path, key = _validated_path(row.get("path"), "Etalondagi")
+        digest = row.get("sha256")
+        if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
+            raise ValueError("Etalondagi SHA-256 qiymati 64 ta o‘n oltilik belgidan iborat bo‘lishi kerak.")
         if key in expected:
             raise ValueError(f"Etalonda takroriy fayl manzili aniqlandi: {path}")
         expected[key] = (path, digest.lower())
 
+    if not isinstance(current_hashes, Mapping):
+        raise ValueError("Joriy skan natijasi fayl manzili va SHA-256 xaritasi bo‘lishi kerak.")
     current: dict[str, tuple[str, str]] = {}
     for raw_path, raw_digest in current_hashes.items():
-        raw_path = os.fspath(raw_path)
-        digest = str(raw_digest or "")
-        if not raw_path or not _SHA256_RE.fullmatch(digest):
-            raise ValueError("Joriy skandagi fayl manzili yoki SHA-256 qiymati noto‘g‘ri.")
-        path = os.path.abspath(raw_path)
-        key = os.path.normcase(path)
+        path, key = _validated_path(raw_path, "Joriy skandagi")
+        if not isinstance(raw_digest, str) or not _SHA256_RE.fullmatch(raw_digest):
+            raise ValueError("Joriy skandagi SHA-256 qiymati 64 ta o‘n oltilik belgidan iborat bo‘lishi kerak.")
         if key in current:
             raise ValueError(f"Joriy skanda takroriy fayl manzili aniqlandi: {path}")
-        current[key] = (path, digest.lower())
+        current[key] = (path, raw_digest.lower())
 
     missing = tuple(
         expected[key] for key in sorted(expected.keys() - current.keys())
