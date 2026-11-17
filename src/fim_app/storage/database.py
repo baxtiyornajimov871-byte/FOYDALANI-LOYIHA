@@ -952,6 +952,10 @@ class Database:
     def _verify_event_guard(self) -> bool:
         import json
         try:
+            if has_reparse_component(self._event_guard_path):
+                return False
+            if self._event_guard_path.stat().st_size > 64 * 1024:
+                return False
             guard = json.loads(
                 self._event_guard_path.read_text(encoding="utf-8"),
                 object_pairs_hook=_unique_json_object,
