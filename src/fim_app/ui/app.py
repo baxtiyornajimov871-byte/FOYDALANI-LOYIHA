@@ -638,6 +638,7 @@ class FIMDashboard:
         for table in (self.dashboard_file_table, self.dashboard_event_table):
             table.tag_configure("row_even", background="#131F33")
             table.tag_configure("row_odd", background=self.PANEL)
+            table.tag_configure("empty", foreground=self.MUTED)
         self.dashboard_event_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
 
         # Monitoring
@@ -1330,7 +1331,7 @@ class FIMDashboard:
                 )
             if not rows:
                 label = "Etalon yaratilmagan" if not self.database.has_baseline_root() else "Etalon jildi bo‘sh"
-                self.dashboard_file_table.insert("", "end", values=(label, "—"))
+                self.dashboard_file_table.insert("", "end", values=(label, "—"), tags=("empty",))
         except Exception as exc:
             self.dashboard_file_table.insert("", "end", values=("Etalon o‘qilmadi", str(exc)[:48]))
         try:
@@ -1374,13 +1375,13 @@ class FIMDashboard:
                     tags=("row_even" if row_index % 2 == 0 else "row_odd",),
                 )
             if not recent_events:
-                self.dashboard_event_table.insert("", "end", values=("—", "Hozircha hodisa yo‘q", "—"))
+                self.dashboard_event_table.insert("", "end", values=("—", "Hozircha hodisa yo‘q", "—"), tags=("empty",))
         except Exception as exc:
             self.dashboard_activity_events = []
             self.dashboard_activity_counts = {}
             self.dashboard_activity_error = str(exc)
             self.metric_risks.config(text="XATO", fg=self.RED)
-            self.dashboard_event_table.insert("", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]))
+            self.dashboard_event_table.insert("", "end", values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]), tags=("empty",))
         self._draw_dashboard_activity_chart()
 
     def _draw_dashboard_activity_chart(self) -> None:
