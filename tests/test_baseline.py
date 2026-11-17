@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 import hashlib
 import hmac
 import json
@@ -400,4 +401,23 @@ def test_event_guard_rejects_duplicate_json_keys(tmp_path: Path) -> None:
         '{"version":1,"version":1,"database":"wrong","signature":"bad"}',
         encoding="utf-8",
     )
+    assert not database.verify_event_integrity()
+
+
+def test_event_guard_rejects_symlink_redirection(tmp_path: Path) -> None:
+    database = Database(
+        tmp_path / "fim.db",
+        BaselineIntegrity(tmp_path / "secret.key"),
+    )
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    guard_path = database._event_guard_path
+    original = guard_path.read_bytes()
+    external = tmp_path / "external-guard.json"
+    external.write_bytes(original)
+    guard_path.unlink()
+    try:
+        guard_path.symlink_to(external)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are not available on this platform")
     assert not database.verify_event_integrity()
