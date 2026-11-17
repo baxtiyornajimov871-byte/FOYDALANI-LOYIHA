@@ -109,3 +109,27 @@ def test_restore_applies_restrictive_acl_before_replacing_target(
     assert restricted[0].name.startswith(".sample.txt.fim-restore-")
     assert restricted[0].exists() is False
     assert target.read_bytes() == b"trusted original"
+
+
+
+def test_store_file_does_not_overwrite_snapshot_created_during_publish_race(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import fim_app.core.backups as backups_module
+
+    store = BackupStore(tmp_path / "backup-store")
+    source = tmp_path / "source.bin"
+    source.write_bytes(b"trusted snapshot bytes")
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    target = store._snapshot_path(digest)
+    original_link = backups_module.os.link
+
+    def create_competing_target(source_path, destination_path, *args, **kwargs):
+        Path(destination_path).write_bytes(b"user-owned competing file")
+        return original_link(source_path, destination_path, *args, **kwargs)
+
+    monkeypatch.setattr(backups_module.os, "link", create_competing_target)
+    with pytest.raises(OSError, match="SHA-256"):
+        store.store_file(source, digest)
+
+    assert target.read_bytes() == b"user-owned competing file"
