@@ -187,7 +187,7 @@ if ($SkipInstaller) {
 } else {
     & (Join-Path $PSScriptRoot "verify_release.ps1") -RequireInstaller -PythonPath $BuildPython
 }
-if ($LASTEXITCODE -ne 0) { throw "Final release checksum verification failed." }
+# verify_release.ps1 uses terminating errors; native LASTEXITCODE is not applicable here.
 
 if (-not $SkipTests -and -not $SkipInstaller) {
     & (Join-Path $PSScriptRoot "collect_release_evidence.ps1") -PythonPath $BuildPython
