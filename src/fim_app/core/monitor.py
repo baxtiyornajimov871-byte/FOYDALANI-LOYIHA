@@ -120,6 +120,11 @@ class FileMonitor:
         self._recovery_lock = threading.Lock()
 
     @staticmethod
+    def _path_key(path: str | Path) -> str:
+        """Windows'da registri farqlamaydigan yo'llar uchun yagona ichki kalit."""
+        return os.path.normcase(os.path.abspath(os.fspath(path)))
+
+    @staticmethod
     def _build_observer_context() -> str:
         try:
             user = getpass.getuser()
@@ -442,11 +447,12 @@ class FileMonitor:
         self._schedule_overflow_recovery()
 
     def _queue(self, event_type: str, path: str, delay: float | None = None) -> None:
-        key = os.path.abspath(os.fspath(path))
+        absolute_path = os.path.abspath(os.fspath(path))
+        key = self._path_key(absolute_path)
         if (
-            not self._path_is_within_root(key)
-            or self._is_excluded_path(key)
-            or self._path_has_reparse_component(key)
+            not self._path_is_within_root(absolute_path)
+            or self._is_excluded_path(absolute_path)
+            or self._path_has_reparse_component(absolute_path)
         ):
             return
         with self._lock:
@@ -464,7 +470,7 @@ class FileMonitor:
             timer = threading.Timer(
                 self.debounce_seconds if delay is None else max(0.1, delay),
                 self._dispatch_process,
-                args=(event_type, key),
+                args=(event_type, absolute_path),
             )
             timer.daemon = True
             self._timers[key] = timer
@@ -473,9 +479,10 @@ class FileMonitor:
     def _dispatch_process(self, event_type: str, path: str) -> None:
         """Hodisalarni cheklangan worker hovuziga uzatadi; thread bo‘roniga yo‘l qo‘ymaydi."""
         with self._lock:
-            self._timers.pop(path, None)
+            timer_key = self._path_key(path)
+            self._timers.pop(timer_key, None)
             if self._closed:
-                self._timers.pop(path, None)
+                self._timers.pop(timer_key, None)
                 return
         slots = self._processing_slots
         if not slots.acquire(blocking=False):
@@ -491,7 +498,7 @@ class FileMonitor:
             with self._lock:
                 if self._closed or self._executor_shutdown:
                     slots.release()
-                    self._timers.pop(path, None)
+                    self._timers.pop(self._path_key(path), None)
                     return
                 self._active_jobs += 1
                 self._jobs_drained.clear()
@@ -508,7 +515,7 @@ class FileMonitor:
                     self._jobs_drained.set()
             slots.release()
             with self._lock:
-                self._timers.pop(path, None)
+                self._timers.pop(self._path_key(path), None)
                 self._overflow_reported = True
             self._schedule_overflow_recovery()
 
@@ -835,14 +842,15 @@ class FileMonitor:
                     return
             if not is_stable:
                 with self._lock:
-                    attempt = self._retry_counts.get(path, 0) + 1
-                    self._retry_counts[path] = attempt
+                    path_key = self._path_key(path)
+                    attempt = self._retry_counts.get(path_key, 0) + 1
+                    self._retry_counts[path_key] = attempt
                 if attempt <= 3:
                     self._record("RETRY", path, None, details=f"Fayl o‘zgarmas holatga kelmadi; {attempt}-marta qayta urinish rejalashtirildi")
                     self._queue(event_type, path, delay=min(2 ** attempt, 8))
                 else:
                     with self._lock:
-                        self._retry_counts.pop(path, None)
+                        self._retry_counts.pop(self._path_key(path), None)
                     self._record("ERROR", path, None, details="Fayl 4 marta urinishdan keyin ham 30 soniya ichida o‘zgarmas holatga kelmadi")
                 return
             # Hashlashdan oldin va keyin ota kataloglarni qayta tekshirish
@@ -866,7 +874,7 @@ class FileMonitor:
                     self._queue(event_type, path, delay=min(2 ** attempt, 8))
                 else:
                     with self._lock:
-                        self._retry_counts.pop(path, None)
+                        self._retry_counts.pop(self._path_key(path), None)
                     self._record("ERROR", path, None, details="Fayl xeshlash vaqtida o‘zgardi; qayta urinishlar yakunlandi")
                 return
             with self._lock:
@@ -890,8 +898,9 @@ class FileMonitor:
                 self._deleted(path)
                 return
             with self._lock:
-                attempt = self._retry_counts.get(path, 0) + 1
-                self._retry_counts[path] = attempt
+                path_key = self._path_key(path)
+                attempt = self._retry_counts.get(path_key, 0) + 1
+                self._retry_counts[path_key] = attempt
             if attempt <= 3 and Path(path).exists():
                 self._record("RETRY", path, None,
                              details=f"Fayl xeshini hisoblashdagi vaqtinchalik xato; {attempt}-qayta urinish: {exc}")
@@ -942,8 +951,9 @@ class FileMonitor:
         if not self._path_is_within_root(resolved) or self._is_excluded_path(resolved):
             return
         with self._lock:
-            self._retry_counts.pop(resolved, None)
-            pending_timer = self._timers.pop(resolved, None)
+            path_key = self._path_key(resolved)
+            self._retry_counts.pop(path_key, None)
+            pending_timer = self._timers.pop(path_key, None)
             if pending_timer:
                 pending_timer.cancel()
             old = self._last_seen_hashes.pop(resolved, None)
@@ -1058,8 +1068,9 @@ class FileMonitor:
                 self._queue("CREATED", dst)
             return
         with self._lock:
-            self._retry_counts.pop(src, None)
-            pending_timer = self._timers.pop(src, None)
+            source_key = self._path_key(src)
+            self._retry_counts.pop(source_key, None)
+            pending_timer = self._timers.pop(source_key, None)
             if pending_timer:
                 pending_timer.cancel()
             old = self._last_seen_hashes.pop(src, None)
