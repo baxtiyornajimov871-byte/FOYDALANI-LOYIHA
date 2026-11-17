@@ -421,3 +421,11 @@ def test_event_guard_rejects_symlink_redirection(tmp_path: Path) -> None:
     except (OSError, NotImplementedError):
         pytest.skip("File symlinks are not available on this platform")
     assert not database.verify_event_integrity()
+
+
+def test_baseline_verification_returns_false_for_malformed_context(tmp_path: Path) -> None:
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    integrity.ensure_key()
+    records = [{"path": str(tmp_path / "file.txt"), "sha256": "a" * 64}]
+    assert not integrity.verify_value(records, "0" * 64, context={"not_finite": float("nan")})
+    assert not integrity.verify_value(records, "0" * 64, context={"unsupported": object()})
