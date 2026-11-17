@@ -1400,3 +1400,23 @@ def test_monitor_threat_alert_includes_destructive_event_breakdown(tmp_path: Pat
     assert "DELETED=1" in details
     assert "DIRECTORY_DELETED=1" in details
     monitor.stop()
+
+
+
+def test_monitor_records_threat_detector_failure_without_stopping_file_monitoring(tmp_path: Path, monkeypatch) -> None:
+    reported = []
+    monitor = FileMonitor(tmp_path, callback=reported.append)
+
+    def fail_detector(*_args, **_kwargs):
+        raise RuntimeError("injected detector failure")
+
+    monkeypatch.setattr(monitor._threat_detector, "observe", fail_detector)
+    monitor._record("MODIFIED", str(tmp_path / "sample.txt"), "a" * 64, "b" * 64)
+
+    assert any(
+        item["event_type"] == "ERROR"
+        and "Tahdid oqimini tahlil qilishda xato" in (item["details"] or "")
+        for item in reported
+    )
+    assert not monitor._closed
+    monitor.stop()
