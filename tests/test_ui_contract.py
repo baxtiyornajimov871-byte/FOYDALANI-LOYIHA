@@ -594,3 +594,14 @@ def test_local_log_opening_checks_parent_reparse_points_and_regular_file():
     assert "if self._autostart_check_active:" in source
     assert "def _open_application_log(self)" in source
     assert "def _open_worker_log(self)" in source
+
+
+def test_about_screen_exposes_background_folder_permission_check():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "about")
+    actions = {action[0] for panel in screen["panels"] for action in panel.get("actions", []) + panel.get("secondaryActions", [])}
+    assert "folder_permissions" in actions
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def _check_selected_folder_access(self)" in source
+    assert "def _finish_folder_access_check(" in source
+    assert "name=\"fim-folder-access-check\"" in source
