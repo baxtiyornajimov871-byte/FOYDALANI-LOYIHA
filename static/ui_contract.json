@@ -505,7 +505,7 @@
       "panels": [
         {
           "title": "Audit hisoboti",
-          "description": "CSV va JSON hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi",
+          "description": "CSV, JSON va HTML hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi. HTML hisobotda sana, xavf darajasi va matn bo‘yicha filtrlar hamda PDF chop etish mavjud.",
           "actions": [
             [
               "export_csv",
@@ -514,6 +514,10 @@
             [
               "export_json",
               "JSON  Hodisalar hisobotini saqlash"
+            ],
+            [
+              "export_html",
+              "HTML  Brauzer uchun xavfsizlik hisoboti"
             ],
             [
               "export_baseline",
