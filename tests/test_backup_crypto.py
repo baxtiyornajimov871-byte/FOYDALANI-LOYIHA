@@ -389,3 +389,45 @@ def test_backup_zip_rejects_windows_reserved_or_ambiguous_names(unsafe_name):
     with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
         _validate_backup_zip_members(archive)
 
+
+
+
+@pytest.mark.parametrize(
+    "key_material,salt",
+    [
+        (None, os.urandom(16)),
+        ("x" * 32, os.urandom(16)),
+        (os.urandom(32), None),
+        (os.urandom(32), "s" * 16),
+        (bytearray(os.urandom(32)), os.urandom(16)),
+    ],
+)
+def test_aes_256_key_derivation_rejects_non_bytes_inputs(key_material, salt):
+    from fim_app.storage.database import _derive_backup_key
+
+    with pytest.raises(ValueError):
+        _derive_backup_key(key_material, salt)
+
+
+@pytest.mark.parametrize(
+    "key_material,key_blob",
+    [
+        (None, b"protected-key"),
+        (b"x" * 31, b"protected-key"),
+        (b"x" * 33, b"protected-key"),
+        (b"x" * 32, None),
+        (b"x" * 32, "protected-key"),
+    ],
+)
+def test_backup_encryption_rejects_invalid_key_material_before_creating_output(
+    tmp_path, key_material, key_blob
+):
+    source = tmp_path / "source.zip"
+    source.write_bytes(b"source-data")
+    destination = tmp_path / "invalid.fimbackup"
+
+    with pytest.raises(ValueError):
+        _encrypt_backup_file(source, destination, key_material, key_blob)
+
+    assert source.read_bytes() == b"source-data"
+    assert not destination.exists()
