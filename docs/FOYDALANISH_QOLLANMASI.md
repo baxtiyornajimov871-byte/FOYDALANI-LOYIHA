@@ -403,3 +403,8 @@ Sozlamalar bo‘limidagi **Fon kuzatuvi qaydlari** kartasi mustaqil fon jarayoni
 ### Dastur qaydlari
 
 **Sozlamalar → Dastur qaydlari** tugmasi INTEGRIX ichki ish qaydlarini Windows muharririda ochadi. Fayl hali yaratilmagan bo‘lsa, dastur bu haqda xabar beradi. Qaydlar jildi yoki fayli ramziy havola orqali o‘zgartirilgan bo‘lsa, xavfsizlik sababli ochish rad etiladi.
+
+
+## Windows 11 muhitini tekshirish
+
+**Dastur haqida → Windows muhiti mosligi → Windows muhitini tekshirish** tugmasi Windows versiyasi/build raqami, tizim va Python arxitekturasi, Python versiyasi hamda administrator huquqini aniqlaydi. Tekshiruv tizim sozlamalarini o‘zgartirmaydi va huquqni oshirmaydi. Odatiy ishlash uchun administrator huquqi talab qilinmaydi.
