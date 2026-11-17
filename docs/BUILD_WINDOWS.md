@@ -43,7 +43,7 @@ So'ng:
 .\scripts\build_windows.ps1
 ```
 
-Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi (ReportLab PDF kutubxonasi va Unicode shriftlari ham paketlanadi), to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 majburiy: topilmasa yoki Setup artefakti yaratilmasa, skript xato bilan to‘xtaydi. EXE va Setup uchun SHA-256 checksum fayllari yoziladi.
+Skript avval `scripts/check_windows_build.ps1` orqali zarur loyiha fayllari, 64-bit Python 3.13, kamida 3 GB bo‘sh disk joyi va to‘liq release uchun Inno Setup 6 mavjudligini tekshiradi. Shundan keyin 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi (ReportLab PDF kutubxonasi va Unicode shriftlari ham paketlanadi), to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 majburiy: topilmasa yoki Setup artefakti yaratilmasa, skript xato bilan to‘xtaydi. EXE va Setup uchun SHA-256 checksum fayllari yoziladi.
 
 Testlardan bittasi muvaffaqiyatsiz bo'lsa, skript EXE yaratishni davom ettirmaydi. Xatoni tuzatib, to'liq skriptni qayta ishga tushiring.
 
@@ -139,3 +139,4 @@ Manifest xeshi artefaktlar aynan shu build'da yaratilganini tekshirishga yordam 
 ## Windows EXE versiya ma'lumotlari
 
 PyInstaller `INTEGRIX.spec` ichidagi `build/version_info.txt` resursidan foydalanadi. EXE faylining Windows Properties → Details oynasida mahsulot nomi, ishlab chiqaruvchi va 0.7.0.0 versiyasi ko‘rinishi kerak. Bu resurs faylning raqamli imzosi emas.
+\n## Build oldi tekshiruvini alohida bajarish\n\nTo‘liq topshirish paketi uchun:\n\n```powershell\n.\\scripts\\check_windows_build.ps1 -RequireInstaller\n```\n\nFaqat portable/debug build uchun Inno Setup talabi tekshirilmaydi:\n\n```powershell\n.\\scripts\\check_windows_build.ps1\n```\n\nTekshiruv loyiha tarkibi, Python versiyasi/bitligi va bo‘sh disk joyini tekshiradi. Bu build yoki Windows runtime sinovi o‘rnini bosmaydi.\n
