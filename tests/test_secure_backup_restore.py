@@ -322,7 +322,7 @@ def test_incomplete_rollback_preserves_all_snapshots_for_manual_recovery(tmp_pat
     recovery_dir = recovery_dirs[0]
     manifest = json.loads((recovery_dir / "recovery.json").read_text(encoding="utf-8"))
     assert manifest["format"] == "FIM-ROLLBACK-RECOVERY"
-    assert len(manifest["files"]) == 6
+    assert len(manifest["files"]) == 7
     assert len(list(recovery_dir.glob("old-*.bin"))) == 4
     for entry in manifest["files"].values():
         if entry["existed_before_restore"]:
@@ -347,3 +347,173 @@ def test_windows_dpapi_key_round_trip_and_tamper_rejection(tmp_path):
     damaged[-1] ^= 0x01
     with pytest.raises(OSError):
         _dpapi(bytes(damaged), protect=False)
+
+
+def test_secure_restore_failure_after_publish_restores_all_auxiliary_files(tmp_path, monkeypatch):
+    database = _database(tmp_path)
+    database_path = database.database_path
+    key_path = database.integrity.key_path
+    exclusions_path = database.exclusions_path
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    database.add_event("CREATED", str(watched / "before.txt"))
+    backup = tmp_path / "publish-rollback.fimbackup"
+    database.export_secure_backup(backup)
+
+    database.add_event("MODIFIED", str(watched / "after.txt"))
+    database.signature_path.write_bytes(b"legacy-signature-before")
+    database.remote_audit_cursor_path.write_bytes(b"cursor-before")
+    database.remote_audit_device_path.write_bytes(b"device-before")
+    targets = (
+        database_path, key_path, database._event_guard_path, exclusions_path,
+        database.signature_path, database.remote_audit_cursor_path,
+        database.remote_audit_device_path,
+    )
+    before = {path: path.read_bytes() for path in targets}
+    original_secure_acl = database._secure_storage_acl
+    injected = {"failed": False}
+
+    def fail_once_after_publish():
+        if not injected["failed"]:
+            injected["failed"] = True
+            raise OSError("injected final ACL failure after publish")
+        return original_secure_acl()
+
+    monkeypatch.setattr(database, "_secure_storage_acl", fail_once_after_publish)
+    with pytest.raises(OSError, match="final ACL failure"):
+        database.restore_secure_backup_bundle(backup)
+
+    assert injected["failed"]
+    for path, expected in before.items():
+        assert path.read_bytes() == expected
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+    with database._connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 2
+
+
+def test_secure_restore_rollback_keeps_previously_absent_sidecars_absent(tmp_path, monkeypatch):
+    database_path = tmp_path / "app-data" / "fim.db"
+    key_path = tmp_path / "app-data" / "security.key.dpapi"
+    database = Database(database_path, BaselineIntegrity(key_path))
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    backup = tmp_path / "absent-sidecars.fimbackup"
+    database.export_secure_backup(backup)
+
+    # These optional files are deliberately absent before the restore transaction.
+    optional_targets = (
+        database.signature_path,
+        database.remote_audit_cursor_path,
+        database.remote_audit_device_path,
+    )
+    assert all(not path.exists() for path in optional_targets)
+    original_secure_acl = database._secure_storage_acl
+    injected = {"failed": False}
+
+    def fail_once_after_publish():
+        if not injected["failed"]:
+            injected["failed"] = True
+            raise OSError("injected ACL failure for absent-sidecar rollback")
+        return original_secure_acl()
+
+    monkeypatch.setattr(database, "_secure_storage_acl", fail_once_after_publish)
+    with pytest.raises(OSError, match="absent-sidecar rollback"):
+        database.restore_secure_backup_bundle(backup)
+
+    assert injected["failed"]
+    assert all(not path.exists() for path in optional_targets)
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+
+
+
+def test_secure_restore_failure_after_publish_restores_all_auxiliary_files(tmp_path, monkeypatch):
+    app_data = tmp_path / "app-data"
+    database_path = app_data / "fim.db"
+    key_path = app_data / "security.key.dpapi"
+    exclusions_path = app_data / "exclusions.json"
+    database = Database(
+        database_path,
+        BaselineIntegrity(key_path),
+        exclusions_path=exclusions_path,
+    )
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    database.add_event("CREATED", str(watched / "before.txt"))
+    backup = tmp_path / "publish-rollback.fimbackup"
+    database.export_secure_backup(backup)
+
+    database.add_event("MODIFIED", str(watched / "after.txt"))
+    database.signature_path.write_bytes(b"legacy-signature-before")
+    database.remote_audit_cursor_path.write_bytes(b"cursor-before")
+    database.remote_audit_device_path.write_bytes(b"device-before")
+    targets = (
+        database_path, key_path, database._event_guard_path, exclusions_path,
+        database.signature_path, database.remote_audit_cursor_path,
+        database.remote_audit_device_path,
+    )
+    before = {path: path.read_bytes() for path in targets}
+    original_secure_acl = database._secure_storage_acl
+    injected = {"failed": False}
+
+    def fail_once_after_publish():
+        if not injected["failed"]:
+            injected["failed"] = True
+            raise OSError("injected final ACL failure after publish")
+        return original_secure_acl()
+
+    monkeypatch.setattr(database, "_secure_storage_acl", fail_once_after_publish)
+    with pytest.raises(OSError, match="final ACL failure"):
+        database.restore_secure_backup_bundle(backup)
+
+    assert injected["failed"]
+    for path, expected in before.items():
+        assert path.read_bytes() == expected
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+    with database._connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 2
+
+
+def test_secure_restore_rollback_keeps_previously_absent_sidecars_absent(tmp_path, monkeypatch):
+    database_path = tmp_path / "app-data" / "fim.db"
+    key_path = tmp_path / "app-data" / "security.key.dpapi"
+    database = Database(database_path, BaselineIntegrity(key_path))
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    backup = tmp_path / "absent-sidecars.fimbackup"
+    database.export_secure_backup(backup)
+
+    # These optional files are deliberately absent before the restore transaction.
+    optional_targets = (
+        database.signature_path,
+        database.remote_audit_cursor_path,
+        database.remote_audit_device_path,
+    )
+    assert all(not path.exists() for path in optional_targets)
+    original_secure_acl = database._secure_storage_acl
+    injected = {"failed": False}
+
+    def fail_once_after_publish():
+        if not injected["failed"]:
+            injected["failed"] = True
+            raise OSError("injected ACL failure for absent-sidecar rollback")
+        return original_secure_acl()
+
+    monkeypatch.setattr(database, "_secure_storage_acl", fail_once_after_publish)
+    with pytest.raises(OSError, match="absent-sidecar rollback"):
+        database.restore_secure_backup_bundle(backup)
+
+    assert injected["failed"]
+    assert all(not path.exists() for path in optional_targets)
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+
