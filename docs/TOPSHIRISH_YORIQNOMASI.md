@@ -42,3 +42,11 @@
 - Code-signing sertifikati bilan imzolanmagan faylni “raqamli imzolangan” demang.
 - Testlar bajarilmagan bo‘lsa, “barcha testlar muvaffaqiyatli” demang.
 - Collector yoki server alohida sozlanmagan bo‘lsa, “jonli masofaviy monitoring ishlayapti” demang.
+
+
+## 6. Namoyish va sinov dalillari
+
+- `docs/NAMOYISH_SENARIYSI.md` bo‘yicha faqat xavfsiz test jildida namoyish o‘tkazing.
+- `docs/SINOV_NATIJALARI_SHABLONI.md` ni haqiqiy Windows kompyuteridagi natijalar bilan to‘ldiring.
+- Testlar, Windows build, Setup va checksum natijalarini bitta hisobotda qayd eting.
+- Sinov bajarilmagan bo‘lsa, “Bajarilmadi” deb belgilang; natijani taxmin qilmang.
