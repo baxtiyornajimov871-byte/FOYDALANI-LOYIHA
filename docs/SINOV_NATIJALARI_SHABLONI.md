@@ -21,7 +21,9 @@
 | To‘liq `pytest -q` | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | PyInstaller EXE | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | Inno Setup installer | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
-| Release manifest | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |\n| RELEASE-EVIDENCE.json | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |\n| Authenticode imzo holati | ☐ Imzolangan ☐ Imzolanmagan ☐ Noma'lum | |
+| Release manifest | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
+| RELEASE-EVIDENCE.json | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
+| Authenticode imzo holati | ☐ Imzolangan ☐ Imzolanmagan ☐ Noma'lum | |
 | EXE checksum | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | Setup checksum | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | Manifestda tests_passed=true | ☐ Ha ☐ Yo‘q | |
