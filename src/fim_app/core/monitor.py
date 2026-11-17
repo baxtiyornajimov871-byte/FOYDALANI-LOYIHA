@@ -43,7 +43,11 @@ class _Handler(FileSystemEventHandler):
         if event.is_directory:
             self.owner._queue_directory_deleted(event.src_path)
         else:
-            self.owner._deleted(event.src_path)
+            # O'chirish hodisasi ham DB/HMAC yozuvini bajarishi mumkin; Watchdog
+            # observer oqimini bloklamaslik uchun cheklangan workerga uzatiladi.
+            self.owner._queue_background_job(
+                "DELETED", event.src_path, self.owner._deleted, event.src_path
+            )
 
     def on_moved(self, event: FileSystemEvent) -> None:
         if event.is_directory:
