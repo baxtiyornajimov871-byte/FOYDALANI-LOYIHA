@@ -233,14 +233,14 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
 <div class="muted">Fayl yaxlitligi monitoringi va nazorat jurnali</div></div>
 <div class="muted">Yaratilgan vaqt: """)
                 stream.write(html.escape(datetime.now(timezone.utc).isoformat(timespec="seconds"), quote=True))
-                stream.write(f"""</div></div><section class="cards">
-<div class="card"><div class="muted">Jami hodisalar</div><div class="number">{total}</div></div>
-<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical">{critical}</div></div>
-<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium">{medium}</div></div>
+                stream.write("""</div></div><section class="cards">
+<div class="card"><div class="muted">Jami hodisalar</div><div class="number">__TOTAL__</div></div>
+<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical">__CRITICAL__</div></div>
+<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium">__MEDIUM__</div></div>
 </section><div class="wrap"><table><thead><tr>
 <th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
 </tr></thead><tbody>
-""")
+""".replace("__TOTAL__", str(total)).replace("__CRITICAL__", str(critical)).replace("__MEDIUM__", str(medium)))
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
                     risk = classify_event_risk(event_type)
