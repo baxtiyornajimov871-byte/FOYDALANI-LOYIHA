@@ -123,7 +123,7 @@ if (-not $SkipInstaller) {
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer build failed." }
         if (-not (Test-Path $InstallerPath)) { throw "Inno Setup reported success but did not create the expected installer." }
     } else {
-        Write-Warning "Inno Setup 6 was not found. The portable EXE is ready; install Inno Setup 6 to create Setup.exe."
+        throw "Inno Setup 6 was not found. The portable EXE may exist, but the required submission installer was not created. Install Inno Setup 6 or explicitly use -SkipInstaller for a portable-only development build."
     }
 }
 
