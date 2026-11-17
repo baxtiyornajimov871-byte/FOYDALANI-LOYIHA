@@ -39,7 +39,9 @@ Dastur yangi fayl yaratilishi, fayl o‘zgartirilishi, o‘chirilishi yoki joyi 
 - FIM kuzatuv jarayonining PID'i, Windows foydalanuvchisi va kompyuter nomini qayd etish; tashqi dastur PID'ini faqat Security 4663 auditi bilan tasdiqlash.
 - Windows Security 4663 va papka SACL auditi oldindan sozlangan bo'lsa, faylga yozish/o'chirish huquqi bilan murojaat qilgan tashqi jarayon nomi va PID'ini hodisaga qo'shish; audit mavjud bo'lmasa, jarayonni taxmin qilmaslik.
 - Foydalanuvchi roziligi bilan faylni etalondagi holatiga qaytarish.
-- Jadval hisobotini o‘zbekcha ustunlar bilan CSV shaklida saqlash.
+- Hodisalar jurnalini CSV, JSON va brauzerda ko‘rish/chop etish mumkin bo‘lgan HTML hisobotga eksport qilish.
+- HTML hisobotda hodisalar tarkibi, ulushi, xavf statistikasi va batafsil audit jadvali mavjud; brauzer orqali PDF sifatida saqlash mumkin.
+- Etalon fayllari ro‘yxatini o‘zbekcha ustunlar bilan CSV shaklida saqlash.
 - Dastur oynasidan mustaqil fon kuzatuvi va Windows tizimiga kirishda avtomatik boshlash.
 - Grafik boshqaruv oynasini Windows named mutex bilan bitta nusxaga cheklash; parallel GUI jarayonlari va tiklash paytidagi DB poygasini oldini olish.
 - Fon jarayoni qaydlarini alohida faylda saqlash.
@@ -97,7 +99,7 @@ Zaxira nusxalari **%LOCALAPPDATA%\\FIM\\backups** ichida joylashadi. Bir xil maz
 - **src/fim_app/core** — xeshlash, tekshirish, kuzatuv, istisnolar, tahdid alomatlarini aniqlash, ogohlantirish, zaxiralash va tiklash.
 - **src/fim_app/storage** — SQLite ma'lumotlar bazasi.
 - **src/fim_app/security** — etalon imzosi, Windows ruxsatlari va avtomatik boshlash.
-- **src/fim_app/reports** — jadval hisobotlarini tayyorlash.
+- **src/fim_app/reports** — HMAC bilan tekshiriladigan CSV, JSON va HTML hisobotlarini tayyorlash.
 - **src/fim_app/ui** — grafik boshqaruv oynasi va ichki qo‘llanma.
 - **tests** — avtomatlashtirilgan sinovlar.
 - **docs** — arxitektura, sinov rejasi va foydalanish qo‘llanmasi.
