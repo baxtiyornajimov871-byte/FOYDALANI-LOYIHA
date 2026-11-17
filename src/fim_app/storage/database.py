@@ -150,9 +150,15 @@ def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
 def _encrypt_backup_file(
     source: Path, destination: Path, key_material: bytes, key_blob: bytes
 ) -> None:
-    """ZIP arxivini xotiraga to'liq yuklamasdan AES-256-GCM bilan shifrlaydi."""
+    """ZIP arxivini AES-256-GCM bilan shifrlab, faqat tayyor faylni atomik e'lon qiladi."""
     source = Path(source)
     destination = Path(destination)
+    if not isinstance(key_material, bytes) or len(key_material) != 32:
+        raise ValueError("AES-256 uchun asosiy kalit aynan 32 baytli bytes bo'lishi kerak.")
+    if not isinstance(key_blob, bytes) or not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
+        raise ValueError("DPAPI kalit bloki bytes ko'rinishida va ruxsat etilgan hajmda bo'lishi kerak.")
+    if has_reparse_component(source):
+        raise PermissionError("Shifrlash manbasi reparse-point orqali yo'naltirilgan bo'lishi mumkin emas.")
     if source.resolve(strict=False) == destination.resolve(strict=False):
         raise ValueError("Shifrlash manbasi va natija fayli bir xil bo'lishi mumkin emas.")
     if source.exists() and destination.exists():
@@ -161,10 +167,10 @@ def _encrypt_backup_file(
                 raise ValueError("Shifrlash manbasi va natijasi bir xil faylga ishora qilmoqda.")
         except OSError:
             pass
-    if not isinstance(key_material, bytes) or len(key_material) != 32:
-        raise ValueError("AES-256 uchun asosiy kalit aynan 32 baytli bytes bo'lishi kerak.")
-    if not isinstance(key_blob, bytes) or not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
-        raise ValueError("DPAPI kalit bloki bytes ko'rinishida va ruxsat etilgan hajmda bo'lishi kerak.")
+    source_info = source.lstat()
+    if not stat.S_ISREG(source_info.st_mode) or source_info.st_nlink != 1:
+        raise ValueError("Shifrlash manbasi bitta havolali oddiy fayl bo'lishi kerak.")
+
     salt = os.urandom(_BACKUP_SALT_SIZE)
     nonce = os.urandom(_BACKUP_NONCE_SIZE)
     header = (
@@ -176,21 +182,46 @@ def _encrypt_backup_file(
         modes.GCM(nonce),
     ).encryptor()
     encryptor.authenticate_additional_data(header)
-    with Path(source).open("rb") as input_stream, Path(destination).open("wb") as output_stream:
-        output_stream.write(header)
-        while True:
-            chunk = input_stream.read(1024 * 1024)
-            if not chunk:
-                break
-            encrypted = encryptor.update(chunk)
-            if encrypted:
-                output_stream.write(encrypted)
-        final = encryptor.finalize()
-        if final:
-            output_stream.write(final)
-        output_stream.write(encryptor.tag)
-        output_stream.flush()
-        os.fsync(output_stream.fileno())
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.", suffix=".encrypting", dir=destination.parent
+    )
+    temporary = Path(temporary_name)
+    published = False
+    try:
+        # Vaqtinchalik shifrlangan faylga ham himoyalangan ACL qo'llanadi.
+        _restrict_acl(temporary)
+        with source.open("rb") as input_stream, os.fdopen(fd, "wb") as output_stream:
+            output_stream.write(header)
+            while True:
+                chunk = input_stream.read(1024 * 1024)
+                if not chunk:
+                    break
+                encrypted = encryptor.update(chunk)
+                if encrypted:
+                    output_stream.write(encrypted)
+            final = encryptor.finalize()
+            if final:
+                output_stream.write(final)
+            output_stream.write(encryptor.tag)
+            output_stream.flush()
+            os.fsync(output_stream.fileno())
+        # Yakuniy nom faqat to'liq autentifikatsiya tegi yozilgach paydo bo'ladi.
+        # Hard-link mavjud zaxirani ustidan yozmaydi va bir fayl tizimida atomik.
+        os.link(temporary, destination)
+        published = True
+        try:
+            _restrict_acl(destination)
+        except Exception:
+            destination.unlink(missing_ok=True)
+            published = False
+            raise
+    finally:
+        temporary.unlink(missing_ok=True)
+        if not published:
+            # Xatolik yuz berganda qisman shifrlangan natija qolmasin.
+            destination.unlink(missing_ok=True)
 
 
 def _materialize_backup_zip(source: Path, destination: Path) -> Path:
