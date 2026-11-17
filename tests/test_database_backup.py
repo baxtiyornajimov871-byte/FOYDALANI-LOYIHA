@@ -106,3 +106,62 @@ def test_secure_restore_restores_database_key_guard_and_exclusions(tmp_path):
     assert database.verify_event_integrity()
     with database._connect() as connection:
         assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 1
+
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Secure restore rollback requires Windows DPAPI")
+def test_secure_restore_failure_rolls_back_database_key_guard_and_settings(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    app_data = tmp_path / "app-data"
+    database_path = app_data / "fim.db"
+    key_path = app_data / "security.key.dpapi"
+    exclusions_path = app_data / "exclusions.json"
+    database = Database(
+        database_path,
+        BaselineIntegrity(key_path),
+        exclusions_path=exclusions_path,
+    )
+    database.initialize()
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database.replace_baseline([], root=watched)
+    database.add_event("CREATED", str(watched / "before.txt"))
+
+    backup = tmp_path / "rollback-source.fimbackup"
+    database.export_secure_backup(backup)
+
+    database.add_event("MODIFIED", str(watched / "after.txt"))
+    old_files = {
+        database_path: database_path.read_bytes(),
+        key_path: key_path.read_bytes(),
+        database._event_guard_path: database._event_guard_path.read_bytes(),
+        exclusions_path: exclusions_path.read_bytes(),
+    }
+    original_replace = database_module.os.replace
+    injected = {"done": False}
+
+    def fail_database_install(source, destination):
+        source_path = Path(source)
+        destination_path = Path(destination)
+        if (
+            not injected["done"]
+            and destination_path == database_path
+            and source_path.name == "fim.db"
+            and ".fim-restore-db-" in str(source_path)
+        ):
+            injected["done"] = True
+            raise OSError("injected database publish failure")
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(database_module.os, "replace", fail_database_install)
+    with pytest.raises(OSError, match="injected database publish failure"):
+        database.restore_secure_backup_bundle(backup)
+
+    assert injected["done"]
+    for protected_path, expected_bytes in old_files.items():
+        assert protected_path.read_bytes() == expected_bytes
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
+    with database._connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 2
