@@ -514,3 +514,16 @@ def test_auxiliary_windows_share_safe_centering_and_escape_behavior():
     assert 'window.protocol("WM_DELETE_WINDOW", window.destroy)' in source
     assert 'modal=True' in source
     assert "screen_width - min_width" in source
+
+
+def test_settings_screen_exposes_real_local_background_log_action():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "settings")
+    actions = {
+        action[0]
+        for panel in screen["panels"]
+        for action in panel.get("actions", []) + panel.get("secondaryActions", [])
+    }
+    assert "worker_log" in actions
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "command=self._open_worker_log" in source
