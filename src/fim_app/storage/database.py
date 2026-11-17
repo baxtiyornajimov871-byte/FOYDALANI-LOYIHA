@@ -2001,14 +2001,19 @@ class Database:
                 rollback_dir.mkdir()
                 old_paths = (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target)
                 old_snapshots: dict[Path, Path | None] = {}
+                old_snapshot_hashes: dict[Path, str | None] = {}
                 for index, old_path in enumerate(old_paths):
                     if old_path.exists():
                         snapshot = (key_work if old_path == key_target else rollback_dir) / f"old-{index}.bin"
-                        _copy_file_durable(old_path, snapshot)
+                        snapshot_digest = _copy_file_durable(old_path, snapshot)
                         _restrict_acl(snapshot)
+                        if _sha256_file(snapshot) != snapshot_digest:
+                            raise PermissionError(f"Rollback nusxasi yaratilgandan keyin o'zgardi: {old_path.name}")
                         old_snapshots[old_path] = snapshot
+                        old_snapshot_hashes[old_path] = snapshot_digest
                     else:
                         old_snapshots[old_path] = None
+                        old_snapshot_hashes[old_path] = None
 
                 staged_targets = (
                     (staged_key, key_target),
@@ -2048,12 +2053,19 @@ class Database:
                             if snapshot is None:
                                 old_path.unlink(missing_ok=True)
                             elif snapshot.exists():
+                                expected_digest = old_snapshot_hashes.get(old_path)
+                                if not expected_digest or _sha256_file(snapshot) != expected_digest:
+                                    raise PermissionError(f"Rollback nusxasining SHA-256 qiymati mos emas: {old_path.name}")
                                 rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
                                 rollback_temp.unlink(missing_ok=True)
-                                _copy_file_durable(snapshot, rollback_temp)
+                                restored_digest = _copy_file_durable(snapshot, rollback_temp)
+                                if restored_digest != expected_digest:
+                                    raise PermissionError(f"Rollback ko'chirmasi SHA-256 tekshiruvidan o'tmadi: {old_path.name}")
                                 if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
                                     _restrict_acl(rollback_temp)
                                 os.replace(rollback_temp, old_path)
+                                if _sha256_file(old_path) != expected_digest:
+                                    raise PermissionError(f"Rollback fayli qayta o'rnatilgach o'zgardi: {old_path.name}")
                         except Exception as rollback_error:
                             rollback_errors.append(f"{old_path}: {rollback_error}")
                     try:
