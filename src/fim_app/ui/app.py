@@ -1444,7 +1444,9 @@ class FIMDashboard:
                 self.file_page_label.config(text="—")
                 self.file_prev_button.config(state="disabled")
                 self.file_next_button.config(state="disabled")
-            self.status.set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
+            status_set = getattr(getattr(self, "status", None), "set", None)
+            if callable(status_set):
+                status_set(f"Fayllar ro‘yxatini o‘qishda xato: {exc}")
 
     def _selected_file_values(self) -> tuple[str, str, str] | None:
         selected = self.file_table.selection()
@@ -1801,7 +1803,7 @@ class FIMDashboard:
             self.metric_integrity.config(text="TEKSHIRISH KERAK", fg=self.YELLOW)
             self._set_security_status("journal", "Yozish xatosi", self.YELLOW)
             self.report_metric_journal.config(text="Tekshirish kerak", fg=self.YELLOW)
-            self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
+            self.status.set(f"Amal bajarildi, ammo jurnalga yozilmadi: {exc}")
             messagebox.showwarning(
                 "Nazorat jurnaliga yozilmadi",
                 f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekshiring.\n\n{exc}",
@@ -2721,7 +2723,8 @@ class FIMDashboard:
             self._event_page = 0
             self._last_event_query = query
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
-        if selected_risk_label != self._last_event_risk_filter:
+        previous_risk_label = getattr(self, "_last_event_risk_filter", "Barcha darajalar")
+        if selected_risk_label != previous_risk_label:
             self._event_page = 0
             self._last_event_risk_filter = selected_risk_label
         selected_risk = {
