@@ -46,3 +46,31 @@ def test_older_windows_and_32_bit_python_produce_actionable_warnings(monkeypatch
     report = windows_compat.inspect_windows_environment()
     assert report.is_windows_11_or_newer is False
     assert any("32-bit Python" in warning for warning in report.warnings)
+
+def test_unsupported_windows_version_is_reported(monkeypatch):
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(
+        windows_compat.sys, "getwindowsversion",
+        lambda: SimpleNamespace(major=6, minor=3, build=9600),
+    )
+    monkeypatch.setattr(windows_compat.platform, "machine", lambda: "AMD64")
+    monkeypatch.setattr(windows_compat, "_admin_status", lambda: False)
+    report = windows_compat.inspect_windows_environment()
+    assert report.is_windows is True
+    assert report.is_windows_11_or_newer is False
+    assert any("Windows 10" in warning for warning in report.warnings)
+
+
+def test_admin_execution_is_reported_as_a_warning(monkeypatch):
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(
+        windows_compat.sys, "getwindowsversion",
+        lambda: SimpleNamespace(major=10, minor=0, build=22631),
+    )
+    monkeypatch.setattr(windows_compat.sys, "version_info", (3, 13, 0, "final", 0))
+    monkeypatch.setattr(windows_compat.platform, "machine", lambda: "AMD64")
+    monkeypatch.setattr(windows_compat, "_admin_status", lambda: True)
+    report = windows_compat.inspect_windows_environment()
+    assert report.elevated is True
+    assert any("administrator" in warning.lower() for warning in report.warnings)
+    assert report.compatible is False
