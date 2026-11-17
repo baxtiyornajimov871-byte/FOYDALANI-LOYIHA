@@ -29,6 +29,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Fayl yaratish, o'zgartirish, append, o'chirish va ko'chirish to'g'ri qayd etiladi.
 - [ ] Yangi katalog, ichidagi mavjud fayllar, katalog ko'chishi va o'chishi tekshiriladi.
 - [ ] 1 000+ faylli burst, queue overflow, qayta reconciliation va UI yopilishidagi worker drain tekshiriladi.
+- [ ] Doimiy yozilayotgan yoki xeshlash vaqtida tinimsiz o‘zgarayotgan faylda qayta urinishlar tugasa, `ERROR` hodisasi yozilishi va to‘liq qayta solishtirish avtomatik boshlanishi tekshiriladi.
 - [ ] Kuzatilayotgan root o'chirilishi, boshqa katalog bilan ayni yo'lga almashtirilishi va reparse yo'lga aylanishi xavfsiz to'xtash bilan yakunlanadi.
 - [ ] Faqat ACL/permission o'zgarishi alohida hodisa sifatida hozircha qayd etilmasligi hujjatlashtirilgan; bu imkoniyat alohida talab sifatida rejalashtiriladi.
 
