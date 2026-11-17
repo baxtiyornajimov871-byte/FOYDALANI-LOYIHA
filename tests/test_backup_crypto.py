@@ -484,3 +484,47 @@ def test_encryption_rejects_source_hardlink_and_symlink(tmp_path):
     with pytest.raises(PermissionError, match="reparse-point"):
         _encrypt_backup_file(link, tmp_path / "out.fimbackup", key, key)
     assert not (tmp_path / "out.fimbackup").exists()
+
+
+
+def test_decryption_rejects_symlink_source_before_creating_sidecars(tmp_path):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", b"secret")
+    key = os.urandom(32)
+    blob = _dpapi(key, protect=True) if os.name == "nt" else key
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key, blob)
+
+    alias = tmp_path / "alias.fimbackup"
+    try:
+        alias.symlink_to(encrypted)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not permitted")
+
+    destination = tmp_path / "opened.zip"
+    with pytest.raises(PermissionError, match="reparse-point"):
+        _materialize_backup_zip(alias, destination)
+
+    assert not destination.exists()
+    assert not (tmp_path / "opened.zip.key.dpapi").exists()
+
+
+def test_decryption_rejects_source_hardlink(tmp_path):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", b"secret")
+    key = os.urandom(32)
+    blob = _dpapi(key, protect=True) if os.name == "nt" else key
+    encrypted = tmp_path / "encrypted.fimbackup"
+    _encrypt_backup_file(source, encrypted, key, blob)
+
+    alias = tmp_path / "hardlink.fimbackup"
+    try:
+        os.link(encrypted, alias)
+    except OSError:
+        pytest.skip("Hard-link creation is not permitted")
+
+    with pytest.raises(ValueError, match="bitta havolali"):
+        _materialize_backup_zip(alias, tmp_path / "opened.zip")
+    assert not (tmp_path / "opened.zip.key.dpapi").exists()
