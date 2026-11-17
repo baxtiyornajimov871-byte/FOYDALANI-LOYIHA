@@ -1130,8 +1130,9 @@ class Database:
                     return
                 return
             if initialized and existing_anchor:
-                if self._verify_event_integrity_connection(connection):
-                    self._write_event_guard()
+                # Avvaldan mavjud DB anchor uchun yo'qolgan tashqi guardni qayta
+                # yaratish taqiqlanadi: bu jurnal tarixini orqaga qaytarish
+                # urinishini yashirib yuborishi mumkin. Tekshiruv keyin fail-closed bo'ladi.
                 return
             cursor = connection.execute("SELECT * FROM events ORDER BY id ASC")
             previous = "GENESIS"
