@@ -730,3 +730,15 @@ def test_settings_status_summaries_use_distinct_inset_surfaces():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'bg="#0D1728", fg=self.MUTED, font=("Segoe UI Semibold", 8)' in source
     assert 'anchor="w", padx=11, pady=8' in source
+
+
+def test_dashboard_refresh_clears_table_rows_individually():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    marker = "def _refresh_dashboard_activity(self) -> None:"
+    start = source.index(marker)
+    end = source.find("\n    def ", start + len(marker))
+    method = source[start:end if end >= 0 else len(source)]
+    assert "for table in (self.dashboard_file_table, self.dashboard_event_table):" in method
+    assert "for item_id in table.get_children():" in method
+    assert "table.delete(item_id)" in method
+    assert "table.delete(*table.get_children())" not in method
