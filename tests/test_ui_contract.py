@@ -399,3 +399,38 @@ def test_desktop_ui_contract_loader_rejects_malformed_or_incomplete_contracts():
     assert "not isinstance(payload.get(\"theme\"), dict)" in loader
     assert "not isinstance(payload.get(\"layout\"), dict)" in loader
 
+
+
+
+def test_ui_contract_exposes_nine_complete_screens_and_html_report_action():
+    import json
+    from pathlib import Path
+
+    contract = json.loads(Path("static/ui_contract.json").read_text(encoding="utf-8"))
+    expected = {
+        "dashboard", "monitor", "files", "events", "security",
+        "backup", "reports", "settings", "about",
+    }
+    assert {screen["key"] for screen in contract["screens"]} == expected
+    navigation = {
+        item["key"]
+        for group in contract["navigation"]
+        for item in group["items"]
+    }
+    assert navigation == expected
+    report_screen = next(screen for screen in contract["screens"] if screen["key"] == "reports")
+    report_actions = {
+        action[0]
+        for panel in report_screen["panels"]
+        for action in panel.get("actions", []) + panel.get("secondaryActions", [])
+    }
+    assert {"export_csv", "export_json", "export_html", "export_baseline"} <= report_actions
+
+
+def test_web_ui_has_keyboard_focus_and_reduced_motion_support():
+    from pathlib import Path
+
+    css = Path("static/integrix.css").read_text(encoding="utf-8")
+    assert ":focus-visible" in css
+    assert "prefers-reduced-motion:reduce" in css
+    assert "[hidden]" in css
