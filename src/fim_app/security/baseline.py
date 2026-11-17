@@ -272,6 +272,9 @@ class BaselineIntegrity:
                 published_info.st_dev, published_info.st_ino
             ):
                 raise PermissionError("E'lon qilingan HMAC kalit fayli atomik tekshiruvdan o'tmadi.")
+            # Kalit yuklagichi hard-link soni aynan 1 bo'lishini talab qiladi.
+            # Staging nomini olib tashlagach yakuniy fayl mustaqil bitta nomga ega bo'ladi.
+            temporary.unlink(missing_ok=True)
             loaded = self._load_existing_key()
             if not hmac.compare_digest(loaded, key):
                 raise PermissionError("E'lon qilingan HMAC kaliti qayta o'qilganda mos kelmadi.")
