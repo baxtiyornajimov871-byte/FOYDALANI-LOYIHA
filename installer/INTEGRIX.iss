@@ -1,3 +1,4 @@
+#pragma code_page = 65001
 #define MyAppName "INTEGRIX"
 #define MyAppVersion "0.7.0"
 #define MyAppPublisher "BAXTIYOR NAJIMOV"
