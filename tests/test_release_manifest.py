@@ -64,9 +64,10 @@ def test_describe_rejects_symlink_artifact(tmp_path):
         manifest_module.describe(link)
 
 def test_manifest_generator_writes_atomic_release_metadata(tmp_path, monkeypatch):
-    exe = tmp_path / "INTEGRIX.exe"
-    exe.write_bytes(b"X" * (5 * 1024 * 1024))
     output = tmp_path / "dist" / "RELEASE-MANIFEST.json"
+    output.parent.mkdir()
+    exe = output.parent / "INTEGRIX.exe"
+    exe.write_bytes(b"X" * (5 * 1024 * 1024))
     import sys
     old_argv = sys.argv
     try:
