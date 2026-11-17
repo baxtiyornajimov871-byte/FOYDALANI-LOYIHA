@@ -561,6 +561,10 @@
             [
               "disable_autostart",
               "O‘chirish"
+            ],
+            [
+              "refresh_autostart",
+              "Holatni yangilash"
             ]
           ]
         },
@@ -571,6 +575,10 @@
             [
               "worker_log",
               "Fon qaydlari faylini ochish"
+            ],
+            [
+              "refresh_worker_log",
+              "Yangilash"
             ]
           ]
         }
