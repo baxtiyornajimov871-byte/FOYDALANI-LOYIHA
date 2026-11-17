@@ -1485,3 +1485,37 @@ def test_watchdog_directory_move_is_dispatched_to_bounded_worker(tmp_path, monke
     release.set()
     assert monitor._jobs_drained.wait(2)
     assert monitor.stop(wait_timeout=2) is True
+
+
+@pytest.mark.parametrize(
+    ("event_type", "method_name"),
+    [("created", "_created_directory"), ("deleted", "_deleted_directory")],
+)
+def test_watchdog_directory_lifecycle_is_dispatched_to_worker(
+    tmp_path, monkeypatch, event_type, method_name,
+):
+    from watchdog.events import DirCreatedEvent, DirDeletedEvent
+
+    monitor = FileMonitor(tmp_path)
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_directory_event(path):
+        entered.set()
+        assert release.wait(2)
+
+    monkeypatch.setattr(monitor, method_name, slow_directory_event)
+    handler = _Handler(monitor)
+    path = str(tmp_path / "folder")
+    event = (
+        DirCreatedEvent(path)
+        if event_type == "created"
+        else DirDeletedEvent(path)
+    )
+
+    getattr(handler, f"on_{event_type}")(event)
+    assert entered.wait(1)
+    assert monitor._active_jobs == 1
+    release.set()
+    assert monitor._jobs_drained.wait(2)
+    assert monitor.stop(wait_timeout=2) is True
