@@ -1163,7 +1163,7 @@ def test_watchdog_lost_events_trigger_full_reconciliation(tmp_path: Path, monkey
     monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: scheduled.append(True))
     monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
 
-    _Handler(monitor).on_events_lost(EventsLostEvent(str(nested), is_directory=True))
+    _Handler(monitor).on_events_lost(type("LostEvents", (), {"src_path": str(nested)})())
 
     assert monitor._overflow_reported is True
     assert scheduled == [True]
