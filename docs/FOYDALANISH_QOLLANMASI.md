@@ -413,3 +413,8 @@ Sozlamalar bo‘limidagi **Fon kuzatuvi qaydlari** kartasi mustaqil fon jarayoni
 ### Mahalliy qayd fayllari xavfsizligi
 
 Dastur va fon kuzatuvi qaydlarini ochishda faylning o‘zi oddiy fayl ekanligi, shuningdek ota jildlar ramziy havola yoki Windows maxsus yo‘naltirish nuqtasi emasligi tekshiriladi. Tekshiruvdan o‘tmagan manzil ochilmaydi. Avtomatik ishga tushirish holatini yangilashda parallel tekshiruv oqimlari takroran ishga tushirilmaydi.
+
+
+### Tanlangan jild ruxsatlarini tekshirish
+
+**Dastur haqida → Windows muhiti mosligi → Tanlangan jild ruxsatlarini tekshirish** tugmasi jild va uning ichki tarkibiga o‘qish/kirish imkoniyatini tekshiradi. Tekshiruv alohida fon oqimida bajariladi, shu sababli katta jildlarda ham dastur oynasi javob berishda davom etadi. Jild tanlovi tekshiruv vaqtida o‘zgarsa, eski natija yangi tanlovga qo‘llanmaydi. Dastur UAC yoki Windows ACL sozlamalarini o‘zgartirmaydi.
