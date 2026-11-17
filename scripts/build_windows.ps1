@@ -16,16 +16,30 @@ if ($SkipTests -and -not $SkipInstaller) {
     throw "-SkipTests faqat -SkipInstaller bilan ishlatiladi. Testsiz build Setup.exe release sifatida yaratilmaydi."
 }
 
-# Remove old outputs before tests: a failed test run must never leave stale EXE/Setup
-# files that could be mistaken for artifacts from the current source revision.
+# Preserve previous release evidence instead of deleting user artifacts.
+# A failed build must not destroy the last usable EXE/Setup or its checksums.
 $DistDir = Join-Path $ProjectRoot "dist"
 $ExePath = Join-Path $DistDir "INTEGRIX.exe"
 $InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
 $ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
-@($ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256", $ManifestPath,
-  (Join-Path $DistDir "RELEASE-EVIDENCE.json"), (Join-Path $DistDir "pytest-results.xml")) |
-    ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
+$PreviousArtifacts = @(
+    $ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256",
+    $ManifestPath, (Join-Path $DistDir "RELEASE-EVIDENCE.json"),
+    (Join-Path $DistDir "pytest-results.xml")
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
+if ($PreviousArtifacts.Count -gt 0) {
+    $BackupDir = Join-Path $DistDir ("previous-build-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
+    New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+    foreach ($Artifact in $PreviousArtifacts) {
+        $RelativePath = [IO.Path]::GetRelativePath($DistDir, $Artifact)
+        $PreservedPath = Join-Path $BackupDir $RelativePath
+        $PreservedParent = Split-Path -Parent $PreservedPath
+        New-Item -ItemType Directory -Force -Path $PreservedParent | Out-Null
+        Move-Item -LiteralPath $Artifact -Destination $PreservedPath
+    }
+    Write-Host "Oldingi build dalillari saqlandi: $BackupDir" -ForegroundColor Yellow
+}
 
 Write-Host "[0/5] Checking Windows build prerequisites..." -ForegroundColor Cyan
 $PreflightArgs = @{}
@@ -135,7 +149,7 @@ if (-not $SkipInstaller) {
     if (-not $ISCC) {
         $Candidates = @(
             "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-            "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe",
+            (([Environment]::GetEnvironmentVariable("ProgramFiles(x86)") + "\Inno Setup 6\ISCC.exe")),
             "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
         )
         $ISCCPath = $Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
