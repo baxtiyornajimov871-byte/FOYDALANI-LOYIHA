@@ -11,6 +11,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Pytest to'liq muvaffaqiyatli o'tganini tekshiring; xato bo'lsa EXE/Setup yaratilmasligi kerak.
 - [ ] `dist\INTEGRIX.exe` yaratilganini tekshiring.
 - [ ] `dist\installer\INTEGRIX-Setup-0.7.0.exe` yaratilganini tekshiring; Setup bo‘lmasa release topshirishga tayyor emas.
+- [ ] `dist\RELEASE-MANIFEST.json` va `dist\RELEASE-EVIDENCE.json` tekshiruvdan o‘tganini tasdiqlang.
 
 ## 2. Windows 11 funksional sinovlar
 
@@ -114,6 +115,7 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - [ ] Build logida preflight, pytest, PyInstaller va Inno Setup bosqichlari muvaffaqiyatli tugadi.
 - [ ] `docs/TOPSHIRISH_PAKETI_TARKIBI.md` bo‘yicha papka tayyorlandi.
 - [ ] `docs/TAQDIMOT_REJASI.md` asosida haqiqiy dastur skrinshotlari bilan slaydlar yaratildi.
-- [ ] Sinov hisoboti va dalil fayllari topshirish paketiga joylandi.\n- [ ] `RELEASE-EVIDENCE.json` dagi `NOT_RECORDED` bandlari haqiqiy Windows sinovlari bilan tekshirildi yoki bajarilmagan deb ochiq qoldirildi.
+- [ ] Sinov hisoboti va dalil fayllari topshirish paketiga joylandi.
+- [ ] `RELEASE-EVIDENCE.json` dagi `NOT_RECORDED` bandlari haqiqiy Windows sinovlari bilan tekshirildi yoki bajarilmagan deb ochiq qoldirildi.
 
 - [ ] Portable/debug build ishlatilgan bo‘lsa, uning `RELEASE-EVIDENCE.json` yo‘qligi xato emas; uni to‘liq topshirish release'i deb belgilamang.
