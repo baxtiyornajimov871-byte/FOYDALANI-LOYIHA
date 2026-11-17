@@ -709,3 +709,11 @@ def test_event_journal_rows_use_alternating_surfaces_without_losing_risk_colors(
     assert '"row_even" if row_index % 2 == 0 else "row_odd",' in source
     assert 'self.table.tag_configure("critical", foreground="#ff7188")' in source
     assert 'self.table.tag_configure("high", foreground="#ff9b72")' in source
+
+
+def test_dashboard_tables_have_clear_empty_and_error_states():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'table.tag_configure("empty", foreground=self.MUTED)' in source
+    assert 'values=(label, "—"), tags=("empty",)' in source
+    assert 'values=("—", "Hozircha hodisa yo‘q", "—"), tags=("empty",)' in source
+    assert 'values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]), tags=("empty",)' in source
