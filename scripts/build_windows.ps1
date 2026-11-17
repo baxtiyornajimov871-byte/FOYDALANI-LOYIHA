@@ -12,6 +12,10 @@ if ($env:OS -ne "Windows_NT") {
     throw "INTEGRIX release builds must run on Windows."
 }
 
+if ($SkipTests -and -not $SkipInstaller) {
+    throw "-SkipTests faqat -SkipInstaller bilan ishlatiladi. Testsiz build Setup.exe release sifatida yaratilmaydi."
+}
+
 $Python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $Python) {
     throw "Python 3.13 was not found. Install 64-bit Python 3.13 and retry."
