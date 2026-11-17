@@ -563,3 +563,14 @@ def test_settings_can_open_local_data_folder_with_reparse_protection():
     assert "def _open_data_folder(self)" in source
     assert "has_reparse_component(APP_DATA_DIR)" in source
     assert "os.startfile(str(APP_DATA_DIR))" in source
+
+
+def test_settings_can_open_application_log_with_reparse_protection():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "settings")
+    actions = {action[0] for panel in screen["panels"] for action in panel.get("actions", []) + panel.get("secondaryActions", [])}
+    assert "open_app_log" in actions
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def _open_application_log(self)" in source
+    assert "has_reparse_component(LOG_PATH.parent)" in source
+    assert "LOG_PATH.is_symlink()" in source
