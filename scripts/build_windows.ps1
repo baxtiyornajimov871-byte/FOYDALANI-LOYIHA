@@ -97,13 +97,17 @@ Write-Host "[4/5] Building the standalone INTEGRIX executable..." -ForegroundCol
 $DistDir = Join-Path $ProjectRoot "dist"
 $ExePath = Join-Path $DistDir "INTEGRIX.exe"
 $InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
-Remove-Item -LiteralPath $ExePath -Force -ErrorAction SilentlyContinue
-Remove-Item -LiteralPath $InstallerPath -Force -ErrorAction SilentlyContinue
+$ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
+@($ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256", $ManifestPath) |
+    ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
 & $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
-if (-not (Test-Path $ExePath)) { throw "Expected executable was not created: $ExePath" }
-$Exe = Get-Item $ExePath
+if (-not (Test-Path $ExePath -PathType Leaf)) { throw "Expected executable was not created: $ExePath" }
+$Exe = Get-Item -LiteralPath $ExePath
 if ($Exe.Length -lt 5MB) { throw "Executable is unexpectedly small; refusing to package it." }
+if (-not (Test-Path (Join-Path $BuildDir "INTEGRIX.ico") -PathType Leaf)) {
+    throw "Application icon is missing; refusing to create an installer."
+}
 
 if (-not $SkipInstaller) {
     Write-Host "[5/5] Building the per-user Windows installer..." -ForegroundColor Cyan
@@ -121,7 +125,10 @@ if (-not $SkipInstaller) {
     if ($ISCCPath) {
         & $ISCCPath "installer\INTEGRIX.iss"
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer build failed." }
-        if (-not (Test-Path $InstallerPath)) { throw "Inno Setup reported success but did not create the expected installer." }
+        if (-not (Test-Path $InstallerPath -PathType Leaf)) { throw "Inno Setup reported success but did not create the expected installer." }
+        if ((Get-Item -LiteralPath $InstallerPath).Length -lt 1MB) {
+            throw "Installer is unexpectedly small; refusing to publish it."
+        }
     } else {
         throw "Inno Setup 6 was not found. The portable EXE may exist, but the required submission installer was not created. Install Inno Setup 6 or explicitly use -SkipInstaller for a portable-only development build."
     }
@@ -135,7 +142,6 @@ $ChecksumPath = "$ExePath.sha256"
 Set-Content -LiteralPath $ChecksumPath -Value "$ExeHash  INTEGRIX.exe" -Encoding ascii
 Write-Host "SHA-256: $ExeHash"
 Write-Host "Checksum: $ChecksumPath"
-$ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
 $ManifestArgs = @(
     "scripts/create_release_manifest.py",
     "--exe", $ExePath,
