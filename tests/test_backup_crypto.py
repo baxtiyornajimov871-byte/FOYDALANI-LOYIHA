@@ -431,3 +431,56 @@ def test_backup_encryption_rejects_invalid_key_material_before_creating_output(
 
     assert source.read_bytes() == b"source-data"
     assert not destination.exists()
+
+
+
+def test_encryption_does_not_overwrite_existing_destination(tmp_path):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", b"new backup")
+    key = os.urandom(32)
+    blob = _dpapi(key, protect=True) if os.name == "nt" else key
+    destination = tmp_path / "existing.fimbackup"
+    destination.write_bytes(b"existing-user-data")
+
+    with pytest.raises(FileExistsError):
+        _encrypt_backup_file(source, destination, key, blob)
+
+    assert destination.read_bytes() == b"existing-user-data"
+    assert not list(tmp_path.glob(f".{destination.name}.*.encrypting"))
+
+
+def test_encryption_failure_removes_temporary_ciphertext(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("secret.txt", b"do not leave partial output")
+    key = os.urandom(32)
+    blob = _dpapi(key, protect=True) if os.name == "nt" else key
+    destination = tmp_path / "failed.fimbackup"
+
+    def fail_acl(_path):
+        raise PermissionError("injected temporary ACL failure")
+
+    monkeypatch.setattr(database_module, "_restrict_acl", fail_acl)
+    with pytest.raises(PermissionError, match="injected temporary ACL failure"):
+        _encrypt_backup_file(source, destination, key, blob)
+
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.encrypting"))
+
+
+def test_encryption_rejects_source_hardlink_and_symlink(tmp_path):
+    source = tmp_path / "source.zip"
+    source.write_bytes(b"source")
+    link = tmp_path / "source-link.zip"
+    try:
+        link.symlink_to(source)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not permitted")
+
+    key = os.urandom(32)
+    with pytest.raises(PermissionError, match="reparse-point"):
+        _encrypt_backup_file(link, tmp_path / "out.fimbackup", key, key)
+    assert not (tmp_path / "out.fimbackup").exists()
