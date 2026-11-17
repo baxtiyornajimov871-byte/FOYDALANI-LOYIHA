@@ -1090,13 +1090,15 @@ class Database:
                         row = dict(raw)
                         last_id = int(row["id"])
                         signature = row.get("event_hmac")
-                        if not signature:
+                        if signature is None:
                             if saw_signed:
                                 raise ValueError("Imzolangan nazorat jurnalida imzosiz uziliş mavjud")
                             continue
+                        if not isinstance(signature, str) or not _EVENT_SIGNATURE_RE.fullmatch(signature):
+                            raise ValueError("Nazorat jurnalidagi HMAC imzosi noto‘g‘ri formatda.")
                         if row.get("previous_hmac") != previous:
-                            raise ValueError("Nazorat jurnalidagi HMAC zanjiri boğlanişi notöğri")
-                        previous = str(signature)
+                            raise ValueError("Nazorat jurnalidagi HMAC zanjiri bo‘g‘lanishi noto‘g‘ri")
+                        previous = signature
                         last_signed = previous
                         saw_signed = True
                         yield self._event_payload(row), previous
