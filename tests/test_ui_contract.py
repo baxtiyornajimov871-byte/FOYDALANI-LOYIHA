@@ -527,3 +527,28 @@ def test_settings_screen_exposes_real_local_background_log_action():
     assert "worker_log" in actions
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "command=self._open_worker_log" in source
+
+
+def test_all_nine_web_views_exist_and_modal_keyboard_focus_is_managed():
+    root = CONTRACT_PATH.parents[1]
+    template = (root / "templates" / "index.html").read_text(encoding="utf-8")
+    script = (root / "static" / "integrix.js").read_text(encoding="utf-8")
+    expected = ("dashboard", "monitor", "files", "events", "security", "backup", "reports", "settings", "about")
+    for key in expected:
+        assert f'id="view-{key}"' in template
+    assert 'showView("dashboard")' in script
+    assert 'e.key==="Tab"' in script
+    assert 'e.shiftKey' in script
+    assert 'modalReturnFocus.focus()' in script
+
+
+def test_settings_has_refreshable_autostart_and_safe_worker_log_diagnostics():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "settings")
+    actions = {action[0] for panel in screen["panels"] for action in panel.get("actions", []) + panel.get("secondaryActions", [])}
+    assert {"refresh_autostart", "refresh_worker_log"} <= actions
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'self._refresh_autostart_status(force=True)' in source
+    assert 'WORKER_LOG.is_symlink()' in source
+    assert 'WORKER_LOG.stat()' in source
+    assert 'command=self._refresh_worker_log_summary' in source
