@@ -38,3 +38,15 @@ def test_get_verified_event_rejects_tampered_journal(tmp_path: Path) -> None:
         connection.execute("UPDATE events SET path='tampered.txt' WHERE id=1")
     with pytest.raises(PermissionError, match="yaxlitligi"):
         database.get_verified_event(1)
+
+
+def test_get_events_rejects_tampered_journal_before_ui_replay(tmp_path: Path) -> None:
+    import sqlite3
+
+    database = _database(tmp_path)
+    database.add_event("MODIFIED", "trusted.txt", details="original")
+    with sqlite3.connect(database.database_path) as connection:
+        connection.execute("UPDATE events SET details='tampered' WHERE id=1")
+
+    with pytest.raises(PermissionError, match="HMAC zanjiri"):
+        database.get_events(limit=500)
