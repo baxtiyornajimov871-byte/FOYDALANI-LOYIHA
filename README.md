@@ -127,7 +127,7 @@ GitHub repozitoriyasi kodni saqlash, ko'rib chiqish va versiyalarni boshqarish u
 Windows'dagi asosiy tekshiruv va release build foydalanuvchining kompyuterida, VS Code terminalidagi PowerShell orqali bajariladi:
 
 ```powershell
-git pull origin feature/advanced-threat-detection
+git pull origin integration/upstream-adaptations-01
 .\scripts\build_windows.ps1
 ```
 
