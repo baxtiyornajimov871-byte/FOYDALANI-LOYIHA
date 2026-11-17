@@ -47,7 +47,7 @@ class _Handler(FileSystemEventHandler):
 
     def on_moved(self, event: FileSystemEvent) -> None:
         if event.is_directory:
-            self.owner._moved_directory(event.src_path, event.dest_path)
+            self.owner._queue_directory_move(event.src_path, event.dest_path)
         else:
             # Faylni barqaror holatga kelishini kutish va xeshlash Watchdog
             # kuzatuvchi oqimini band qilmasligi uchun cheklangan workerga beriladi.
@@ -1066,10 +1066,11 @@ class FileMonitor:
         self._record("DIRECTORY_MOVED", str(src_root), None,
                      details=f"Yangi jild manzili: {dst_root}")
 
-    def _queue_move(self, source: str, destination: str) -> None:
-        """Ko'chirishni Watchdog oqimini bloklamasdan cheklangan workerga uzatadi."""
-        src = os.path.abspath(os.fspath(source))
-        dst = os.path.abspath(os.fspath(destination))
+    def _queue_background_job(
+        self, event_type: str, path: str, callback, *args,
+    ) -> None:
+        """Watchdog ishlarini cheklangan worker hovuziga xavfsiz uzatadi."""
+        target = os.path.abspath(os.fspath(path))
         with self._lock:
             if self._closed or self._process_cancel.is_set() or self._executor_shutdown:
                 return
@@ -1078,8 +1079,11 @@ class FileMonitor:
             with self._lock:
                 self._overflow_reported = True
             self._record(
-                "ERROR", src, None,
-                details="Fayl ko'chirish hodisalari uchun ishchi navbat to'ldi; to'liq qayta solishtirish boshlanadi.",
+                "ERROR", target, None,
+                details=(
+                    f"{event_type} hodisasi uchun ishchi navbat to'ldi; "
+                    "to'liq qayta solishtirish boshlanadi."
+                ),
             )
             self._schedule_overflow_recovery()
             return
@@ -1090,10 +1094,10 @@ class FileMonitor:
                     return
                 self._active_jobs += 1
                 self._jobs_drained.clear()
-                future = self._executor.submit(self._moved, src, dst)
+                future = self._executor.submit(callback, *args)
             future.add_done_callback(
-                lambda completed, semaphore=slots, target=src:
-                    self._processing_finished(semaphore, completed, "MOVED", target)
+                lambda completed, semaphore=slots, kind=event_type, job_path=target:
+                    self._processing_finished(semaphore, completed, kind, job_path)
             )
         except RuntimeError:
             with self._lock:
@@ -1103,6 +1107,18 @@ class FileMonitor:
                 self._overflow_reported = True
             slots.release()
             self._schedule_overflow_recovery()
+
+    def _queue_move(self, source: str, destination: str) -> None:
+        """Fayl ko'chirishni Watchdog oqimini bloklamasdan workerga uzatadi."""
+        src = os.path.abspath(os.fspath(source))
+        dst = os.path.abspath(os.fspath(destination))
+        self._queue_background_job("MOVED", src, self._moved, src, dst)
+
+    def _queue_directory_move(self, source: str, destination: str) -> None:
+        """Jildni ko'chirish va ichki fayllarni qayta ishlashni workerga uzatadi."""
+        src = os.path.abspath(os.fspath(source))
+        dst = os.path.abspath(os.fspath(destination))
+        self._queue_background_job("DIRECTORY_MOVED", src, self._moved_directory, src, dst)
 
     def _moved(self, source: str, destination: str) -> None:
         cancel_event = self._process_cancel
