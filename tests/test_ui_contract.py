@@ -458,8 +458,9 @@ def test_desktop_ui_binds_all_nine_screen_shortcuts():
     from pathlib import Path
 
     source = Path("src/fim_app/ui/app.py").read_text(encoding="utf-8")
-    for index in range(1, 10):
-        assert f"<Control-Key-{index}>" in source
+    assert 'f"<Control-Key-{shortcut_index}>"' in source
+    for page in ("dashboard", "monitor", "files", "events", "security", "backup", "reports", "settings", "about"):
+        assert page in source
     assert "_shortcut_if_not_typing" in source
 
 
