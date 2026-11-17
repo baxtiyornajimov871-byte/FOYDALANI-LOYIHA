@@ -2,7 +2,7 @@
 
 **Foydalanish qo‘llanmasi:** [Dasturdan foydalanish bo‘yicha batafsil qo‘llanma](docs/FOYDALANISH_QOLLANMASI.md). Qo‘llanma dastur ichida yuqori o‘ng burchakdagi **?** tugmasi yoki **F1** orqali ham ochiladi.
 
-**Texnik qo‘llanmalar:** [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro‘yxati](docs/RELEASE_CHECKLIST.md) · [0.7.0 versiya qaydlari](docs/RELEASE_NOTES_0.7.0.md) · [Topshirish va himoya yo‘riqnomasi](docs/TOPSHIRISH_YORIQNOMASI.md).
+**Texnik qo‘llanmalar:** [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro‘yxati](docs/RELEASE_CHECKLIST.md) · [0.7.0 versiya qaydlari](docs/RELEASE_NOTES_0.7.0.md) · [Topshirish va himoya yo‘riqnomasi](docs/TOPSHIRISH_YORIQNOMASI.md) · [Namoyish ssenariysi](docs/NAMOYISH_SENARIYSI.md) · [Sinov natijalari shabloni](docs/SINOV_NATIJALARI_SHABLONI.md).
 
 ## Loyiha haqida
 
