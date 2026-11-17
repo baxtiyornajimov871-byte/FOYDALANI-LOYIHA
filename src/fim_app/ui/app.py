@@ -935,6 +935,9 @@ class FIMDashboard:
         ttk.Button(report_box, text="HTML  Brauzer uchun xavfsizlik hisobotini saqlash",
                    command=self._export_html).pack(
                        anchor="w", padx=17, pady=(0, 8))
+        ttk.Button(report_box, text="PDF  Mustaqil PDF xavfsizlik hisobotini saqlash",
+                   command=self._export_pdf).pack(
+                       anchor="w", padx=17, pady=(0, 8))
         ttk.Button(report_box, text=_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"),
                    command=self._export_baseline).pack(
                        anchor="w", padx=17, pady=(0, 15))
@@ -998,6 +1001,16 @@ class FIMDashboard:
             status_row, mode="indeterminate", length=128,
             style="INTEGRIX.Horizontal.TProgressbar",
         )
+        for shortcut_index, page_key in enumerate(
+            ("dashboard", "monitor", "files", "events", "security", "backup", "reports", "settings", "about"),
+            start=1,
+        ):
+            self.root.bind(
+                f"<Control-Key-{shortcut_index}>",
+                lambda event, target=page_key: self._shortcut_if_not_typing(
+                    event, lambda: self._show_page(target)
+                ),
+            )
         self.root.bind("<F1>", lambda _event: self._show_help())
         self.root.bind("<F2>", lambda event: self._shortcut_if_not_typing(event, self._scan_baseline))
         self.root.bind("<F5>", lambda event: self._shortcut_if_not_typing(
