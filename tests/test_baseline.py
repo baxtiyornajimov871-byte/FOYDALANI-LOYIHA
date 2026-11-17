@@ -741,3 +741,22 @@ def test_hmac_key_loader_rejects_hard_linked_key_file(tmp_path: Path) -> None:
         pytest.skip("Hard links are not available on this filesystem")
     with pytest.raises(ValueError, match="havolalar soni"):
         BaselineIntegrity(key_path)._load_existing_key()
+
+def test_key_creation_cleanup_preserves_replacement_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import fim_app.security.baseline as baseline_module
+
+    key_path = tmp_path / "security.key"
+    integrity = baseline_module.BaselineIntegrity(key_path)
+
+    def replace_key_then_fail(path: Path) -> None:
+        Path(path).unlink()
+        Path(path).write_bytes(b"replacement-owned-by-another-process")
+        raise PermissionError("simulated ACL failure")
+
+    monkeypatch.setattr(baseline_module, "_restrict_acl", replace_key_then_fail)
+    with pytest.raises(PermissionError, match="ACL failure"):
+        integrity._create_key()
+
+    assert key_path.read_bytes() == b"replacement-owned-by-another-process"
