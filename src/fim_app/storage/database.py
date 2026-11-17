@@ -191,22 +191,28 @@ def _encrypt_backup_file(
     published = False
     try:
         # Vaqtinchalik shifrlangan faylga ham himoyalangan ACL qo'llanadi.
-        _restrict_acl(temporary)
-        with source.open("rb") as input_stream, os.fdopen(fd, "wb") as output_stream:
-            output_stream.write(header)
-            while True:
-                chunk = input_stream.read(1024 * 1024)
-                if not chunk:
-                    break
-                encrypted = encryptor.update(chunk)
-                if encrypted:
-                    output_stream.write(encrypted)
-            final = encryptor.finalize()
-            if final:
-                output_stream.write(final)
-            output_stream.write(encryptor.tag)
-            output_stream.flush()
-            os.fsync(output_stream.fileno())
+        try:
+            _restrict_acl(temporary)
+        except Exception:
+            os.close(fd)
+            raise
+        # FD avval kontekstga olinadi: manba ochilmay qolsa ham descriptor yopiladi.
+        with os.fdopen(fd, "wb") as output_stream:
+            with source.open("rb") as input_stream:
+                output_stream.write(header)
+                while True:
+                    chunk = input_stream.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    encrypted = encryptor.update(chunk)
+                    if encrypted:
+                        output_stream.write(encrypted)
+                final = encryptor.finalize()
+                if final:
+                    output_stream.write(final)
+                output_stream.write(encryptor.tag)
+                output_stream.flush()
+                os.fsync(output_stream.fileno())
         # Yakuniy nom faqat to'liq autentifikatsiya tegi yozilgach paydo bo'ladi.
         # Hard-link mavjud zaxirani ustidan yozmaydi va bir fayl tizimida atomik.
         os.link(temporary, destination)
