@@ -9,7 +9,6 @@ import pytest
 from fim_app.security.baseline import BaselineIntegrity
 from fim_app.storage.database import Database
 from fim_app.core.monitor import FileMonitor, _Handler
-from watchdog.events import EventsLostEvent
 
 
 def test_delete_event_does_not_erase_trusted_baseline(tmp_path: Path) -> None:
