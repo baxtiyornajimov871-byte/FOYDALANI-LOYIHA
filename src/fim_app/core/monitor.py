@@ -575,8 +575,22 @@ class FileMonitor:
             ),
         )
         if self.database is not None:
-            self._schedule_overflow_recovery()
-            return
+            try:
+                self._schedule_overflow_recovery()
+                return
+            except Exception as recovery_error:
+                self._record(
+                    "SECURITY_ERROR",
+                    str(self.directory),
+                    None,
+                    details=(
+                        "Watchdog xatosidan keyingi to‘liq qayta solishtirishni boshlash imkoni bo‘lmadi; "
+                        "kuzatuv ishonchli davom eta olmaydi. "
+                        f"Qayta tiklash xatosi: {type(recovery_error).__name__}: {recovery_error}"
+                    ),
+                )
+                self.stop(wait_timeout=10.0)
+                return
         self._record(
             "SECURITY_ERROR",
             str(self.directory),
