@@ -393,3 +393,8 @@ Eski `FIM_REMOTE_AUDIT_*` va `FIM_REMOTE_COLLECTOR_*` environment nomlari mavjud
 ## Sozlamalar ekranidagi fon qaydlari
 
 Sozlamalar bo‘limidagi **Fon kuzatuvi qaydlari** kartasi mustaqil fon jarayonining mahalliy log faylini ochadi. Fayl mavjud bo‘lmasa, dastur hozircha qayd yaratilmaganini bildiradi; internet yoki tashqi server talab qilinmaydi.
+
+
+### Mahalliy ma’lumotlar joylashuvi
+
+**Sozlamalar → Mahalliy ma’lumotlar joylashuvi** kartasida INTEGRIX ma’lumotlar bazasi va qaydlar saqlanadigan foydalanuvchi jildi ko‘rsatiladi. **Saqlash jildini ochish** tugmasi shu manzilni Windows Explorer’da ochadi. Jild ramziy havola yoki boshqa maxsus yo‘naltirish orqali almashtirilgan bo‘lsa, xavfsizlik sababli ochish rad etiladi. Ma’lumotlar bazasi, DPAPI kalitlari va himoyalangan jurnallarni qo‘lda ko‘chirmang yoki o‘chirmang.
