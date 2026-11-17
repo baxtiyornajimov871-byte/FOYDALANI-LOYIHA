@@ -16,8 +16,8 @@ Ushbu loyiha Windows release artefaktlarini mahalliy Windows 11 x64 kompyuterida
 PowerShell'da repo katalogiga o'ting:
 
 ```powershell
-git checkout feature/advanced-threat-detection
-git pull origin feature/advanced-threat-detection
+git checkout integration/upstream-adaptations-01
+git pull origin integration/upstream-adaptations-01
 ```
 
 Python versiyasini tekshiring:
