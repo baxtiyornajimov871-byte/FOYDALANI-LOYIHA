@@ -1732,20 +1732,35 @@ class FIMDashboard:
             )
             return False
 
+    def _prepare_auxiliary_window(
+        self, window: tk.Toplevel, *, width: int, height: int,
+        min_width: int, min_height: int, modal: bool = False,
+    ) -> None:
+        """Yordamchi oynalarni markazlash, klaviatura va yopilish holatini birxillashtiradi."""
+        window.configure(bg=self.BG)
+        window.transient(self.root)
+        window.minsize(min_width, min_height)
+        window.geometry(f"{width}x{height}")
+        window.update_idletasks()
+        screen_width = max(1, window.winfo_screenwidth())
+        screen_height = max(1, window.winfo_screenheight())
+        root_x, root_y = self.root.winfo_rootx(), self.root.winfo_rooty()
+        root_width, root_height = max(1, self.root.winfo_width()), max(1, self.root.winfo_height())
+        x = max(0, min(root_x + (root_width - width) // 2, screen_width - min_width))
+        y = max(0, min(root_y + (root_height - height) // 2, screen_height - min_height))
+        window.geometry(f"+{x}+{y}")
+        window.protocol("WM_DELETE_WINDOW", window.destroy)
+        window.bind("<Escape>", lambda _event: window.destroy())
+        if modal:
+            window.grab_set()
+        window.lift()
+        window.focus_set()
+
     def _show_help(self) -> None:
         """Dastur ichidagi batafsil, bo‘limlarga ajratilgan o‘zbekcha qo‘llanma."""
         window = tk.Toplevel(self.root)
         window.title("Foydalanish qo‘llanmasi — INTEGRIX")
-        window.geometry("1000x680")
-        window.minsize(820, 560)
-        window.configure(bg=self.BG)
-        window.transient(self.root)
-        window.update_idletasks()
-        x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - window.winfo_width()) // 2)
-        y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - window.winfo_height()) // 2)
-        window.geometry(f"+{x}+{y}")
-        window.lift()
-        window.focus_set()
+        self._prepare_auxiliary_window(window, width=1000, height=680, min_width=820, min_height=560)
 
         hero = tk.Frame(window, bg="#123b38", padx=24, pady=19)
         hero.pack(fill="x", padx=18, pady=(18, 12))
@@ -2055,11 +2070,7 @@ class FIMDashboard:
             self.exclusion_load_error = str(exc)
         window = tk.Toplevel(self.root)
         window.title("Kuzatuv istisnolari")
-        window.geometry("700x560")
-        window.minsize(560, 440)
-        window.configure(bg=self.BG)
-        window.transient(self.root)
-        window.grab_set()
+        self._prepare_auxiliary_window(window, width=700, height=560, min_width=560, min_height=440, modal=True)
         tk.Label(
             window, text="Kuzatuvdan chiqariladigan fayl va jildlar",
             bg=self.BG, fg=self.TEXT, font=("Segoe UI Semibold", 15),
