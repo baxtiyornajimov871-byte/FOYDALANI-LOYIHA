@@ -9,6 +9,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import subprocess
 import tempfile
 import time
@@ -16,7 +17,7 @@ from ctypes import wintypes
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from fim_app.core.hash_engine import has_reparse_component
+from fim_app.core.hash_engine import has_reparse_component, _open_file_descriptor
 
 
 def default_key_path() -> Path:
@@ -28,6 +29,9 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
     """Current Windows foydalanuvchisi DPAPI orqali ma'lumotni himoyalaydi."""
     if os.name != "nt":
         raise OSError("DPAPI faqat Windows tizimida işlaydi")
+
+    if not isinstance(data, bytes) or not data or len(data) > 64 * 1024:
+        raise ValueError("DPAPI ma'lumot bloki 1 baytdan 64 KiB gacha bo'lishi kerak.")
 
     class DATA_BLOB(ctypes.Structure):
         _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
@@ -51,16 +55,30 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
     kernel.LocalFree.argtypes = [ctypes.c_void_p]
     kernel.LocalFree.restype = ctypes.c_void_p
 
-    if protect:
-        ok = crypt.CryptProtectData(ctypes.byref(source), "FIM HMAC key", None, None, None, 0, ctypes.byref(output))
-    else:
-        ok = crypt.CryptUnprotectData(ctypes.byref(source), None, None, None, None, 0, ctypes.byref(output))
-    if not ok:
-        raise ctypes.WinError(ctypes.get_last_error())
+    # CRYPTPROTECT_UI_FORBIDDEN: DPAPI hech qachon interaktiv oynani chiqarmasin.
+    ui_forbidden = 0x1
     try:
+        if protect:
+            ok = crypt.CryptProtectData(
+                ctypes.byref(source), "INTEGRIX HMAC kaliti", None, None, None,
+                ui_forbidden, ctypes.byref(output),
+            )
+        else:
+            ok = crypt.CryptUnprotectData(
+                ctypes.byref(source), None, None, None, None,
+                ui_forbidden, ctypes.byref(output),
+            )
+        if not ok:
+            raise ctypes.WinError(ctypes.get_last_error())
+        if not output.pbData or output.cbData == 0 or output.cbData > 64 * 1024:
+            raise ValueError("DPAPI qaytargan ma'lumot bloki yaroqsiz.")
         return ctypes.string_at(output.pbData, output.cbData)
     finally:
-        kernel.LocalFree(ctypes.cast(output.pbData, ctypes.c_void_p))
+        # DPAPI ajratgan xotira va manba buferidagi kalit nusxalarini tozalash.
+        if output.pbData:
+            ctypes.memset(output.pbData, 0, output.cbData)
+            kernel.LocalFree(ctypes.cast(output.pbData, ctypes.c_void_p))
+        ctypes.memset(raw, 0, len(data))
 
 
 def _apply_restricted_acl(path: Path, *, directory: bool) -> None:
@@ -155,10 +173,30 @@ class BaselineIntegrity:
         """Faqat mavjud kalitni o'qiydi; tekshiruv paytida yangi kalit yaratmaydi."""
         if has_reparse_component(self.key_path):
             raise PermissionError(f"HMAC kalit fayli reparse-point bo'lishi mumkin emas: {self.key_path}")
-        stored = self.key_path.read_bytes()
+        # Reparse-pointni handle orqali ham tekshiramiz: oddiy lstat/read_bytes
+        # orasidagi almashtirish hujumini oldini oladi.
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        descriptor = _open_file_descriptor(self.key_path, flags)
+        try:
+            info = os.fstat(descriptor)
+            if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= 64 * 1024:
+                raise ValueError("HMAC kalit faylining turi yoki hajmi yaroqsiz.")
+            with os.fdopen(descriptor, "rb", closefd=False) as stream:
+                stored = stream.read(64 * 1024 + 1)
+            if len(stored) != info.st_size or len(stored) > 64 * 1024:
+                raise ValueError("HMAC kalit fayli o'qish vaqtida o'zgargan.")
+            if has_reparse_component(self.key_path):
+                raise PermissionError("HMAC kalit fayli o'qish vaqtida reparse-pointga aylangan.")
+            current = self.key_path.stat()
+            if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (
+                info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+            ):
+                raise PermissionError("HMAC kalit fayli o'qish vaqtida almashtirilgan.")
+        finally:
+            os.close(descriptor)
         key = _dpapi(stored, protect=False) if os.name == "nt" else stored
         if len(key) != 32:
-            raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bölişi kerak")
+            raise ValueError("HMAC kaliti yaroqsiz: aynan 32 bayt bo'lishi kerak.")
         return key
 
     def _create_key(self) -> bytes:
