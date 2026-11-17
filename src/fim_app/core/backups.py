@@ -118,13 +118,23 @@ class BackupStore:
             _restrict_acl(temporary)
             if has_reparse_component(target.parent):
                 raise PermissionError("Zaxira jildi yoziş vaqtida maxsus yönaltirilgan manzil bilan almaştirildi")
-            if target.exists():
-                if has_reparse_component(target) or _hash_file(target) != expected:
+            # Kontent manzilli snapshot nomi o'zgarmas bo'lishi kerak:
+            # os.replace poygada paydo bo'lgan mavjud faylni ustidan yozib yuboradi.
+            # Hard-link esa faqat manzil hali mavjud bo'lmaganda atomik yaratiladi.
+            try:
+                os.link(temporary, target)
+            except FileExistsError:
+                if has_reparse_component(target) or not target.is_file() or _hash_file(target) != expected:
                     raise OSError("Zaxira nusxasi bilan nomlangan SHA-256 mos kelmadi")
                 _restrict_acl(target)
                 return target
-            os.replace(temporary, target)
-            _restrict_acl(target)
+            try:
+                _restrict_acl(target)
+                if _hash_file(target) != expected:
+                    raise OSError("Yaratilgan zaxira nusxasi SHA-256 tekshiruvidan o'tmadi")
+            except Exception:
+                target.unlink(missing_ok=True)
+                raise
             return target
         finally:
             temporary.unlink(missing_ok=True)
