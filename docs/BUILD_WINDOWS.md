@@ -43,7 +43,7 @@ So'ng:
 .\scripts\build_windows.ps1
 ```
 
-Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi, to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 majburiy: topilmasa yoki Setup artefakti yaratilmasa, skript xato bilan to‘xtaydi. EXE va Setup uchun SHA-256 checksum fayllari yoziladi.
+Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi (ReportLab PDF kutubxonasi va Unicode shriftlari ham paketlanadi), to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 majburiy: topilmasa yoki Setup artefakti yaratilmasa, skript xato bilan to‘xtaydi. EXE va Setup uchun SHA-256 checksum fayllari yoziladi.
 
 Testlardan bittasi muvaffaqiyatsiz bo'lsa, skript EXE yaratishni davom ettirmaydi. Xatoni tuzatib, to'liq skriptni qayta ishga tushiring.
 
