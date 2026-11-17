@@ -73,3 +73,25 @@ def test_windows_executable_embeds_uzbek_product_version_metadata():
     assert "FileVersion', '0.7.0.0'" in version
     assert "ProductVersion', '0.7.0.0'" in version
     assert "044304B0" in version
+
+def test_windows_build_runs_preflight_before_installing_dependencies():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    preflight = ROOT / "scripts" / "check_windows_build.ps1"
+    assert preflight.is_file()
+    assert "check_windows_build.ps1" in build
+    assert build.index("check_windows_build.ps1") < build.index("pip install --upgrade pip")
+
+
+def test_windows_preflight_checks_python_disk_space_and_installer():
+    preflight = (ROOT / "scripts" / "check_windows_build.ps1").read_text(encoding="utf-8")
+    assert "3.13" in preflight and "64" in preflight
+    assert "3GB" in preflight
+    assert "ISCC.exe" in preflight
+    assert "static/ui_contract.json" in preflight
+    assert "INTEGRIX.spec" in preflight
+
+
+def test_release_build_removes_stale_artifacts_before_packaging():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert 'Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue' in build
+    assert "RELEASE-MANIFEST.json" in build
