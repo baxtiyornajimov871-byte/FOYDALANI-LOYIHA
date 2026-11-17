@@ -574,3 +574,13 @@ def test_settings_can_open_application_log_with_reparse_protection():
     assert "def _open_application_log(self)" in source
     assert "has_reparse_component(LOG_PATH.parent)" in source
     assert "LOG_PATH.is_symlink()" in source
+
+
+def test_about_screen_exposes_windows_compatibility_diagnostics():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "about")
+    actions = {action[0] for panel in screen["panels"] for action in panel.get("actions", []) + panel.get("secondaryActions", [])}
+    assert "windows_compatibility" in actions
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "inspect_windows_environment()" in source
+    assert "def _show_windows_compatibility(self)" in source
