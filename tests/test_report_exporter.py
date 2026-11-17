@@ -78,6 +78,12 @@ def test_html_report_exports_escaped_event_data_and_summary_counts(tmp_path: Pat
     assert '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;' in report
     assert "Jami: 2; jiddiy: 1; o‘rta: 1." in report
     assert '<html lang="uz">' in report
+    assert "<h2>Hodisalar tarkibi</h2>" in report
+    assert "To‘lov dasturi hujumi alomati" in report
+    assert "50.0%" in report
+    assert "Chop etish / PDF saqlash" in report
+    assert "__BREAKDOWN__" not in report
+    assert report.count("<h2>Hodisalarning batafsil ro‘yxati</h2>") == 1
 
 
 def test_html_report_refuses_to_replace_protected_database(tmp_path: Path) -> None:
