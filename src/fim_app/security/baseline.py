@@ -245,6 +245,8 @@ class BaselineIntegrity:
         key = secrets.token_bytes(32)
         stored = _dpapi(key, protect=True) if os.name == "nt" else key
         fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created_stat = os.fstat(fd)
+        created_identity = (created_stat.st_dev, created_stat.st_ino)
         try:
             with os.fdopen(fd, "wb") as stream:
                 stream.write(stored)
@@ -252,7 +254,15 @@ class BaselineIntegrity:
                 os.fsync(stream.fileno())
             _restrict_acl(self.key_path)
         except Exception:
-            self.key_path.unlink(missing_ok=True)
+            # ACL/yozish xatosidan keyin faqat aynan shu O_EXCL handle yaratgan
+            # faylni o'chiramiz; yo'l boshqa fayl bilan almashtirilgan bo'lsa,
+            # begona kalit yoki foydalanuvchi ma'lumotiga tegmaymiz.
+            try:
+                current = self.key_path.stat(follow_symlinks=False)
+                if (current.st_dev, current.st_ino) == created_identity:
+                    self.key_path.unlink(missing_ok=True)
+            except FileNotFoundError:
+                pass
             raise
         return key
 
