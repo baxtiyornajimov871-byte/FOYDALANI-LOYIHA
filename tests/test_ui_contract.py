@@ -717,3 +717,16 @@ def test_dashboard_tables_have_clear_empty_and_error_states():
     assert 'values=(label, "—"), tags=("empty",)' in source
     assert 'values=("—", "Hozircha hodisa yo‘q", "—"), tags=("empty",)' in source
     assert 'values=("XATO", "Jurnal o‘qilmadi", str(exc)[:48]), tags=("empty",)' in source
+
+
+def test_about_page_uses_compact_security_feature_chips():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'about_features = tk.Frame(about_box, bg=self.PANEL)' in source
+    assert '("SHA-256", "HMAC himoyasi", "AES-256-GCM", "Windows DPAPI")' in source
+    assert 'bg="#1A2B45", fg="#AFC5F5"' in source
+
+
+def test_settings_status_summaries_use_distinct_inset_surfaces():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'bg="#0D1728", fg=self.MUTED, font=("Segoe UI Semibold", 8)' in source
+    assert 'anchor="w", padx=11, pady=8' in source
