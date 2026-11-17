@@ -134,3 +134,16 @@ def test_detector_rejects_invalid_or_non_text_path(path):
     detector = RansomwareDetector()
     with pytest.raises(ValueError, match="yo'li"):
         detector.observe("MODIFIED", path)
+
+
+
+def test_detector_rejects_mixing_explicit_and_monotonic_clock_sources(tmp_path):
+    detector = RansomwareDetector(minimum_events=2, minimum_unique_paths=2)
+    detector.observe("MODIFIED", tmp_path / "explicit.txt", now=10.0)
+    with pytest.raises(ValueError, match="vaqt manbalarini"):
+        detector.observe("MODIFIED", tmp_path / "automatic.txt")
+
+    detector.reset()
+    detector.observe("MODIFIED", tmp_path / "automatic-first.txt")
+    with pytest.raises(ValueError, match="vaqt manbalarini"):
+        detector.observe("MODIFIED", tmp_path / "explicit-second.txt", now=10.0)
