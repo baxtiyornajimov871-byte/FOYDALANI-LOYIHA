@@ -44,7 +44,9 @@ def test_release_manifest_describes_and_verifies_artifact(tmp_path, monkeypatch)
 def test_manifest_rejects_path_traversal(tmp_path, monkeypatch):
     output = tmp_path / "RELEASE-MANIFEST.json"
     output.write_text(json.dumps({
+        "product": "INTEGRIX",
         "version": manifest_module.VERSION,
+        "architecture_bits": 64,
         "artifacts": [{"file": "../outside.exe", "sha256": "0" * 64, "size_bytes": 1}],
     }), encoding="utf-8")
     import sys
