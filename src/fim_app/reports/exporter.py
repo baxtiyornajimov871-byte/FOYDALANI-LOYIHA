@@ -495,7 +495,7 @@ apply();})();
                 author="INTEGRIX",
             )
             document.build(story, onFirstPage=draw_page, onLaterPages=draw_page)
-            with temporary.open("rb") as stream:
+            with temporary.open("rb+") as stream:
                 os.fsync(stream.fileno())
             self._check_target_parent(target)
             os.replace(temporary, target)
