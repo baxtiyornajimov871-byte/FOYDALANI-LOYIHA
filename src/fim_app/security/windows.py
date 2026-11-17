@@ -43,23 +43,29 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
         return False, f"Jild topilmadi: {path}"
     if not path.is_dir():
         return False, f"Ko‘rsatilgan manzil jild emas: {path}"
-    if has_reparse_component(path):
-        return False, (
-            "Jild yoki unga olib boruvchi yo‘llardan birida ramziy havola yoki maxsus yo‘naltirish mavjud. "
-            "Xavfsiz kuzatuv uchun oddiy jild tanlang."
-        )
+    try:
+        if has_reparse_component(path):
+            return False, (
+                "Jild yoki unga olib boruvchi yo‘llardan birida ramziy havola yoki maxsus yo‘naltirish mavjud. "
+                "Xavfsiz kuzatuv uchun oddiy jild tanlang."
+            )
+    except OSError as exc:
+        return False, f"Jild yo‘lining xavfsizlik atributlarini tekshirib bo‘lmadi: {exc}"
 
-    # Link/junction ichiga kirmaymiz; kirish xatosi bo‘lsa, qisman ruxsat bermaymiz.
+    # Reparse nuqtalari xavfsizlik uchun qabul qilinmaydi; ruxsat xatosida qisman natija bermaymiz.
     stack = [path]
     while stack:
         current = stack.pop()
         # Reparse-point holatini har bir ichki katalog uchun qayta tekshiramiz:
         # katalog navbatga qo‘shilgandan keyin yo‘l almashtirilgan bo‘lishi mumkin.
-        if has_reparse_component(current):
-            return False, (
-                f"Ichki jild maxsus yo‘naltirilgan manzilga aylangan: {current}. "
-                "Xavfsiz tekshiruv davom ettirilmadi."
-            )
+        try:
+            if has_reparse_component(current):
+                return False, (
+                    f"Ichki jild maxsus yo‘naltirilgan manzilga aylangan: {current}. "
+                    "Xavfsiz tekshiruv davom ettirilmadi."
+                )
+        except OSError as exc:
+            return False, f"Ichki jild yo‘lining xavfsizlik atributlarini tekshirib bo‘lmadi ({current}): {exc}"
         try:
             with os.scandir(current) as entries:
                 for entry in entries:
