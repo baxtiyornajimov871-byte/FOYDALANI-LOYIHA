@@ -186,3 +186,6 @@ if ($SkipInstaller) {
     & (Join-Path $PSScriptRoot "verify_release.ps1") -RequireInstaller -PythonPath $BuildPython
 }
 if ($LASTEXITCODE -ne 0) { throw "Final release checksum verification failed." }
+
+& (Join-Path $PSScriptRoot "collect_release_evidence.ps1") -PythonPath $BuildPython
+if ($LASTEXITCODE -ne 0) { throw "Release evidence collection failed." }
