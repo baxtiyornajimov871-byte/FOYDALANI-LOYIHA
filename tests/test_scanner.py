@@ -88,3 +88,23 @@ def test_stable_hash_rejects_invalid_retry_count(tmp_path: Path, attempts) -> No
     target.write_text("sample", encoding="utf-8")
     with pytest.raises(ValueError):
         scanner._stable_sha256(target, attempts=attempts)
+
+
+def test_scanner_rejects_symlink_monitor_root(tmp_path: Path) -> None:
+    real_root = tmp_path / "real-root"
+    real_root.mkdir()
+    link_root = tmp_path / "linked-root"
+    try:
+        link_root.symlink_to(real_root, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are not available on this platform")
+
+    with pytest.raises(OSError, match="asosiy jildi"):
+        scanner.scan_directory_detailed(link_root)
+
+
+def test_scanner_rejects_follow_symlinks_even_when_requested(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    with pytest.raises(ValueError, match="qo‘llab-quvvatlanmaydi"):
+        scanner.scan_directory_detailed(root, follow_symlinks=True)
