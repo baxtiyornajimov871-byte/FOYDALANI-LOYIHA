@@ -12,13 +12,24 @@ def test_sha256_matches_standard_library(tmp_path: Path) -> None:
     assert calculate_sha256(target) == hashlib.sha256(payload).hexdigest()
 
 
-@pytest.mark.parametrize("chunk_size", [0, -1, True, False, 1.5, "1024", None])
+@pytest.mark.parametrize("chunk_size", [0, -1, True, False, 1.5, "1024", None, 64 * 1024 * 1024 + 1])
 def test_sha256_rejects_invalid_chunk_size(tmp_path: Path, chunk_size) -> None:
     target = tmp_path / "sample.txt"
     target.write_text("abc", encoding="utf-8")
     with pytest.raises(ValueError):
         calculate_sha256(target, chunk_size)
 
+
+
+def test_sha256_handles_empty_and_multi_chunk_files(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.bin"
+    empty.write_bytes(b"")
+    payload = bytes(range(256)) * 19
+    large = tmp_path / "large.bin"
+    large.write_bytes(payload)
+
+    assert calculate_sha256(empty, 7) == hashlib.sha256(b"").hexdigest()
+    assert calculate_sha256(large, 31) == hashlib.sha256(payload).hexdigest()
 
 
 def test_sha256_rejects_symlink_when_platform_supports_nofollow(tmp_path: Path) -> None:
