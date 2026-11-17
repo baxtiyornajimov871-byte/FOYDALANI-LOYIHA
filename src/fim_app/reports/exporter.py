@@ -323,7 +323,7 @@ apply();})();
         from xml.sax.saxutils import escape as xml_escape
 
         from reportlab.lib import colors
-        from reportlab.lib.enums import TA_CENTER, TA_LEFT
+        from reportlab.lib.enums import TA_LEFT
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
@@ -336,7 +336,7 @@ apply();})();
         import reportlab
 
         def pdf_safe(value: object) -> str:
-            text = str(value or "")
+            text = str("" if value is None else value)
             text = text.replace("‘", "'").replace("’", "'").replace("ʻ", "'").replace("ʼ", "'")
             return xml_escape(text)
 
@@ -410,7 +410,7 @@ apply();})();
             summary = [
                 [Paragraph("<b>Jami hodisalar</b>", normal_style),
                  Paragraph("<b>Jiddiy xavf</b>", normal_style),
-                 Paragraph("<b>O‘rta xavf</b>", normal_style)],
+                 Paragraph("<b>O'rta xavf</b>", normal_style)],
                 [str(total), str(critical), str(medium)],
             ]
             summary_table = Table(summary, colWidths=[55 * mm, 55 * mm, 55 * mm])
