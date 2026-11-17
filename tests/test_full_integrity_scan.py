@@ -97,3 +97,44 @@ def test_full_scan_does_not_log_partial_results_when_any_file_cannot_be_read(tmp
     assert database.count_events() == 0
     assert database.verify_event_integrity()
 
+
+
+def test_full_scan_rejects_baseline_change_during_hashing(tmp_path: Path, monkeypatch) -> None:
+    import pytest
+
+    from fim_app.core import integrity_scan
+
+    root = tmp_path / "watched"
+    root.mkdir()
+    sample = root / "critical.txt"
+    sample.write_text("trusted", encoding="utf-8")
+    database = Database(
+        tmp_path / "fim.db",
+        integrity=BaselineIntegrity(tmp_path / "security.key"),
+    )
+    database.initialize()
+    initial = sample.stat()
+    database.replace_baseline(
+        [{
+            "path": str(sample),
+            "sha256": __import__("hashlib").sha256(sample.read_bytes()).hexdigest(),
+            "size": initial.st_size,
+            "mtime_ns": initial.st_mtime_ns,
+        }],
+        root=root,
+        exclusions=(),
+    )
+    real_scan = integrity_scan.scan_directory_detailed
+
+    def scan_then_change_baseline(*args, **kwargs):
+        result = real_scan(*args, **kwargs)
+        database.set_baseline(str(sample), "b" * 64, size=initial.st_size, mtime_ns=initial.st_mtime_ns)
+        return result
+
+    monkeypatch.setattr(integrity_scan, "scan_directory_detailed", scan_then_change_baseline)
+    with pytest.raises(PermissionError, match="etalon"):
+        perform_full_integrity_scan(database, root, ())
+
+    assert database.count_events() == 0
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
