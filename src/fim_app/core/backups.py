@@ -39,11 +39,20 @@ def _copy_and_hash(source: Path, destination_stream, chunk_size: int = 1024 * 10
                 digest.update(chunk)
         after = os.fstat(fd)
         current = source.stat()
-        identity = lambda item: (
+        handle_identity = lambda item: (
             item.st_dev, item.st_ino, item.st_size,
             item.st_mtime_ns, item.st_ctime_ns,
         )
-        if identity(before) != identity(after) or identity(after) != identity(current):
+        # Compare ctime only between fstat() snapshots of the same open handle.
+        # On Windows, lstat()/stat() ctime can have different semantics from
+        # fstat(), so path identity uses stable volume/file ID, size and mtime.
+        path_identity = lambda item: (
+            item.st_dev, item.st_ino, item.st_size, item.st_mtime_ns,
+        )
+        if (
+            handle_identity(before) != handle_identity(after)
+            or path_identity(after) != path_identity(current)
+        ):
             raise OSError(f"Fayl zaxiralaş vaqtida özgardi yoki almaştirildi: {source}")
         if has_reparse_component(source):
             raise OSError(f"Zaxiralaş vaqtida manba maxsus yönaltirilgan manzil bilan almaştirildi: {source}")
