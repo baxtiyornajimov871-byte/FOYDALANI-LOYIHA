@@ -118,7 +118,7 @@ INTEGRIX Windows ilovasi litsenziya, akkaunt, administrator paneli, internet, se
 .\scripts\build_windows.ps1
 ```
 
-Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va Inno Setup 6 o'rnatilgan bo'lsa `dist\\installer\\INTEGRIX-Setup-0.7.0.exe` yaratadi. Batafsil: [Windows release packaging](installer/README.md) va [yakuniy release checklist](docs/RELEASE_CHECKLIST.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
+Skript testlarni ishga tushiradi, INTEGRIX belgisi, portable `dist\\INTEGRIX.exe` va majburiy `dist\\installer\\INTEGRIX-Setup-0.7.0.exe` yaratadi. Inno Setup 6 topilmasa to‘liq release build xato bilan to‘xtaydi. Batafsil: [Windows release packaging](installer/README.md) va [yakuniy release checklist](docs/RELEASE_CHECKLIST.md). Testlarni o'tkazib yuborish release tasdiqlangan degani emas.
 
 ## GitHub va mahalliy build tartibi
 
@@ -127,11 +127,11 @@ GitHub repozitoriyasi kodni saqlash, ko'rib chiqish va versiyalarni boshqarish u
 Windows'dagi asosiy tekshiruv va release build foydalanuvchining kompyuterida, VS Code terminalidagi PowerShell orqali bajariladi:
 
 ```powershell
-git pull origin feature/advanced-threat-detection
+git pull origin integration/upstream-adaptations-01
 .\scripts\build_windows.ps1
 ```
 
-Skript Python 3.13 uchun alohida `.venv` yaratadi, `.[dev]` bog'liqliklarini o'rnatadi, testlarni bajaradi va testlar muvaffaqiyatli bo'lsagina EXE hamda (Inno Setup 6 mavjud bo'lsa) Setup yaratadi. Build natijalari `dist\\INTEGRIX.exe` va `dist\\installer\\INTEGRIX-Setup-0.7.0.exe` ichida bo'ladi. GitHub Actions runner yoki billing limiti release build uchun shart emas.
+Skript Python 3.13 uchun alohida `.venv` yaratadi, `.[dev]` bog'liqliklarini o'rnatadi, testlarni bajaradi va testlar muvaffaqiyatli bo'lsagina EXE hamda Setup yaratadi. Inno Setup 6 yo'q bo'lsa, to'liq release build muvaffaqiyatsiz tugaydi. Build natijalari `dist\\INTEGRIX.exe` va `dist\\installer\\INTEGRIX-Setup-0.7.0.exe` ichida bo'ladi. GitHub Actions runner yoki billing limiti release build uchun shart emas.
 
 ## Ruxsatlar va UAC
 
@@ -144,7 +144,7 @@ Kod GitHub'ga joylangan. Oxirgi avtomatlashtirilgan sinov urinishlarida bajarila
 
 ## Yakuniy validatsiya
 
-Oltita majburiy bosqich (pytest, DPAPI/ACL/4663, restore/rollback, yuqori yuklamali monitoring, TLS collector va EXE/Setup install/uninstall) bo'yicha batafsil amaliy tartib: [FINAL_VALIDATION_RUNBOOK.md](docs/FINAL_VALIDATION_RUNBOOK.md). Har bir bosqich dalil bilan tasdiqlanmaguncha release-ready hisoblanmaydi.
+Mahalliy Windows ilovasi uchun majburiy validatsiya (pytest, DPAPI/ACL/4663, restore/rollback, yuqori yuklamali monitoring va EXE/Setup install/uninstall) hamda ixtiyoriy masofaviy audit sinovi bo‘yicha amaliy tartib: [FINAL_VALIDATION_RUNBOOK.md](docs/FINAL_VALIDATION_RUNBOOK.md). Majburiy bosqichlar dalil bilan tasdiqlanmaguncha release-ready hisoblanmaydi; offline topshiriq uchun collector serveri talab qilinmaydi.
 
 
 ## Windows ruxsatlari

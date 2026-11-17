@@ -8,7 +8,7 @@ Ushbu loyiha Windows release artefaktlarini mahalliy Windows 11 x64 kompyuterida
 - 64-bit Python 3.13.
 - Git for Windows.
 - EXE build uchun internet va PyPI paketlarini o'rnatish imkoniyati.
-- Installer kerak bo'lsa Inno Setup 6.
+- To‘liq topshirish uchun Inno Setup 6 (joriy foydalanuvchi uchun `%LOCALAPPDATA%\\Programs\\Inno Setup 6` yoki umumiy `Program Files` katalogiga o'rnatilgan bo'lishi mumkin; build skripti ikkala joyni ham qidiradi).
 - Virtual muhit, PyInstaller vaqtinchalik fayllari va yakuniy EXE uchun yetarli bo'sh joy.
 
 ## Manbani yangilash
@@ -16,8 +16,8 @@ Ushbu loyiha Windows release artefaktlarini mahalliy Windows 11 x64 kompyuterida
 PowerShell'da repo katalogiga o'ting:
 
 ```powershell
-git checkout feature/advanced-threat-detection
-git pull origin feature/advanced-threat-detection
+git checkout integration/upstream-adaptations-01
+git pull origin integration/upstream-adaptations-01
 ```
 
 Python versiyasini tekshiring:
@@ -43,7 +43,7 @@ So'ng:
 .\scripts\build_windows.ps1
 ```
 
-Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi, to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 topilsa `dist\installer\INTEGRIX-Setup-0.7.0.exe` ham yaratiladi. EXE va mavjud installer uchun SHA-256 checksum fayllari yoziladi.
+Skript 64-bit Python 3.13 va `.venv` muhitini tekshiradi, `.[dev]` dependency'larini o'rnatadi, to'liq pytest to'plamini ishga tushiradi va testlar muvaffaqiyatli tugagandagina PyInstaller orqali `dist\INTEGRIX.exe` yaratadi. Inno Setup 6 majburiy: topilmasa yoki Setup artefakti yaratilmasa, skript xato bilan to‘xtaydi. EXE va Setup uchun SHA-256 checksum fayllari yoziladi.
 
 Testlardan bittasi muvaffaqiyatsiz bo'lsa, skript EXE yaratishni davom ettirmaydi. Xatoni tuzatib, to'liq skriptni qayta ishga tushiring.
 
@@ -53,7 +53,7 @@ Testlardan bittasi muvaffaqiyatsiz bo'lsa, skript EXE yaratishni davom ettirmayd
 .\scripts\build_windows.ps1 -SkipInstaller
 ```
 
-Faqat portable EXE kerak bo'lsa installer bosqichini o'tkazadi.
+Faqat portable EXE kerak bo'lsa installer bosqichini o'tkazadi. Bunday build topshirishga tayyor to‘liq release hisoblanmaydi.
 
 ```powershell
 .\scripts\build_windows.ps1 -SkipTests
@@ -65,8 +65,8 @@ Faqat ishlab chiqish/debug uchun. Testlarni o'tkazib yuboradi; bunday artefakt t
 
 - `dist\INTEGRIX.exe`
 - `dist\INTEGRIX.exe.sha256`
-- Agar Inno Setup 6 mavjud bo'lsa: `dist\installer\INTEGRIX-Setup-0.7.0.exe`
-- Agar installer yaratilgan bo'lsa: `dist\installer\INTEGRIX-Setup-0.7.0.exe.sha256`
+- `dist\installer\INTEGRIX-Setup-0.7.0.exe`
+- `dist\installer\INTEGRIX-Setup-0.7.0.exe.sha256`
 
 Checksum'ni qayta hisoblab solishtiring:
 
@@ -75,7 +75,7 @@ Get-FileHash .\dist\INTEGRIX.exe -Algorithm SHA256
 Get-Content .\dist\INTEGRIX.exe.sha256
 ```
 
-Installer mavjud bo'lsa, xuddi shu tekshiruvni installer fayli uchun ham bajaring.
+Setup checksum'ini ham xuddi shu tartibda tekshiring.
 
 ## O'rnatish va smoke test
 

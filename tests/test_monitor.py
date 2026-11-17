@@ -1152,3 +1152,58 @@ def test_watchdog_lost_events_without_baseline_stop_monitor(tmp_path: Path, monk
     monitor._events_lost(str(watched))
 
     assert stopped == [{"wait_timeout": 10.0}]
+
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), float("-inf"), True, "noto'g'ri"])
+def test_stop_rejects_invalid_wait_timeout_without_closing_monitor(tmp_path: Path, timeout) -> None:
+    monitor = FileMonitor(tmp_path)
+    with pytest.raises(ValueError):
+        monitor.stop(wait_timeout=timeout)
+    assert not monitor._closed
+    assert monitor.stop(wait_timeout=0.0)
+
+
+def test_unexpected_worker_failure_is_reported_and_reconciled(tmp_path, monkeypatch):
+    from concurrent.futures import Future
+
+    monitor = FileMonitor(tmp_path)
+    recorded = []
+    recovery = []
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
+    monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: recovery.append(True))
+    future = Future()
+    future.set_exception(RuntimeError("worker exploded"))
+    semaphore = threading.BoundedSemaphore(1)
+
+    monitor._active_jobs = 1
+    monitor._jobs_drained.clear()
+    monitor._processing_finished(semaphore, future, "MODIFIED", str(tmp_path / "file.txt"))
+
+    assert monitor._active_jobs == 0
+    assert monitor._jobs_drained.is_set()
+    assert semaphore.acquire(blocking=False)
+    assert recovery == [True]
+    assert recorded[0][0][0] == "ERROR"
+    assert "worker exploded" in recorded[0][1]["details"]
+    monkeypatch.undo()
+    monitor.stop()
+
+
+def test_unexpected_worker_failure_without_baseline_stops_monitor(tmp_path, monkeypatch):
+    from concurrent.futures import Future
+
+    monitor = FileMonitor(tmp_path)
+    recorded = []
+    stopped = []
+    original_stop = monitor.stop
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
+    monkeypatch.setattr(monitor, "stop", lambda **kwargs: stopped.append(kwargs))
+    future = Future()
+    future.set_exception(RuntimeError("worker exploded"))
+
+    monitor._processing_finished(threading.BoundedSemaphore(1), future, "CREATED", str(tmp_path / "file.txt"))
+
+    assert [item[0][0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
+    assert stopped == [{"wait_timeout": 10.0}]
+    monkeypatch.undo()
+    original_stop()

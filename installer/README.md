@@ -1,32 +1,62 @@
-# INTEGRIX Windows release packaging
+# INTEGRIX — Windows o‘rnatuvchi faylini yaratish
 
-The supported release target is 64-bit Windows 10/11 with 64-bit Python 3.13 for building.
+Qo‘llab-quvvatlanadigan yig‘ish muhiti: Windows 10/11 x64 va 64 bitli Python 3.13.
 
-## Build
+## Yig‘ish tartibi
 
-Open PowerShell in the repository root:
+Loyiha asosiy katalogida PowerShell oynasini oching:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\build_windows.ps1
 ```
 
-The script installs the project and development dependencies, runs the full pytest suite, creates the INTEGRIX icon, builds the portable `dist\INTEGRIX.exe`, and builds `dist\installer\INTEGRIX-Setup-0.7.0.exe` when Inno Setup 6 is installed.
+Skript quyidagi ishlarni ketma-ket bajaradi:
 
-To explicitly skip tests (not recommended):
+1. Alohida `.venv` muhitini yaratadi va zarur kutubxonalarni o‘rnatadi.
+2. To‘liq avtomatlashtirilgan sinovlar to‘plamini ishga tushiradi.
+3. INTEGRIX dastur belgisi faylini yaratadi.
+4. Mustaqil ishlaydigan `dist\INTEGRIX.exe` faylini yig‘adi.
+5. Inno Setup 6 yordamida `dist\installer\INTEGRIX-Setup-0.7.0.exe` o‘rnatuvchisini yaratadi.
+6. EXE va o‘rnatuvchi uchun SHA-256 nazorat yig‘indilarini yozadi.
+
+**To‘liq topshirish yig‘masi uchun Inno Setup 6 majburiy.** U topilmasa yoki Setup fayli yaratilmasa, skript muvaffaqiyatli tugadi deb ko‘rsatmaydi.
+
+Faqat ishlab chiqish vaqtida testlarni ataylab o‘tkazib yuborish:
 
 ```powershell
 .\scripts\build_windows.ps1 -SkipTests
 ```
 
-A build with tests skipped is not a verified release. To create only the portable executable, pass `-SkipInstaller`.
+Bu parametr bilan yaratilgan fayl sinovdan o‘tgan release hisoblanmaydi.
 
-## Installer privilege model
+Faqat portable EXE yig‘ish:
 
-The installer is per-user and installs under `%LOCALAPPDATA%\Programs\INTEGRIX`. It does not require administrator elevation. The app runs as the signed-in user (`asInvoker`); it does not silently bypass Windows UAC or grant itself administrator rights. INTEGRIX automatically hardens its own private data directory and key files. Access to protected Windows/system folders may still require an administrator to approve elevation or choose a user-accessible folder.
+```powershell
+.\scripts\build_windows.ps1 -SkipInstaller
+```
 
-Uninstall intentionally preserves the existing `%LOCALAPPDATA%\FIM` data directory. The database event guard is bound to its absolute path, and the DPAPI keys are bound to the Windows user profile; moving or deleting that directory without a dedicated migration/backup can make trusted history unrecoverable.
+Bu ham to‘liq topshirish yig‘masi emas.
 
-## Release validation still required
+## O‘rnatish va ruxsatlar
 
-Run the installer on a clean Windows 11 x64 account. Verify first launch, file monitoring, background worker, logon task creation/removal, encrypted backup/restore, DPAPI, ACLs, uninstall/reinstall and preservation of the user's audit data. Sign the EXE and installer with a trusted code-signing certificate before public distribution; unsigned binaries may trigger SmartScreen warnings.
+O‘rnatuvchi joriy foydalanuvchi profili uchun ishlaydi va odatda `%LOCALAPPDATA%\Programs\INTEGRIX` ichiga o‘rnatadi. Administrator huquqini talab qilmaydi. Dastur ham oddiy foydalanuvchi huquqida (`asInvoker`) ishlaydi; Windows UAC himoyasini chetlab o‘tmaydi va o‘ziga yashirincha administrator huquqi bermaydi.
+
+INTEGRIX o‘zining maxfiy ma’lumotlar katalogi va kalit fayllarini himoyalaydi. Windows tizim kataloglariga kirish amaldagi ACL qoidalariga bog‘liq; ruxsat yetarli bo‘lmasa, foydalanuvchi ruxsat berilgan boshqa jildni tanlashi yoki Windows ko‘rsatgan ruxsat jarayonini tasdiqlashi kerak bo‘lishi mumkin.
+
+O‘chirish jarayoni mavjud `%LOCALAPPDATA%\FIM` ma’lumotlar katalogini ataylab saqlab qoladi. Unda SQLite bazasi, DPAPI kalitlari va audit jurnali mavjud. Ushbu katalogni qo‘lda ko‘chirish yoki o‘chirish ishonchli tarixni tiklab bo‘lmasligiga olib kelishi mumkin.
+
+## Yakuniy Windows tekshiruvi
+
+Toza Windows 11 x64 foydalanuvchi profilida quyidagilarni tekshiring:
+
+- Dastur birinchi marta ochilishi, yopilishi va qayta ochilishi.
+- Etalon yaratish va haqiqiy vaqtda fayl kuzatuvi.
+- Fon kuzatuvi va tizimga kirishda avtomatik boshlash.
+- Shifrlangan zaxira nusxasini tekshirish va to‘liq tiklash.
+- DPAPI, fayl ruxsatlari (ACL) va Windows Security 4663 hodisalari.
+- O‘rnatish, o‘chirish va qayta o‘rnatishdan keyin foydalanuvchi audit ma’lumotlari saqlanishi.
+
+Ommaviy tarqatishdan oldin EXE va Setup fayllarini ishonchli code-signing sertifikati bilan imzolang. Imzosiz fayllar Windows SmartScreen ogohlantirishini ko‘rsatishi mumkin.
+
+Batafsil bosqichlar: [yakuniy validatsiya qo‘llanmasi](../docs/FINAL_VALIDATION_RUNBOOK.md) va [release tekshiruv ro‘yxati](../docs/RELEASE_CHECKLIST.md).

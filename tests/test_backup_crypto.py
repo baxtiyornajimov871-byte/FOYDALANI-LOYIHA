@@ -338,3 +338,54 @@ def test_decryption_restricts_dpapi_key_file_before_writing(tmp_path, monkeypatc
     assert opened == destination
     assert observations == [(True, 0)]
     assert not key_file.exists()
+
+def test_backup_zip_rejects_case_insensitive_member_collisions():
+    from types import SimpleNamespace
+
+    names = ["database/fim.db", "Database/FIM.DB"]
+    members = [
+        SimpleNamespace(
+            filename=name,
+            is_dir=lambda: False,
+            external_attr=0,
+            flag_bits=0,
+            compress_type=zipfile.ZIP_STORED,
+            file_size=1,
+            compress_size=1,
+        )
+        for name in names
+    ]
+    archive = SimpleNamespace(infolist=lambda: members)
+    with pytest.raises(ValueError, match="registr bo'yicha to'qnashadigan"):
+        _validate_backup_zip_members(archive)
+
+@pytest.mark.parametrize(
+    "unsafe_name",
+    [
+        "CON",
+        "folder/NUL.txt",
+        "AUX.log",
+        "COM1.data",
+        "folder/name.",
+        "folder/name ",
+        "folder/bad?.txt",
+        "folder/bad|name.txt",
+        "folder/control\x01name.txt",
+    ],
+)
+def test_backup_zip_rejects_windows_reserved_or_ambiguous_names(unsafe_name):
+    from types import SimpleNamespace
+
+    member = SimpleNamespace(
+        filename=unsafe_name,
+        is_dir=lambda: False,
+        external_attr=0,
+        flag_bits=0,
+        compress_type=zipfile.ZIP_STORED,
+        file_size=1,
+        compress_size=1,
+    )
+    archive = SimpleNamespace(infolist=lambda: [member])
+    with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
+        _validate_backup_zip_members(archive)
+

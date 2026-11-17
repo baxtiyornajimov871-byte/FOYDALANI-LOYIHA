@@ -4,13 +4,13 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 
 ## 1. Mahalliy Windows build
 
-- [ ] `feature/advanced-threat-detection` branch'ining oxirgi commit'ini oling.
+- [ ] `integration/upstream-adaptations-01` branch'ining oxirgi commit'ini oling.
 - [ ] 64-bit Python 3.13 o'rnatilganini tekshiring.
 - [ ] PowerShell'da `Set-ExecutionPolicy -Scope Process Bypass` bajaring.
 - [ ] `.\scripts\build_windows.ps1` ishga tushiring.
 - [ ] Pytest to'liq muvaffaqiyatli o'tganini tekshiring; xato bo'lsa EXE/Setup yaratilmasligi kerak.
 - [ ] `dist\INTEGRIX.exe` yaratilganini tekshiring.
-- [ ] Inno Setup 6 o'rnatilgan bo'lsa `dist\installer\INTEGRIX-Setup-0.7.0.exe` yaratilganini tekshiring.
+- [ ] `dist\installer\INTEGRIX-Setup-0.7.0.exe` yaratilganini tekshiring; Setup bo‘lmasa release topshirishga tayyor emas.
 
 ## 2. Windows 11 funksional sinovlar
 
@@ -65,7 +65,7 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 
 - [ ] EXE va Setup trusted code-signing sertifikati bilan imzolanadi.
 - [ ] Build skripti yaratgan `dist\\INTEGRIX.exe.sha256` checksum fayli EXE bilan solishtirib tekshiriladi.
-- [ ] Agar Setup yaratilgan bo'lsa, uning `.sha256` checksum fayli ham tekshiriladi.
+- [ ] Setup faylining `.sha256` checksum faylini ham tekshiring.
 - [ ] Release notes tayyorlanadi.
 - [ ] Toza Windows 11 x64 profilida Setup o'rnatish va uninstall qayta tekshiriladi.
 - [ ] Release faqat barcha majburiy bandlar tasdiqlangandan keyin e'lon qilinadi.
