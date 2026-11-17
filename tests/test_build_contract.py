@@ -245,3 +245,11 @@ def test_windows_build_uses_portable_program_files_x86_lookup():
     assert 'GetEnvironmentVariable("ProgramFiles(x86)")' in preflight
     assert '$env:ProgramFiles(x86)' not in build
     assert '$env:ProgramFiles(x86)' not in preflight
+
+def test_build_preflight_and_dependency_setup_do_not_move_previous_release():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    preflight = build.index("check_windows_build.ps1")
+    dependency_install = build.index('pip install -e ".[dev]"')
+    preservation = build.index("$PreviousArtifacts = @(")
+    tests = build.index("& $BuildPython -m pytest -q")
+    assert preflight < dependency_install < preservation < tests
