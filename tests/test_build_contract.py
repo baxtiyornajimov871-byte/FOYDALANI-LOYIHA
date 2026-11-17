@@ -119,3 +119,36 @@ def test_submission_guide_does_not_claim_unperformed_windows_tests():
     report = (ROOT / "docs" / "SINOV_NATIJALARI_SHABLONI.md").read_text(encoding="utf-8")
     assert "Bajarilmagan testni bajarildi deb ko‘rsatmang" in guide
     assert "Bajarilmadi" in report
+
+def test_stale_release_outputs_are_removed_before_pytest():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    cleanup = build.index("Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue")
+    tests = build.index("& $BuildPython -m pytest -q")
+    assert cleanup < tests
+    assert "RELEASE-EVIDENCE.json" in build[:tests]
+
+
+def test_release_evidence_requires_verified_manifest_and_both_checksums():
+    evidence = ROOT / "scripts" / "collect_release_evidence.ps1"
+    assert evidence.is_file()
+    source = evidence.read_text(encoding="utf-8")
+    assert "create_release_manifest.py" in source and "--verify" in source
+    assert "tests_passed" in source
+    assert "Get-FileHash" in source
+    assert "INTEGRIX.exe.sha256" in source
+    assert "NOT_RECORDED" in source
+    assert "Get-AuthenticodeSignature" in source
+
+
+def test_build_collects_evidence_only_after_release_verification():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    verify = build.index("verify_release.ps1")
+    evidence = build.index("collect_release_evidence.ps1")
+    assert verify < evidence
+
+
+def test_submission_package_documents_generated_evidence_file():
+    guide = (ROOT / "docs" / "TOPSHIRISH_PAKETI_TARKIBI.md").read_text(encoding="utf-8")
+    build_doc = (ROOT / "docs" / "BUILD_WINDOWS.md").read_text(encoding="utf-8")
+    assert "RELEASE-EVIDENCE.json" in guide
+    assert "RELEASE-EVIDENCE.json" in build_doc
