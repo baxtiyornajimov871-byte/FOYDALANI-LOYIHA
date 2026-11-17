@@ -207,8 +207,12 @@ class BaselineIntegrity:
         descriptor = _open_file_descriptor(self.key_path, flags)
         try:
             info = os.fstat(descriptor)
-            if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= 64 * 1024:
-                raise ValueError("HMAC kalit faylining turi yoki hajmi yaroqsiz.")
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_nlink != 1
+                or not 1 <= info.st_size <= 64 * 1024
+            ):
+                raise ValueError("HMAC kalit faylining turi, havolalar soni yoki hajmi yaroqsiz.")
             with os.fdopen(descriptor, "rb", closefd=False) as stream:
                 stored = stream.read(64 * 1024 + 1)
             if len(stored) != info.st_size or len(stored) > 64 * 1024:
@@ -216,8 +220,12 @@ class BaselineIntegrity:
             if has_reparse_component(self.key_path):
                 raise PermissionError("HMAC kalit fayli o'qish vaqtida reparse-pointga aylangan.")
             current = self.key_path.stat()
-            if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (
-                info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+            if (
+                current.st_dev, current.st_ino, current.st_size,
+                current.st_mtime_ns, current.st_nlink,
+            ) != (
+                info.st_dev, info.st_ino, info.st_size,
+                info.st_mtime_ns, info.st_nlink,
             ):
                 raise PermissionError("HMAC kalit fayli o'qish vaqtida almashtirilgan.")
         finally:
