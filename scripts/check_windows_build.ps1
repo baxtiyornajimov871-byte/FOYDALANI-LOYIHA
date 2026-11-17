@@ -16,6 +16,7 @@ $RequiredFiles = @(
     "installer/INTEGRIX.iss",
     "scripts/create_release_manifest.py",
     "scripts/verify_release.ps1",
+    "scripts/collect_release_evidence.ps1",
     "build/version_info.txt"
 )
 foreach ($RelativePath in $RequiredFiles) {
