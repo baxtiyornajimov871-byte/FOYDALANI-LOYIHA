@@ -24,7 +24,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from fim_app.security.baseline import BaselineIntegrity, _restrict_directory_acl, _restrict_acl
 from fim_app.config.settings import DATABASE_PATH, EXCLUSIONS_PATH
 from fim_app.core.exclusions import ExclusionPolicy
-from fim_app.core.hash_engine import has_reparse_component
+from fim_app.core.hash_engine import has_reparse_component, _open_file_descriptor
 
 
 _EVENT_SIGNATURE_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -954,12 +954,30 @@ class Database:
     def _verify_event_guard(self) -> bool:
         import json
         try:
-            if has_reparse_component(self._event_guard_path):
+            path = self._event_guard_path
+            if has_reparse_component(path):
                 return False
-            if self._event_guard_path.stat().st_size > 64 * 1024:
-                return False
+            flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+            descriptor = _open_file_descriptor(path, flags)
+            try:
+                info = os.fstat(descriptor)
+                if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= 64 * 1024:
+                    return False
+                with os.fdopen(descriptor, "rb", closefd=False) as stream:
+                    raw = stream.read(64 * 1024 + 1)
+                if len(raw) != info.st_size or len(raw) > 64 * 1024:
+                    return False
+                if has_reparse_component(path):
+                    return False
+                current = path.stat()
+                if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (
+                    info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+                ):
+                    return False
+            finally:
+                os.close(descriptor)
             guard = json.loads(
-                self._event_guard_path.read_text(encoding="utf-8"),
+                raw.decode("utf-8"),
                 object_pairs_hook=_unique_json_object,
             )
             if not isinstance(guard, dict) or set(guard) != {"version", "database", "signature"}:
