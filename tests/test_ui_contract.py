@@ -742,3 +742,27 @@ def test_dashboard_refresh_clears_table_rows_individually():
     assert "for item_id in table.get_children():" in method
     assert "table.delete(item_id)" in method
     assert "table.delete(*table.get_children())" not in method
+
+
+def test_watchdog_ui_callback_never_calls_tk_from_worker_thread():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    marker = "def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:"
+    start = source.index(marker)
+    end = source.find("\n    def ", start + len(marker))
+    callback = source[start:end]
+    assert "self._pending_ui_events.put_nowait(dict(event))" in callback
+    assert "self.root.after(" not in callback
+    assert "self._pending_ui_events: queue.Queue" in source
+    assert "self._ui_event_poll_after = self.root.after(100, self._poll_pending_ui_events)" in source
+    assert "callback=self._queue_event_ui_update" in source
+
+
+def test_watchdog_ui_queue_overflow_keeps_audit_journal_authoritative():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    marker = "def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:"
+    start = source.index(marker)
+    end = source.find("\n    def ", start + len(marker))
+    callback = source[start:end]
+    assert "except queue.Full:" in callback
+    assert "self._ui_event_overflow_count += 1" in callback
+    assert "SQLite audit jurnalida saqlangan" in callback
