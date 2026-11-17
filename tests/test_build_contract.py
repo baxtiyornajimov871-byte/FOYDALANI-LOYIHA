@@ -65,3 +65,11 @@ def test_release_manifest_records_full_test_suite_status():
     assert '"tests_passed": bool(args.tests_passed)' in manifest
     assert '$ManifestArgs += "--tests-passed"' in build
     assert '$Manifest.tests_passed -ne $true' in verify
+
+def test_windows_executable_embeds_uzbek_product_version_metadata():
+    spec = (ROOT / "INTEGRIX.spec").read_text(encoding="utf-8")
+    version = (ROOT / "build" / "version_info.txt").read_text(encoding="utf-8")
+    assert 'version="build/version_info.txt"' in spec
+    assert "FileVersion', '0.7.0.0'" in version
+    assert "ProductVersion', '0.7.0.0'" in version
+    assert "044304B0" in version
