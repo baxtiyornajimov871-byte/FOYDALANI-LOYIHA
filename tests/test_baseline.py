@@ -659,3 +659,53 @@ def test_failed_event_guard_creation_rolls_back_journal_transaction(
         database.add_event("CREATED", "safe.txt")
     with sqlite3.connect(database.database_path) as connection:
         assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
+
+
+def test_missing_hmac_key_does_not_recreate_signed_journal_trust(tmp_path: Path) -> None:
+    key_path = tmp_path / "secret.key"
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(key_path))
+    database.initialize()
+    database.add_event("CREATED", "trusted.txt")
+    assert database.verify_event_integrity()
+
+    key_path.unlink()
+    assert not database.verify_event_integrity()
+    with pytest.raises(PermissionError):
+        database.add_event("MODIFIED", "trusted.txt")
+    assert not key_path.exists()
+
+
+def test_corrupt_hmac_key_is_not_silently_replaced(tmp_path: Path) -> None:
+    key_path = tmp_path / "secret.key"
+    integrity = BaselineIntegrity(key_path)
+    integrity.ensure_key()
+    original = key_path.read_bytes()
+    key_path.write_bytes(b"broken")
+    with pytest.raises((ValueError, OSError)):
+        integrity.ensure_key()
+    assert key_path.read_bytes() == b"broken"
+    assert original != b"broken"
+
+
+def test_hmac_key_replacement_between_open_and_validation_fails_closed(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from fim_app.security import baseline as baseline_module
+
+    key_path = tmp_path / "secret.key"
+    integrity = BaselineIntegrity(key_path)
+    integrity.ensure_key()
+    original_open = baseline_module._open_file_descriptor
+    replacement = tmp_path / "replacement.key"
+    replacement.write_bytes(b"z" * 32)
+
+    def replace_after_open(path, flags):
+        descriptor = original_open(path, flags)
+        if Path(path) == key_path:
+            key_path.unlink()
+            key_path.write_bytes(replacement.read_bytes())
+        return descriptor
+
+    monkeypatch.setattr(baseline_module, "_open_file_descriptor", replace_after_open)
+    with pytest.raises(PermissionError):
+        integrity._load_existing_key()
