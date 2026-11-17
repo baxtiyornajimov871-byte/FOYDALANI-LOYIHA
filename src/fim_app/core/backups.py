@@ -121,6 +121,11 @@ class BackupStore:
             # Kontent manzilli snapshot nomi o'zgarmas bo'lishi kerak:
             # os.replace poygada paydo bo'lgan mavjud faylni ustidan yozib yuboradi.
             # Hard-link esa faqat manzil hali mavjud bo'lmaganda atomik yaratiladi.
+            # Hard-link yaratilgan inode identifikatorini saqlaymiz. Keyingi ACL yoki
+            # xesh tekshiruvi xato bersa, faqat aynan biz yaratgan faylni o'chiramiz;
+            # shu orada boshqa jarayon manzilni almashtirgan bo'lsa, unga tegmaymiz.
+            temporary_stat = os.stat(temporary, follow_symlinks=False)
+            published_identity = (temporary_stat.st_dev, temporary_stat.st_ino)
             try:
                 os.link(temporary, target)
             except FileExistsError:
@@ -130,10 +135,15 @@ class BackupStore:
                 return target
             try:
                 _restrict_acl(target)
-                if _hash_file(target) != expected:
+                if has_reparse_component(target) or _hash_file(target) != expected:
                     raise OSError("Yaratilgan zaxira nusxasi SHA-256 tekshiruvidan o'tmadi")
             except Exception:
-                target.unlink(missing_ok=True)
+                try:
+                    current = os.stat(target, follow_symlinks=False)
+                    if (current.st_dev, current.st_ino) == published_identity:
+                        target.unlink(missing_ok=True)
+                except FileNotFoundError:
+                    pass
                 raise
             return target
         finally:
