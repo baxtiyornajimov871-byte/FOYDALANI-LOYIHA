@@ -180,3 +180,23 @@ def test_preflight_and_powershell_scripts_use_terminating_error_flow():
 def test_preflight_requires_release_evidence_collector_script():
     preflight = (ROOT / "scripts" / "check_windows_build.ps1").read_text(encoding="utf-8")
     assert "scripts/collect_release_evidence.ps1" in preflight
+
+
+def test_release_build_writes_fresh_pytest_junit_report():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "--junitxml" in build
+    assert "pytest-results.xml" in build
+    cleanup = build.index("pytest-results.xml")
+    pytest = build.index("& $BuildPython -m pytest -q")
+    assert cleanup < pytest
+
+
+def test_release_evidence_records_actual_pytest_counts_and_report_hash():
+    evidence = (ROOT / "scripts" / "collect_release_evidence.ps1").read_text(encoding="utf-8")
+    assert "pytest-results.xml" in evidence
+    assert "[xml]$PytestXml" in evidence
+    assert "$TestCount" in evidence
+    assert "$FailureCount" in evidence
+    assert "$ErrorCount" in evidence
+    assert "report_sha256" in evidence
+    assert 'result = "PASSED"' in evidence
