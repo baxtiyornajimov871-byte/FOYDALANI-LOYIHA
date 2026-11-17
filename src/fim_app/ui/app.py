@@ -365,7 +365,7 @@ class FIMDashboard:
         main = tk.Frame(shell, bg=self.BG)
         main.pack(side="left", fill="both", expand=True)
         topbar = tk.Frame(main, bg=self.BG, height=64)
-        topbar.pack(fill="x", padx=30, pady=(15, 8))
+        topbar.pack(fill="x", padx=30, pady=(15, 7))
         topbar.pack_propagate(False)
         crumb = tk.Frame(topbar, bg=self.BG)
         crumb.pack(side="left", anchor="center")
@@ -387,6 +387,9 @@ class FIMDashboard:
                           width=4, pady=8,
                           font=("Segoe UI Semibold", 9))
         avatar.pack(side="left", padx=(10, 0))
+
+        topbar_rule = tk.Frame(main, bg="#1B2940", height=1)
+        topbar_rule.pack(fill="x", padx=30, pady=(0, 14))
 
         page_view = tk.Frame(main, bg=self.BG)
         page_view.pack(fill="both", expand=True, padx=(32, 20), pady=(0, 18))
