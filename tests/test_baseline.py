@@ -576,7 +576,7 @@ def test_hmac_key_loader_rejects_fifo_without_blocking(tmp_path: Path) -> None:
         BaselineIntegrity(key_path)._load_existing_key()
 
 
-def test_key_creation_keeps_fail_closed_key_when_acl_hardening_fails(tmp_path: Path, monkeypatch) -> None:
+def test_key_creation_cleans_staging_file_when_acl_hardening_fails(tmp_path: Path, monkeypatch) -> None:
     from fim_app.security import baseline as baseline_module
 
     key_path = tmp_path / "security.key"
