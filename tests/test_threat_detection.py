@@ -147,3 +147,45 @@ def test_detector_rejects_mixing_explicit_and_monotonic_clock_sources(tmp_path):
     detector.observe("MODIFIED", tmp_path / "automatic-first.txt")
     with pytest.raises(ValueError, match="vaqt manbalarini"):
         detector.observe("MODIFIED", tmp_path / "explicit-second.txt", now=10.0)
+
+
+
+def test_signal_exposes_event_composition_and_destructive_activity(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20,
+        minimum_events=4,
+        minimum_unique_paths=4,
+        cooldown_seconds=0,
+        max_samples=20,
+    )
+    detector.observe("MODIFIED", tmp_path / "a.txt", now=1)
+    detector.observe("DELETED", tmp_path / "b.txt", now=2)
+    detector.observe("MOVED", tmp_path / "c.txt", now=3)
+    signal = detector.observe("DIRECTORY_DELETED", tmp_path / "d", now=4)
+
+    assert signal is not None
+    assert signal.event_breakdown == (
+        ("DELETED", 1),
+        ("DIRECTORY_DELETED", 1),
+        ("MODIFIED", 1),
+        ("MOVED", 1),
+    )
+    assert signal.destructive_events == 3
+
+
+def test_signal_composition_uses_only_current_window(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=3,
+        minimum_events=3,
+        minimum_unique_paths=3,
+        cooldown_seconds=0,
+        max_samples=10,
+    )
+    detector.observe("DELETED", tmp_path / "expired.txt", now=1)
+    detector.observe("MODIFIED", tmp_path / "a.txt", now=4)
+    detector.observe("MOVED", tmp_path / "b.txt", now=5)
+    signal = detector.observe("MODIFIED", tmp_path / "c.txt", now=6)
+
+    assert signal is not None
+    assert signal.event_breakdown == (("MODIFIED", 2), ("MOVED", 1))
+    assert signal.destructive_events == 1
