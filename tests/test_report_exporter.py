@@ -143,3 +143,23 @@ def test_html_report_does_not_create_temp_output_if_journal_verification_fails(
 
     assert not destination.exists()
     assert not list(tmp_path.glob(".must-not-exist.html.*.tmp"))
+
+
+
+def test_html_report_contains_accessible_client_side_filters_and_row_metadata(tmp_path: Path) -> None:
+    database = _database(tmp_path)
+    database.add_event("RANSOMWARE_SUSPECTED", "C:/watch/locked.txt", details="Threat signal")
+    destination = tmp_path / "filtered-report.html"
+
+    ReportExporter(database).export_html(destination)
+    report = destination.read_text(encoding="utf-8")
+
+    assert 'id="reportSearch"' in report
+    assert 'id="reportRisk"' in report
+    assert 'id="reportFrom"' in report
+    assert 'id="reportTo"' in report
+    assert 'id="reportReset"' in report
+    assert 'data-risk="JIDDIY"' in report
+    assert 'data-date="' in report
+    assert 'aria-live="polite"' in report
+    assert 'row.hidden=!ok' in report
