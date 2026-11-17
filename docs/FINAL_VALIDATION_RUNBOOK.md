@@ -7,8 +7,8 @@ Bu runbook kod tayyorligi bilan amalda tekshirilgan release'ni ajratadi. Belgila
 Windows 11 x64, Python 3.13 x64 muhitida repo ildizidan:
 
 ```powershell
-git checkout feature/advanced-threat-detection
-git pull origin feature/advanced-threat-detection
+git checkout integration/upstream-adaptations-01
+git pull origin integration/upstream-adaptations-01
 .\scripts\build_windows.ps1
 ```
 
