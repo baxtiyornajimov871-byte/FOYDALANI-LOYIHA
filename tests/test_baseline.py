@@ -429,3 +429,28 @@ def test_baseline_verification_returns_false_for_malformed_context(tmp_path: Pat
     records = [{"path": str(tmp_path / "file.txt"), "sha256": "a" * 64}]
     assert not integrity.verify_value(records, "0" * 64, context={"not_finite": float("nan")})
     assert not integrity.verify_value(records, "0" * 64, context={"unsupported": object()})
+
+
+def test_event_chain_rejects_broken_previous_hmac_link(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    second_id = database.add_event("MODIFIED", "one.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE events SET previous_hmac=? WHERE id=?",
+            ("f" * 64, second_id),
+        )
+    assert not database.verify_event_integrity()
+
+
+def test_event_guard_rejects_oversized_file(tmp_path: Path) -> None:
+    database = Database(
+        tmp_path / "fim.db",
+        BaselineIntegrity(tmp_path / "secret.key"),
+    )
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    database._event_guard_path.write_bytes(b" " * (64 * 1024 + 1))
+    assert not database.verify_event_integrity()
