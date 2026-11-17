@@ -80,3 +80,12 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - Ommaviy `/api/state` faqat maxfiylashtirilgan ko‘rsatkichlarni qaytaradi; to‘liq agent hisobotlari alohida Bearer token bilan himoyalangan. Web preview'ning maxfiylik va token testlari release oldidan bajarilishi shart.
 - HTTP worker soni va request body hajmi cheklangan, ammo internetga ochiq deploy uchun reverse proxy/firewall darajasida IP rate limit, connection limits, monitoring va DDoS himoyasi baribir talab qilinadi.
 - Process attribution faqat Windows audit/SACL sozlanganida ishlaydi. Faqat ACL o'zgarishlarini monitoring qilish alohida kelgusi imkoniyatdir.
+
+
+## 6. Yangi build va topshirish hujjatlari
+
+- [ ] `dist\\RELEASE-MANIFEST.json` mavjud va undagi artefakt SHA-256 xeshlari mos.
+- [ ] `scripts\\verify_release.ps1 -RequireInstaller` muvaffaqiyatli yakunlandi.
+- [ ] `docs/RELEASE_NOTES_0.7.0.md` versiya qaydlari topshirish to‘plamiga qo‘shildi.
+- [ ] `docs/TOPSHIRISH_YORIQNOMASI.md` bo‘yicha o‘rnatish va himoya rejasi tayyor.
+- [ ] Windows 11 amaliy sinovlari haqiqatan bajarilgan bandlargina belgilandi.
