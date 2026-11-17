@@ -1420,3 +1420,42 @@ def test_monitor_records_threat_detector_failure_without_stopping_file_monitorin
     )
     assert not monitor._closed
     monitor.stop()
+
+
+def test_watchdog_file_move_is_dispatched_to_bounded_worker(tmp_path, monkeypatch):
+    from watchdog.events import FileMovedEvent
+
+    monitor = FileMonitor(tmp_path)
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_move(source, destination):
+        entered.set()
+        assert release.wait(2)
+
+    monkeypatch.setattr(monitor, "_moved", slow_move)
+    handler = _Handler(monitor)
+    event = FileMovedEvent(
+        str(tmp_path / "source.txt"),
+        str(tmp_path / "destination.txt"),
+    )
+
+    handler.on_moved(event)
+    assert entered.wait(1)
+    assert monitor._active_jobs == 1
+    release.set()
+    assert monitor._jobs_drained.wait(2)
+    assert monitor.stop(wait_timeout=2) is True
+
+
+def test_watchdog_move_queue_does_not_submit_after_shutdown(tmp_path, monkeypatch):
+    monitor = FileMonitor(tmp_path)
+    monitor._closed = True
+    submitted = []
+    monkeypatch.setattr(monitor._executor, "submit", lambda *args, **kwargs: submitted.append(args))
+
+    monitor._queue_move(str(tmp_path / "source.txt"), str(tmp_path / "destination.txt"))
+
+    assert submitted == []
+    assert monitor._active_jobs == 0
+    assert monitor.stop(wait_timeout=1) is True
