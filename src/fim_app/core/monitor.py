@@ -1213,7 +1213,21 @@ class FileMonitor:
             except Exception:
                 pass
         if event_type in RansomwareDetector.WATCHED_EVENTS:
-            signal = self._threat_detector.observe(event_type, path)
+            try:
+                signal = self._threat_detector.observe(event_type, path)
+            except Exception as exc:
+                # Tahdid moduli xatosi asosiy FIM qaydini yo'qotmasligi yoki
+                # Watchdog oqimini uzmasligi kerak; xato alohida audit qilinadi.
+                self._record(
+                    "ERROR",
+                    str(self.directory),
+                    None,
+                    details=(
+                        "Tahdid oqimini tahlil qilishda xato yuz berdi; fayl yaxlitligi kuzatuvi davom etadi. "
+                        f"{type(exc).__name__}: {exc}"
+                    ),
+                )
+                return
             if signal is not None:
                 extension_text = ", ".join(signal.changed_extensions[:12]) or "aniqlanmadi"
                 self._record(
