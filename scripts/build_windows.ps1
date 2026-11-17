@@ -30,7 +30,8 @@ Write-Host "[0/5] Checking Windows build prerequisites..." -ForegroundColor Cyan
 $PreflightArgs = @{}
 if (-not $SkipInstaller) { $PreflightArgs.RequireInstaller = $true }
 & (Join-Path $PSScriptRoot "check_windows_build.ps1") @PreflightArgs
-if ($LASTEXITCODE -ne 0) { throw "Windows build oldi tekshiruvi muvaffaqiyatsiz." }
+# Terminating errors from the preflight script stop this parent script. LASTEXITCODE
+# belongs to native processes and may otherwise contain an unrelated stale value.
 
 $Python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $Python) {
@@ -187,5 +188,9 @@ if ($SkipInstaller) {
 }
 if ($LASTEXITCODE -ne 0) { throw "Final release checksum verification failed." }
 
-& (Join-Path $PSScriptRoot "collect_release_evidence.ps1") -PythonPath $BuildPython
-if ($LASTEXITCODE -ne 0) { throw "Release evidence collection failed." }
+if (-not $SkipTests -and -not $SkipInstaller) {
+    & (Join-Path $PSScriptRoot "collect_release_evidence.ps1") -PythonPath $BuildPython
+    # Collector errors are terminating PowerShell errors; do not inspect stale native exit codes.
+} else {
+    Write-Warning "Portable/debug build: RELEASE-EVIDENCE.json yaratilmadi. Bu to‘liq topshirish release'i emas."
+}
