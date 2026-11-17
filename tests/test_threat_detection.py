@@ -129,7 +129,7 @@ def test_detector_rejects_non_text_event_type(tmp_path, event_type):
         detector.observe(event_type, tmp_path / "sample.txt")
 
 
-@pytest.mark.parametrize("path", ["", "   ", "bad\\x00path", b"C:\\sample.txt", object()])
+@pytest.mark.parametrize("path", ["", "   ", "bad\x00path", b"C:\\sample.txt", object()])
 def test_detector_rejects_invalid_or_non_text_path(path):
     detector = RansomwareDetector()
     with pytest.raises(ValueError, match="yo'li"):
