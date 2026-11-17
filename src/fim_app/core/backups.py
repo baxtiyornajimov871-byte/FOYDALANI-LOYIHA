@@ -172,6 +172,9 @@ class BackupStore:
                 raise OSError("Tiklaş vaqtida zaxira nusxasi özgardi")
             if has_reparse_component(target.parent) or has_reparse_component(target):
                 raise PermissionError("Tiklaşdan oldin manzil maxsus yönaltirilgan manzil bilan almaştirildi")
+            # Atomik almashtirishda vaqtinchalik faylning ACL'i yangi faylga
+            # o'tadi; uni almashtirishdan oldin cheklash muhim.
+            _restrict_acl(temporary)
             os.replace(temporary, target)
             return target
         finally:
