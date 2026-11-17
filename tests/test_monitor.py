@@ -1210,7 +1210,7 @@ def test_unexpected_worker_failure_without_baseline_stops_monitor(tmp_path, monk
 
 
 def test_watchdog_callback_failure_is_reported_and_reconciled(tmp_path, monkeypatch):
-    from watchdog.events import FileCreatedEvent
+    from watchdog.events import DirCreatedEvent
 
     watched = tmp_path / "watched"
     watched.mkdir()
@@ -1227,7 +1227,7 @@ def test_watchdog_callback_failure_is_reported_and_reconciled(tmp_path, monkeypa
         lambda _path: (_ for _ in ()).throw(RuntimeError("observer callback exploded")),
     )
 
-    _Handler(monitor).dispatch(FileCreatedEvent(str(watched / "new-folder")))
+    _Handler(monitor).dispatch(DirCreatedEvent(str(watched / "new-folder")))
 
     assert recorded
     assert recorded[0][0][0] == "ERROR"
@@ -1237,7 +1237,7 @@ def test_watchdog_callback_failure_is_reported_and_reconciled(tmp_path, monkeypa
 
 
 def test_watchdog_callback_failure_without_baseline_stops_monitor(tmp_path, monkeypatch):
-    from watchdog.events import FileCreatedEvent
+    from watchdog.events import DirCreatedEvent
 
     watched = tmp_path / "watched"
     watched.mkdir()
@@ -1251,7 +1251,7 @@ def test_watchdog_callback_failure_without_baseline_stops_monitor(tmp_path, monk
         lambda _path: (_ for _ in ()).throw(RuntimeError("observer callback exploded")),
     )
 
-    _Handler(monitor).dispatch(FileCreatedEvent(str(watched / "new-folder")))
+    _Handler(monitor).dispatch(DirCreatedEvent(str(watched / "new-folder")))
 
     assert [item[0][0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
     assert stopped == [{"wait_timeout": 10.0}]
