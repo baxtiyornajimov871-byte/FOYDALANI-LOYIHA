@@ -89,3 +89,11 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - [ ] `docs/RELEASE_NOTES_0.7.0.md` versiya qaydlari topshirish to‘plamiga qo‘shildi.
 - [ ] `docs/TOPSHIRISH_YORIQNOMASI.md` bo‘yicha o‘rnatish va himoya rejasi tayyor.
 - [ ] Windows 11 amaliy sinovlari haqiqatan bajarilgan bandlargina belgilandi.
+
+
+## 7. Sinov dalillari va namoyish
+
+- [ ] `docs/SINOV_NATIJALARI_SHABLONI.md` haqiqiy Windows 11 sinov natijalari bilan to‘ldirildi.
+- [ ] `docs/NAMOYISH_SENARIYSI.md` bo‘yicha namoyish test jildida oldindan mashq qilindi.
+- [ ] Release manifestida `tests_passed=true` qayd etilgan.
+- [ ] Testlar o‘tkazilmagan portable build to‘liq topshirish release'i sifatida taqdim etilmadi.
