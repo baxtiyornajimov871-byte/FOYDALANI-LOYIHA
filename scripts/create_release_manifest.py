@@ -50,14 +50,28 @@ def main() -> int:
     try:
         if args.verify:
             manifest = json.loads(args.output.read_text(encoding="utf-8"))
-            if not isinstance(manifest, dict) or manifest.get("version") != VERSION or not isinstance(manifest.get("artifacts"), list):
-                raise ValueError("Manifest versiyasi yoki artefaktlar ro‘yxati noto‘g‘ri.")
+            if (
+                not isinstance(manifest, dict)
+                or manifest.get("product") != "INTEGRIX"
+                or manifest.get("version") != VERSION
+                or manifest.get("architecture_bits") != 64
+                or not isinstance(manifest.get("artifacts"), list)
+            ):
+                raise ValueError("Manifest mahsulot, versiya, arxitektura yoki artefaktlar ro‘yxati noto‘g‘ri.")
             checked = 0
             seen_files: set[str] = set()
             for item in manifest["artifacts"]:
                 if not isinstance(item, dict) or not isinstance(item.get("file"), str):
                     raise ValueError("Manifest ichida noto‘g‘ri artefakt yozuvi mavjud.")
                 filename = item["file"]
+                digest = item.get("sha256")
+                size_bytes = item.get("size_bytes")
+                if (
+                    not isinstance(digest, str) or len(digest) != 64
+                    or any(character not in "0123456789abcdef" for character in digest.lower())
+                    or not isinstance(size_bytes, int) or isinstance(size_bytes, bool) or size_bytes < 1
+                ):
+                    raise ValueError("Manifest artefaktining SHA-256 yoki hajm maydoni noto‘g‘ri.")
                 relative = PurePosixPath(filename)
                 if (
                     filename in {"", ".", ".."} or relative.is_absolute()
