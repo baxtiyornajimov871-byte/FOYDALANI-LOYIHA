@@ -26,7 +26,7 @@ from fim_app.core.alerts import AlertManager
 from fim_app.core.backups import BackupStore
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
-from fim_app.security.windows_compat import inspect_windows_environment
+from fim_app.security.windows_compat import enable_dpi_awareness, inspect_windows_environment
 from fim_app.security.windows import check_directory_access
 from fim_app.background import (
     start_background_worker, stop_background_worker,
@@ -109,16 +109,8 @@ def _safe_local_regular_file(path: str | Path) -> bool:
 
 
 def _enable_windows_dpi_awareness() -> None:
-    """Avoid blurry Tk rendering on scaled/high-DPI Windows displays."""
-    if os.name != "nt":
-        return
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
-    except (AttributeError, OSError):
-        try:
-            ctypes.windll.user32.SetProcessDPIAware()
-        except (AttributeError, OSError):
-            pass
+    """Tk oynasini Windows yuqori DPI va monitorlararo masshtabga moslaydi."""
+    enable_dpi_awareness()
 
 
 class FIMDashboard:
