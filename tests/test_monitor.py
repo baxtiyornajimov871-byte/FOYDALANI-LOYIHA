@@ -230,6 +230,22 @@ def test_observed_hash_cache_uses_canonical_path_key_for_delete(tmp_path: Path, 
     monitor.stop()
 
 
+def test_stale_debounce_callback_cannot_remove_newer_timer(tmp_path: Path, monkeypatch) -> None:
+    monitor = FileMonitor(tmp_path)
+    path = str(tmp_path / "same.txt")
+    key = monitor._path_key(path)
+    stale_timer = object()
+    current_timer = object()
+    monitor._timers[key] = current_timer
+    monkeypatch.setattr(threading, "current_thread", lambda: stale_timer)
+
+    monitor._dispatch_process("CREATED", path)
+
+    assert monitor._timers[key] is current_timer
+    monitor._timers.clear()
+    monitor.stop()
+
+
 def test_pending_event_queue_is_bounded_and_reports_overflow(tmp_path: Path) -> None:
     database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
     database.initialize()
