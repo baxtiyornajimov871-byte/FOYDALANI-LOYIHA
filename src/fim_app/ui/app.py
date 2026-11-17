@@ -307,7 +307,6 @@ class FIMDashboard:
         nav_host.pack(fill="both", expand=True, padx=12)
         self._nav_buttons: dict[str, tk.Button] = {}
         self._nav_markers: dict[str, tk.Frame] = {}
-        self._nav_items: dict[str, tk.Frame] = {}
         groups = tuple(
             (
                 group["label"],
@@ -342,7 +341,6 @@ class FIMDashboard:
                 button.bind("<FocusOut>", lambda _event, page=key: self._set_nav_hover(page, False))
                 self._nav_buttons[key] = button
                 self._nav_markers[key] = marker
-                self._nav_items[key] = nav_item
 
         bottom = tk.Frame(sidebar, bg="#0A0F1C")
         bottom.pack(side="bottom", fill="x", padx=14, pady=16)
@@ -457,14 +455,19 @@ class FIMDashboard:
             active_panel_index += 1
             box = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
                            highlightthickness=1)
-            box.pack(fill="x", pady=(0, 14))
+            box.pack(fill="x", pady=(0, 16))
+            accent_rule = tk.Frame(box, bg="#263E60", height=2)
+            accent_rule.pack(fill="x")
             head = tk.Frame(box, bg=self.PANEL)
-            head.pack(fill="x", padx=17, pady=(15, 12))
+            head.pack(fill="x", padx=18, pady=(16, 13))
             tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
                      font=("Segoe UI Semibold", 10)).pack(anchor="w")
             if subtitle:
                 tk.Label(head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
-                         font=("Segoe UI", 8)).pack(anchor="w", pady=(3, 0))
+                         font=("Segoe UI", 8), wraplength=980,
+                         justify="left").pack(anchor="w", pady=(4, 0))
+            divider = tk.Frame(box, bg="#1D2B42", height=1)
+            divider.pack(fill="x", padx=18)
             return box
 
         # Dashboard
