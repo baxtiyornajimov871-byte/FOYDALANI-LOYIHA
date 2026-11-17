@@ -651,3 +651,14 @@ def test_page_headings_use_shared_blue_eyebrow_accent():
     assert 'text=screen_spec["eyebrow"]' in source
     assert 'font=("Segoe UI Semibold", 26)' in source
 
+def test_file_and_dashboard_tables_use_subtle_alternating_rows():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'self.file_table.tag_configure("row_even", background="#131F33")' in source
+    assert 'self.file_table.tag_configure("row_odd", background=self.PANEL)' in source
+    assert 'tags=("row_even" if row_index % 2 == 0 else "row_odd",)' in source
+    assert 'table.tag_configure("row_even", background="#131F33")' in source
+    assert 'table.tag_configure("row_odd", background=self.PANEL)' in source
+    assert source.index("self.dashboard_event_table = ttk.Treeview(") < source.index(
+        'for table in (self.dashboard_file_table, self.dashboard_event_table):'
+    )
+
