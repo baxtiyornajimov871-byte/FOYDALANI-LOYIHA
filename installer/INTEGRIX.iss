@@ -61,6 +61,12 @@ Source: "..\dist\INTEGRIX.exe"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{autoprograms}\INTEGRIX"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\INTEGRIX"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
+[UninstallRun]
+; Fon kuzatuvi vazifalari dastur o‘chirilganda ham Windows’da qolib ketmasin.
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""INTEGRIX Fon Kuzatuvi"" /F"; Flags: runhidden; RunOnceId: "RemoveINTEGRIXLogonTask"
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""FIM Fon Kuzatuvi"" /F"; Flags: runhidden; RunOnceId: "RemoveLegacyFIMLogonTask"
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""FIM Background Monitor"" /F"; Flags: runhidden; RunOnceId: "RemoveLegacyFIMBackgroundTask"
+
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "INTEGRIX dasturini ishga tushirish"; Flags: postinstall nowait skipifsilent
 
