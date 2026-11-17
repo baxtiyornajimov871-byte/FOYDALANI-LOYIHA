@@ -200,6 +200,15 @@ class ReportExporter:
         )
         temporary = Path(temporary_name)
         total = critical = medium = 0
+        # Summary is calculated from the same integrity-verified event iterator
+        # before rendering so the report header contains real counts.
+        for summary_row in self.database.iter_events(batch_size=512):
+            summary_risk = classify_event_risk(str(summary_row.get("event_type") or ""))
+            total += 1
+            if summary_risk == "KRITIK":
+                critical += 1
+            elif summary_risk == "O'RTA":
+                medium += 1
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
                 stream.write("""<!doctype html>
@@ -224,10 +233,10 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
 <div class="muted">Fayl yaxlitligi monitoringi va nazorat jurnali</div></div>
 <div class="muted">Yaratilgan vaqt: """)
                 stream.write(html.escape(datetime.now(timezone.utc).isoformat(timespec="seconds"), quote=True))
-                stream.write("""</div></div><section class="cards">
-<div class="card"><div class="muted">Jami hodisalar</div><div class="number" id="total">0</div></div>
-<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical" id="critical">0</div></div>
-<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium" id="medium">0</div></div>
+                stream.write(f"""</div></div><section class="cards">
+<div class="card"><div class="muted">Jami hodisalar</div><div class="number">{total}</div></div>
+<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical">{critical}</div></div>
+<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium">{medium}</div></div>
 </section><div class="wrap"><table><thead><tr>
 <th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
 </tr></thead><tbody>
@@ -235,11 +244,6 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
                     risk = classify_event_risk(event_type)
-                    total += 1
-                    if risk == "KRITIK":
-                        critical += 1
-                    elif risk == "O'RTA":
-                        medium += 1
                     risk_label = _risk_label(event_type)
                     risk_class = "critical" if risk == "KRITIK" else "medium" if risk == "O'RTA" else ""
                     values = (
