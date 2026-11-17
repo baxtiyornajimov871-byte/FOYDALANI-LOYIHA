@@ -57,3 +57,35 @@ def test_event_csv_neutralizes_formula_injection_in_user_controlled_fields(tmp_p
     assert len(rows) == 1
     assert rows[0]["Fayl manzili"].startswith("'=")
     assert rows[0]["Izoh"].startswith("'  +")
+
+
+
+def test_html_report_exports_escaped_event_data_and_summary_counts(tmp_path: Path) -> None:
+    database = _database(tmp_path)
+    database.add_event(
+        "RANSOMWARE_SUSPECTED",
+        '<script>alert("x")</script>',
+        details='<img src=x onerror="alert(1)">',
+    )
+    database.add_event("RETRY", "C:/files/retry.txt")
+    destination = tmp_path / "security-report.html"
+
+    ReportExporter(database).export_html(destination)
+    report = destination.read_text(encoding="utf-8")
+
+    assert '<script>alert("x")</script>' not in report
+    assert '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;' in report
+    assert '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;' in report
+    assert "Jami: 2; jiddiy: 1; o‘rta: 1." in report
+    assert '<html lang="uz">' in report
+
+
+def test_html_report_refuses_to_replace_protected_database(tmp_path: Path) -> None:
+    import pytest
+
+    database = _database(tmp_path)
+    before = database.database_path.read_bytes()
+    with pytest.raises(ValueError, match="himoyalangan"):
+        ReportExporter(database).export_html(database.database_path)
+    assert database.database_path.read_bytes() == before
+    assert database.verify_event_integrity()
