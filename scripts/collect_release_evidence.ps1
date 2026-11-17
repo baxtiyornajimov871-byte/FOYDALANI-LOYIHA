@@ -11,7 +11,8 @@ Set-Location $ProjectRoot
 $ExePath = Join-Path $ProjectRoot "dist\INTEGRIX.exe"
 $InstallerPath = Join-Path $ProjectRoot "dist\installer\INTEGRIX-Setup-0.7.0.exe"
 $ManifestPath = Join-Path $ProjectRoot "dist\RELEASE-MANIFEST.json"
-foreach ($Path in @($ExePath, $InstallerPath, $ManifestPath, "$ExePath.sha256", "$InstallerPath.sha256")) {
+$PytestReportPath = Join-Path $ProjectRoot "dist\pytest-results.xml"
+foreach ($Path in @($ExePath, $InstallerPath, $ManifestPath, "$ExePath.sha256", "$InstallerPath.sha256", $PytestReportPath)) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         throw "Dalil yig‘ish uchun release fayli topilmadi: $Path"
     }
@@ -60,6 +61,15 @@ $Evidence = [ordered]@{
     python_executable = $PythonPath
     manifest_verified = $true
     tests_passed_in_manifest = $true
+    pytest = [ordered]@{
+        report = "pytest-results.xml"
+        report_sha256 = (Get-FileHash -LiteralPath $PytestReportPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        total = $TestCount
+        failures = $FailureCount
+        errors = $ErrorCount
+        skipped = $SkippedCount
+        result = "PASSED"
+    }
     artifacts = @(
         [ordered]@{
             file = "INTEGRIX.exe"
