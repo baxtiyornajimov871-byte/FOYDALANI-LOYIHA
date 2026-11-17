@@ -1057,7 +1057,8 @@ class FIMDashboard:
             side="left", padx=8)
         self.autostart_status_label = tk.Label(
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
-            bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8),
+            bg="#0D1728", fg=self.MUTED, font=("Segoe UI Semibold", 8),
+            padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
         ttk.Button(startup_box, text=_ui_action_text("settings", "refresh_autostart", "Holatni yangilash"), command=lambda: self._refresh_autostart_status(force=True)).pack(anchor="w", padx=17, pady=(0, 14))
@@ -1095,7 +1096,11 @@ class FIMDashboard:
             "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
         )
         tk.Label(worker_log_box, text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.", bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left", font=("Segoe UI", 8)).pack(anchor="w", padx=17, pady=(0, 8))
-        self.worker_log_summary = tk.Label(worker_log_box, text="Qayd fayli holati tekshirilmoqda…", bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8), justify="left")
+        self.worker_log_summary = tk.Label(
+            worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
+            bg="#0D1728", fg=self.MUTED, font=("Segoe UI Semibold", 8),
+            justify="left", anchor="w", padx=11, pady=8,
+        )
         self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
         log_actions = tk.Frame(worker_log_box, bg=self.PANEL)
         log_actions.pack(fill="x", padx=17, pady=(0, 15))
@@ -1108,6 +1113,14 @@ class FIMDashboard:
                      "INTEGRIX — fayllar yaxlitligi va tahdidlarni kuzatish tizimi.")
         about_box = panel(about, "INTEGRIX",
                           f"Fayl yaxlitligi nazorati  ·  {APP_VERSION}-versiya")
+        about_features = tk.Frame(about_box, bg=self.PANEL)
+        about_features.pack(fill="x", padx=17, pady=(0, 12))
+        for feature in ("SHA-256", "HMAC himoyasi", "AES-256-GCM", "Windows DPAPI"):
+            chip = tk.Label(
+                about_features, text=feature, bg="#1A2B45", fg="#AFC5F5",
+                padx=10, pady=5, font=("Segoe UI Semibold", 8),
+            )
+            chip.pack(side="left", padx=(0, 7), pady=2)
         tk.Label(about_box, text="SHA-256  ·  Haqiqiy vaqtdagi kuzatuv  ·  AES-256-GCM",
                  bg=self.PANEL, fg="#aebcff",
                  font=("Segoe UI Semibold", 10)).pack(anchor="w", padx=17, pady=(0, 10))
