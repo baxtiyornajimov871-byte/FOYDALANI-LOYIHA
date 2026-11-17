@@ -115,3 +115,5 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - [ ] `docs/TOPSHIRISH_PAKETI_TARKIBI.md` bo‘yicha papka tayyorlandi.
 - [ ] `docs/TAQDIMOT_REJASI.md` asosida haqiqiy dastur skrinshotlari bilan slaydlar yaratildi.
 - [ ] Sinov hisoboti va dalil fayllari topshirish paketiga joylandi.\n- [ ] `RELEASE-EVIDENCE.json` dagi `NOT_RECORDED` bandlari haqiqiy Windows sinovlari bilan tekshirildi yoki bajarilmagan deb ochiq qoldirildi.
+
+- [ ] Portable/debug build ishlatilgan bo‘lsa, uning `RELEASE-EVIDENCE.json` yo‘qligi xato emas; uni to‘liq topshirish release'i deb belgilamang.
