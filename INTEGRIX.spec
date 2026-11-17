@@ -4,13 +4,14 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 watchdog_datas, watchdog_binaries, watchdog_hidden = collect_all("watchdog")
 crypto_datas, crypto_binaries, crypto_hidden = collect_all("cryptography")
+reportlab_datas, reportlab_binaries, reportlab_hidden = collect_all("reportlab")
 
 a = Analysis(
     ["run.py"],
     pathex=["src"],
-    binaries=watchdog_binaries + crypto_binaries,
-    datas=watchdog_datas + crypto_datas + [("build/INTEGRIX.ico", "assets"), ("static/ui_contract.json", "static")],
-    hiddenimports=watchdog_hidden + crypto_hidden + collect_submodules("watchdog"),
+    binaries=watchdog_binaries + crypto_binaries + reportlab_binaries,
+    datas=watchdog_datas + crypto_datas + reportlab_datas + [("build/INTEGRIX.ico", "assets"), ("static/ui_contract.json", "static")],
+    hiddenimports=watchdog_hidden + crypto_hidden + reportlab_hidden + collect_submodules("watchdog"),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
