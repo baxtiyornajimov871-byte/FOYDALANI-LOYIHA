@@ -45,6 +45,7 @@ def main() -> int:
     parser.add_argument("--installer", type=Path)
     parser.add_argument("--output", type=Path, default=Path("dist/RELEASE-MANIFEST.json"))
     parser.add_argument("--verify", action="store_true", help="Mavjud manifestdagi xeshlarni qayta tekshirish")
+    parser.add_argument("--tests-passed", action="store_true", help="To‘liq testlar muvaffaqiyatli yakunlanganini qayd etish")
     args = parser.parse_args()
 
     try:
@@ -55,6 +56,7 @@ def main() -> int:
                 or manifest.get("product") != "INTEGRIX"
                 or manifest.get("version") != VERSION
                 or manifest.get("architecture_bits") != 64
+                or not isinstance(manifest.get("tests_passed"), bool)
                 or not isinstance(manifest.get("artifacts"), list)
             ):
                 raise ValueError("Manifest mahsulot, versiya, arxitektura yoki artefaktlar ro‘yxati noto‘g‘ri.")
@@ -104,6 +106,7 @@ def main() -> int:
             "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "python": platform.python_version(),
             "architecture_bits": struct.calcsize("P") * 8,
+            "tests_passed": bool(args.tests_passed),
             "platform": platform.platform(),
             "artifacts": artifacts,
         }
