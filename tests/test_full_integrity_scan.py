@@ -138,3 +138,40 @@ def test_full_scan_rejects_baseline_change_during_hashing(tmp_path: Path, monkey
     assert database.count_events() == 0
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
+
+
+def test_full_scan_rejects_malformed_exclusion_rules_before_scanning(tmp_path: Path, monkeypatch) -> None:
+    import pytest
+    from fim_app.core import integrity_scan
+
+    root = tmp_path / "watched"
+    root.mkdir()
+    sample = root / "sample.txt"
+    sample.write_text("trusted", encoding="utf-8")
+    database = Database(
+        tmp_path / "fim.db",
+        integrity=BaselineIntegrity(tmp_path / "security.key"),
+    )
+    database.initialize()
+    hashes, errors = scan_directory_detailed(root)
+    assert not errors
+    info = sample.stat()
+    database.replace_baseline(
+        [{
+            "path": str(sample),
+            "sha256": next(iter(hashes.values())),
+            "size": info.st_size,
+            "mtime_ns": info.st_mtime_ns,
+        }],
+        root=root,
+        exclusions=(),
+    )
+
+    def must_not_scan(*_args, **_kwargs):
+        raise AssertionError("Invalid exclusion rules must be rejected before scanning")
+
+    monkeypatch.setattr(integrity_scan, "scan_directory_detailed", must_not_scan)
+    with pytest.raises((TypeError, ValueError)):
+        perform_full_integrity_scan(database, root, [None])  # type: ignore[list-item]
+    assert database.count_events() == 0
+    assert database.verify_baseline_integrity()
