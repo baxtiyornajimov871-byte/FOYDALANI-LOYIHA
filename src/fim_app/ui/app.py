@@ -884,14 +884,21 @@ class FIMDashboard:
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         integrity_box = panel(security, "Yaxlitlik nazorati",
                               "Etalon va jurnal imzolarini tekshiring yoki tanlangan jilddagi fayllarni to‘liq solishtiring")
-        ttk.Button(integrity_box, text=_ui_action_text("security", "verify_signatures", "✓  Etalon va jurnal imzolarini tekshirish"),
-                   style="Accent.TButton", command=self._verify_integrity).pack(
-                       anchor="w", padx=17, pady=(0, 8))
+        security_actions = tk.Frame(integrity_box, bg=self.PANEL)
+        security_actions.pack(fill="x", padx=17, pady=(0, 15))
+        security_actions.grid_columnconfigure(0, weight=1, uniform="security-actions")
+        security_actions.grid_columnconfigure(1, weight=1, uniform="security-actions")
+        ttk.Button(
+            security_actions,
+            text=_ui_action_text("security", "verify_signatures", "✓  Etalon va jurnal imzolarini tekshirish"),
+            style="Accent.TButton", command=self._verify_integrity,
+        ).grid(row=0, column=0, sticky="ew", padx=(0, 5))
         security_full_scan = ttk.Button(
-            integrity_box, text=_ui_action_text("security", "full_scan", "⌕  Fayllarni etalon bilan to‘liq solishtirish"),
+            security_actions,
+            text=_ui_action_text("security", "full_scan", "⌕  Fayllarni etalon bilan to‘liq solishtirish"),
             command=self._scan_files_against_baseline,
         )
-        security_full_scan.pack(anchor="w", padx=17, pady=(0, 15))
+        security_full_scan.grid(row=0, column=1, sticky="ew", padx=(5, 0))
         self.full_scan_buttons.append(security_full_scan)
         modules_box = panel(security, "Himoya qatlamlari",
                             "Holatlar haqiqiy tekshiruv natijasiga ko‘ra yangilanadi")
@@ -925,14 +932,25 @@ class FIMDashboard:
                       "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
         backup_box = panel(backup, "Himoyalangan zaxira",
                            "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi")
-        ttk.Button(backup_box, text=_ui_action_text("backup", "create_backup", "＋  Himoyalangan zaxira yaratish"),
-                   style="Accent.TButton", command=self._export_secure_backup).pack(
-                       anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(backup_box, text=_ui_action_text("backup", "verify_backup", "✓  Zaxira arxivini tekshirish"),
-                   command=self._verify_secure_backup).pack(anchor="w", padx=17, pady=8)
-        ttk.Button(backup_box, text=_ui_action_text("backup", "restore_backup", "↻  Zaxiradan to‘liq tiklash"),
-                   style="Danger.TButton", command=self._restore_secure_backup).pack(
-                       anchor="w", padx=17, pady=(8, 15))
+        backup_actions = tk.Frame(backup_box, bg=self.PANEL)
+        backup_actions.pack(fill="x", padx=17, pady=(0, 15))
+        for column in range(3):
+            backup_actions.grid_columnconfigure(column, weight=1, uniform="backup-actions")
+        ttk.Button(
+            backup_actions,
+            text=_ui_action_text("backup", "create_backup", "＋  Himoyalangan zaxira yaratish"),
+            style="Accent.TButton", command=self._export_secure_backup,
+        ).grid(row=0, column=0, sticky="ew", padx=(0, 5))
+        ttk.Button(
+            backup_actions,
+            text=_ui_action_text("backup", "verify_backup", "✓  Zaxira arxivini tekshirish"),
+            command=self._verify_secure_backup,
+        ).grid(row=0, column=1, sticky="ew", padx=5)
+        ttk.Button(
+            backup_actions,
+            text=_ui_action_text("backup", "restore_backup", "↻  Zaxiradan to‘liq tiklash"),
+            style="Danger.TButton", command=self._restore_secure_backup,
+        ).grid(row=0, column=2, sticky="ew", padx=(5, 0))
         backup_history_box = panel(
             backup, "Zaxira amallari tarixi",
             "Jurnaldagi eng so‘nggi 30 ta zaxira yaratish, tekshirish va tiklash amali",
@@ -990,21 +1008,26 @@ class FIMDashboard:
         )
         report_box = panel(reports, "Audit hisoboti",
                            "CSV, JSON va HTML hisobotlar HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
-        ttk.Button(report_box, text=_ui_action_text("reports", "export_csv", "↓  Hodisalar hisobotini CSV formatida saqlash"),
-                   style="Accent.TButton", command=self._export).pack(
-                       anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text=_ui_action_text("reports", "export_json", "JSON  Hodisalar hisobotini saqlash"),
-                   command=self._export_json).pack(
-                       anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text="HTML  Brauzer uchun xavfsizlik hisobotini saqlash",
-                   command=self._export_html).pack(
-                       anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text="PDF  Mustaqil PDF xavfsizlik hisobotini saqlash",
-                   command=self._export_pdf).pack(
-                       anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(report_box, text=_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"),
-                   command=self._export_baseline).pack(
-                       anchor="w", padx=17, pady=(0, 15))
+        report_actions = tk.Frame(report_box, bg=self.PANEL)
+        report_actions.pack(fill="x", padx=17, pady=(0, 15))
+        for column in range(2):
+            report_actions.grid_columnconfigure(column, weight=1, uniform="report-actions")
+        report_buttons = (
+            (_ui_action_text("reports", "export_csv", "↓  Hodisalar hisobotini CSV formatida saqlash"), self._export, "Accent.TButton"),
+            (_ui_action_text("reports", "export_json", "JSON  Hodisalar hisobotini saqlash"), self._export_json, None),
+            ("HTML  Brauzer uchun xavfsizlik hisobotini saqlash", self._export_html, None),
+            ("PDF  Mustaqil PDF xavfsizlik hisobotini saqlash", self._export_pdf, None),
+            (_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"), self._export_baseline, None),
+        )
+        for action_index, (label, callback, style_name) in enumerate(report_buttons):
+            options = {"command": callback}
+            if style_name:
+                options["style"] = style_name
+            ttk.Button(report_actions, text=label, **options).grid(
+                row=action_index // 2, column=action_index % 2, sticky="ew",
+                padx=(0 if action_index % 2 == 0 else 5, 5),
+                pady=(0, 7 if action_index < 4 else 0),
+            )
 
         # Settings
         settings = page("settings", "DASTUR SOZLAMALARI",
