@@ -1779,13 +1779,15 @@ class FIMDashboard:
                 ("Zaxira nusxalari",
                  "AES-256-GCM bilan shifrlangan to‘liq arxiv yarating, tekshiring yoki tasdiqlangan nusxadan tiklang. Oldingi zaxira amallari tarixi ham shu yerda ko‘rinadi."),
                 ("Hisobotlar",
-                 "Hodisalar jurnalini CSV, JSON yoki HTML formatida, brauzerda chop etish orqali PDF ko‘rinishida ham saqlash mumkin. HMAC bilan tasdiqlangan etalon fayllari ro‘yxati CSV formatida eksport qilinadi."),
+                 "Hodisalar jurnalini CSV, JSON, HTML va mustaqil PDF formatlarida saqlash mumkin. HTML hisobotda qidiruv, xavf va sana filtrlari mavjud; uni brauzer orqali ham PDF qilib saqlash mumkin. HMAC bilan tasdiqlangan etalon ro‘yxati CSV formatida eksport qilinadi."),
                 ("Sozlamalar",
                  "Imzolangan istisno qoidalarini boshqaring va Windows tizimiga kirishda avtomatik ishga tushirish vazifasini yoqing yoki o‘chiring."),
                 ("Dastur haqida",
                  "INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari haqida ma’lumot beradi."),
                 ("Oynani boshqarish",
-                 "Sahifa balandligi oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g‘ildiragidan foydalaning. Jadvallarda uzun manzil va xeshlar uchun gorizontal aylantirish mavjud.")
+                 "Sahifa balandligi oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g‘ildiragidan foydalaning. Jadvallarda uzun manzil va xeshlar uchun gorizontal aylantirish mavjud."),
+                ("Ekranlar orasida tez o‘tish",
+                 "Ctrl+1 — boshqaruv paneli; Ctrl+2 — monitoring; Ctrl+3 — fayllar; Ctrl+4 — hodisalar; Ctrl+5 — xavfsizlik; Ctrl+6 — zaxira; Ctrl+7 — hisobotlar; Ctrl+8 — sozlamalar; Ctrl+9 — dastur haqida. Yorliqlar matn kiritish maydonlarida ishlamaydi.")
             ]),
             ("Boshlash", [
                 ("Dastur nima qiladi?",
