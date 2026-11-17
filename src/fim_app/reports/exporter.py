@@ -335,6 +335,11 @@ apply();})();
         )
         import reportlab
 
+        def pdf_safe(value: object) -> str:
+            text = str(value or "")
+            text = text.replace("‘", "'").replace("’", "'").replace("ʻ", "'").replace("ʼ", "'")
+            return xml_escape(text)
+
         target = self._prepare_target(destination)
         font_path = Path(reportlab.__file__).resolve().parent / "fonts" / "Vera.ttf"
         if not font_path.is_file():
@@ -397,7 +402,7 @@ apply();})();
                     normal_style,
                 ),
                 Paragraph(
-                    "Yaratilgan vaqt: " + xml_escape(datetime.now(timezone.utc).isoformat(timespec="seconds")),
+                    "Yaratilgan vaqt: " + pdf_safe(datetime.now(timezone.utc).isoformat(timespec="seconds")),
                     small_style,
                 ),
                 Spacer(1, 7 * mm),
@@ -427,7 +432,7 @@ apply();})();
                 Paragraph("Ulushi", header_style),
             ]]
             for event_type, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
-                label = xml_escape(EVENT_LABELS.get(event_type, "BOSHQA HODISA"))
+                label = pdf_safe(EVENT_LABELS.get(event_type, "BOSHQA HODISA"))
                 breakdown.append([
                     Paragraph(label, small_style), str(count),
                     f"{count / max(1, total) * 100:.1f}%",
@@ -447,7 +452,7 @@ apply();})();
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
             ]))
             story.extend([breakdown_table, PageBreak(),
-                          Paragraph("HODISALARNING BATAFSIL RO‘YXATI", styles["Heading2"])])
+                          Paragraph("HODISALARNING BATAFSIL RO'YXATI", styles["Heading2"])])
             detail_data = [[
                 Paragraph("№", header_style), Paragraph("Sana va vaqt", header_style),
                 Paragraph("Hodisa", header_style), Paragraph("Xavf", header_style),
@@ -455,12 +460,12 @@ apply();})();
             ]]
             for event_id, created_at, label, risk, path, details in rows:
                 detail_data.append([
-                    Paragraph(xml_escape(event_id), small_style),
-                    Paragraph(xml_escape(created_at), small_style),
-                    Paragraph(xml_escape(label), small_style),
-                    Paragraph(xml_escape(risk), small_style),
-                    Paragraph(xml_escape(path), small_style),
-                    Paragraph(xml_escape(details), small_style),
+                    Paragraph(pdf_safe(event_id), small_style),
+                    Paragraph(pdf_safe(created_at), small_style),
+                    Paragraph(pdf_safe(label), small_style),
+                    Paragraph(pdf_safe(risk), small_style),
+                    Paragraph(pdf_safe(path), small_style),
+                    Paragraph(pdf_safe(details), small_style),
                 ])
             if len(detail_data) == 1:
                 detail_data.append([Paragraph("Hozircha hodisa mavjud emas", small_style), "", "", "", "", ""])
