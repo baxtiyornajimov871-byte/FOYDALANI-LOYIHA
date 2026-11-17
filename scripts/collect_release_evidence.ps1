@@ -64,7 +64,7 @@ $Evidence = [ordered]@{
         [ordered]@{
             file = "INTEGRIX.exe"
             size_bytes = $Exe.Length
-            sha256 = Get-VerifiedHash $ExePath
+            sha256 = (Get-VerifiedHash $ExePath)
             file_version = $Exe.VersionInfo.FileVersion
             product_version = $Exe.VersionInfo.ProductVersion
             authenticode_status = "$($Signature.Status)"
@@ -72,7 +72,7 @@ $Evidence = [ordered]@{
         [ordered]@{
             file = "installer/INTEGRIX-Setup-0.7.0.exe"
             size_bytes = $Installer.Length
-            sha256 = Get-VerifiedHash $InstallerPath
+            sha256 = (Get-VerifiedHash $InstallerPath)
             authenticode_status = "$($InstallerSignature.Status)"
         }
     )
