@@ -229,8 +229,8 @@ class FIMDashboard:
         style.map("Treeview", background=[("selected", "#24476a")],
                   foreground=[("selected", "#ffffff")])
         style.configure("TButton", padding=(14, 10), background=self.PANEL_ALT,
-                        foreground=self.TEXT, borderwidth=0, focusthickness=0,
-                        font=("Segoe UI Semibold", 9))
+                        foreground=self.TEXT, borderwidth=0, focusthickness=2,
+                        focuscolor=self.BLUE, font=("Segoe UI Semibold", 9))
         style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background=self.BLUE, foreground="#ffffff",
@@ -241,6 +241,7 @@ class FIMDashboard:
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
         style.configure("TEntry", fieldbackground="#0D1628", foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
+        style.map("TEntry", bordercolor=[("focus", self.BLUE)])
         style.configure("TCombobox", fieldbackground="#0D1628", background=self.PANEL_ALT,
                         foreground=self.TEXT, arrowcolor=self.MUTED, padding=9,
                         borderwidth=0, relief="flat")
