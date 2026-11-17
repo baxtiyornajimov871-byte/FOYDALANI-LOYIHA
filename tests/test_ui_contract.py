@@ -644,3 +644,10 @@ def test_desktop_tables_have_polished_rows_and_interactive_headers():
     assert 'foreground=[("active", "#EAF0FF")]' in source
     assert 'background=[("selected", "#24476a")]' in source
 
+def test_page_headings_use_shared_blue_eyebrow_accent():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'eyebrow_row = tk.Frame(copy, bg=self.BG)' in source
+    assert 'tk.Frame(eyebrow_row, bg=self.BLUE, width=18, height=2)' in source
+    assert 'text=screen_spec["eyebrow"]' in source
+    assert 'font=("Segoe UI Semibold", 26)' in source
+
