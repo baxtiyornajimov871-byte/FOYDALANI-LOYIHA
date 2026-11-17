@@ -1225,7 +1225,7 @@ def test_unexpected_worker_failure_is_reported_and_reconciled(tmp_path, monkeypa
     monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: recovery.append(True))
     future = Future()
     future.set_exception(RuntimeError("worker exploded"))
-    semaphore = threading.BoundedSemaphore(1)
+    semaphore = threading.BoundedSemaphore(0)
 
     monitor._active_jobs = 1
     monitor._jobs_drained.clear()
@@ -1253,7 +1253,7 @@ def test_unexpected_worker_failure_without_baseline_stops_monitor(tmp_path, monk
     future = Future()
     future.set_exception(RuntimeError("worker exploded"))
 
-    monitor._processing_finished(threading.BoundedSemaphore(1), future, "CREATED", str(tmp_path / "file.txt"))
+    monitor._processing_finished(threading.BoundedSemaphore(0), future, "CREATED", str(tmp_path / "file.txt"))
 
     assert [item[0][0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
     assert stopped == [{"wait_timeout": 10.0}]
