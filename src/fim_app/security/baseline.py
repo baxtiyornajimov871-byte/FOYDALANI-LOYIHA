@@ -27,11 +27,12 @@ def default_key_path() -> Path:
 
 def _dpapi(data: bytes, *, protect: bool) -> bytes:
     """Current Windows foydalanuvchisi DPAPI orqali ma'lumotni himoyalaydi."""
-    if os.name != "nt":
-        raise OSError("DPAPI faqat Windows tizimida işlaydi")
-
+    if not isinstance(protect, bool):
+        raise ValueError("DPAPI protect parametri mantiqiy qiymat bo'lishi kerak.")
     if not isinstance(data, bytes) or not data or len(data) > 64 * 1024:
         raise ValueError("DPAPI ma'lumot bloki 1 baytdan 64 KiB gacha bo'lishi kerak.")
+    if os.name != "nt":
+        raise OSError("DPAPI faqat Windows tizimida ishlaydi")
 
     class DATA_BLOB(ctypes.Structure):
         _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
