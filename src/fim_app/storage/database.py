@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import stat
@@ -24,6 +25,19 @@ from fim_app.security.baseline import BaselineIntegrity, _restrict_directory_acl
 from fim_app.config.settings import DATABASE_PATH, EXCLUSIONS_PATH
 from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.hash_engine import has_reparse_component
+
+
+_EVENT_SIGNATURE_RE = re.compile(r"^[0-9a-f]{64}$")
+_EVENT_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"JSON obyektida takroriy kalit mavjud: {key}")
+        result[key] = value
+    return result
 
 
 def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -787,10 +801,42 @@ class Database:
 
     @staticmethod
     def _event_payload(row: Mapping[str, Any]) -> dict[str, Any]:
-        return {key: row[key] for key in (
-            "id", "event_type", "path", "old_sha256", "new_sha256",
-            "details", "created_at", "previous_hmac"
-        )}
+        """HMACga uzatiladigan jurnal yozuvining turlari va maydonlarini tekshiradi."""
+        event_id = row.get("id")
+        event_type = row.get("event_type")
+        path = row.get("path")
+        created_at = row.get("created_at")
+        previous_hmac = row.get("previous_hmac")
+        if isinstance(event_id, bool) or not isinstance(event_id, int) or event_id < 1:
+            raise ValueError("Jurnal yozuvining ID qiymati noto‘g‘ri.")
+        if not isinstance(event_type, str) or not event_type.strip() or "\\x00" in event_type:
+            raise ValueError("Jurnal hodisasi turi noto‘g‘ri.")
+        if not isinstance(path, str) or not path.strip() or "\\x00" in path:
+            raise ValueError("Jurnal fayl manzili noto‘g‘ri.")
+        if not isinstance(created_at, str) or not created_at.strip():
+            raise ValueError("Jurnal vaqt belgisi noto‘g‘ri.")
+        if previous_hmac != "GENESIS" and (
+            not isinstance(previous_hmac, str)
+            or not _EVENT_SIGNATURE_RE.fullmatch(previous_hmac)
+        ):
+            raise ValueError("Jurnal zanjiridagi oldingi HMAC qiymati noto‘g‘ri.")
+        payload: dict[str, Any] = {
+            "id": event_id, "event_type": event_type, "path": path,
+            "old_sha256": row.get("old_sha256"),
+            "new_sha256": row.get("new_sha256"),
+            "details": row.get("details"),
+            "created_at": created_at,
+            "previous_hmac": previous_hmac,
+        }
+        for key in ("old_sha256", "new_sha256"):
+            digest = payload[key]
+            if digest is not None and (
+                not isinstance(digest, str) or not _EVENT_SHA256_RE.fullmatch(digest)
+            ):
+                raise ValueError(f"Jurnal yozuvidagi {key} SHA-256 qiymati noto‘g‘ri.")
+        if payload["details"] is not None and not isinstance(payload["details"], str):
+            raise ValueError("Jurnal tafsiloti matn ko‘rinishida bo‘lishi kerak.")
+        return payload
 
     def add_events(
         self, events: Iterable[Mapping[str, Any]], *,
@@ -906,10 +952,19 @@ class Database:
     def _verify_event_guard(self) -> bool:
         import json
         try:
-            guard = json.loads(self._event_guard_path.read_text(encoding="utf-8"))
-            payload = {"version": int(guard["version"]), "database": str(guard["database"])}
+            guard = json.loads(
+                self._event_guard_path.read_text(encoding="utf-8"),
+                object_pairs_hook=_unique_json_object,
+            )
+            if not isinstance(guard, dict) or set(guard) != {"version", "database", "signature"}:
+                return False
+            if isinstance(guard["version"], bool) or guard["version"] != 1:
+                return False
+            if not isinstance(guard["database"], str) or not isinstance(guard["signature"], str):
+                return False
+            payload = {"version": guard["version"], "database": guard["database"]}
             expected = {"version": 1, "database": str(self.database_path.resolve())}
-            return payload == expected and self.integrity.verify_payload(payload, str(guard["signature"]))
+            return payload == expected and self.integrity.verify_payload(payload, guard["signature"])
         except (OSError, ValueError, KeyError, TypeError):
             return False
 
@@ -947,13 +1002,15 @@ class Database:
                     row = dict(raw)
                     current_last_id = int(row["id"])
                     signature = row.get("event_hmac")
-                    if not signature:
+                    if signature is None:
                         if saw_signed_event:
                             raise ValueError("Imzolangan nazorat jurnalida imzosiz uziliş mavjud")
                         continue
+                    if not isinstance(signature, str) or not _EVENT_SIGNATURE_RE.fullmatch(signature):
+                        raise ValueError("Nazorat jurnalidagi HMAC imzosi noto‘g‘ri formatda.")
                     if row.get("previous_hmac") != previous:
-                        raise ValueError("Nazorat jurnalidagi HMAC zanjiri boğlanişi notöğri")
-                    previous = str(signature)
+                        raise ValueError("Nazorat jurnalidagi HMAC zanjiri bo‘g‘lanishi noto‘g‘ri")
+                    previous = signature
                     last_signed = previous
                     saw_signed_event = True
                     yield self._event_payload(row), previous
@@ -974,9 +1031,24 @@ class Database:
         if not anchor_row:
             return False
         try:
-            anchor = json.loads(str(anchor_row["value"]))
-            payload = self._anchor_payload(int(anchor["last_id"]), str(anchor["last_hmac"]))
-            if not self.integrity.verify_payload(payload, str(anchor["signature"])):
+            anchor = json.loads(
+                str(anchor_row["value"]), object_pairs_hook=_unique_json_object,
+            )
+            if not isinstance(anchor, dict) or set(anchor) != {"last_id", "last_hmac", "signature"}:
+                return False
+            last_id, last_hmac, signature = (
+                anchor["last_id"], anchor["last_hmac"], anchor["signature"]
+            )
+            if isinstance(last_id, bool) or not isinstance(last_id, int) or last_id < 0:
+                return False
+            if not isinstance(last_hmac, str) or (
+                last_hmac != "GENESIS" and not _EVENT_SIGNATURE_RE.fullmatch(last_hmac)
+            ):
+                return False
+            if not isinstance(signature, str):
+                return False
+            payload = self._anchor_payload(last_id, last_hmac)
+            if not self.integrity.verify_payload(payload, signature):
                 return False
         except (ValueError, KeyError, TypeError):
             return False
