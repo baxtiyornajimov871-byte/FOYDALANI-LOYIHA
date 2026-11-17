@@ -233,9 +233,9 @@ def test_inno_installer_is_utf8_uzbek_and_preserves_local_fim_data():
     assert installer.startswith("#pragma code_page = 65001")
     assert "PrivilegesRequired=lowest" in installer
     assert "INTEGRIX dasturini o‘rnatish ustasiga xush kelibsiz" in installer
-    assert "DefaultDirName={localappdata}\\\\Programs\\\\INTEGRIX" in installer
+    assert "DefaultDirName={localappdata}\\Programs\\INTEGRIX" in installer
     assert "[UninstallDelete]" not in installer
-    assert "%LOCALAPPDATA%\\\\FIM" not in installer
+    assert "%LOCALAPPDATA%\\FIM" not in installer
 
 
 def test_windows_build_uses_portable_program_files_x86_lookup():
