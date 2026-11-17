@@ -968,6 +968,22 @@ class FIMDashboard:
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 12))
 
+        worker_log_box = panel(
+            settings, "Fon kuzatuvi qaydlari",
+            "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
+        )
+        tk.Label(
+            worker_log_box,
+            text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.",
+            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+            font=("Segoe UI", 8),
+        ).pack(anchor="w", padx=17, pady=(0, 10))
+        ttk.Button(
+            worker_log_box,
+            text=_ui_action_text("settings", "worker_log", "Fon qaydlari faylini ochish"),
+            command=self._open_worker_log,
+        ).pack(anchor="w", padx=17, pady=(0, 15))
+
         # About
         about = page("about", "INTEGRIX HAQIDA",
                      _UI_SCREEN_TITLES["about"],
