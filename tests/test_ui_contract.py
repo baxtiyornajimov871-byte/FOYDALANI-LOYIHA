@@ -605,3 +605,25 @@ def test_about_screen_exposes_background_folder_permission_check():
     assert "def _check_selected_folder_access(self)" in source
     assert "def _finish_folder_access_check(" in source
     assert "name=\"fim-folder-access-check\"" in source
+
+def test_desktop_sidebar_has_active_hover_and_keyboard_focus_states():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'button.bind("<Enter>"' in source
+    assert 'button.bind("<Leave>"' in source
+    assert 'button.bind("<FocusIn>"' in source
+    assert 'button.bind("<FocusOut>"' in source
+    assert "def _set_nav_hover(self, key: str, hovered: bool)" in source
+    assert 'marker.configure(bg=self.BLUE if active' in source
+    assert 'self._show_page("dashboard")' in source
+
+
+def test_desktop_panels_have_consistent_visual_hierarchy():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'accent_rule = tk.Frame(box, bg="#263E60", height=2)' in source
+    assert 'divider = tk.Frame(box, bg="#1D2B42", height=1)' in source
+    assert 'wraplength=980' in source
+
