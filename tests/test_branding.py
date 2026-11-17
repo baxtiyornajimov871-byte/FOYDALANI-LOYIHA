@@ -30,3 +30,12 @@ def test_windows_build_script_finds_per_user_inno_setup():
     assert '"$env:LOCALAPPDATA\\Programs\\Inno Setup 6\\ISCC.exe"' in script
     assert '"$env:ProgramFiles(x86)\\Inno Setup 6\\ISCC.exe"' in script
     assert '"$env:ProgramFiles\\Inno Setup 6\\ISCC.exe"' in script
+
+
+def test_windows_release_build_does_not_silently_skip_required_installer():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    script = (root / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "required submission installer was not created" in script
+    assert "explicitly use -SkipInstaller" in script
