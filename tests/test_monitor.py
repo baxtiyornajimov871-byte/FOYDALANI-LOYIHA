@@ -1532,3 +1532,24 @@ def test_monitor_cannot_restart_while_previous_worker_is_active(tmp_path):
 
     assert monitor._observer is None
     assert monitor._active_jobs == 1
+
+def test_repeated_timer_queue_overflow_always_requests_reconciliation(
+    tmp_path, monkeypatch
+):
+    monitor = FileMonitor(tmp_path)
+    monitor._max_pending_events = 1
+    existing_timer = threading.Timer(60, lambda: None)
+    monitor._timers["already-pending"] = existing_timer
+    monitor._overflow_reported = True
+    recovery_requests = []
+    monkeypatch.setattr(
+        monitor, "_schedule_overflow_recovery",
+        lambda: recovery_requests.append(True),
+    )
+    monkeypatch.setattr(monitor, "_record", lambda *_args, **_kwargs: None)
+
+    monitor._queue("MODIFIED", str(tmp_path / "new-file.txt"))
+
+    assert recovery_requests == [True]
+    assert len(monitor._timers) == 1
+    assert monitor.stop(wait_timeout=1) is True
