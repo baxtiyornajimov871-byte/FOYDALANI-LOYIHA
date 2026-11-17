@@ -81,7 +81,11 @@ def test_trusted_baseline_snapshot_rejects_tampered_baseline(tmp_path: Path) -> 
         exclusions=(),
     )
     with sqlite3.connect(database.database_path) as connection:
-        connection.execute("UPDATE baseline SET sha256=? WHERE path=?", ("b" * 64, str(watched / "sample.txt")))
+        stored_path = connection.execute("SELECT path FROM baseline").fetchone()[0]
+        cursor = connection.execute(
+            "UPDATE baseline SET sha256=? WHERE path=?", ("b" * 64, stored_path)
+        )
+        assert cursor.rowcount == 1
 
     with pytest.raises(PermissionError):
         database.get_trusted_baseline_snapshot(watched, ())
