@@ -81,7 +81,7 @@ def inspect_windows_environment() -> WindowsCompatibilityReport:
     except (AttributeError, OSError, TypeError, ValueError):
         major = minor = build = None
         version_text = "Aniqlanmadi"
-        warnings.append("Windows versiyasini aniqlab bo'lmadi.")
+        warnings.append("Windows versiyasini aniqlab bo‘lmadi.")
 
     if major is not None and major < 10:
         warnings.append("Windows 10 yoki undan yangi tizim talab qilinadi.")
