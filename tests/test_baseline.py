@@ -728,3 +728,15 @@ def test_deleting_event_guard_is_not_silently_repaired_on_startup(tmp_path: Path
     assert not restarted.verify_event_integrity()
     with pytest.raises(PermissionError):
         restarted.add_event("MODIFIED", "one.txt")
+
+
+def test_hmac_key_loader_rejects_hard_linked_key_file(tmp_path: Path) -> None:
+    key_path = tmp_path / "secret.key"
+    BaselineIntegrity(key_path).ensure_key()
+    linked_path = tmp_path / "second-name.key"
+    try:
+        os.link(key_path, linked_path)
+    except (OSError, NotImplementedError):
+        pytest.skip("Hard links are not available on this filesystem")
+    with pytest.raises(ValueError, match="havolalar soni"):
+        BaselineIntegrity(key_path)._load_existing_key()
