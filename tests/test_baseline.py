@@ -604,3 +604,60 @@ def test_key_creation_stops_before_writing_when_directory_acl_fails(
     with pytest.raises(PermissionError, match="directory ACL"):
         BaselineIntegrity(key_path).ensure_key()
     assert not key_path.exists()
+
+
+def test_add_events_rejects_non_mapping_and_coerced_values(tmp_path: Path) -> None:
+    database = Database(
+        tmp_path / "fim.db",
+        BaselineIntegrity(tmp_path / "secret.key"),
+    )
+    database.initialize()
+    invalid_batches = [
+        [None],
+        [{"event_type": object(), "path": "safe.txt"}],
+        [{"event_type": "CREATED", "path": object()}],
+        [{"event_type": "CREATED", "path": "bad\\x00path"}],
+        [{"event_type": "CREATED", "path": "safe.txt", "new_sha256": 123}],
+        [{"event_type": "CREATED", "path": "safe.txt", "details": object()}],
+        [{"event_type": "CREATED", "path": "safe.txt", "created_at": 123}],
+    ]
+    for batch in invalid_batches:
+        with pytest.raises((TypeError, ValueError)):
+            database.add_events(batch)
+    assert database.count_events() == 0
+
+
+def test_add_events_rejects_oversized_and_invalid_event_metadata(tmp_path: Path) -> None:
+    database = Database(
+        tmp_path / "fim.db",
+        BaselineIntegrity(tmp_path / "secret.key"),
+    )
+    database.initialize()
+    with pytest.raises(ValueError):
+        database.add_events([{"event_type": "x" * 129, "path": "safe.txt"}])
+    with pytest.raises(ValueError):
+        database.add_events([{"event_type": "CREATED", "path": "x" * 32769}])
+    with pytest.raises(ValueError):
+        database.add_events([{"event_type": "CREATED", "path": "safe.txt", "details": "x" * (64 * 1024 + 1)}])
+    assert database.count_events() == 0
+
+
+def test_failed_event_guard_creation_rolls_back_journal_transaction(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from fim_app.storage import database as database_module
+
+    database = Database(
+        tmp_path / "fim.db",
+        BaselineIntegrity(tmp_path / "secret.key"),
+    )
+    database.initialize()
+
+    def fail_guard(_path):
+        raise PermissionError("simulated guard ACL failure")
+
+    monkeypatch.setattr(database_module, "_restrict_acl", fail_guard)
+    with pytest.raises(PermissionError, match="guard ACL"):
+        database.add_event("CREATED", "safe.txt")
+    with sqlite3.connect(database.database_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
