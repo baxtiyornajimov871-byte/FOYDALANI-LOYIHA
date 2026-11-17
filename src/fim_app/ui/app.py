@@ -307,6 +307,7 @@ class FIMDashboard:
         nav_host.pack(fill="both", expand=True, padx=12)
         self._nav_buttons: dict[str, tk.Button] = {}
         self._nav_markers: dict[str, tk.Frame] = {}
+        self._nav_items: dict[str, tk.Frame] = {}
         groups = tuple(
             (
                 group["label"],
@@ -321,20 +322,27 @@ class FIMDashboard:
             for key, glyph, label in items:
                 nav_item = tk.Frame(nav_host, bg="#0A0F1C")
                 nav_item.pack(fill="x", pady=2)
-                marker = tk.Frame(nav_item, bg="#0A0F1C", width=3)
+                marker = tk.Frame(nav_item, bg="#0A0F1C", width=4)
                 marker.pack(side="left", fill="y")
                 marker.pack_propagate(False)
                 button = tk.Button(
                     nav_item, text=f"  {glyph}     {label}", anchor="w",
                     bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
-                    padx=12, pady=10, cursor="hand2",
-                    font=("Segoe UI", 9),
+                    padx=12, pady=11, cursor="hand2",
+                    font=("Segoe UI", 9), takefocus=True,
+                    highlightthickness=1, highlightbackground="#0A0F1C",
+                    highlightcolor=self.BLUE,
                     command=lambda page=key: self._show_page(page),
                 )
                 button.pack(side="left", fill="x", expand=True)
+                button.bind("<Enter>", lambda _event, page=key: self._set_nav_hover(page, True))
+                button.bind("<Leave>", lambda _event, page=key: self._set_nav_hover(page, False))
+                button.bind("<FocusIn>", lambda _event, page=key: self._set_nav_hover(page, True))
+                button.bind("<FocusOut>", lambda _event, page=key: self._set_nav_hover(page, False))
                 self._nav_buttons[key] = button
                 self._nav_markers[key] = marker
+                self._nav_items[key] = nav_item
 
         bottom = tk.Frame(sidebar, bg="#0A0F1C")
         bottom.pack(side="bottom", fill="x", padx=14, pady=16)
@@ -1129,17 +1137,8 @@ class FIMDashboard:
         self.page_canvas.yview_moveto(0)
         # Breadcrumb nomlari ham W/W va Windows uchun yagona shartnomadan olinadi.
         self.page_crumb.config(text=_UI_SCREEN_TITLES[key])
-        for name, button in self._nav_buttons.items():
-            active = name == key
-            button.config(
-                bg="#1A2943" if active else "#0A0F1C",
-                fg="#ffffff" if active else "#a9b5cb",
-                activebackground="#243653",
-                font=("Segoe UI Semibold" if active else "Segoe UI", 9),
-            )
-            self._nav_markers[name].config(
-                bg=self.BLUE if active else "#0A0F1C"
-            )
+        for name in self._nav_buttons:
+            self._set_nav_hover(name, False)
         if key in {"dashboard", "security", "reports"}:
             self._update_metrics()
         if key == "dashboard":
@@ -1153,6 +1152,27 @@ class FIMDashboard:
         elif key == "settings":
             self._update_exclusion_summary()
             self._refresh_autostart_status()
+
+    def _set_nav_hover(self, key: str, hovered: bool) -> None:
+        """Yon menyuda faol, kursor ostidagi va klaviatura fokusidagi holatlarni uyg‘unlashtiradi."""
+        button = self._nav_buttons.get(key)
+        if button is None:
+            return
+        active = getattr(self, "current_page", "dashboard") == key
+        focused = self.root.focus_get() is button
+        highlighted = active or (hovered and (not focused or hovered)) or focused
+        background = "#1C2D4A" if active else "#17243A" if highlighted else "#0A0F1C"
+        foreground = "#FFFFFF" if active or highlighted else _UI_THEME["sidebar_text"]
+        button.configure(
+            bg=background,
+            fg=foreground,
+            activebackground="#243653",
+            activeforeground="#FFFFFF",
+            font=("Segoe UI Semibold" if active or highlighted else "Segoe UI", 9),
+        )
+        marker = self._nav_markers.get(key)
+        if marker is not None:
+            marker.configure(bg=self.BLUE if active else "#43D6A0" if highlighted else "#0A0F1C")
 
     def _on_page_mousewheel(self, event) -> str | None:
         """Sahifa bo‘sh joyida g‘ildirak bilan aylantiradi; jadval va maydonlarga xalaqit bermaydi."""
