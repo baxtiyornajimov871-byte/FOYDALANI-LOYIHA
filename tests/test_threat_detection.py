@@ -230,3 +230,55 @@ def test_signal_severity_requires_multiple_destructive_events_and_ratio(tmp_path
     signal = detector.observe("DELETED", tmp_path / "h.txt", now=4)
     assert signal is not None
     assert signal.severity == "KUZATUV"
+
+
+
+def test_detector_requires_unique_paths_not_repeated_events_on_one_file(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20,
+        minimum_events=4,
+        minimum_unique_paths=3,
+        cooldown_seconds=0,
+        max_samples=10,
+    )
+    same = tmp_path / "same.txt"
+    for index in range(4):
+        assert detector.observe("MODIFIED", same, now=index + 1) is None
+    signal = detector.observe("DELETED", tmp_path / "second.txt", now=5)
+    assert signal is None
+    signal = detector.observe("MOVED", tmp_path / "third.txt", now=6)
+    assert signal is not None
+    assert signal.unique_paths == 3
+
+
+def test_detector_cooldown_expires_and_allows_a_new_alert(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20,
+        minimum_events=3,
+        minimum_unique_paths=3,
+        cooldown_seconds=5,
+        max_samples=20,
+    )
+    for index in range(3):
+        detector.observe("MODIFIED", tmp_path / f"first-{index}.txt", now=index + 1)
+    assert detector.observe("MODIFIED", tmp_path / "cooldown.txt", now=4) is None
+
+    signal = detector.observe("DELETED", tmp_path / "after-cooldown.txt", now=9)
+    assert signal is not None
+    assert signal.event_count == 5
+
+
+def test_detector_classifies_directory_move_as_destructive(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20,
+        minimum_events=3,
+        minimum_unique_paths=3,
+        cooldown_seconds=0,
+        max_samples=10,
+    )
+    detector.observe("MODIFIED", tmp_path / "a.txt", now=1)
+    detector.observe("DIRECTORY_MOVED", tmp_path / "folder", now=2)
+    signal = detector.observe("DIRECTORY_DELETED", tmp_path / "other-folder", now=3)
+    assert signal is not None
+    assert signal.destructive_events == 2
+    assert dict(signal.event_breakdown)["DIRECTORY_MOVED"] == 1
