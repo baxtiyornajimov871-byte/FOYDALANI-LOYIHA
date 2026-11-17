@@ -219,9 +219,6 @@ def _encrypt_backup_file(
             raise
     finally:
         temporary.unlink(missing_ok=True)
-        if not published:
-            # Xatolik yuz berganda qisman shifrlangan natija qolmasin.
-            destination.unlink(missing_ok=True)
 
 
 def _materialize_backup_zip(source: Path, destination: Path) -> Path:
