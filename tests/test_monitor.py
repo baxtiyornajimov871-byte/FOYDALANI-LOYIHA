@@ -1582,3 +1582,50 @@ def test_watchdog_file_deletion_is_dispatched_to_bounded_worker(tmp_path, monkey
     release.set()
     assert monitor._jobs_drained.wait(2)
     assert monitor.stop(wait_timeout=2) is True
+
+def test_unresolved_file_event_requests_full_reconciliation(tmp_path, monkeypatch):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    recovery = []
+    monkeypatch.setattr(
+        monitor, "_schedule_overflow_recovery",
+        lambda: recovery.append(True),
+    )
+
+    monitor._report_unresolved_file_event(
+        str(watched / "busy.txt"),
+        "Qayta urinishlar tugadi.",
+    )
+
+    assert recovery == [True]
+    events = database.get_events(10)
+    assert any(
+        event["event_type"] == "ERROR"
+        and event["path"] == str(watched / "busy.txt")
+        and "Qayta urinishlar tugadi" in (event["details"] or "")
+        for event in events
+    )
+    monitor.stop()
+
+
+def test_unresolved_file_event_without_baseline_stops_monitor(tmp_path, monkeypatch):
+    monitor = FileMonitor(tmp_path)
+    stopped = []
+    monkeypatch.setattr(monitor, "stop", lambda **kwargs: stopped.append(kwargs))
+    recorded = []
+    monkeypatch.setattr(
+        monitor, "_record",
+        lambda event_type, path, *_args, **kwargs: recorded.append((event_type, path, kwargs)),
+    )
+
+    monitor._report_unresolved_file_event(
+        str(tmp_path / "busy.txt"),
+        "Qayta urinishlar tugadi.",
+    )
+
+    assert [item[0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
+    assert stopped == [{"wait_timeout": 10.0}]
