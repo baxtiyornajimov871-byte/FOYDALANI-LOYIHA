@@ -154,9 +154,6 @@ if (-not $SkipInstaller) {
     }
 }
 
-Write-Host ""
-Write-Host "INTEGRIX build completed." -ForegroundColor Green
-Write-Host "Portable EXE: $ExePath"
 $ExeHash = (Get-FileHash -LiteralPath $ExePath -Algorithm SHA256).Hash.ToLowerInvariant()
 $ChecksumPath = "$ExePath.sha256"
 Set-Content -LiteralPath $ChecksumPath -Value "$ExeHash  INTEGRIX.exe" -Encoding ascii
@@ -195,3 +192,11 @@ if (-not $SkipTests -and -not $SkipInstaller) {
 } else {
     Write-Warning "Portable/debug build: RELEASE-EVIDENCE.json yaratilmadi. Bu to‘liq topshirish release'i emas."
 }
+
+Write-Host ""
+if (-not $SkipTests -and -not $SkipInstaller) {
+    Write-Host "INTEGRIX to‘liq release build muvaffaqiyatli yakunlandi." -ForegroundColor Green
+} else {
+    Write-Host "INTEGRIX portable/debug build yakunlandi (topshirish release'i emas)." -ForegroundColor Yellow
+}
+Write-Host "Portable EXE: $ExePath"
