@@ -924,7 +924,7 @@ class FIMDashboard:
             report_stats, _UI_SCREEN_BY_KEY["reports"]["metrics"][3][0], "—", _UI_SCREEN_BY_KEY["reports"]["metrics"][3][2], self.PURPLE, 3,
         )
         report_box = panel(reports, "Audit hisoboti",
-                           "CSV va JSON hisobotlar faqat HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
+                           "CSV, JSON va HTML hisobotlar HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
         ttk.Button(report_box, text=_ui_action_text("reports", "export_csv", "↓  Hodisalar hisobotini CSV formatida saqlash"),
                    style="Accent.TButton", command=self._export).pack(
                        anchor="w", padx=17, pady=(0, 8))
@@ -1765,7 +1765,7 @@ class FIMDashboard:
                 ("Zaxira nusxalari",
                  "AES-256-GCM bilan shifrlangan to‘liq arxiv yarating, tekshiring yoki tasdiqlangan nusxadan tiklang. Oldingi zaxira amallari tarixi ham shu yerda ko‘rinadi."),
                 ("Hisobotlar",
-                 "Hodisalar jurnalini CSV yoki JSON formatida, HMAC bilan tasdiqlangan etalon fayllari ro‘yxatini esa CSV faylga eksport qiladi."),
+                 "Hodisalar jurnalini CSV, JSON yoki HTML formatida, brauzerda chop etish orqali PDF ko‘rinishida ham saqlash mumkin. HMAC bilan tasdiqlangan etalon fayllari ro‘yxati CSV formatida eksport qilinadi."),
                 ("Sozlamalar",
                  "Imzolangan istisno qoidalarini boshqaring va Windows tizimiga kirishda avtomatik ishga tushirish vazifasini yoqing yoki o‘chiring."),
                 ("Dastur haqida",
