@@ -72,3 +72,47 @@ def test_windows_key_directory_and_file_acl_helpers_reject_reparse_paths(
         pytest.skip("Symlink creation is not permitted")
     with pytest.raises(PermissionError):
         baseline._restrict_acl(link)
+
+
+def test_windows_restricted_acl_applies_to_key_directory_and_file(tmp_path) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("Windows ACL integration requires Windows")
+
+    from fim_app.security.baseline import (
+        _restrict_directory_acl,
+        _restrict_acl,
+        BaselineIntegrity,
+    )
+
+    key_directory = tmp_path / "private-keys"
+    key_directory.mkdir()
+    _restrict_directory_acl(key_directory)
+
+    key_path = key_directory / "hmac.key.dpapi"
+    integrity = BaselineIntegrity(key_path)
+    integrity.ensure_key()
+    _restrict_acl(key_path)
+    assert len(integrity._load_existing_key()) == 32
+
+
+def test_windows_dpapi_rejects_tampered_protected_blob(tmp_path) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("Windows DPAPI integration requires Windows")
+
+    from fim_app.security.baseline import BaselineIntegrity
+
+    key_path = tmp_path / "tampered.key.dpapi"
+    integrity = BaselineIntegrity(key_path)
+    integrity.ensure_key()
+    protected = bytearray(key_path.read_bytes())
+    protected[-1] ^= 0x01
+    key_path.write_bytes(protected)
+
+    with pytest.raises(OSError):
+        integrity._load_existing_key()
