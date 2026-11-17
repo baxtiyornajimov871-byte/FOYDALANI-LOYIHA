@@ -81,3 +81,19 @@ def test_compare_baseline_to_scan_rejects_nul_byte_paths(tmp_path: Path) -> None
             [{"path": str(tmp_path / "bad\x00name.txt"), "sha256": "a" * 64}],
             {},
         )
+
+
+def test_compare_baseline_to_scan_rejects_windows_case_collisions(tmp_path: Path, monkeypatch) -> None:
+    from fim_app.core import integrity
+
+    monkeypatch.setattr(integrity.os.path, "normcase", lambda value: str(value).lower())
+    first = str(tmp_path / "Critical.txt")
+    second = str(tmp_path / "CRITICAL.TXT")
+    with pytest.raises(ValueError, match="takroriy"):
+        compare_baseline_to_scan(
+            [
+                {"path": first, "sha256": "a" * 64},
+                {"path": second, "sha256": "b" * 64},
+            ],
+            {},
+        )
