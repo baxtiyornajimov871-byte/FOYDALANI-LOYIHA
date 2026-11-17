@@ -49,7 +49,9 @@ class _Handler(FileSystemEventHandler):
         if event.is_directory:
             self.owner._moved_directory(event.src_path, event.dest_path)
         else:
-            self.owner._moved(event.src_path, event.dest_path)
+            # Faylni barqaror holatga kelishini kutish va xeshlash Watchdog
+            # kuzatuvchi oqimini band qilmasligi uchun cheklangan workerga beriladi.
+            self.owner._queue_move(event.src_path, event.dest_path)
 
     def on_events_lost(self, event) -> None:
         """Kuzatuvchi buferida yo‘qolgan hodisalar uchun to‘liq qayta solishtirishni boshlaydi.
@@ -1063,6 +1065,44 @@ class FileMonitor:
             self._moved(old_path, str(new_path))
         self._record("DIRECTORY_MOVED", str(src_root), None,
                      details=f"Yangi jild manzili: {dst_root}")
+
+    def _queue_move(self, source: str, destination: str) -> None:
+        """Ko'chirishni Watchdog oqimini bloklamasdan cheklangan workerga uzatadi."""
+        src = os.path.abspath(os.fspath(source))
+        dst = os.path.abspath(os.fspath(destination))
+        with self._lock:
+            if self._closed or self._process_cancel.is_set() or self._executor_shutdown:
+                return
+        slots = self._processing_slots
+        if not slots.acquire(blocking=False):
+            with self._lock:
+                self._overflow_reported = True
+            self._record(
+                "ERROR", src, None,
+                details="Fayl ko'chirish hodisalari uchun ishchi navbat to'ldi; to'liq qayta solishtirish boshlanadi.",
+            )
+            self._schedule_overflow_recovery()
+            return
+        try:
+            with self._lock:
+                if self._closed or self._process_cancel.is_set() or self._executor_shutdown:
+                    slots.release()
+                    return
+                self._active_jobs += 1
+                self._jobs_drained.clear()
+                future = self._executor.submit(self._moved, src, dst)
+            future.add_done_callback(
+                lambda completed, semaphore=slots, target=src:
+                    self._processing_finished(semaphore, completed, "MOVED", target)
+            )
+        except RuntimeError:
+            with self._lock:
+                self._active_jobs = max(0, self._active_jobs - 1)
+                if self._active_jobs == 0:
+                    self._jobs_drained.set()
+                self._overflow_reported = True
+            slots.release()
+            self._schedule_overflow_recovery()
 
     def _moved(self, source: str, destination: str) -> None:
         cancel_event = self._process_cancel
