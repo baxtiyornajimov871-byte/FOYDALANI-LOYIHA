@@ -63,7 +63,10 @@ def _open_file_descriptor(path: Path, flags: int) -> int:
     )
     handle_value = int(handle) if isinstance(handle, int) else handle.value
     if handle_value in (None, -1, ctypes.c_void_p(-1).value):
-        raise OSError(ctypes.get_last_error(), "Windows fayl tutqichini ochib bo‘lmadi", str(path))
+        error = ctypes.get_last_error()
+        if error in (2, 3):
+            raise FileNotFoundError(error, "Windows fayl yoki katalog topilmadi", str(path))
+        raise ctypes.WinError(error)
     transferred = False
     try:
         info = _FileAttributeTagInfo()
