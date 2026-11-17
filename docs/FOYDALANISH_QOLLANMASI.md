@@ -388,3 +388,8 @@ INTEGRIX tanlangan asosiy jild holatini har 5 soniyada tekshiradi. Jild o'chiril
 
 
 Eski `FIM_REMOTE_AUDIT_*` va `FIM_REMOTE_COLLECTOR_*` environment nomlari mavjud o'rnatishlar bilan moslik uchun qabul qilinadi. Yangi sozlashlarda yuqoridagi `INTEGRIX_*` nomlaridan foydalaning.
+
+
+## Sozlamalar ekranidagi fon qaydlari
+
+Sozlamalar bo‘limidagi **Fon kuzatuvi qaydlari** kartasi mustaqil fon jarayonining mahalliy log faylini ochadi. Fayl mavjud bo‘lmasa, dastur hozircha qayd yaratilmaganini bildiradi; internet yoki tashqi server talab qilinmaydi.
