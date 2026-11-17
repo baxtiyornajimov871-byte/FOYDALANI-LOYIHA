@@ -362,7 +362,7 @@ def test_secure_restore_failure_after_publish_restores_all_auxiliary_files(tmp_p
     watched.mkdir()
     database.replace_baseline([], root=watched)
     database.add_event("CREATED", str(watched / "before.txt"))
-    backup = tmp_path / "publish-rollback.fimbackup.fimbackup"
+    backup = tmp_path / "publish-rollback.fimbackup"
     database.export_secure_backup(backup)
 
     database.add_event("MODIFIED", str(watched / "after.txt"))
