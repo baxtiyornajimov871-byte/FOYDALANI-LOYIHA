@@ -32,7 +32,7 @@ if ($PreviousArtifacts.Count -gt 0) {
     $BackupDir = Join-Path $DistDir ("previous-build-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
     New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
     foreach ($Artifact in $PreviousArtifacts) {
-        $RelativePath = $Artifact.Substring($DistDir.Length).TrimStart('\')
+        $RelativePath = $Artifact.Substring($DistDir.Length).TrimStart([char[]]@(92, 47))
         $PreservedPath = Join-Path $BackupDir $RelativePath
         $PreservedParent = Split-Path -Parent $PreservedPath
         New-Item -ItemType Directory -Force -Path $PreservedParent | Out-Null
