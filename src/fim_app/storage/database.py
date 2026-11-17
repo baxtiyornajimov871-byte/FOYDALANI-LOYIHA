@@ -809,9 +809,9 @@ class Database:
         previous_hmac = row.get("previous_hmac")
         if isinstance(event_id, bool) or not isinstance(event_id, int) or event_id < 1:
             raise ValueError("Jurnal yozuvining ID qiymati noto‘g‘ri.")
-        if not isinstance(event_type, str) or not event_type.strip() or "\\x00" in event_type:
+        if not isinstance(event_type, str) or not event_type.strip() or "\x00" in event_type:
             raise ValueError("Jurnal hodisasi turi noto‘g‘ri.")
-        if not isinstance(path, str) or not path.strip() or "\\x00" in path:
+        if not isinstance(path, str) or not path.strip() or "\x00" in path:
             raise ValueError("Jurnal fayl manzili noto‘g‘ri.")
         if not isinstance(created_at, str) or not created_at.strip():
             raise ValueError("Jurnal vaqt belgisi noto‘g‘ri.")
