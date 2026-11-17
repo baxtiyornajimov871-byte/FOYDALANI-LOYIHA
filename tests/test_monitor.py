@@ -1207,3 +1207,51 @@ def test_unexpected_worker_failure_without_baseline_stops_monitor(tmp_path, monk
     assert stopped == [{"wait_timeout": 10.0}]
     monkeypatch.undo()
     original_stop()
+
+
+def test_watchdog_callback_failure_is_reported_and_reconciled(tmp_path, monkeypatch):
+    from watchdog.events import FileCreatedEvent
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    recorded = []
+    recovery = []
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
+    monkeypatch.setattr(monitor, "_schedule_overflow_recovery", lambda: recovery.append(True))
+    monkeypatch.setattr(
+        monitor, "_created_directory",
+        lambda _path: (_ for _ in ()).throw(RuntimeError("observer callback exploded")),
+    )
+
+    _Handler(monitor).dispatch(FileCreatedEvent(str(watched / "new-folder")))
+
+    assert recorded
+    assert recorded[0][0][0] == "ERROR"
+    assert "observer callback exploded" in recorded[0][1]["details"]
+    assert recovery == [True]
+    monitor.stop()
+
+
+def test_watchdog_callback_failure_without_baseline_stops_monitor(tmp_path, monkeypatch):
+    from watchdog.events import FileCreatedEvent
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    monitor = FileMonitor(watched)
+    recorded = []
+    stopped = []
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
+    monkeypatch.setattr(monitor, "stop", lambda **kwargs: stopped.append(kwargs))
+    monkeypatch.setattr(
+        monitor, "_created_directory",
+        lambda _path: (_ for _ in ()).throw(RuntimeError("observer callback exploded")),
+    )
+
+    _Handler(monitor).dispatch(FileCreatedEvent(str(watched / "new-folder")))
+
+    assert [item[0][0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
+    assert stopped == [{"wait_timeout": 10.0}]
