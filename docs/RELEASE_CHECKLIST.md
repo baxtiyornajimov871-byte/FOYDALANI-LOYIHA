@@ -97,3 +97,10 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - [ ] `docs/NAMOYISH_SENARIYSI.md` bo‘yicha namoyish test jildida oldindan mashq qilindi.
 - [ ] Release manifestida `tests_passed=true` qayd etilgan.
 - [ ] Testlar o‘tkazilmagan portable build to‘liq topshirish release'i sifatida taqdim etilmadi.
+
+
+## 8. Windows fayl metama'lumotlari
+
+- [ ] `INTEGRIX.exe` → Properties → Details oynasida INTEGRIX nomi, BAXTIYOR NAJIMOV ishlab chiqaruvchisi va 0.7.0.0 versiyasi ko‘rinadi.
+- [ ] Manifestda `tests_passed=true` faqat to‘liq pytest muvaffaqiyatli tugaganidan keyin yozilgan.
+- [ ] Testsiz portable build `-RequireInstaller` release tekshiruvidan o‘tmasligi tasdiqlangan.
