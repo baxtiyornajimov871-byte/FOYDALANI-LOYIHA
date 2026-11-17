@@ -192,8 +192,61 @@ def health():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    """Temporarily route browser users to the isolated W/D demo."""
-    return redirect(url_for("demo_login"))
+    """Supabase Auth orqali boshqaruvchi uchun himoyalangan kirish."""
+    error = None
+    if request.method == "POST":
+        if not _csrf_valid():
+            error = "Xavfsizlik tekshiruvi muvaffaqiyatsiz. Sahifani yangilab qayta urinib ko‘ring."
+        else:
+            email = request.form.get("email", "").strip().lower()
+            password = request.form.get("password", "")
+            if (
+                not email or len(email) > 254 or not password
+                or len(password) > 256
+            ):
+                error = "Elektron pochta yoki parol noto‘g‘ri."
+            else:
+                try:
+                    auth = _auth_request(
+                        "token?grant_type=password",
+                        {"email": email, "password": password},
+                    )
+                    access_token = auth.get("access_token")
+                    expires_in = auth.get("expires_in", 3600)
+                    if not isinstance(access_token, str) or not 32 <= len(access_token) <= 8192:
+                        raise AuthServiceError("Kirish xizmati yaroqsiz sessiya qaytardi.")
+                    user = _auth_user(access_token)
+                    verified_email = str(user.get("email") or "").strip().lower()
+                    user_id = user.get("id")
+                    # Faqat serverdagi aniq allowlist vakolat beradi.
+                    # user_metadata ichidagi role foydalanuvchining o'zi
+                    # tahrirlay oladigan maydon bo'lishi mumkin va ishonilmaydi.
+                    if (
+                        not isinstance(user_id, str) or not user_id
+                        or verified_email != email
+                        or email not in ADMIN_EMAILS
+                    ):
+                        error = "Ushbu hisobga boshqaruvchi sifatida ruxsat etilmagan."
+                    else:
+                        try:
+                            lifetime = max(60, min(int(expires_in), 8 * 60 * 60))
+                        except (TypeError, ValueError, OverflowError):
+                            lifetime = 3600
+                        session.clear()
+                        session.permanent = True
+                        session["user_id"] = user_id
+                        session["email"] = verified_email
+                        session["session_expires_at"] = time.time() + lifetime
+                        _csrf_token()
+                        return redirect(url_for("dashboard"))
+                except AuthServiceError as exc:
+                    # Maxfiy ma'lumotlar yoki tokenlar brauzerga chiqarilmaydi.
+                    error = (
+                        "Kirish xizmati sozlanmagan."
+                        if "sozlanmagan" in str(exc).lower()
+                        else "Elektron pochta yoki parol noto‘g‘ri."
+                    )
+    return render_template("login.html", error=error, csrf_token=_csrf_token())
 
 
 @app.route("/demo-login", methods=["GET", "POST"])
