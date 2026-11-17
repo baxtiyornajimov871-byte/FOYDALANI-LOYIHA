@@ -816,7 +816,7 @@ class FileMonitor:
         if cancel_event.is_set():
             return
         with self._lock:
-            self._timers.pop(path, None)
+            self._timers.pop(self._path_key(path), None)
             if self._closed:
                 return
         if not self._trusted(path):
@@ -868,8 +868,9 @@ class FileMonitor:
                 return
             if (before_hash.st_dev, before_hash.st_ino, before_hash.st_size, before_hash.st_mtime_ns) != (after_hash.st_dev, after_hash.st_ino, after_hash.st_size, after_hash.st_mtime_ns):
                 with self._lock:
-                    attempt = self._retry_counts.get(path, 0) + 1
-                    self._retry_counts[path] = attempt
+                    path_key = self._path_key(path)
+                    attempt = self._retry_counts.get(path_key, 0) + 1
+                    self._retry_counts[path_key] = attempt
                 if attempt <= 3:
                     self._queue(event_type, path, delay=min(2 ** attempt, 8))
                 else:
@@ -878,7 +879,7 @@ class FileMonitor:
                     self._record("ERROR", path, None, details="Fayl xeshlash vaqtida o‘zgardi; qayta urinishlar yakunlandi")
                 return
             with self._lock:
-                self._retry_counts.pop(path, None)
+                self._retry_counts.pop(self._path_key(path), None)
             baseline = self.database.get_baseline(path) if self.database else None
             with self._lock:
                 old_hash = self._last_seen_hashes.get(path, baseline["sha256"] if baseline else None)
@@ -907,7 +908,7 @@ class FileMonitor:
                 self._queue(event_type, path, delay=min(2 ** attempt, 8))
             else:
                 with self._lock:
-                    self._retry_counts.pop(path, None)
+                    self._retry_counts.pop(self._path_key(path), None)
                 self._record("ERROR", path, None, details=str(exc))
 
     def _created_directory(self, directory: str) -> None:
