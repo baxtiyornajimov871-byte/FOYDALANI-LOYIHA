@@ -1801,7 +1801,7 @@ class Database:
         archive_path = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
         if has_reparse_component(archive_path) or not archive_path.is_file():
             raise PermissionError("Zaxira arxivi mavjud emas yoki xavfsiz manzilda emas.")
-        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.remote_audit_device_path, self.exclusions_path):
+        for protected in (self.database_path, self.integrity.key_path, self._event_guard_path, self.remote_audit_cursor_path, self.remote_audit_device_path, self.exclusions_path, self.signature_path):
             if os.path.normcase(str(archive_path)) == os.path.normcase(str(protected)):
                 raise ValueError("Zaxira arxivini tiklash manbasi himoyalangan faol fayllardan biri bo'lishi mumkin emas.")
             if protected.exists():
@@ -1865,7 +1865,8 @@ class Database:
         exclusions_target = self.exclusions_path
         remote_cursor_target = self.remote_audit_cursor_path
         remote_device_target = self.remote_audit_device_path
-        for target in (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
+        legacy_signature_target = self.signature_path
+        for target in (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
             if has_reparse_component(target) or has_reparse_component(target.parent):
                 raise PermissionError(f"Tiklash manzili havola yoki maxsus yo'naltirilgan jild ichida: {target}")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -2027,7 +2028,7 @@ class Database:
                 # O'zgarishdan oldingi holatni rollback uchun saqlaymiz.
                 rollback_dir = db_work / "rollback"
                 rollback_dir.mkdir()
-                old_paths = (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target)
+                old_paths = (database_target, key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target)
                 old_snapshots: dict[Path, Path | None] = {}
                 old_snapshot_hashes: dict[Path, str | None] = {}
                 for index, old_path in enumerate(old_paths):
@@ -2057,6 +2058,9 @@ class Database:
                     # uni olib tashlaymiz: remote collector eski hodisalarni idempotent qabul qiladi.
                     remote_cursor_target.unlink(missing_ok=True)
                     remote_device_target.unlink(missing_ok=True)
+                    # Yangi DB baseline HMAC'ni security_metadata ichida saqlaydi;
+                    # eski tashqi imzo fayli yangi bazaga tegishli emas.
+                    legacy_signature_target.unlink(missing_ok=True)
                     self._storage_acl_ready = False
                     self._secure_storage_acl()
                     self._storage_acl_ready = True
