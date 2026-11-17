@@ -1255,3 +1255,34 @@ def test_watchdog_callback_failure_without_baseline_stops_monitor(tmp_path, monk
 
     assert [item[0][0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
     assert stopped == [{"wait_timeout": 10.0}]
+
+
+def test_watchdog_callback_failure_stops_if_recovery_cannot_start(tmp_path, monkeypatch):
+    from watchdog.events import DirCreatedEvent
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.replace_baseline([], root=watched)
+    monitor = FileMonitor(watched, database)
+    recorded = []
+    stopped = []
+    monkeypatch.setattr(monitor, "_record", lambda *args, **kwargs: recorded.append((args, kwargs)))
+    monkeypatch.setattr(
+        monitor, "_schedule_overflow_recovery",
+        lambda: (_ for _ in ()).throw(RuntimeError("recovery thread unavailable")),
+    )
+    monkeypatch.setattr(monitor, "stop", lambda **kwargs: stopped.append(kwargs))
+    monkeypatch.setattr(
+        monitor, "_created_directory",
+        lambda _path: (_ for _ in ()).throw(RuntimeError("observer callback exploded")),
+    )
+
+    _Handler(monitor).dispatch(DirCreatedEvent(str(watched / "new-folder")))
+
+    assert [item[0][0] for item in recorded] == ["ERROR", "SECURITY_ERROR"]
+    assert "recovery thread unavailable" in recorded[1][1]["details"]
+    assert stopped == [{"wait_timeout": 10.0}]
+    monkeypatch.undo()
+    monitor.stop()
