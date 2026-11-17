@@ -161,14 +161,31 @@ foreach ($rule in $rules) {{
 """
     encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    subprocess.run(
-        [
-            "powershell.exe", "-NoProfile", "-NonInteractive",
-            "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded,
-        ],
-        check=True, capture_output=True, text=True, timeout=20,
-        creationflags=flags,
-    )
+    try:
+        # ACL skripti maxfiy ma'lumot chiqarmaydi. Pipe/capture_output Windows'da
+        # subprocess reader-threadlarini ushlab qolishi mumkin; natijada PowerShell
+        # tugagan bo'lsa ham communicate() timeout bilan yiqiladi. Oqimlarni
+        # DEVNULL'ga yo'naltirib, faqat jarayonning exit-code'iga tayanamiz.
+        subprocess.run(
+            [
+                "powershell.exe", "-NoProfile", "-NonInteractive",
+                "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded,
+            ],
+            check=True,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+            creationflags=flags,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise PermissionError(
+            f"Windows ACL himoyasini qo'llash 30 soniyada yakunlanmadi: {target_path}"
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        raise PermissionError(
+            f"Windows ACL himoyasini qo'llash muvaffaqiyatsiz tugadi: {target_path}"
+        ) from exc
 
 
 def _restrict_acl(path: Path) -> None:
