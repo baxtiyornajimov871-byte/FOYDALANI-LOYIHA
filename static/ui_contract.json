@@ -563,6 +563,16 @@
               "O‘chirish"
             ]
           ]
+        },
+        {
+          "title": "Fon kuzatuvi qaydlari",
+          "description": "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
+          "actions": [
+            [
+              "worker_log",
+              "Fon qaydlari faylini ochish"
+            ]
+          ]
         }
       ]
     },
