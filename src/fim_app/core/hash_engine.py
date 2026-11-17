@@ -8,6 +8,7 @@ import ctypes
 from pathlib import Path
 
 _REPARSE_POINT = 0x400
+_MAX_HASH_CHUNK_SIZE = 64 * 1024 * 1024
 
 
 def has_reparse_component(file_path: str | Path) -> bool:
@@ -108,8 +109,14 @@ def _handle_matches_path(handle_info: os.stat_result, path_info: os.stat_result)
 
 def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> str:
     """Faylni bo'laklab xeshlaydi; yo'l linklari va xeshlash paytidagi o'zgarishni rad etadi."""
-    if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size < 1:
-        raise ValueError("Bo‘lak hajmi musbat butun son bo‘lishi kerak")
+    if (
+        isinstance(chunk_size, bool)
+        or not isinstance(chunk_size, int)
+        or not 1 <= chunk_size <= _MAX_HASH_CHUNK_SIZE
+    ):
+        raise ValueError(
+            f"Bo‘lak hajmi 1 baytdan {_MAX_HASH_CHUNK_SIZE} baytgacha bo‘lgan butun son bo‘lishi kerak"
+        )
     path = Path(os.path.abspath(os.fspath(file_path)))
     if has_reparse_component(path):
         raise OSError(f"Ramziy havola yoki maxsus yo‘naltirilgan manzil rad etildi: {path}")
