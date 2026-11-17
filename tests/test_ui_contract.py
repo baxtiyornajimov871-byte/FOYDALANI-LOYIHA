@@ -627,3 +627,12 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
     assert 'divider = tk.Frame(box, bg="#1D2B42", height=1)' in source
     assert 'wraplength=980' in source
 
+def test_dashboard_metric_cards_use_compact_hierarchical_layout():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    metric = source[source.index("    def _metric("):source.index("    def _choose_folder(", source.index("    def _metric("))]
+    assert 'font=("Segoe UI Semibold", 7)' in metric
+    assert 'font=("Segoe UI Semibold", 16)' in metric
+    assert 'wraplength=190' in metric
+    assert 'indicator = tk.Frame(heading, bg=accent, width=7, height=7)' in metric
+    assert 'padx=(0 if column == 0 else 6, 6 if column < 4 else 0)' in metric
+
