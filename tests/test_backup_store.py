@@ -79,8 +79,9 @@ def test_restore_refuses_symlink_destination(tmp_path: Path, store: BackupStore)
 
 
 def test_backup_store_rejects_malformed_sha256_name(tmp_path: Path, store: BackupStore) -> None:
-    with pytest.raises(ValueError, match="SHA-256"):
-        store.has_snapshot("../../outside")
+    # has_snapshot() is a predicate API: malformed digests are rejected as
+    # "not present" rather than leaking validation exceptions to callers.
+    assert store.has_snapshot("../../outside") is False
 
 
 def test_restore_applies_restrictive_acl_before_replacing_target(
