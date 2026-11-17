@@ -15,7 +15,7 @@ def _validated_path(raw_path: object, label: str) -> tuple[str, str]:
         value = os.fspath(raw_path)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{label} fayl manzili noto‘g‘ri.") from exc
-    if not isinstance(value, str) or not value.strip() or "\\x00" in value:
+    if not isinstance(value, str) or not value.strip() or "\x00" in value:
         raise ValueError(f"{label} fayl manzili bo‘sh yoki noto‘g‘ri.")
     try:
         path = os.path.abspath(value)
