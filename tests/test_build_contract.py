@@ -135,7 +135,7 @@ def test_release_evidence_requires_verified_manifest_and_both_checksums():
     assert "create_release_manifest.py" in source and "--verify" in source
     assert "tests_passed" in source
     assert "Get-FileHash" in source
-    assert "INTEGRIX.exe.sha256" in source
+    assert "$ExePath.sha256" in source
     assert "NOT_RECORDED" in source
     assert "Get-AuthenticodeSignature" in source
 
