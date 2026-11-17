@@ -18,7 +18,7 @@ from pathlib import Path
 from fim_app.core.monitor import FileMonitor
 from fim_app.core.exclusions import ExclusionPolicy
 from fim_app.core.scanner import scan_directory_detailed
-from fim_app.core.hash_engine import calculate_sha256
+from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
 from fim_app.core.integrity_scan import perform_full_integrity_scan
 from fim_app.core.risk import classify_event_risk
 from fim_app.core.alerts import AlertManager
@@ -33,7 +33,7 @@ from fim_app.background import (
 from fim_app.security.scheduler import (
     install_logon_task, remove_logon_task, get_logon_task_status,
 )
-from fim_app.config.settings import APP_NAME, APP_VERSION, EXCLUSIONS_PATH
+from fim_app.config.settings import APP_NAME, APP_VERSION, APP_DATA_DIR, DATABASE_PATH, LOG_PATH, EXCLUSIONS_PATH
 
 
 def _load_ui_contract() -> dict:
@@ -970,6 +970,25 @@ class FIMDashboard:
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
         ttk.Button(startup_box, text=_ui_action_text("settings", "refresh_autostart", "Holatni yangilash"), command=lambda: self._refresh_autostart_status(force=True)).pack(anchor="w", padx=17, pady=(0, 14))
+
+        data_box = panel(
+            settings, "Mahalliy ma’lumotlar joylashuvi",
+            "Barcha asosiy ma’lumotlar ushbu Windows foydalanuvchi profilida saqlanadi",
+        )
+        tk.Label(
+            data_box, text=f"Saqlash jildi: {APP_DATA_DIR}",
+            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+            font=("Segoe UI", 8),
+        ).pack(anchor="w", padx=17, pady=(0, 5))
+        tk.Label(
+            data_box, text=f"Ma’lumotlar bazasi: {DATABASE_PATH.name}  ·  Dastur qaydlari: {LOG_PATH.name}",
+            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+            font=("Segoe UI", 8),
+        ).pack(anchor="w", padx=17, pady=(0, 10))
+        ttk.Button(
+            data_box, text=_ui_action_text("settings", "open_data_folder", "Saqlash jildini ochish"),
+            command=self._open_data_folder,
+        ).pack(anchor="w", padx=17, pady=(0, 15))
 
         worker_log_box = panel(
             settings, "Fon kuzatuvi qaydlari",
@@ -4452,6 +4471,18 @@ class FIMDashboard:
         self.status.set(message)
         self._refresh_autostart_status(force=True)
         (messagebox.showwarning if partial or not ok else messagebox.showinfo)("Avtomatik boshlash", message)
+
+    def _open_data_folder(self) -> None:
+        """Mahalliy ma'lumotlar jildini faqat oddiy, yo‘naltirilmagan manzil bo‘lsa ochadi."""
+        try:
+            if has_reparse_component(APP_DATA_DIR):
+                raise PermissionError("Saqlash jildi ramziy havola yoki maxsus yo‘naltirish orqali o‘zgartirilgan.")
+            if not APP_DATA_DIR.is_dir():
+                messagebox.showinfo("Mahalliy ma’lumotlar", "Saqlash jildi hali yaratilmagan.", parent=self.root)
+                return
+            os.startfile(str(APP_DATA_DIR))
+        except (OSError, PermissionError) as exc:
+            self._show_error(f"Mahalliy ma’lumotlar jildini ochib bo‘lmadi: {exc}")
 
     def _refresh_worker_log_summary(self) -> None:
         """Fon jurnali mavjudligi, hajmi va yangilangan vaqtini ko‘rsatadi."""
