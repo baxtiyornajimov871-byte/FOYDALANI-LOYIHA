@@ -584,7 +584,20 @@ class FileMonitor:
             ),
         )
         if self.database is not None:
-            self._schedule_overflow_recovery()
+            try:
+                self._schedule_overflow_recovery()
+            except Exception as recovery_error:
+                self._record(
+                    "SECURITY_ERROR",
+                    str(self.directory),
+                    None,
+                    details=(
+                        "Ishchi oqim xatosidan keyin to‘liq qayta solishtirishni boshlash imkoni bo‘lmadi; "
+                        "kuzatuv xavfsiz to‘xtatildi. "
+                        f"Qayta tiklash xatosi: {type(recovery_error).__name__}: {recovery_error}"
+                    ),
+                )
+                self.stop(wait_timeout=10.0)
         else:
             self._record(
                 "SECURITY_ERROR",
@@ -945,6 +958,18 @@ class FileMonitor:
             with self._lock:
                 self._retry_counts.pop(self._path_key(path), None)
             baseline = self.database.get_baseline(path) if self.database else None
+            if self.database is not None and baseline is None:
+                # SQLite yo'lni Windows'da case-insensitive taqqoslamaydi.
+                # Eski/import qilingan etalon yozuvlari turli registrda bo'lsa,
+                # canonical path bo'yicha snapshotdan mos yozuvni topamiz.
+                canonical_path = self._path_key(path)
+                baseline = next(
+                    (
+                        row for row in self.database.get_all_baseline()
+                        if self._path_key(row["path"]) == canonical_path
+                    ),
+                    None,
+                )
             with self._lock:
                 path_key = self._path_key(path)
                 old_hash = self._last_seen_hashes.get(path_key, baseline["sha256"] if baseline else None)
@@ -1023,6 +1048,13 @@ class FileMonitor:
             path_key = self._path_key(resolved)
             self._retry_counts.pop(path_key, None)
             pending_timer = self._timers.pop(path_key, None)
+            if pending_timer is None:
+                # Himoya: eski sessiya yoki tashqi integratsiya timer kalitini
+                # normcase qilmagan bo'lsa ham o'chirilgan yo'l bilan tenglashtiramiz.
+                for timer_key in tuple(self._timers):
+                    if self._path_key(timer_key) == path_key:
+                        pending_timer = self._timers.pop(timer_key)
+                        break
             if pending_timer:
                 pending_timer.cancel()
             old = self._last_seen_hashes.pop(path_key, None)
