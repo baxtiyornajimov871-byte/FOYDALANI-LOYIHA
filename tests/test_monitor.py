@@ -1399,6 +1399,7 @@ def test_monitor_threat_alert_includes_destructive_event_breakdown(tmp_path: Pat
     assert "3 tasi o'chirish yoki ko'chirish hodisasi" in details
     assert "DELETED=1" in details
     assert "DIRECTORY_DELETED=1" in details
+    assert "Xavf bahosi: YUQORI." in details
     monitor.stop()
 
 
