@@ -261,3 +261,61 @@ def test_baseline_rejects_root_directory_as_file(tmp_path: Path) -> None:
         assert False, "The monitored root itself cannot be a baseline file"
     except ValueError:
         pass
+
+
+def test_hmac_payload_rejects_non_json_and_non_finite_values(tmp_path: Path) -> None:
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    integrity.ensure_key()
+
+    try:
+        integrity.sign_payload({"unsafe": object()})
+        assert False, "Arbitrary Python objects must not be stringified into signed data"
+    except TypeError:
+        pass
+
+    try:
+        integrity.sign_payload({"not_finite": float("nan")})
+        assert False, "Non-standard NaN JSON values must not be signed"
+    except ValueError:
+        pass
+
+    assert not integrity.verify_payload({"safe": "value"}, "not-a-signature")
+    assert not integrity.verify_payload({"safe": "value"}, 123)  # type: ignore[arg-type]
+
+
+def test_hmac_baseline_rejects_malformed_records_and_metadata(tmp_path: Path) -> None:
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    integrity.ensure_key()
+    valid = {"path": str(tmp_path / "file.txt"), "sha256": "a" * 64}
+
+    invalid_records = [
+        [None],
+        [{"path": valid["path"], "sha256": 123}],
+        [{"path": valid["path"] + "\\x00", "sha256": "a" * 64}],
+        [{**valid, "size": True}],
+        [{**valid, "mtime_ns": -1}],
+        [{**valid, "updated_at": 123}],
+    ]
+    for records in invalid_records:
+        try:
+            integrity.sign_value(records)
+            assert False, f"Malformed HMAC records must be rejected: {records!r}"
+        except (TypeError, ValueError):
+            pass
+
+
+def test_hmac_baseline_rejects_case_insensitive_duplicate_paths(tmp_path: Path, monkeypatch) -> None:
+    from fim_app.security import baseline as baseline_module
+
+    monkeypatch.setattr(baseline_module.os.path, "normcase", lambda value: str(value).lower())
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    integrity.ensure_key()
+    records = [
+        {"path": str(tmp_path / "Critical.dll"), "sha256": "a" * 64},
+        {"path": str(tmp_path / "CRITICAL.DLL"), "sha256": "b" * 64},
+    ]
+    try:
+        integrity.sign_value(records)
+        assert False, "Case-insensitive path collisions must not be signed"
+    except ValueError as exc:
+        assert "takroriy" in str(exc)
