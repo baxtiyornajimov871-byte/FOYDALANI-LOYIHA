@@ -1,0 +1,89 @@
+"""Windows ruxsatlari va xavfsiz jild tanlash qoidalari."""
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from fim_app.security import windows
+from fim_app.security import scheduler
+
+
+def test_directory_access_accepts_readable_regular_tree(tmp_path):
+    root = tmp_path / "monitor"
+    nested = root / "nested"
+    nested.mkdir(parents=True)
+    (nested / "sample.txt").write_text("INTEGRIX", encoding="utf-8")
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is True
+    assert detail is None
+
+
+def test_directory_access_rejects_missing_path_and_regular_file(tmp_path):
+    missing, missing_detail = windows.check_directory_access(tmp_path / "missing")
+    sample = tmp_path / "sample.txt"
+    sample.write_text("data", encoding="utf-8")
+    regular, regular_detail = windows.check_directory_access(sample)
+    assert missing is False
+    assert "topilmadi" in (missing_detail or "").lower()
+    assert regular is False
+    assert "jild emas" in (regular_detail or "").lower()
+
+
+def test_directory_access_rejects_symlink_root(tmp_path):
+    target = tmp_path / "target"
+    target.mkdir()
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError) as exc:
+        pytest.skip(f"Ushbu muhitda ramziy havola yaratib bo‘lmadi: {exc}")
+    accessible, detail = windows.check_directory_access(link)
+    assert accessible is False
+    assert "ramziy havola" in (detail or "").lower()
+
+
+def test_directory_access_skips_linked_children_without_following_them(tmp_path):
+    root = tmp_path / "root"
+    outside = tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    (outside / "private.txt").write_text("outside", encoding="utf-8")
+    link = root / "linked"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError) as exc:
+        pytest.skip(f"Ushbu muhitda ramziy havola yaratib bo‘lmadi: {exc}")
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is True
+    assert detail is None
+
+
+def test_admin_detection_is_false_off_windows(monkeypatch):
+    monkeypatch.setattr(windows.platform, "system", lambda: "Linux")
+    assert windows.is_windows_admin() is False
+
+
+def test_admin_detection_does_not_raise_when_windows_api_unavailable(monkeypatch):
+    monkeypatch.setattr(windows.platform, "system", lambda: "Windows")
+    monkeypatch.setattr(windows.ctypes, "windll", None, raising=False)
+    assert windows.is_windows_admin() is False
+
+
+def test_scheduler_rejects_reparse_directory(tmp_path):
+    target = tmp_path / "real"
+    target.mkdir()
+    link = tmp_path / "junction"
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError) as exc:
+        pytest.skip(f"Ushbu muhitda ramziy havola yaratib bo‘lmadi: {exc}")
+    with pytest.raises(PermissionError):
+        scheduler._validated_directory(link)
+
+
+def test_scheduler_accepts_regular_directory(tmp_path):
+    folder = tmp_path / "regular"
+    folder.mkdir()
+    assert scheduler._validated_directory(folder) == folder
