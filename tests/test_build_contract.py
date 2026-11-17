@@ -253,3 +253,16 @@ def test_build_preflight_and_dependency_setup_do_not_move_previous_release():
     preservation = build.index("$PreviousArtifacts = @(")
     tests = build.index("& $BuildPython -m pytest -q")
     assert preflight < dependency_install < preservation < tests
+
+def test_inno_uninstaller_removes_current_and_legacy_logon_tasks():
+    installer = (ROOT / "installer" / "INTEGRIX.iss").read_text(encoding="utf-8")
+    assert "[UninstallRun]" in installer
+    for task_name in (
+        "INTEGRIX Fon Kuzatuvi",
+        "FIM Fon Kuzatuvi",
+        "FIM Background Monitor",
+    ):
+        assert f'/TN ""{task_name}"" /F' in installer
+    assert "RemoveINTEGRIXLogonTask" in installer
+    assert "RemoveLegacyFIMLogonTask" in installer
+    assert "RemoveLegacyFIMBackgroundTask" in installer
