@@ -490,7 +490,10 @@ class FileMonitor:
                 self._jobs_drained.clear()
                 cancel_event = self._process_cancel
                 future = self._executor.submit(self._process, event_type, path, cancel_event)
-            future.add_done_callback(lambda _future, semaphore=slots: self._processing_finished(semaphore))
+            future.add_done_callback(
+                lambda completed, semaphore=slots, kind=event_type, target=path:
+                    self._processing_finished(semaphore, completed, kind, target)
+            )
         except RuntimeError:
             with self._lock:
                 self._active_jobs = max(0, self._active_jobs - 1)
@@ -502,12 +505,51 @@ class FileMonitor:
                 self._overflow_reported = True
             self._schedule_overflow_recovery()
 
-    def _processing_finished(self, semaphore: threading.BoundedSemaphore) -> None:
+    def _processing_finished(
+        self,
+        semaphore: threading.BoundedSemaphore,
+        future=None,
+        event_type: str = "UNKNOWN",
+        path: str | None = None,
+    ) -> None:
         with self._lock:
             self._active_jobs = max(0, self._active_jobs - 1)
             if self._active_jobs == 0:
                 self._jobs_drained.set()
+            monitor_open = not self._closed
         semaphore.release()
+
+        # Future ichidagi kutilmagan istisnolar aks holda jim yutilardi:
+        # bunday holatda hodisa qayd etilmay qolishi mumkin, shuning uchun
+        # jurnalga xato yozib, ishonchli etalon bilan to'liq reconciliation qilamiz.
+        if future is None or future.cancelled():
+            return
+        try:
+            error = future.exception()
+        except Exception as exc:
+            error = exc
+        if error is None or not monitor_open:
+            return
+        self._record(
+            "ERROR",
+            path or str(self.directory),
+            None,
+            details=(
+                f"Fayl hodisasini qayta ishlovchi ishchi oqim kutilmagan xato bilan tugadi "
+                f"({event_type}): {type(error).__name__}: {error}. "
+                "O'tkazib yuborilgan o'zgarishlarni aniqlash uchun qayta solishtirish talab qilinadi."
+            ),
+        )
+        if self.database is not None:
+            self._schedule_overflow_recovery()
+        else:
+            self._record(
+                "SECURITY_ERROR",
+                str(self.directory),
+                None,
+                details="Ishchi oqim xatosidan keyin ishonchli etalon mavjud emas; kuzatuv xavfsiz to'xtatildi.",
+            )
+            self.stop(wait_timeout=10.0)
 
     def _reconcile_startup_state(self) -> bool:
         """Bir vaqtda faqat bitta to‘liq solishtirish bajarilishiga ruxsat beradi."""
