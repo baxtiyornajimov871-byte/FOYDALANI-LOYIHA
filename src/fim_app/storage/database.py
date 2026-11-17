@@ -2084,6 +2084,8 @@ class Database:
                         try:
                             if snapshot is None:
                                 old_path.unlink(missing_ok=True)
+                                if old_path.exists():
+                                    raise OSError(f"Rollback paytida yangi faylni olib tashlab bo'lmadi: {old_path.name}")
                             elif snapshot.exists():
                                 expected_digest = old_snapshot_hashes.get(old_path)
                                 if not expected_digest or _sha256_file(snapshot) != expected_digest:
@@ -2151,8 +2153,13 @@ class Database:
                                     if not snapshot.is_file():
                                         raise OSError(f"Rollback snapshoti topilmadi: {snapshot}")
                                     preserved = recovery_dir / f"old-{index}.bin"
+                                    expected_digest = old_snapshot_hashes.get(old_path)
+                                    if not expected_digest or _sha256_file(snapshot) != expected_digest:
+                                        raise PermissionError(f"Doimiy qutqaruv nusxasi uchun rollback manbasi o'zgargan: {old_path.name}")
                                     snapshot_digest = _copy_file_durable(snapshot, preserved)
                                     _restrict_acl(preserved)
+                                    if snapshot_digest != expected_digest or _sha256_file(preserved) != expected_digest:
+                                        raise PermissionError(f"Doimiy qutqaruv nusxasi SHA-256 tekshiruvidan o'tmadi: {old_path.name}")
                                     entry["snapshot"] = preserved.name
                                     entry["sha256"] = snapshot_digest
                                     entry["size"] = preserved.stat().st_size
