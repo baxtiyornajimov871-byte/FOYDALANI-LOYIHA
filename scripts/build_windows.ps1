@@ -16,31 +16,6 @@ if ($SkipTests -and -not $SkipInstaller) {
     throw "-SkipTests faqat -SkipInstaller bilan ishlatiladi. Testsiz build Setup.exe release sifatida yaratilmaydi."
 }
 
-# Preserve previous release evidence instead of deleting user artifacts.
-# A failed build must not destroy the last usable EXE/Setup or its checksums.
-$DistDir = Join-Path $ProjectRoot "dist"
-$ExePath = Join-Path $DistDir "INTEGRIX.exe"
-$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
-$ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
-New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
-$PreviousArtifacts = @(
-    $ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256",
-    $ManifestPath, (Join-Path $DistDir "RELEASE-EVIDENCE.json"),
-    (Join-Path $DistDir "pytest-results.xml")
-) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
-if ($PreviousArtifacts.Count -gt 0) {
-    $BackupDir = Join-Path $DistDir ("previous-build-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
-    New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
-    foreach ($Artifact in $PreviousArtifacts) {
-        $RelativePath = $Artifact.Substring($DistDir.Length).TrimStart([char[]]@(92, 47))
-        $PreservedPath = Join-Path $BackupDir $RelativePath
-        $PreservedParent = Split-Path -Parent $PreservedPath
-        New-Item -ItemType Directory -Force -Path $PreservedParent | Out-Null
-        Move-Item -LiteralPath $Artifact -Destination $PreservedPath
-    }
-    Write-Host "Oldingi build dalillari saqlandi: $BackupDir" -ForegroundColor Yellow
-}
-
 Write-Host "[0/5] Checking Windows build prerequisites..." -ForegroundColor Cyan
 $PreflightArgs = @{}
 if (-not $SkipInstaller) { $PreflightArgs.RequireInstaller = $true }
@@ -78,6 +53,31 @@ Write-Host "[1/5] Installing build and test dependencies in .venv..." -Foregroun
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
 & $BuildPython -m pip install -e ".[dev]"
 if ($LASTEXITCODE -ne 0) { throw "INTEGRIX dependencies could not be installed." }
+
+# Preserve previous release evidence instead of deleting user artifacts.
+# A failed build must not destroy the last usable EXE/Setup or its checksums.
+$DistDir = Join-Path $ProjectRoot "dist"
+$ExePath = Join-Path $DistDir "INTEGRIX.exe"
+$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
+$ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
+New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
+$PreviousArtifacts = @(
+    $ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256",
+    $ManifestPath, (Join-Path $DistDir "RELEASE-EVIDENCE.json"),
+    (Join-Path $DistDir "pytest-results.xml")
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
+if ($PreviousArtifacts.Count -gt 0) {
+    $BackupDir = Join-Path $DistDir ("previous-build-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
+    New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+    foreach ($Artifact in $PreviousArtifacts) {
+        $RelativePath = $Artifact.Substring($DistDir.Length).TrimStart([char[]]@(92, 47))
+        $PreservedPath = Join-Path $BackupDir $RelativePath
+        $PreservedParent = Split-Path -Parent $PreservedPath
+        New-Item -ItemType Directory -Force -Path $PreservedParent | Out-Null
+        Move-Item -LiteralPath $Artifact -Destination $PreservedPath
+    }
+    Write-Host "Oldingi build dalillari saqlandi: $BackupDir" -ForegroundColor Yellow
+}
 
 if (-not $SkipTests) {
     Write-Host "[2/5] Running the complete test suite..." -ForegroundColor Cyan
