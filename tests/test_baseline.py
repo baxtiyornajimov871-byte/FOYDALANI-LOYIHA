@@ -573,3 +573,34 @@ def test_hmac_key_loader_rejects_fifo_without_blocking(tmp_path: Path) -> None:
         pytest.skip("Creating FIFO special files is not permitted")
     with pytest.raises(ValueError, match="turi yoki hajmi"):
         BaselineIntegrity(key_path)._load_existing_key()
+
+
+def test_key_creation_removes_partial_file_when_acl_hardening_fails(tmp_path: Path, monkeypatch) -> None:
+    from fim_app.security import baseline as baseline_module
+
+    key_path = tmp_path / "security.key"
+
+    def fail_acl(_path):
+        raise PermissionError("simulated ACL hardening failure")
+
+    monkeypatch.setattr(baseline_module, "_restrict_acl", fail_acl)
+    integrity = BaselineIntegrity(key_path)
+    with pytest.raises(PermissionError, match="ACL"):
+        integrity.ensure_key()
+    assert not key_path.exists()
+
+
+def test_key_creation_stops_before_writing_when_directory_acl_fails(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from fim_app.security import baseline as baseline_module
+
+    key_path = tmp_path / "private" / "security.key"
+
+    def fail_directory_acl(_path):
+        raise PermissionError("simulated directory ACL failure")
+
+    monkeypatch.setattr(baseline_module, "_restrict_directory_acl", fail_directory_acl)
+    with pytest.raises(PermissionError, match="directory ACL"):
+        BaselineIntegrity(key_path).ensure_key()
+    assert not key_path.exists()
