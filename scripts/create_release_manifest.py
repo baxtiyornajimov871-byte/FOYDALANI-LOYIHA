@@ -61,7 +61,7 @@ def main() -> int:
                 relative = PurePosixPath(filename)
                 if (
                     filename in {"", ".", ".."} or relative.is_absolute()
-                    or "\\" in filename or any(part in {"", ".", ".."} for part in relative.parts)
+                    or "\\" in filename or ":" in filename or any(part in {"", ".", ".."} for part in relative.parts)
                 ):
                     raise ValueError("Manifest ichida ruxsat etilmagan fayl yo‘li mavjud.")
                 if filename in seen_files:
