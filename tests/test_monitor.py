@@ -1381,3 +1381,22 @@ def test_watchdog_move_event_dispatches_both_paths(tmp_path, monkeypatch):
 
     assert calls == [(source, destination)]
     monitor.stop()
+
+
+
+def test_monitor_threat_alert_includes_destructive_event_breakdown(tmp_path: Path) -> None:
+    reported = []
+    monitor = FileMonitor(tmp_path, callback=reported.append)
+    monitor._threat_detector.minimum_events = 4
+    monitor._threat_detector.minimum_unique_paths = 4
+    monitor._record("MODIFIED", str(tmp_path / "a.txt"), "a" * 64, "b" * 64)
+    monitor._record("DELETED", str(tmp_path / "b.txt"), "a" * 64, None)
+    monitor._record("MOVED", str(tmp_path / "c.txt"), "a" * 64, "b" * 64)
+    monitor._record("DIRECTORY_DELETED", str(tmp_path / "d"), None, None)
+
+    alert = next(item for item in reported if item["event_type"] == "RANSOMWARE_SUSPECTED")
+    details = alert["details"] or ""
+    assert "3 tasi o'chirish yoki ko'chirish hodisasi" in details
+    assert "DELETED=1" in details
+    assert "DIRECTORY_DELETED=1" in details
+    monitor.stop()
