@@ -2097,17 +2097,14 @@ class Database:
                                 os.close(rollback_fd)
                                 rollback_temp = Path(rollback_name)
                                 try:
-                                    # Himoyalangan fayllar nusxalanishidan oldin vaqtinchalik
-                                    # fayl ACL'i cheklanadi; kalit bloki meros ruxsatlari ostida
-                                    # diskka yozilib qolmasligi kerak.
-                                    if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
-                                        _restrict_acl(rollback_temp)
                                     # Tasodifiy, eksklyuziv nom mavjud foydalanuvchi
                                     # faylini o'chirib yuborish yoki ustidan yozishni oldini oladi.
                                     rollback_temp.unlink()
                                     restored_digest = _copy_file_durable(snapshot, rollback_temp)
                                     if restored_digest != expected_digest:
                                         raise PermissionError(f"Rollback ko'chirmasi SHA-256 tekshiruvidan o'tmadi: {old_path.name}")
+                                    if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
+                                        _restrict_acl(rollback_temp)
                                     os.replace(rollback_temp, old_path)
                                     if _sha256_file(old_path) != expected_digest:
                                         raise PermissionError(f"Rollback fayli qayta o'rnatilgach o'zgardi: {old_path.name}")
