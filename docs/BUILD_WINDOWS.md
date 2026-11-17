@@ -68,7 +68,7 @@ Faqat ishlab chiqish/debug uchun. Testlarni va Setup.exe bosqichini o'tkazib yub
 - `dist\installer\INTEGRIX-Setup-0.7.0.exe`
 - `dist\installer\INTEGRIX-Setup-0.7.0.exe.sha256`
 
-Checksum'ni qayta hisoblab solishtiring:
+Build yakunida `scripts/collect_release_evidence.ps1` manifest va ikkala checksumni qayta tekshirib, Windows versiyasi/build raqami, commit, fayl versiyalari, SHA-256 va Authenticode holatini `dist\\RELEASE-EVIDENCE.json` ga yozadi. O‘rnatish/uninstall, DPI, ruxsatlar va restore sinovlari avtomatik bajarilmaydi; hisobotda `NOT_RECORDED` bo‘lib qoladi.\n\nChecksum'ni qayta hisoblab solishtiring:
 
 ```powershell
 Get-FileHash .\dist\INTEGRIX.exe -Algorithm SHA256
@@ -119,7 +119,7 @@ Build muvaffaqiyatli tugagach, quyidagi fayllar yaratiladi:
 - `dist\\RELEASE-MANIFEST.json` — versiya, build muhiti, artefakt hajmi va SHA-256 xeshlar.
 - `dist\\INTEGRIX.exe.sha256` — portable dastur checksum'i.
 - `dist\\installer\\INTEGRIX-Setup-0.7.0.exe.sha256` — installer checksum'i.
-- `dist\\RELEASE-MANIFEST.json` — EXE va Setup nomi, hajmi, SHA-256 va 64-bit build ma'lumotlari.
+- `dist\\RELEASE-MANIFEST.json` — EXE va Setup nomi, hajmi, SHA-256, versiya, arxitektura va test holati.\n- `dist\\RELEASE-EVIDENCE.json` — Windows build muhiti, commit, Authenticode holati va artefakt xeshlarini qayd etuvchi avtomatik dalil hisoboti.
 
 Yakuniy tekshiruv:
 
