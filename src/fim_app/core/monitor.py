@@ -182,8 +182,6 @@ class FileMonitor:
                 raise RuntimeError(
                     "Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas."
                 )
-            if self._executor_shutdown and not self._jobs_drained.is_set():
-                raise RuntimeError("Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas.")
             self._root_identity = self._directory_identity()
             self._observer = None
             self._reconcile_thread = None
