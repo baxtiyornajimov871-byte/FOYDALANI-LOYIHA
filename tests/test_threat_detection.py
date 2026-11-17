@@ -205,3 +205,28 @@ def test_signal_composition_uses_only_current_window(tmp_path):
 def test_detector_rejects_excessive_resource_limits(kwargs):
     with pytest.raises(ValueError):
         RansomwareDetector(**kwargs)
+
+
+
+def test_signal_severity_requires_multiple_destructive_events_and_ratio(tmp_path):
+    detector = RansomwareDetector(
+        window_seconds=20,
+        minimum_events=4,
+        minimum_unique_paths=4,
+        cooldown_seconds=0,
+        max_samples=20,
+    )
+    detector.observe("MODIFIED", tmp_path / "a.txt", now=1)
+    detector.observe("DELETED", tmp_path / "b.txt", now=2)
+    detector.observe("MOVED", tmp_path / "c.txt", now=3)
+    signal = detector.observe("DIRECTORY_DELETED", tmp_path / "d", now=4)
+    assert signal is not None
+    assert signal.severity == "YUQORI"
+
+    detector.reset()
+    detector.observe("MODIFIED", tmp_path / "e.txt", now=1)
+    detector.observe("MODIFIED", tmp_path / "f.txt", now=2)
+    detector.observe("MODIFIED", tmp_path / "g.txt", now=3)
+    signal = detector.observe("DELETED", tmp_path / "h.txt", now=4)
+    assert signal is not None
+    assert signal.severity == "KUZATUV"
