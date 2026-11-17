@@ -882,10 +882,11 @@ class FileMonitor:
                 self._retry_counts.pop(self._path_key(path), None)
             baseline = self.database.get_baseline(path) if self.database else None
             with self._lock:
-                old_hash = self._last_seen_hashes.get(path, baseline["sha256"] if baseline else None)
+                path_key = self._path_key(path)
+                old_hash = self._last_seen_hashes.get(path_key, baseline["sha256"] if baseline else None)
                 if old_hash == digest:
                     return
-                self._last_seen_hashes[path] = digest
+                self._last_seen_hashes[path_key] = digest
             self._record("MODIFIED" if old_hash else "CREATED", path, digest, old_hash)
         except PermissionError as exc:
             if self.database and not self.database.verify_baseline_integrity():
@@ -957,7 +958,7 @@ class FileMonitor:
             pending_timer = self._timers.pop(path_key, None)
             if pending_timer:
                 pending_timer.cancel()
-            old = self._last_seen_hashes.pop(resolved, None)
+            old = self._last_seen_hashes.pop(path_key, None)
         if not self._trusted(resolved):
             return
         try:
@@ -1074,7 +1075,7 @@ class FileMonitor:
             pending_timer = self._timers.pop(source_key, None)
             if pending_timer:
                 pending_timer.cancel()
-            old = self._last_seen_hashes.pop(src, None)
+            old = self._last_seen_hashes.pop(source_key, None)
         if not self._trusted(src):
             return
         try:
@@ -1127,7 +1128,7 @@ class FileMonitor:
                                  details=f"Xeshlash vaqtida o‘zgardi; qayta tekshiriladi: {dst}")
                     return
                 with self._lock:
-                    self._last_seen_hashes[dst] = new_hash
+                    self._last_seen_hashes[self._path_key(dst)] = new_hash
         except OSError as exc:
             self._record("ERROR", dst, None, old, details=f"Ko‘chirilgan fayl xeshini hisoblashda xato: {exc}")
         self._record("MOVED", src, new_hash, old, details=f"Yangi manzil: {dst}", process_path=dst)
