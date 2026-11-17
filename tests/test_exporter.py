@@ -308,7 +308,8 @@ def test_baseline_is_not_replaced_if_audit_journal_is_tampered(tmp_path: Path) -
 
     rows = database.get_all_baseline()
     assert len(rows) == 1
-    assert rows[0]["path"] == str(old_file)
+    # Windows fayl yo‘llari bazada registrdan mustaqil normallashtiriladi.
+    assert rows[0]["path"].casefold() == str(old_file).casefold()
     assert rows[0]["sha256"] == "a" * 64
     assert database.verify_baseline_integrity()
 
