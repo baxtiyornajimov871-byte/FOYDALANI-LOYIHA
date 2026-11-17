@@ -175,7 +175,7 @@ class BaselineIntegrity:
             raise PermissionError(f"HMAC kalit fayli reparse-point bo'lishi mumkin emas: {self.key_path}")
         # Reparse-pointni handle orqali ham tekshiramiz: oddiy lstat/read_bytes
         # orasidagi almashtirish hujumini oldini oladi.
-        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
         descriptor = _open_file_descriptor(self.key_path, flags)
         try:
             info = os.fstat(descriptor)
