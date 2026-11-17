@@ -135,10 +135,21 @@ $ChecksumPath = "$ExePath.sha256"
 Set-Content -LiteralPath $ChecksumPath -Value "$ExeHash  INTEGRIX.exe" -Encoding ascii
 Write-Host "SHA-256: $ExeHash"
 Write-Host "Checksum: $ChecksumPath"
+$ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
+$ManifestArgs = @(
+    "scripts/create_release_manifest.py",
+    "--exe", $ExePath,
+    "--output", $ManifestPath
+)
 if (Test-Path $InstallerPath) {
     $InstallerHash = (Get-FileHash -LiteralPath $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $InstallerChecksumPath = "$InstallerPath.sha256"
     Set-Content -LiteralPath $InstallerChecksumPath -Value "$InstallerHash  INTEGRIX-Setup-0.7.0.exe" -Encoding ascii
     Write-Host "Installer: $InstallerPath"
     Write-Host "Installer SHA-256: $InstallerHash"
+    $ManifestArgs += @("--installer", $InstallerPath)
 }
+& $BuildPython @ManifestArgs
+if ($LASTEXITCODE -ne 0) { throw "Release manifest generation failed." }
+& $BuildPython scripts/create_release_manifest.py --output $ManifestPath --verify
+if ($LASTEXITCODE -ne 0) { throw "Release manifest verification failed." }
