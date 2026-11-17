@@ -155,3 +155,39 @@ def test_windows_dpapi_does_not_recreate_missing_or_corrupt_key(tmp_path) -> Non
     with pytest.raises(OSError):
         integrity.ensure_key()
     assert key_path.read_bytes() == b"corrupted DPAPI blob"
+
+
+
+def test_ensure_key_revalidates_directory_and_file_acl_on_each_initialization(
+    tmp_path, monkeypatch
+) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("Windows ACL revalidation requires Windows")
+
+    import fim_app.security.baseline as baseline
+
+    key_path = tmp_path / "security.key.dpapi"
+    integrity = baseline.BaselineIntegrity(key_path)
+    integrity.ensure_key()
+
+    calls = {"directory": 0, "file": 0}
+    real_directory = baseline._restrict_directory_acl
+    real_file = baseline._restrict_acl
+
+    def checked_directory(path):
+        calls["directory"] += 1
+        return real_directory(path)
+
+    def checked_file(path):
+        calls["file"] += 1
+        return real_file(path)
+
+    monkeypatch.setattr(baseline, "_restrict_directory_acl", checked_directory)
+    monkeypatch.setattr(baseline, "_restrict_acl", checked_file)
+
+    integrity.ensure_key()
+    assert calls == {"directory": 1, "file": 1}
+    assert len(integrity._load_existing_key()) == 32
