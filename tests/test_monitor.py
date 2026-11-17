@@ -1286,3 +1286,45 @@ def test_watchdog_callback_failure_stops_if_recovery_cannot_start(tmp_path, monk
     assert stopped == [{"wait_timeout": 10.0}]
     monkeypatch.undo()
     monitor.stop()
+
+
+@pytest.mark.parametrize(
+    ("event_factory", "expected"),
+    [
+        (lambda path: __import__("watchdog.events", fromlist=["FileCreatedEvent"]).FileCreatedEvent(path), "CREATED"),
+        (lambda path: __import__("watchdog.events", fromlist=["FileModifiedEvent"]).FileModifiedEvent(path), "MODIFIED"),
+        (lambda path: __import__("watchdog.events", fromlist=["FileDeletedEvent"]).FileDeletedEvent(path), "DELETED"),
+    ],
+)
+def test_watchdog_file_events_are_dispatched_to_expected_monitor_actions(
+    tmp_path, monkeypatch, event_factory, expected
+):
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    monitor = FileMonitor(watched)
+    calls = []
+    monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: calls.append((kind, path)))
+    monkeypatch.setattr(monitor, "_deleted", lambda path: calls.append(("DELETED", path)))
+
+    path = str(watched / "sample.txt")
+    _Handler(monitor).dispatch(event_factory(path))
+
+    assert calls == [(expected, path)]
+    monitor.stop()
+
+
+def test_watchdog_move_event_dispatches_both_paths(tmp_path, monkeypatch):
+    from watchdog.events import FileMovedEvent
+
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    monitor = FileMonitor(watched)
+    calls = []
+    monkeypatch.setattr(monitor, "_moved", lambda source, destination: calls.append((source, destination)))
+
+    source = str(watched / "old.txt")
+    destination = str(watched / "new.txt")
+    _Handler(monitor).dispatch(FileMovedEvent(source, destination))
+
+    assert calls == [(source, destination)]
+    monitor.stop()
