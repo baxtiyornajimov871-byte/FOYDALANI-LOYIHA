@@ -119,6 +119,7 @@ Build muvaffaqiyatli tugagach, quyidagi fayllar yaratiladi:
 - `dist\\RELEASE-MANIFEST.json` — versiya, build muhiti, artefakt hajmi va SHA-256 xeshlar.
 - `dist\\INTEGRIX.exe.sha256` — portable dastur checksum'i.
 - `dist\\installer\\INTEGRIX-Setup-0.7.0.exe.sha256` — installer checksum'i.
+- `dist\\RELEASE-MANIFEST.json` — EXE va Setup nomi, hajmi, SHA-256 va 64-bit build ma'lumotlari.
 
 Yakuniy tekshiruv:
 
