@@ -59,3 +59,17 @@ def test_compare_baseline_to_scan_rejects_invalid_hashes_and_duplicate_paths(tmp
             ],
             {},
         )
+
+
+def test_compare_baseline_to_scan_rejects_malformed_record_types(tmp_path: Path) -> None:
+    path = str(tmp_path / "sample.txt")
+    with pytest.raises(ValueError, match="lug‘at"):
+        compare_baseline_to_scan([None], {})
+    with pytest.raises(ValueError, match="SHA-256"):
+        compare_baseline_to_scan([{"path": path, "sha256": 123}], {})
+    with pytest.raises(ValueError, match="manzili"):
+        compare_baseline_to_scan([{"path": b"sample.txt", "sha256": "a" * 64}], {})
+    with pytest.raises(ValueError, match="xaritasi"):
+        compare_baseline_to_scan([], [])
+    with pytest.raises(ValueError, match="SHA-256"):
+        compare_baseline_to_scan([], {path: b"a" * 64})
