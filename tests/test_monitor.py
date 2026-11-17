@@ -1519,3 +1519,16 @@ def test_watchdog_directory_lifecycle_is_dispatched_to_worker(
     release.set()
     assert monitor._jobs_drained.wait(2)
     assert monitor.stop(wait_timeout=2) is True
+
+
+def test_monitor_cannot_restart_while_previous_worker_is_active(tmp_path):
+    monitor = FileMonitor(tmp_path)
+    monitor._closed = True
+    monitor._active_jobs = 1
+    monitor._jobs_drained.clear()
+
+    with pytest.raises(RuntimeError, match="Oldingi fayl hodisalari"):
+        monitor.start()
+
+    assert monitor._observer is None
+    assert monitor._active_jobs == 1
