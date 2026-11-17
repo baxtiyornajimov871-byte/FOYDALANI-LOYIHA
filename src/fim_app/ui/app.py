@@ -2088,19 +2088,38 @@ class FIMDashboard:
 
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
-        card = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
-                        highlightthickness=1)
-        card.grid(row=0, column=column, sticky="nsew",
-                  padx=(0 if column == 0 else 7, 7 if column < 3 else 0))
+        """Dashboard KPI kartasi: ixcham sarlavha, yirik qiymat va rangli holat belgisi."""
+        card = tk.Frame(
+            parent, bg=self.PANEL, highlightbackground=self.BORDER,
+            highlightthickness=1, padx=0, pady=0,
+        )
+        card.grid(
+            row=0, column=column, sticky="nsew",
+            padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
+        )
         stripe = tk.Frame(card, bg=accent, height=3)
         stripe.pack(fill="x")
-        tk.Label(card, text=title, bg=self.PANEL, fg=self.MUTED,
-                 font=("Segoe UI Semibold", 8)).pack(anchor="w", padx=15, pady=(12, 5))
-        label = tk.Label(card, text=value, bg=self.PANEL, fg=self.TEXT,
-                         font=("Segoe UI Semibold", 18))
-        label.pack(anchor="w", padx=15)
-        tk.Label(card, text=subtitle, bg=self.PANEL, fg="#657b98",
-                 font=("Segoe UI", 8)).pack(anchor="w", padx=15, pady=(4, 12))
+        content = tk.Frame(card, bg=self.PANEL)
+        content.pack(fill="both", expand=True, padx=12, pady=(10, 11))
+        heading = tk.Frame(content, bg=self.PANEL)
+        heading.pack(fill="x")
+        indicator = tk.Frame(heading, bg=accent, width=7, height=7)
+        indicator.pack(side="left", pady=2)
+        indicator.pack_propagate(False)
+        tk.Label(
+            heading, text=title, bg=self.PANEL, fg=self.MUTED,
+            font=("Segoe UI Semibold", 7), anchor="w",
+        ).pack(side="left", fill="x", expand=True, padx=(7, 0))
+        label = tk.Label(
+            content, text=value, bg=self.PANEL, fg=self.TEXT,
+            font=("Segoe UI Semibold", 16), anchor="w",
+        )
+        label.pack(anchor="w", pady=(8, 1))
+        tk.Label(
+            content, text=subtitle, bg=self.PANEL, fg="#71839f",
+            font=("Segoe UI", 7), anchor="w", justify="left",
+            wraplength=190,
+        ).pack(anchor="w")
         return label
 
     def _choose_folder(self) -> None:
