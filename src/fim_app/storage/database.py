@@ -604,8 +604,13 @@ class Database:
         # Root bilan bog'lanmagan eski/test bazalarida mavjud yo'l formatini saqlaymiz.
         if root is None:
             return str(path)
-        candidate = Path(os.path.abspath(os.path.expanduser(os.fspath(path))))
+        raw_candidate = Path(os.path.expanduser(os.fspath(path)))
         normalized_root = Path(os.path.abspath(os.fspath(root)))
+        # Nisbiy baseline yo'llari tanlangan root ichiga nisbatan talqin qilinadi;
+        # processning joriy ish katalogiga nisbatan emas.
+        candidate = Path(os.path.abspath(
+            os.fspath(raw_candidate if raw_candidate.is_absolute() else normalized_root / raw_candidate)
+        ))
         if has_reparse_component(candidate):
             raise ValueError(f"Etalon fayli ramziy havola yoki maxsus yönaltirilgan manzil içida joylaşgan: {candidate}")
         try:
