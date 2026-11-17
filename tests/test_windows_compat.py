@@ -100,3 +100,32 @@ def test_dpi_awareness_falls_back_when_v2_is_unavailable(monkeypatch):
         SimpleNamespace(shcore=shcore, user32=user32), raising=False,
     )
     assert windows_compat.enable_dpi_awareness() == "Per-Monitor DPI Awareness"
+
+def test_dpi_awareness_falls_back_to_system_awareness(monkeypatch):
+    user32 = SimpleNamespace(
+        SetProcessDpiAwarenessContext=lambda _context: 0,
+        SetProcessDPIAware=lambda: 1,
+    )
+    shcore = SimpleNamespace(SetProcessDpiAwareness=lambda _level: 1)
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(
+        windows_compat.ctypes, "windll",
+        SimpleNamespace(user32=user32, shcore=shcore), raising=False,
+    )
+    assert windows_compat.enable_dpi_awareness() == "System DPI Awareness"
+
+
+def test_dpi_awareness_handles_missing_windows_apis(monkeypatch):
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(windows_compat.ctypes, "windll", SimpleNamespace(), raising=False)
+    assert windows_compat.enable_dpi_awareness() == "Windows standart DPI sozlamasi"
+
+
+def test_windows_version_api_failure_is_reported(monkeypatch):
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(windows_compat.sys, "getwindowsversion", lambda: (_ for _ in ()).throw(OSError("unavailable")))
+    monkeypatch.setattr(windows_compat, "_admin_status", lambda: False)
+    report = windows_compat.inspect_windows_environment()
+    assert report.windows_version == "Aniqlanmadi"
+    assert report.build is None
+    assert any("aniqlab bo‘lmadi" in item.lower() for item in report.warnings)
