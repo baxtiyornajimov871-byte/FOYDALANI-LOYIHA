@@ -90,3 +90,10 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Faol sahifa va navigatsiya holatlari */
+.nav button[aria-current="page"]{background:linear-gradient(100deg,#657fff2b,#8d75ff14);color:#fff;box-shadow:inset 2px 0 #8296ff}
+.nav button:focus-visible,.icon-btn:focus-visible,.btn:focus-visible{outline:2px solid #8DA8FF;outline-offset:3px}
+.view[aria-hidden="true"]{display:none}
+@media(max-width:720px){.sidebar{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}.main{padding-bottom:max(28px,env(safe-area-inset-bottom))}}
