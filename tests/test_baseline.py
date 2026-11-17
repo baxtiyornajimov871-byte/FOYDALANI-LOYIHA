@@ -454,3 +454,40 @@ def test_event_guard_rejects_oversized_file(tmp_path: Path) -> None:
     database.add_event("CREATED", "one.txt")
     database._event_guard_path.write_bytes(b" " * (64 * 1024 + 1))
     assert not database.verify_event_integrity()
+
+
+def test_event_chain_rejects_non_monotonic_record_ids(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    first_id = database.add_event("CREATED", "one.txt")
+    second_id = database.add_event("MODIFIED", "one.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET id=? WHERE id=?", (first_id - 1, second_id))
+    assert not database.verify_event_integrity()
+
+
+def test_event_anchor_rejects_oversized_json_value(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE security_metadata SET value=? WHERE key='event_anchor'",
+            (" " * 4097,),
+        )
+    assert not database.verify_event_integrity()
+
+
+def test_event_chain_rejects_oversized_details(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    event_id = database.add_event("CREATED", "one.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE events SET details=? WHERE id=?",
+            ("x" * (64 * 1024 + 1), event_id),
+        )
+    assert not database.verify_event_integrity()
