@@ -85,7 +85,7 @@ def test_baseline_signature_binds_exact_exclusion_policy(tmp_path: Path):
     assert not database.verify_baseline_exclusions(("Cache/",))
 
 
-@pytest.mark.parametrize("pattern", [None, 123, object(), "unsafe\\x00rule", "line\\nfeed"])
+@pytest.mark.parametrize("pattern", [None, 123, object(), "unsafe\x00rule", "line\nfeed"])
 def test_exclusion_policy_rejects_non_text_and_control_characters(tmp_path: Path, pattern):
     policy = ExclusionPolicy(
         tmp_path / "exclusions.json",
