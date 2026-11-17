@@ -47,7 +47,7 @@ def perform_full_integrity_scan(
     root_before = root.stat()
     root_identity = (root_before.st_dev, root_before.st_ino)
 
-    expected_exclusions = tuple(str(item) for item in patterns)
+    expected_exclusions = ExclusionPolicy.validate(patterns)
     baseline_rows, baseline_signature = database.get_trusted_baseline_snapshot(
         root, expected_exclusions, include_signature=True,
     )
