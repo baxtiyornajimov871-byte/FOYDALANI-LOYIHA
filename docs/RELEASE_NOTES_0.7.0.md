@@ -45,3 +45,13 @@ Ushbu hujjat dastur funksiyalarini tavsiflaydi, ammo o‘zi build yoki test muva
 - `dist/installer/INTEGRIX-Setup-0.7.0.exe`
 - `dist/installer/INTEGRIX-Setup-0.7.0.exe.sha256`
 - `dist/RELEASE-MANIFEST.json`
+
+
+## Build va topshirish tayyorgarligi
+
+- Windows build oldi tekshiruvi: zarur manba fayllari, Python 3.13 x64, kamida 3 GB bo‘sh joy va Inno Setup 6 mavjudligini tekshiradi.
+- Release manifestida artefakt nomi, hajmi, SHA-256, arxitektura va testlar holati qayd etiladi.
+- Testsiz build Setup.exe topshirish release'i sifatida tasdiqlanmaydi.
+- Taqdimot rejasi, himoya savol-javoblari va topshirish paketi tarkibi bo‘yicha o‘zbekcha hujjatlar qo‘shildi.
+
+**Holat eslatmasi:** hujjatlar va build kontrakti kod darajasida tayyorlanmoqda. Haqiqiy Windows 11 build, pytest natijasi, Setup o‘rnatish va amaliy xavfsizlik sinovlari bajarilgandan keyingina release to‘liq tekshirilgan hisoblanadi.
