@@ -1459,3 +1459,29 @@ def test_watchdog_move_queue_does_not_submit_after_shutdown(tmp_path, monkeypatc
     assert submitted == []
     assert monitor._active_jobs == 0
     assert monitor.stop(wait_timeout=1) is True
+
+
+def test_watchdog_directory_move_is_dispatched_to_bounded_worker(tmp_path, monkeypatch):
+    from watchdog.events import DirMovedEvent
+
+    monitor = FileMonitor(tmp_path)
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_directory_move(source, destination):
+        entered.set()
+        assert release.wait(2)
+
+    monkeypatch.setattr(monitor, "_moved_directory", slow_directory_move)
+    handler = _Handler(monitor)
+    event = DirMovedEvent(
+        str(tmp_path / "old"),
+        str(tmp_path / "new"),
+    )
+
+    handler.on_moved(event)
+    assert entered.wait(1)
+    assert monitor._active_jobs == 1
+    release.set()
+    assert monitor._jobs_drained.wait(2)
+    assert monitor.stop(wait_timeout=2) is True
