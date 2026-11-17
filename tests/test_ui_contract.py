@@ -434,3 +434,30 @@ def test_web_ui_has_keyboard_focus_and_reduced_motion_support():
     assert ":focus-visible" in css
     assert "prefers-reduced-motion:reduce" in css
     assert "[hidden]" in css
+
+
+
+def test_report_screen_contract_includes_standalone_pdf_export():
+    import json
+    from pathlib import Path
+
+    contract = json.loads(Path("static/ui_contract.json").read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "reports")
+    actions = {
+        action[0]
+        for panel in screen["panels"]
+        for action in panel.get("actions", []) + panel.get("secondaryActions", [])
+    }
+    assert "export_pdf" in actions
+    desktop = Path("src/fim_app/ui/app.py").read_text(encoding="utf-8")
+    assert 'command=self._export_pdf' in desktop
+    assert 'exporter.export_pdf(destination)' in desktop
+
+
+def test_desktop_ui_binds_all_nine_screen_shortcuts():
+    from pathlib import Path
+
+    source = Path("src/fim_app/ui/app.py").read_text(encoding="utf-8")
+    for index in range(1, 10):
+        assert f"<Control-Key-{index}>" in source
+    assert "_shortcut_if_not_typing" in source
