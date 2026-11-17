@@ -1,3 +1,4 @@
+import pytest
 from fim_app.core.alerts import AlertManager
 
 
@@ -38,3 +39,26 @@ def test_alert_manager_keeps_deduplication_memory_bounded() -> None:
         })
         assert alert is not None
     assert len(manager._recent) <= 32
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf"), -1, True, "not-a-number"])
+def test_alert_manager_rejects_invalid_cooldown_values(value) -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        AlertManager(cooldown_seconds=value)
+
+
+@pytest.mark.parametrize("value", [True, 32.5, "64", None, 31])
+def test_alert_manager_rejects_invalid_memory_limits(value) -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        AlertManager(max_entries=value)
+
+
+def test_alert_manager_accepts_zero_cooldown_and_integer_memory_limit() -> None:
+    manager = AlertManager(cooldown_seconds=0, max_entries=32)
+    event = {"event_type": "MODIFIED", "path": "important.txt"}
+    assert manager.evaluate(event) is not None
+    assert manager.evaluate(event) is not None
