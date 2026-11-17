@@ -148,3 +148,38 @@ def test_directory_access_fails_closed_when_path_security_check_errors(tmp_path,
     accessible, detail = windows.check_directory_access(root)
     assert accessible is False
     assert "xavfsizlik atributlarini" in (detail or "").lower()
+
+def test_directory_access_rechecks_nested_directory_before_traversal(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    nested = root / "nested"
+    nested.mkdir(parents=True)
+    (nested / "secret.txt").write_text("secret", encoding="utf-8")
+    real_check = windows.has_reparse_component
+
+    def changed_to_reparse(path):
+        candidate = Path(path)
+        if candidate == nested:
+            return True
+        return real_check(path)
+
+    monkeypatch.setattr(windows, "has_reparse_component", changed_to_reparse)
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is False
+    assert "ichki jild maxsus yo‘naltirilgan" in (detail or "").lower()
+
+
+def test_directory_access_fails_closed_on_nested_enumeration_error(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    nested = root / "nested"
+    nested.mkdir(parents=True)
+    real_scandir = windows.os.scandir
+
+    def denied_scandir(path):
+        if Path(path) == nested:
+            raise PermissionError("access denied")
+        return real_scandir(path)
+
+    monkeypatch.setattr(windows.os, "scandir", denied_scandir)
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is False
+    assert "ichki jildga kirish ruxsati" in (detail or "").lower()
