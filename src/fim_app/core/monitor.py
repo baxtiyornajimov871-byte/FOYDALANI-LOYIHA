@@ -1221,6 +1221,8 @@ class FileMonitor:
                     details=(
                         f"Qisqa vaqt ichida {signal.event_count} ta fayl hodisasi, "
                         f"{signal.unique_paths} ta alohida manzil aniqlandi. "
+                        f"Shulardan {signal.destructive_events} tasi o'chirish yoki ko'chirish hodisasi. "
+                        f"Hodisalar tarkibi: {', '.join(f'{kind}={count}' for kind, count in signal.event_breakdown)}. "
                         f"Vaqt oralig'i: {signal.window_seconds:g} soniya. "
                         f"Kengaytmalar: {extension_text}. "
                         "Bu to‘lov dasturi alomati bo‘lishi mumkin; avtomatik bloklash bajarilmadi. "
