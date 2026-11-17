@@ -48,7 +48,10 @@ def main() -> int:
             for item in manifest["artifacts"]:
                 if not isinstance(item, dict) or not isinstance(item.get("file"), str):
                     raise ValueError("Manifest ichida noto‘g‘ri artefakt yozuvi mavjud.")
-                target = args.output.parent / item["file"]
+                filename = item["file"]
+                if filename in {"", ".", ".."} or "/" in filename or "\\" in filename:
+                    raise ValueError("Manifest ichida ruxsat etilmagan fayl nomi mavjud.")
+                target = args.output.parent / filename
                 actual = describe(target)
                 if actual["sha256"] != item.get("sha256") or actual["size_bytes"] != item.get("size_bytes"):
                     raise ValueError(f"Xesh yoki hajm mos kelmadi: {target}")
