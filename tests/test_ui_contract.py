@@ -698,3 +698,14 @@ def test_backup_history_uses_alternating_row_surfaces():
     assert 'self.backup_history_table.tag_configure("row_odd", background=self.PANEL)' in source
     assert 'tags=("row_even" if row_index % 2 == 0 else "row_odd",)' in source
 
+
+
+def test_event_journal_rows_use_alternating_surfaces_without_losing_risk_colors():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'self.table.tag_configure("row_even", background="#131F33")' in source
+    assert 'self.table.tag_configure("row_odd", background=self.PANEL)' in source
+    assert 'for row_index, event in enumerate(events):' in source
+    assert 'risk_tag,' in source
+    assert '"row_even" if row_index % 2 == 0 else "row_odd",' in source
+    assert 'self.table.tag_configure("critical", foreground="#ff7188")' in source
+    assert 'self.table.tag_configure("high", foreground="#ff9b72")' in source
