@@ -189,3 +189,19 @@ def test_signal_composition_uses_only_current_window(tmp_path):
     assert signal is not None
     assert signal.event_breakdown == (("MODIFIED", 2), ("MOVED", 1))
     assert signal.destructive_events == 1
+
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"window_seconds": 3600.01},
+        {"cooldown_seconds": 86400.01},
+        {"minimum_events": 65537, "max_samples": 65537},
+        {"minimum_unique_paths": 65537, "max_samples": 65537},
+        {"max_samples": 65537},
+    ],
+)
+def test_detector_rejects_excessive_resource_limits(kwargs):
+    with pytest.raises(ValueError):
+        RansomwareDetector(**kwargs)
