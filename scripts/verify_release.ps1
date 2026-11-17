@@ -47,4 +47,19 @@ if (-not (Test-Path -LiteralPath $PythonPath -PathType Leaf) -and $PythonPath -e
 & $PythonPath scripts/create_release_manifest.py --output $ManifestPath --verify
 if ($LASTEXITCODE -ne 0) { throw "Release manifest tekshiruvi muvaffaqiyatsiz." }
 
+$Manifest = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
+$ManifestFiles = @($Manifest.artifacts | ForEach-Object { $_.file })
+if ($Manifest.product -ne "INTEGRIX" -or $Manifest.version -ne "0.7.0" -or $Manifest.architecture_bits -ne 64) {
+    throw "Release manifest mahsulot, versiya yoki arxitektura talablariga mos emas."
+}
+if ($ManifestFiles -notcontains "INTEGRIX.exe") {
+    throw "Release manifest portable EXE artefaktini o‘z ichiga olmaydi."
+}
+if ($RequireInstaller -and $ManifestFiles -notcontains "installer/INTEGRIX-Setup-0.7.0.exe") {
+    throw "Release manifest Setup.exe artefaktini o‘z ichiga olmaydi."
+}
+if ((Test-Path -LiteralPath $InstallerPath -PathType Leaf) -and $ManifestFiles -notcontains "installer/INTEGRIX-Setup-0.7.0.exe") {
+    throw "Mavjud Setup.exe release manifestda qayd etilmagan."
+}
+
 Write-Host "INTEGRIX release artefaktlari tekshiruvdan o‘tdi." -ForegroundColor Green
