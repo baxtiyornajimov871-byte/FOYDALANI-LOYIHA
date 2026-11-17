@@ -53,6 +53,13 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
     stack = [path]
     while stack:
         current = stack.pop()
+        # Reparse-point holatini har bir ichki katalog uchun qayta tekshiramiz:
+        # katalog navbatga qo‘shilgandan keyin yo‘l almashtirilgan bo‘lishi mumkin.
+        if has_reparse_component(current):
+            return False, (
+                f"Ichki jild maxsus yo‘naltirilgan manzilga aylangan: {current}. "
+                "Xavfsiz tekshiruv davom ettirilmadi."
+            )
         try:
             with os.scandir(current) as entries:
                 for entry in entries:
