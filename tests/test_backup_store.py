@@ -133,3 +133,28 @@ def test_store_file_does_not_overwrite_snapshot_created_during_publish_race(
         store.store_file(source, digest)
 
     assert target.read_bytes() == b"user-owned competing file"
+
+def test_store_file_cleanup_does_not_delete_competing_replacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import fim_app.core.backups as backups_module
+
+    store = BackupStore(tmp_path / "backup-store")
+    source = tmp_path / "source.bin"
+    source.write_bytes(b"trusted snapshot bytes")
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    target = store._snapshot_path(digest)
+    original_restrict = backups_module._restrict_acl
+
+    def replace_published_target(path):
+        if Path(path) == target:
+            target.unlink()
+            target.write_bytes(b"user-owned replacement")
+            raise PermissionError("ACL test failure")
+        return original_restrict(path)
+
+    monkeypatch.setattr(backups_module, "_restrict_acl", replace_published_target)
+    with pytest.raises(PermissionError, match="ACL test failure"):
+        store.store_file(source, digest)
+
+    assert target.read_bytes() == b"user-owned replacement"
