@@ -225,11 +225,19 @@ class BaselineIntegrity:
         descriptor = _open_file_descriptor(self.key_path, flags)
         try:
             info = os.fstat(descriptor)
-            if (
-                not stat.S_ISREG(info.st_mode)
-                or info.st_nlink != 1
-                or not 1 <= info.st_size <= 64 * 1024
-            ):
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("HMAC kalit faylining turi, havolalar soni yoki hajmi yaroqsiz.")
+            # Avval ochilgan handle hali ham aynan shu yo'lga tegishli ekanini
+            # tekshiramiz. Windows'da yo'l unlink+replace qilinganda eski
+            # handle'ning st_nlink qiymati 0 bo'lishi mumkin; buni oddiy
+            # "noto'g'ri havola soni" emas, almashtirish poygasi deb qaytaramiz.
+            try:
+                current = self.key_path.stat()
+            except FileNotFoundError as exc:
+                raise PermissionError("HMAC kalit fayli ochilgandan keyin yo'qoldi yoki almashtirildi.") from exc
+            if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino):
+                raise PermissionError("HMAC kalit fayli o'qish vaqtida almashtirilgan.")
+            if info.st_nlink != 1 or not 1 <= info.st_size <= 64 * 1024:
                 raise ValueError("HMAC kalit faylining turi, havolalar soni yoki hajmi yaroqsiz.")
             with os.fdopen(descriptor, "rb", closefd=False) as stream:
                 stored = stream.read(64 * 1024 + 1)
