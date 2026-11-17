@@ -47,8 +47,8 @@ def scan_directory(
 
 def _stable_sha256(path: Path, attempts: int = 3) -> str:
     """Fayl identifikatori, metadata va yo‘l xavfsizligini xeshlash oldi/keyin tekshiradi."""
-    if attempts < 1:
-        raise ValueError("Qayta urinishlar soni kamida 1 bo‘lishi kerak")
+    if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 1:
+        raise ValueError("Qayta urinishlar soni musbat butun son bo‘lishi kerak")
     last_error: OSError | None = None
     for attempt in range(attempts):
         try:
