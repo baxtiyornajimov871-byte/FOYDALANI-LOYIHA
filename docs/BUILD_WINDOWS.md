@@ -56,10 +56,10 @@ Testlardan bittasi muvaffaqiyatsiz bo'lsa, skript EXE yaratishni davom ettirmayd
 Faqat portable EXE kerak bo'lsa installer bosqichini o'tkazadi. Bunday build topshirishga tayyor to‘liq release hisoblanmaydi.
 
 ```powershell
-.\scripts\build_windows.ps1 -SkipTests
+.\scripts\build_windows.ps1 -SkipTests -SkipInstaller
 ```
 
-Faqat ishlab chiqish/debug uchun. Testlarni o'tkazib yuboradi; bunday artefakt testdan o'tgan release hisoblanmaydi.
+Faqat ishlab chiqish/debug uchun. Testlarni va Setup.exe bosqichini o'tkazib yuboradi; faqat portable EXE yaratiladi. `-SkipTests` parametrini `-SkipInstaller` siz ishlatish taqiqlangan. Bunday artefakt testdan o'tgan release hisoblanmaydi.
 
 ## Artefaktlar
 
