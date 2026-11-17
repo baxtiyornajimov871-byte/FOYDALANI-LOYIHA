@@ -319,3 +319,24 @@ def test_hmac_baseline_rejects_case_insensitive_duplicate_paths(tmp_path: Path, 
         assert False, "Case-insensitive path collisions must not be signed"
     except ValueError as exc:
         assert "takroriy" in str(exc)
+
+
+def test_event_chain_rejects_malformed_hmac_signature(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    event_id = database.add_event("CREATED", "trusted.txt")
+    assert database.verify_event_integrity()
+
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE events SET event_hmac=? WHERE id=?",
+            ("not-a-valid-hmac", event_id),
+        )
+
+    assert not database.verify_event_integrity()
+    try:
+        database.add_event("CREATED", "next.txt")
+        assert False, "Malformed event HMAC must block further journal writes"
+    except PermissionError:
+        pass
