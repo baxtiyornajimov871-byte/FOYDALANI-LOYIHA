@@ -216,3 +216,11 @@ The existing INTEGRIX response remains alert-only. No process termination, file 
 - This covers standard non-administrator installations and avoids incorrectly reporting that Inno Setup is missing when it is installed only for the current user.
 - Added a regression test for all supported discovery paths and updated the Windows build guide.
 - The PowerShell build and actual Setup creation still require execution on Windows; no installer artifact is claimed yet.
+
+## 2026-11-17 — Monitoring worker exception visibility
+
+- Worker futures previously released their queue slot when complete, but an unexpected exception raised outside the guarded file-processing paths was not surfaced to the audit journal.
+- Completion callbacks now inspect worker exceptions, record the failed event type/path and schedule a full baseline reconciliation when a trusted database is available.
+- Without a trusted baseline, the monitor records a security error and stops rather than silently continuing after a potentially missed event.
+- Added regression tests for both recovery paths.
+- Tests are committed but have not been executed in a local Windows environment.
