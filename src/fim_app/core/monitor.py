@@ -837,6 +837,35 @@ class FileMonitor:
             return False
         return True
 
+    def _report_unresolved_file_event(self, path: str, details: str) -> None:
+        """Qayta urinishlar tugasa, hodisa yo‘qolib ketmasligi uchun reconciliation talab qiladi."""
+        self._record("ERROR", path, None, details=details)
+        if self.database is None:
+            self._record(
+                "SECURITY_ERROR",
+                str(self.directory),
+                None,
+                details=(
+                    "Fayl hodisasini ishonchli tiklash uchun etalon bazasi mavjud emas; "
+                    "kuzatuv xavfsizlik sababli to‘xtatildi."
+                ),
+            )
+            self.stop(wait_timeout=10.0)
+            return
+        try:
+            self._schedule_overflow_recovery()
+        except Exception as exc:
+            self._record(
+                "SECURITY_ERROR",
+                str(self.directory),
+                None,
+                details=(
+                    "Fayl hodisasidan keyingi to‘liq qayta solishtirishni boshlash imkoni bo‘lmadi; "
+                    f"kuzatuv xavfsiz to‘xtatildi: {type(exc).__name__}: {exc}"
+                ),
+            )
+            self.stop(wait_timeout=10.0)
+
     def _process(
         self, event_type: str, path: str,
         cancel_event: threading.Event | None = None,
@@ -880,7 +909,10 @@ class FileMonitor:
                 else:
                     with self._lock:
                         self._retry_counts.pop(self._path_key(path), None)
-                    self._record("ERROR", path, None, details="Fayl 4 marta urinishdan keyin ham 30 soniya ichida o‘zgarmas holatga kelmadi")
+                    self._report_unresolved_file_event(
+                        path,
+                        "Fayl 4 marta urinishdan keyin ham 30 soniya ichida o‘zgarmas holatga kelmadi; to‘liq qayta solishtirish talab qilinadi.",
+                    )
                 return
             # Hashlashdan oldin va keyin ota kataloglarni qayta tekshirish
             # symlink/reparse almashtirish poygasi oynasini qisqartiradi.
@@ -905,7 +937,10 @@ class FileMonitor:
                 else:
                     with self._lock:
                         self._retry_counts.pop(self._path_key(path), None)
-                    self._record("ERROR", path, None, details="Fayl xeshlash vaqtida o‘zgardi; qayta urinishlar yakunlandi")
+                    self._report_unresolved_file_event(
+                        path,
+                        "Fayl xeshlash vaqtida o‘zgardi; qayta urinishlar yakunlandi va to‘liq qayta solishtirish talab qilinadi.",
+                    )
                 return
             with self._lock:
                 self._retry_counts.pop(self._path_key(path), None)
@@ -939,7 +974,10 @@ class FileMonitor:
             else:
                 with self._lock:
                     self._retry_counts.pop(self._path_key(path), None)
-                self._record("ERROR", path, None, details=str(exc))
+                self._report_unresolved_file_event(
+                    path,
+                    f"Fayl hodisasini qayta ishlash yakunlanmadi: {type(exc).__name__}: {exc}. To‘liq qayta solishtirish talab qilinadi.",
+                )
 
     def _created_directory(self, directory: str) -> None:
         """Yangi katalogni alohida qayd etadi va ichidagi mavjud fayllarni navbatga qo'shadi."""
