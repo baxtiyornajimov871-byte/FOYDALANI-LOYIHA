@@ -37,6 +37,30 @@ def _admin_status() -> bool | None:
         return None
 
 
+def enable_dpi_awareness() -> str:
+    """Per-monitor V2 DPI awareness'ni tanlaydi; muvaffaqiyatsiz bo'lsa xavfsiz fallback."""
+    if sys.platform != "win32":
+        return "Windows emas — DPI API qo‘llanilmadi"
+    try:
+        user32 = ctypes.windll.user32
+        set_context = getattr(user32, "SetProcessDpiAwarenessContext", None)
+        if set_context is not None and set_context(ctypes.c_void_p(-4)):
+            return "Per-Monitor DPI Awareness V2"
+    except (AttributeError, OSError, TypeError, ValueError):
+        pass
+    try:
+        if ctypes.windll.shcore.SetProcessDpiAwareness(2) in (0, None):
+            return "Per-Monitor DPI Awareness"
+    except (AttributeError, OSError, TypeError, ValueError):
+        pass
+    try:
+        if ctypes.windll.user32.SetProcessDPIAware():
+            return "System DPI Awareness"
+    except (AttributeError, OSError, TypeError, ValueError):
+        pass
+    return "Windows standart DPI sozlamasi"
+
+
 def inspect_windows_environment() -> WindowsCompatibilityReport:
     """Windows 10/11 va Python muhitini tekshiradi; tizim sozlamalarini o'zgartirmaydi."""
     is_windows = sys.platform == "win32"
