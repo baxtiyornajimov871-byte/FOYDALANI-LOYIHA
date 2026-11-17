@@ -448,10 +448,17 @@ class FIMDashboard:
             heading.pack(fill="x", pady=(4, 20))
             copy = tk.Frame(heading, bg=self.BG)
             copy.pack(side="left", fill="x", expand=True)
-            tk.Label(copy, text=screen_spec["eyebrow"], bg=self.BG, fg="#8DA8FF",
-                     font=("Segoe UI Semibold", 8)).pack(anchor="w", pady=(0, 7))
+            eyebrow_row = tk.Frame(copy, bg=self.BG)
+            eyebrow_row.pack(anchor="w", pady=(0, 7))
+            tk.Frame(eyebrow_row, bg=self.BLUE, width=18, height=2).pack(
+                side="left", pady=5,
+            )
+            tk.Label(
+                eyebrow_row, text=screen_spec["eyebrow"], bg=self.BG,
+                fg="#9BB2FF", font=("Segoe UI Semibold", 8),
+            ).pack(side="left", padx=(8, 0))
             tk.Label(copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                     font=("Segoe UI Semibold", 27)).pack(anchor="w")
+                     font=("Segoe UI Semibold", 26)).pack(anchor="w")
             tk.Label(copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
                      font=("Segoe UI", 9)).pack(anchor="w", pady=(5, 0))
             if actions is not None:
