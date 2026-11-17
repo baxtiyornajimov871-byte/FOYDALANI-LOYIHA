@@ -159,3 +159,9 @@ if (Test-Path $InstallerPath) {
 if ($LASTEXITCODE -ne 0) { throw "Release manifest generation failed." }
 & $BuildPython scripts/create_release_manifest.py --output $ManifestPath --verify
 if ($LASTEXITCODE -ne 0) { throw "Release manifest verification failed." }
+if ($SkipInstaller) {
+    & (Join-Path $PSScriptRoot "verify_release.ps1") -PythonPath $BuildPython
+} else {
+    & (Join-Path $PSScriptRoot "verify_release.ps1") -RequireInstaller -PythonPath $BuildPython
+}
+if ($LASTEXITCODE -ne 0) { throw "Final release checksum verification failed." }
