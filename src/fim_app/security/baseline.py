@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import subprocess
 import tempfile
@@ -141,6 +142,10 @@ def _restrict_directory_acl(path: Path) -> None:
     _apply_restricted_acl(path, directory=True)
 
 
+_SIGNATURE_RE = re.compile(r"^[0-9a-f]{64}$")
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
 class BaselineIntegrity:
     """HMAC kalitini Windows'da DPAPI (current user) bilan shifrlab saqlaydi."""
     def __init__(self, key_path: str | Path | None = None) -> None:
@@ -197,8 +202,17 @@ class BaselineIntegrity:
 
     @staticmethod
     def _canonical_payload(payload: Mapping[str, Any]) -> bytes:
-        return json.dumps(dict(payload), ensure_ascii=False, sort_keys=True,
-                          separators=(",", ":"), default=str).encode("utf-8")
+        """Faqat JSON'da aniq ifodalanadigan qiymatlarni imzolaydi."""
+        if not isinstance(payload, Mapping):
+            raise TypeError("HMAC yuklamasi lug‘at ko‘rinishida bo‘lishi kerak.")
+        return json.dumps(
+            dict(payload), ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+
+    @staticmethod
+    def _valid_signature(signature: object) -> bool:
+        return isinstance(signature, str) and bool(_SIGNATURE_RE.fullmatch(signature))
 
     def sign_payload(self, payload: Mapping[str, Any]) -> str:
         # Hodisa imzolash hech qachon yo'qolgan kalitni qayta yaratmasligi kerak.
@@ -210,11 +224,16 @@ class BaselineIntegrity:
             key = self._load_existing_key()
         except (OSError, ValueError, subprocess.SubprocessError):
             return False
-        for payload, signature in items:
-            actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
-            if not hmac.compare_digest(signature, actual):
-                return False
-        return True
+        try:
+            for payload, signature in items:
+                if not self._valid_signature(signature):
+                    return False
+                actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(signature, actual):
+                    return False
+            return True
+        except (TypeError, ValueError, UnicodeError):
+            return False
 
     def verify_payload(self, payload: Mapping[str, Any], signature: str) -> bool:
         return self.verify_payloads([(payload, signature)])
@@ -231,12 +250,16 @@ class BaselineIntegrity:
 
     def verify_value(self, records: Iterable[Mapping[str, Any]], signature: str,
                      context: Mapping[str, Any] | None = None) -> bool:
-        records = list(records)
         try:
+            if not self._valid_signature(signature):
+                return False
+            records = list(records)
+            if context is not None and not isinstance(context, Mapping):
+                return False
+            payload = {"records": json.loads(self._canonical_full(records)), "context": dict(context or {})}
             key = self._load_existing_key()
-        except (OSError, ValueError, subprocess.SubprocessError):
+        except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
             return False
-        payload = {"records": json.loads(self._canonical_full(records)), "context": dict(context or {})}
         actual = hmac.new(key, self._canonical_payload(payload), hashlib.sha256).hexdigest()
         if hmac.compare_digest(signature, actual):
             return True
