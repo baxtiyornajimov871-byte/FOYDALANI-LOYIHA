@@ -83,7 +83,17 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
 
 def _apply_restricted_acl(path: Path, *, directory: bool) -> None:
     """Build a fresh least-privilege DACL for the actual Windows token identity."""
-    target = str(Path(path))
+    target_path = Path(path)
+    if has_reparse_component(target_path):
+        raise PermissionError(f"ACL qo'llanadigan manzil reparse-point bo'lishi mumkin emas: {target_path}")
+    try:
+        target_info = target_path.lstat()
+    except OSError as exc:
+        raise PermissionError(f"ACL qo'llanadigan manzilni tekshirib bo'lmadi: {target_path}") from exc
+    expected_type = stat.S_ISDIR(target_info.st_mode) if directory else stat.S_ISREG(target_info.st_mode)
+    if not expected_type:
+        raise ValueError("ACL qo'llanadigan manzil kutilgan oddiy fayl yoki katalog emas.")
+    target = str(target_path)
     quote = lambda value: "'" + str(value).replace("'", "''") + "'"
     script = f"""
 $ErrorActionPreference = 'Stop'
@@ -92,6 +102,12 @@ $isDirectory = {"$true" if directory else "$false"}
 $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
 $user = $identity.User
 if ($null -eq $user) {{ throw 'Current Windows token has no user SID.' }}
+if (-not (Test-Path -LiteralPath $targetPath)) { throw 'Protected path does not exist.' }
+$attributes = [System.IO.File]::GetAttributes($targetPath)
+$isReparse = (($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)
+$isActualDirectory = (($attributes -band [System.IO.FileAttributes]::Directory) -ne 0)
+if ($isReparse) { throw 'Protected path is a reparse point.' }
+if ($isActualDirectory -ne $isDirectory) { throw 'Protected path type does not match the requested ACL mode.' }
 $acl = Get-Acl -LiteralPath $targetPath -ErrorAction Stop
 $acl.SetAccessRuleProtection($true, $false)
 foreach ($existingRule in @($acl.Access)) {{
