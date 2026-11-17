@@ -152,3 +152,31 @@ def test_submission_package_documents_generated_evidence_file():
     build_doc = (ROOT / "docs" / "BUILD_WINDOWS.md").read_text(encoding="utf-8")
     assert "RELEASE-EVIDENCE.json" in guide
     assert "RELEASE-EVIDENCE.json" in build_doc
+
+
+def test_portable_debug_build_does_not_require_full_release_evidence():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "if (-not $SkipTests -and -not $SkipInstaller)" in build
+    assert "RELEASE-EVIDENCE.json yaratilmadi" in build
+    evidence_call = build.index("collect_release_evidence.ps1")
+    evidence_gate = build.rfind("if (-not $SkipTests -and -not $SkipInstaller)", 0, evidence_call)
+    assert evidence_gate >= 0
+
+
+def test_full_release_evidence_is_not_collected_for_skipped_tests():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "if ($SkipTests -and -not $SkipInstaller)" in build
+    assert "if (-not $SkipTests -and -not $SkipInstaller)" in build
+
+
+def test_preflight_and_powershell_scripts_use_terminating_error_flow():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert 'check_windows_build.ps1") @PreflightArgs' in build
+    assert 'if ($LASTEXITCODE -ne 0) { throw "Windows build oldi tekshiruvi' not in build
+    assert 'verify_release.ps1") -RequireInstaller' in build
+    assert 'collect_release_evidence.ps1") -PythonPath' in build
+
+
+def test_preflight_requires_release_evidence_collector_script():
+    preflight = (ROOT / "scripts" / "check_windows_build.ps1").read_text(encoding="utf-8")
+    assert "scripts/collect_release_evidence.ps1" in preflight
