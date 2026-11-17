@@ -163,3 +163,54 @@ def test_html_report_contains_accessible_client_side_filters_and_row_metadata(tm
     assert 'data-date="' in report
     assert 'aria-live="polite"' in report
     assert 'row.hidden=!ok' in report
+
+
+
+def test_pdf_report_creates_standalone_document_with_verified_event_content(tmp_path: Path) -> None:
+    database = _database(tmp_path)
+    database.add_event(
+        "RANSOMWARE_SUSPECTED",
+        "C:/watch/locked.txt",
+        details="Fayl o‘zgartirilgan",
+    )
+    destination = tmp_path / "security-report.pdf"
+
+    ReportExporter(database).export_pdf(destination)
+
+    content = destination.read_bytes()
+    assert content.startswith(b"%PDF-")
+    assert len(content) > 1000
+    assert b"%%EOF" in content[-2048:]
+    assert not list(tmp_path.glob(".security-report.pdf.*.tmp"))
+
+
+def test_pdf_report_supports_empty_journal_and_protects_database(tmp_path: Path) -> None:
+    import pytest
+
+    database = _database(tmp_path)
+    destination = tmp_path / "empty-report.pdf"
+    ReportExporter(database).export_pdf(destination)
+    assert destination.read_bytes().startswith(b"%PDF-")
+
+    original = database.database_path.read_bytes()
+    with pytest.raises(ValueError, match="himoyalangan"):
+        ReportExporter(database).export_pdf(database.database_path)
+    assert database.database_path.read_bytes() == original
+
+
+def test_pdf_report_does_not_publish_output_when_journal_verification_fails(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    import pytest
+
+    database = _database(tmp_path)
+
+    def fail_events(*_args, **_kwargs):
+        raise RuntimeError("journal verification failed")
+
+    monkeypatch.setattr(database, "iter_events", fail_events)
+    destination = tmp_path / "invalid-journal.pdf"
+    with pytest.raises(RuntimeError, match="jou"):
+        ReportExporter(database).export_pdf(destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".invalid-journal.pdf.*.tmp"))
