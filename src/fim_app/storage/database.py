@@ -192,6 +192,10 @@ def _encrypt_backup_file(
     source_info = source.lstat()
     if not stat.S_ISREG(source_info.st_mode) or source_info.st_nlink != 1:
         raise ValueError("Shifrlash manbasi bitta havolali oddiy fayl bo'lishi kerak.")
+    if source_info.st_size > 9 * 1024 * 1024 * 1024:
+        raise ValueError("Shifrlanadigan zaxira arxivi 9 GiB xavfsizlik chegarasidan katta.")
+    if has_reparse_component(destination.parent):
+        raise PermissionError("Shifrlangan zaxira joylashadigan jild havola yoki maxsus yo'naltirilgan manzil bo'lishi mumkin emas.")
 
     salt = os.urandom(_BACKUP_SALT_SIZE)
     nonce = os.urandom(_BACKUP_NONCE_SIZE)
@@ -206,6 +210,8 @@ def _encrypt_backup_file(
     encryptor.authenticate_additional_data(header)
 
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if has_reparse_component(destination.parent):
+        raise PermissionError("Zaxira jildi yaratilgandan keyin havola yoki maxsus yo'naltirilgan manzilga aylandi.")
     fd, temporary_name = tempfile.mkstemp(
         prefix=f".{destination.name}.", suffix=".encrypting", dir=destination.parent
     )
