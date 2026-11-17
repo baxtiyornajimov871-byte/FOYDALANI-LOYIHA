@@ -73,3 +73,11 @@ def test_compare_baseline_to_scan_rejects_malformed_record_types(tmp_path: Path)
         compare_baseline_to_scan([], [])
     with pytest.raises(ValueError, match="SHA-256"):
         compare_baseline_to_scan([], {path: b"a" * 64})
+
+
+def test_compare_baseline_to_scan_rejects_nul_byte_paths(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="manzili"):
+        compare_baseline_to_scan(
+            [{"path": str(tmp_path / "bad\\x00name.txt"), "sha256": "a" * 64}],
+            {},
+        )
