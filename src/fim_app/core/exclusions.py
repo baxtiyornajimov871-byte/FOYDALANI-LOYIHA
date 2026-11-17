@@ -29,7 +29,11 @@ class ExclusionPolicy:
         cleaned: list[str] = []
         seen: set[str] = set()
         for raw in patterns:
-            value = str(raw).strip().replace("\\", "/")
+            if not isinstance(raw, str):
+                raise TypeError("Istisno qoidasi matn ko‘rinishida bo‘lishi kerak.")
+            value = raw.strip().replace("\\", "/")
+            if "\\x00" in value or any(ord(character) < 32 for character in value):
+                raise ValueError("Istisno qoidasida boshqaruv belgilariga ruxsat berilmaydi.")
             if not value or value.startswith("#"):
                 continue
             directory_only = value.endswith("/")
