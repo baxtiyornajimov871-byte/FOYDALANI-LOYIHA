@@ -87,3 +87,17 @@ def test_scheduler_accepts_regular_directory(tmp_path):
     folder = tmp_path / "regular"
     folder.mkdir()
     assert scheduler._validated_directory(folder) == folder
+
+def test_protected_windows_folder_detection_uses_path_boundaries(tmp_path, monkeypatch):
+    protected = tmp_path / "Program Files"
+    nested = protected / "Vendor" / "App"
+    nested.mkdir(parents=True)
+    sibling = tmp_path / "Program Files Extra"
+    sibling.mkdir()
+    monkeypatch.setattr(windows.platform, "system", lambda: "Windows")
+    monkeypatch.setenv("ProgramFiles", str(protected))
+    monkeypatch.delenv("WINDIR", raising=False)
+    monkeypatch.delenv("ProgramData", raising=False)
+    monkeypatch.delenv("ProgramFiles(x86)", raising=False)
+    assert windows.is_protected_path(nested) is True
+    assert windows.is_protected_path(sibling) is False
