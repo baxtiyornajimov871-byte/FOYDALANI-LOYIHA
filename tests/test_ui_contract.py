@@ -584,3 +584,13 @@ def test_about_screen_exposes_windows_compatibility_diagnostics():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "inspect_windows_environment()" in source
     assert "def _show_windows_compatibility(self)" in source
+
+
+def test_local_log_opening_checks_parent_reparse_points_and_regular_file():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def _safe_local_regular_file(path: str | Path) -> bool" in source
+    assert "has_reparse_component(target.parent)" in source
+    assert "stat.S_ISREG(info.st_mode)" in source
+    assert "if self._autostart_check_active:" in source
+    assert "def _open_application_log(self)" in source
+    assert "def _open_worker_log(self)" in source
