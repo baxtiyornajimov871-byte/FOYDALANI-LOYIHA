@@ -428,3 +428,33 @@ def test_secure_restore_rollback_keeps_previously_absent_sidecars_absent(tmp_pat
     assert all(not path.exists() for path in optional_targets)
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
+
+
+def test_restore_rollback_preserves_preexisting_temporary_named_file(tmp_path, monkeypatch):
+    import fim_app.storage.database as database_module
+
+    database = _database(tmp_path)
+    database.add_event("CREATED", r"C:\\FIM-test\\before.txt")
+    archive = database.export_secure_backup(tmp_path / "rollback-name.fimbackup")
+    database.add_event("MODIFIED", r"C:\\FIM-test\\after.txt")
+
+    # Eski implementatsiya shu nomni avvaldan o'chirib yuborar edi.
+    sentinel = database.database_path.with_name(
+        f".{database.database_path.name}.rollback.tmp"
+    )
+    sentinel.write_bytes(b"user-owned-stale-file")
+    original_replace = database_module.os.replace
+
+    def fail_database_install(source, destination):
+        if (
+            Path(destination).name == "fim.db"
+            and ".fim-restore-db-" in str(source)
+        ):
+            raise OSError("injected install failure")
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(database_module.os, "replace", fail_database_install)
+    with pytest.raises(OSError, match="injected install failure"):
+        database.restore_secure_backup_bundle(archive)
+
+    assert sentinel.read_bytes() == b"user-owned-stale-file"
