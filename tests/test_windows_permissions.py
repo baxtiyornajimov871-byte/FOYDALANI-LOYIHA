@@ -27,3 +27,48 @@ def test_non_admin_readable_protected_folder_is_not_blocked_by_policy(
     # Actual access validation remains authoritative.
     assert windows.check_directory_access(protected) == (True, None)
     assert windows.protected_path_warning(protected) is None
+
+
+def test_dpapi_protects_hmac_key_and_reloads_it_for_current_user(tmp_path) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("DPAPI and Windows ACL verification require Windows")
+
+    from fim_app.security.baseline import BaselineIntegrity
+
+    key_path = tmp_path / "security.key.dpapi"
+    integrity = BaselineIntegrity(key_path)
+    integrity.ensure_key()
+
+    protected_blob = key_path.read_bytes()
+    assert 1 <= len(protected_blob) <= 64 * 1024
+    assert len(protected_blob) != 32
+    assert len(integrity._load_existing_key()) == 32
+
+    # Key file ACL is applied and re-read/verified by ensure_key() itself.
+    # A second instance must be able to decrypt it under the same Windows user.
+    assert len(BaselineIntegrity(key_path)._load_existing_key()) == 32
+
+
+def test_windows_key_directory_and_file_acl_helpers_reject_reparse_paths(
+    tmp_path, monkeypatch
+) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("Windows ACL checks require Windows")
+
+    from fim_app.security import baseline
+
+    target = tmp_path / "target.key"
+    target.write_bytes(b"x" * 32)
+    link = tmp_path / "link.key"
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not permitted")
+    with pytest.raises(PermissionError):
+        baseline._restrict_acl(link)
