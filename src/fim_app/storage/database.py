@@ -361,7 +361,8 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
                     != (source_info.st_dev, source_info.st_ino)
                     or opened_info.st_size != source_info.st_size
                     or opened_info.st_mtime_ns != source_info.st_mtime_ns
-                    or opened_info.st_ctime_ns != source_info.st_ctime_ns
+                    # Windows st_ctime_ns is not a portable path/handle identity
+                    # field: lstat() and fstat() may expose different semantics.
                 ):
                     raise RuntimeError("Ochishdan oldin zaxira fayli almashtirilgan yoki o'zgartirilgan.")
                 input_stream.seek(ciphertext_start)
