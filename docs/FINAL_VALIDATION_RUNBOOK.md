@@ -67,7 +67,7 @@ Production deploy uchun alohida host, firewall, service manager, monitoring, rat
 
 ## 6. EXE va Setup build/install/uninstall
 
-`.\scripts\build_windows.ps1` testlar o'tganidan keyin portable EXE yaratadi. Inno Setup 6 o'rnatilgan bo'lsa Setup ham yaratiladi.
+`.\scripts\build_windows.ps1` testlar o'tganidan keyin portable EXE yaratadi. Inno Setup 6 majburiy: topilmasa yoki Setup artefakti yaratilmasa, to'liq release build xato bilan to'xtaydi.
 
 - `dist\INTEGRIX.exe` va mavjud Setup faylining SHA-256 checksum'larini tekshiring.
 - EXE'ni oddiy foydalanuvchi sifatida ishga tushiring.
