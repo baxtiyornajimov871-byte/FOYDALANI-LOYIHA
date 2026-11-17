@@ -44,6 +44,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 - [ ] Avtomatik boshlash holati Windows Task Scheduler'dan haqiqiy o‘qiladi; ruxsat xatosi «O‘chiq» deb ko‘rsatilmaydi.
 - [ ] Audit jurnaliga yozish xatosida monitoring to‘xtaydi va JOURNAL_WRITE_ERROR kritik ogohlantirishi ko‘rsatiladi.
 - [ ] Setup uninstall/reinstall'dan keyin `%LOCALAPPDATA%\FIM` DB, DPAPI kaliti va audit tarixi saqlanadi.
+- [ ] Setup uninstall paytida INTEGRIX va eski FIM logon vazifalari Task Scheduler'dan olib tashlanadi; vazifa qolib ketmaydi.
 
 ## 4. Ixtiyoriy masofaviy audit yig‘uvchisi — OFFLINE loyiha uchun shart emas
 
