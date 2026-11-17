@@ -317,6 +317,191 @@ apply();})();
         finally:
             temporary.unlink(missing_ok=True)
 
+
+    def export_pdf(self, destination: str | Path) -> None:
+        """HMAC bilan tekshirilgan jurnalni mustaqil, sahifalanuvchi PDF hisobotga chiqaradi."""
+        from xml.sax.saxutils import escape as xml_escape
+
+        from reportlab.lib import colors
+        from reportlab.lib.enums import TA_CENTER, TA_LEFT
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+        from reportlab.lib.units import mm
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.platypus import (
+            LongTable, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
+            TableStyle,
+        )
+        import reportlab
+
+        target = self._prepare_target(destination)
+        font_path = Path(reportlab.__file__).resolve().parent / "fonts" / "Vera.ttf"
+        if not font_path.is_file():
+            raise RuntimeError("PDF uchun Unicode shrift topilmadi: reportlab/fonts/Vera.ttf")
+        font_name = "INTEGRIX-Vera"
+        if font_name not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont(font_name, str(font_path)))
+
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        os.close(fd)
+        temporary = Path(temporary_name)
+        try:
+            # Jurnal iteratori har bir yozuvni HMAC zanjiri bo‘yicha tekshiradi.
+            rows = []
+            total = critical = medium = 0
+            counts: dict[str, int] = {}
+            for row in self.database.iter_events(batch_size=512):
+                event_type = str(row.get("event_type") or "")
+                label = EVENT_LABELS.get(event_type, "BOSHQA HODISA")
+                risk = _risk_label(event_type)
+                classification = classify_event_risk(event_type)
+                total += 1
+                counts[event_type] = counts.get(event_type, 0) + 1
+                if classification == "KRITIK":
+                    critical += 1
+                elif classification == "O'RTA":
+                    medium += 1
+                rows.append((
+                    str(row.get("id") or ""),
+                    str(row.get("created_at") or ""),
+                    label,
+                    risk,
+                    str(row.get("path") or ""),
+                    str(row.get("details") or ""),
+                ))
+
+            styles = getSampleStyleSheet()
+            title_style = ParagraphStyle(
+                "IntegrixTitle", parent=styles["Title"], fontName=font_name,
+                fontSize=20, leading=25, textColor=colors.HexColor("#17243B"),
+                alignment=TA_LEFT, spaceAfter=4,
+            )
+            normal_style = ParagraphStyle(
+                "IntegrixNormal", parent=styles["BodyText"], fontName=font_name,
+                fontSize=8, leading=11, textColor=colors.HexColor("#263650"),
+            )
+            small_style = ParagraphStyle(
+                "IntegrixSmall", parent=normal_style, fontSize=7, leading=9,
+            )
+            header_style = ParagraphStyle(
+                "IntegrixHeader", parent=small_style, textColor=colors.white,
+                fontName=font_name,
+            )
+            story = [
+                Paragraph("INTEGRIX — XAVFSIZLIK HISOBOTI", title_style),
+                Paragraph(
+                    "Fayl yaxlitligi monitoringi va HMAC bilan tekshirilgan nazorat jurnali",
+                    normal_style,
+                ),
+                Paragraph(
+                    "Yaratilgan vaqt: " + xml_escape(datetime.now(timezone.utc).isoformat(timespec="seconds")),
+                    small_style,
+                ),
+                Spacer(1, 7 * mm),
+            ]
+            summary = [
+                [Paragraph("<b>Jami hodisalar</b>", normal_style),
+                 Paragraph("<b>Jiddiy xavf</b>", normal_style),
+                 Paragraph("<b>O‘rta xavf</b>", normal_style)],
+                [str(total), str(critical), str(medium)],
+            ]
+            summary_table = Table(summary, colWidths=[55 * mm, 55 * mm, 55 * mm])
+            summary_table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#EEF3FA")),
+                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#C9D5E6")),
+                ("INNERGRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#C9D5E6")),
+                ("FONTNAME", (0, 0), (-1, -1), font_name),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]))
+            story.extend([summary_table, Spacer(1, 7 * mm),
+                          Paragraph("HODISALAR TARKIBI", styles["Heading2"])])
+            breakdown = [[
+                Paragraph("Hodisa turi", header_style),
+                Paragraph("Soni", header_style),
+                Paragraph("Ulushi", header_style),
+            ]]
+            for event_type, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
+                label = xml_escape(EVENT_LABELS.get(event_type, "BOSHQA HODISA"))
+                breakdown.append([
+                    Paragraph(label, small_style), str(count),
+                    f"{count / max(1, total) * 100:.1f}%",
+                ])
+            if len(breakdown) == 1:
+                breakdown.append([Paragraph("Hozircha hodisa mavjud emas", small_style), "0", "0.0%"])
+            breakdown_table = Table(breakdown, colWidths=[105 * mm, 25 * mm, 35 * mm], repeatRows=1)
+            breakdown_table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#263650")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F2F5FA")]),
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#D5DEEA")),
+                ("FONTNAME", (0, 0), (-1, -1), font_name),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("ALIGN", (1, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]))
+            story.extend([breakdown_table, PageBreak(),
+                          Paragraph("HODISALARNING BATAFSIL RO‘YXATI", styles["Heading2"])])
+            detail_data = [[
+                Paragraph("№", header_style), Paragraph("Sana va vaqt", header_style),
+                Paragraph("Hodisa", header_style), Paragraph("Xavf", header_style),
+                Paragraph("Fayl manzili", header_style), Paragraph("Izoh", header_style),
+            ]]
+            for event_id, created_at, label, risk, path, details in rows:
+                detail_data.append([
+                    Paragraph(xml_escape(event_id), small_style),
+                    Paragraph(xml_escape(created_at), small_style),
+                    Paragraph(xml_escape(label), small_style),
+                    Paragraph(xml_escape(risk), small_style),
+                    Paragraph(xml_escape(path), small_style),
+                    Paragraph(xml_escape(details), small_style),
+                ])
+            if len(detail_data) == 1:
+                detail_data.append([Paragraph("Hozircha hodisa mavjud emas", small_style), "", "", "", "", ""])
+            detail_table = LongTable(
+                detail_data,
+                colWidths=[10 * mm, 27 * mm, 32 * mm, 20 * mm, 48 * mm, 28 * mm],
+                repeatRows=1, splitByRow=1,
+            )
+            detail_table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#263650")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F2F5FA")]),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#D5DEEA")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            story.append(detail_table)
+
+            def draw_page(canvas, document):
+                canvas.saveState()
+                canvas.setFont(font_name, 7)
+                canvas.setFillColor(colors.HexColor("#66748D"))
+                canvas.drawString(16 * mm, 10 * mm, "INTEGRIX · HMAC bilan tekshirilgan hisobot")
+                canvas.drawRightString(A4[0] - 16 * mm, 10 * mm, f"{document.page}-sahifa")
+                canvas.restoreState()
+
+            document = SimpleDocTemplate(
+                str(temporary), pagesize=A4,
+                rightMargin=16 * mm, leftMargin=16 * mm,
+                topMargin=15 * mm, bottomMargin=18 * mm,
+                title="INTEGRIX — Xavfsizlik hisoboti",
+                author="INTEGRIX",
+            )
+            document.build(story, onFirstPage=draw_page, onLaterPages=draw_page)
+            with temporary.open("rb") as stream:
+                os.fsync(stream.fileno())
+            self._check_target_parent(target)
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+
     def export_baseline_csv(self, destination: str | Path) -> None:
         """HMAC bilan tasdiqlangan etalon fayllarini xavfsiz CSV ko‘rinishida eksport qiladi."""
         target = self._prepare_target(destination)
