@@ -195,13 +195,9 @@ class ReportExporter:
     def export_html(self, destination: str | Path) -> None:
         """Himoyalangan jurnalni brauzerda ochiladigan, o'zbekcha HTML hisobotga chiqaradi."""
         target = self._prepare_target(destination)
-        fd, temporary_name = tempfile.mkstemp(
-            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
-        )
-        temporary = Path(temporary_name)
         total = critical = medium = 0
-        # Summary is calculated from the same integrity-verified event iterator
-        # before rendering so the report header contains real counts.
+        # Summary is calculated before creating the temporary output so an
+        # integrity failure cannot leave an open descriptor or orphaned file.
         for summary_row in self.database.iter_events(batch_size=512):
             summary_risk = classify_event_risk(str(summary_row.get("event_type") or ""))
             total += 1
@@ -209,6 +205,10 @@ class ReportExporter:
                 critical += 1
             elif summary_risk == "O'RTA":
                 medium += 1
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        temporary = Path(temporary_name)
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
                 stream.write("""<!doctype html>
