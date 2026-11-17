@@ -3,20 +3,20 @@
 <div class="app">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brandmark">⬡</div><div><strong>INTEGRIX</strong><small>FILE INTEGRITY MONITOR</small></div></div>
- <div><div class="nav-label">ASOSIY</div><nav class="nav">
-  <button class="active" data-view="dashboard"><span class="ico">▦</span> Boshqaruv paneli</button>
-  <button data-view="monitor"><span class="ico">◉</span> Real vaqt monitoringi <span class="count" id="navCount">—</span></button>
-  <button data-view="files"><span class="ico">▤</span> Fayllar va papkalar</button>
-  <button data-view="events"><span class="ico">◷</span> Hodisalar jurnali</button>
+ <div><div class="nav-label">ASOSIY</div><nav class="nav" aria-label="Asosiy bo‘limlar">
+  <button type="button" class="active" data-view="dashboard" aria-current="page"><span class="ico">▦</span> Boshqaruv paneli</button>
+  <button type="button" data-view="monitor"><span class="ico">◉</span> Real vaqt monitoringi <span class="count" id="navCount">—</span></button>
+  <button type="button" data-view="files"><span class="ico">▤</span> Fayllar va papkalar</button>
+  <button type="button" data-view="events"><span class="ico">◷</span> Hodisalar jurnali</button>
  </nav></div>
- <div><div class="nav-label">HIMOYA VA TAHLIL</div><nav class="nav">
-  <button data-view="security"><span class="ico">⬡</span> Xavfsizlik markazi</button>
-  <button data-view="backup"><span class="ico">▣</span> Zaxira nusxalari</button>
-  <button data-view="reports"><span class="ico">▥</span> Hisobotlar</button>
+ <div><div class="nav-label">HIMOYA VA TAHLIL</div><nav class="nav" aria-label="Himoya va tahlil bo‘limlari">
+  <button type="button" data-view="security"><span class="ico">⬡</span> Xavfsizlik markazi</button>
+  <button type="button" data-view="backup"><span class="ico">▣</span> Zaxira nusxalari</button>
+  <button type="button" data-view="reports"><span class="ico">▥</span> Hisobotlar</button>
  </nav></div>
- <div><div class="nav-label">TIZIM</div><nav class="nav">
-  <button data-view="settings"><span class="ico">⚙</span> Sozlamalar</button>
-  <button data-view="about"><span class="ico">ⓘ</span> Dastur haqida</button>
+ <div><div class="nav-label">TIZIM</div><nav class="nav" aria-label="Tizim bo‘limlari">
+  <button type="button" data-view="settings"><span class="ico">⚙</span> Sozlamalar</button>
+  <button type="button" data-view="about"><span class="ico">ⓘ</span> Dastur haqida</button>
  </nav></div>
  <div class="sidebar-bottom"><div class="system-card"><div class="system-head"><span>Windows agent</span><span><i class="dot" id="agentDot"></i> Ulanmagan</span></div><p>Haqiqiy Windows agent ulanishi kutilmoqda</p><div class="mini-bar"><span></span></div></div><div class="sidebar-foot">INTEGRIX v{{ version }} · HIMOYALANGAN PANEL</div></div>
 </aside>
