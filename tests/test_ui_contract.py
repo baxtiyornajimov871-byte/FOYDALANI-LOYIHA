@@ -636,3 +636,11 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     assert 'indicator = tk.Frame(heading, bg=accent, width=7, height=7)' in metric
     assert 'padx=(0 if column == 0 else 6, 6 if column < 4 else 0)' in metric
 
+def test_desktop_tables_have_polished_rows_and_interactive_headers():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'rowheight=42' in source
+    assert 'padding=(13, 13)' in source
+    assert 'background=[("active", "#20314D")]' in source
+    assert 'foreground=[("active", "#EAF0FF")]' in source
+    assert 'background=[("selected", "#24476a")]' in source
+
