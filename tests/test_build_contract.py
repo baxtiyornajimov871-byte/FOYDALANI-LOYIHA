@@ -1,0 +1,47 @@
+"""Windows build va installer konfiguratsiyasi kontrakt testlari."""
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_pyinstaller_spec_is_windowed_and_never_requests_uac():
+    spec = (ROOT / "INTEGRIX.spec").read_text(encoding="utf-8")
+    assert 'name="INTEGRIX"' in spec
+    assert "console=False" in spec
+    assert "uac_admin=False" in spec
+    assert '("static/ui_contract.json", "static")' in spec
+
+
+def test_inno_setup_is_per_user_and_x64_only():
+    installer = (ROOT / "installer" / "INTEGRIX.iss").read_text(encoding="utf-8")
+    assert "PrivilegesRequired=lowest" in installer
+    assert "ArchitecturesAllowed=x64" in installer
+    assert "DefaultDirName={localappdata}\\Programs\\INTEGRIX" in installer
+    assert "OutputBaseFilename=INTEGRIX-Setup-0.7.0" in installer
+
+
+def test_windows_build_requires_tests_and_creates_verified_manifest():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "64-bit Python 3.13 is required" in build
+    assert "& $BuildPython -m pytest -q" in build
+    assert "if ($LASTEXITCODE -ne 0) { throw \"Tests failed." in build
+    assert "scripts/create_release_manifest.py" in build
+    assert "verify_release.ps1" in build
+    assert "Inno Setup 6 was not found" in build
+
+
+def test_release_verifier_checks_both_hashes_and_requires_installer_option():
+    verify = (ROOT / "scripts" / "verify_release.ps1").read_text(encoding="utf-8")
+    assert "Get-FileHash" in verify
+    assert "Assert-Checksum $ExePath" in verify
+    assert "Assert-Checksum $InstallerPath" in verify
+    assert "RequireInstaller" in verify
+
+
+def test_manifest_generator_is_included_in_dev_build_contract():
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    script = ROOT / "scripts" / "create_release_manifest.py"
+    assert script.is_file()
+    assert 'version = "0.7.0"' in project
