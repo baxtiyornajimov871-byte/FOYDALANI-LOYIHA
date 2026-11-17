@@ -31,6 +31,19 @@ if ($Manifest.tests_passed -ne $true) {
     throw "To‘liq pytest natijasi manifestda tasdiqlanmagan; topshirish dalili yaratilmaydi."
 }
 
+[xml]$PytestXml = Get-Content -LiteralPath $PytestReportPath -Raw
+$TestSuites = @($PytestXml.testsuites.testsuite)
+if ($TestSuites.Count -eq 0) {
+    throw "Pytest XML hisobotida test to‘plami topilmadi."
+}
+$TestCount = [int](($TestSuites | ForEach-Object { [int]$_.tests } | Measure-Object -Sum).Sum)
+$FailureCount = [int](($TestSuites | ForEach-Object { [int]$_.failures } | Measure-Object -Sum).Sum)
+$ErrorCount = [int](($TestSuites | ForEach-Object { [int]$_.errors } | Measure-Object -Sum).Sum)
+$SkippedCount = [int](($TestSuites | ForEach-Object { [int]$_.skipped } | Measure-Object -Sum).Sum)
+if ($TestCount -lt 1 -or $FailureCount -ne 0 -or $ErrorCount -ne 0) {
+    throw "Pytest XML natijasi to‘liq muvaffaqiyatli emas; dalil hisoboti yaratilmaydi."
+}
+
 function Get-VerifiedHash([string]$Path) {
     $Actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
     $Expected = ((Get-Content -LiteralPath "$Path.sha256" -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
