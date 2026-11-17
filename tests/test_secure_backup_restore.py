@@ -354,11 +354,15 @@ def test_secure_restore_failure_after_publish_restores_all_auxiliary_files(tmp_p
     database_path = database.database_path
     key_path = database.integrity.key_path
     exclusions_path = database.exclusions_path
+    # Sinov barcha yordamchi fayllar avvaldan mavjud bo'lgan holatni tekshiradi.
+    # Database.initialize() istisno siyosatini ataylab avtomatik yaratmaydi;
+    # shu sababli uni rollback boshlanishidan oldin aniq yaratamiz.
+    ExclusionPolicy(exclusions_path, integrity=database.integrity).save(())
     watched = tmp_path / "watched"
     watched.mkdir()
     database.replace_baseline([], root=watched)
     database.add_event("CREATED", str(watched / "before.txt"))
-    backup = tmp_path / "publish-rollback.fimbackup"
+    backup = tmp_path / "publish-rollback.fimbackup.fimbackup"
     database.export_secure_backup(backup)
 
     database.add_event("MODIFIED", str(watched / "after.txt"))
