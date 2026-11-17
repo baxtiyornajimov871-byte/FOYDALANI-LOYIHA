@@ -32,3 +32,8 @@ Windows ilovasining haqiqiy ish amallari Tkinter’da, W/W esa HTML/CSS’da baj
 4. Windows EXE va W/W’ni alohida tekshirib, natijani tasdiqlang.
 
 W/W sahifasi Supabase agent so‘rovlarini bajarmaydi va kompyuterdagi haqiqiy fayl/hodisa ma’lumotlarini internetga uzatmaydi.
+
+
+## Hisobotlar va klaviatura navigatsiyasi
+
+Hisobotlar ekranida CSV, JSON, HTML va mustaqil PDF eksport tugmalari mavjud. PDF ReportLab yordamida ilovaning o‘zida yaratiladi; HTML hisobot esa brauzerda qidiruv, xavf darajasi va sana filtrlari hamda chop etish orqali PDF saqlash imkonini beradi. Windows ilovasida `Ctrl+1` dan `Ctrl+9` gacha mos ravishda to‘qqizta asosiy ekranga o‘tadi; matn kiritish maydonlarida bu yorliqlar ishlamaydi.
