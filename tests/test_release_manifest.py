@@ -93,3 +93,29 @@ def test_manifest_verification_rejects_non_object_json(tmp_path):
         assert manifest_module.main() == 2
     finally:
         sys.argv = old_argv
+
+def test_manifest_tracks_nested_installer_relative_path(tmp_path):
+    dist = tmp_path / "dist"
+    installer_dir = dist / "installer"
+    installer_dir.mkdir(parents=True)
+    exe = dist / "INTEGRIX.exe"
+    installer = installer_dir / "INTEGRIX-Setup-0.7.0.exe"
+    exe.write_bytes(b"E" * (5 * 1024 * 1024))
+    installer.write_bytes(b"S" * (5 * 1024 * 1024))
+    output = dist / "RELEASE-MANIFEST.json"
+    import sys
+    old_argv = sys.argv
+    try:
+        sys.argv = [
+            "create_release_manifest.py", "--exe", str(exe),
+            "--installer", str(installer), "--output", str(output),
+        ]
+        assert manifest_module.main() == 0
+        sys.argv = [
+            "create_release_manifest.py", "--output", str(output), "--verify",
+        ]
+        assert manifest_module.main() == 0
+    finally:
+        sys.argv = old_argv
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["artifacts"][1]["file"] == "installer/INTEGRIX-Setup-0.7.0.exe"
