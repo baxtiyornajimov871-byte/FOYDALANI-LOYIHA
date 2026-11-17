@@ -55,3 +55,8 @@ Ushbu hujjat dastur funksiyalarini tavsiflaydi, ammo o‘zi build yoki test muva
 - Taqdimot rejasi, himoya savol-javoblari va topshirish paketi tarkibi bo‘yicha o‘zbekcha hujjatlar qo‘shildi.
 
 **Holat eslatmasi:** hujjatlar va build kontrakti kod darajasida tayyorlanmoqda. Haqiqiy Windows 11 build, pytest natijasi, Setup o‘rnatish va amaliy xavfsizlik sinovlari bajarilgandan keyingina release to‘liq tekshirilgan hisoblanadi.
+
+## Yakuniy build oqimi — qo‘shimcha mustahkamlash
+
+- To‘liq pytest ishga tushirilganda yangi `dist/pytest-results.xml` JUnit hisoboti yoziladi; release dalil fayli testlar soni, xato/muvaffaqiyatsizliklar soni va hisobot SHA-256 qiymatini qayd etadi.
+- Portable/debug rejimlarida to‘liq release dalili yaratilmaydi; bu rejimlar topshirish release'i bilan adashtirilmaydi.
