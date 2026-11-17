@@ -68,9 +68,35 @@ def check_directory_access(directory: str | Path) -> tuple[bool, str | None]:
                         if stat.S_ISLNK(info.st_mode) or (
                             getattr(info, "st_file_attributes", 0) & 0x400
                         ):
-                            continue
+                            # Reparse nuqtalari kuzatuv daraxtidan tashqariga olib chiqishi mumkin.
+                            return False, (
+                                f"Ichki fayl yoki jild maxsus yo‘naltirilgan manzil: {entry.path}. "
+                                "Xavfsiz tekshiruv davom ettirilmadi."
+                            )
                         if stat.S_ISDIR(info.st_mode):
                             stack.append(Path(entry.path))
+                        elif stat.S_ISREG(info.st_mode):
+                            # Faylni o‘qish handle'ini ochib, amaldagi ACL ruxsatini tekshiramiz.
+                            # Faqat katalogni ro‘yxatlash imkoniyati yetarli deb hisoblanmaydi.
+                            try:
+                                descriptor = os.open(
+                                    entry.path,
+                                    os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                                )
+                                try:
+                                    opened = os.fstat(descriptor)
+                                    if not stat.S_ISREG(opened.st_mode) or (
+                                        info.st_ino and opened.st_ino and info.st_ino != opened.st_ino
+                                    ):
+                                        return False, (
+                                            f"Tekshiruv vaqtida fayl turi yoki identifikatori o‘zgardi: {entry.path}"
+                                        )
+                                finally:
+                                    os.close(descriptor)
+                            except OSError as exc:
+                                return False, (
+                                    f"Faylni o‘qish ruxsati yetarli emas ({entry.path}): {exc}"
+                                )
                     except OSError as exc:
                         return False, (
                             f"Ichki fayl yoki jild ruxsatini tekshirishda xatolik "
