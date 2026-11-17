@@ -2090,16 +2090,26 @@ class Database:
                                 expected_digest = old_snapshot_hashes.get(old_path)
                                 if not expected_digest or _sha256_file(snapshot) != expected_digest:
                                     raise PermissionError(f"Rollback nusxasining SHA-256 qiymati mos emas: {old_path.name}")
-                                rollback_temp = old_path.with_name(f".{old_path.name}.rollback.tmp")
-                                rollback_temp.unlink(missing_ok=True)
-                                restored_digest = _copy_file_durable(snapshot, rollback_temp)
-                                if restored_digest != expected_digest:
-                                    raise PermissionError(f"Rollback ko'chirmasi SHA-256 tekshiruvidan o'tmadi: {old_path.name}")
-                                if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
-                                    _restrict_acl(rollback_temp)
-                                os.replace(rollback_temp, old_path)
-                                if _sha256_file(old_path) != expected_digest:
-                                    raise PermissionError(f"Rollback fayli qayta o'rnatilgach o'zgardi: {old_path.name}")
+                                rollback_fd, rollback_name = tempfile.mkstemp(
+                                    prefix=f".{old_path.name}.", suffix=".rollback.tmp",
+                                    dir=old_path.parent,
+                                )
+                                os.close(rollback_fd)
+                                rollback_temp = Path(rollback_name)
+                                try:
+                                    # Tasodifiy, eksklyuziv nom mavjud foydalanuvchi
+                                    # faylini o'chirib yuborish yoki ustidan yozishni oldini oladi.
+                                    rollback_temp.unlink()
+                                    restored_digest = _copy_file_durable(snapshot, rollback_temp)
+                                    if restored_digest != expected_digest:
+                                        raise PermissionError(f"Rollback ko'chirmasi SHA-256 tekshiruvidan o'tmadi: {old_path.name}")
+                                    if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
+                                        _restrict_acl(rollback_temp)
+                                    os.replace(rollback_temp, old_path)
+                                    if _sha256_file(old_path) != expected_digest:
+                                        raise PermissionError(f"Rollback fayli qayta o'rnatilgach o'zgardi: {old_path.name}")
+                                finally:
+                                    rollback_temp.unlink(missing_ok=True)
                         except Exception as rollback_error:
                             rollback_errors.append(f"{old_path}: {rollback_error}")
                     try:
