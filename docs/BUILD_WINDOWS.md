@@ -68,7 +68,9 @@ Faqat ishlab chiqish/debug uchun. Testlarni va Setup.exe bosqichini o'tkazib yub
 - `dist\installer\INTEGRIX-Setup-0.7.0.exe`
 - `dist\installer\INTEGRIX-Setup-0.7.0.exe.sha256`
 
-Build yakunida `scripts/collect_release_evidence.ps1` manifest va ikkala checksumni qayta tekshirib, Windows versiyasi/build raqami, commit, fayl versiyalari, SHA-256 va Authenticode holatini `dist\\RELEASE-EVIDENCE.json` ga yozadi. O‘rnatish/uninstall, DPI, ruxsatlar va restore sinovlari avtomatik bajarilmaydi; hisobotda `NOT_RECORDED` bo‘lib qoladi.\n\nChecksum'ni qayta hisoblab solishtiring:
+Build yakunida `scripts/collect_release_evidence.ps1` manifest va ikkala checksumni qayta tekshirib, Windows versiyasi/build raqami, commit, fayl versiyalari, SHA-256 va Authenticode holatini `dist\\RELEASE-EVIDENCE.json` ga yozadi. O‘rnatish/uninstall, DPI, ruxsatlar va restore sinovlari avtomatik bajarilmaydi; hisobotda `NOT_RECORDED` bo‘lib qoladi.
+
+Checksum'ni qayta hisoblab solishtiring:
 
 ```powershell
 Get-FileHash .\dist\INTEGRIX.exe -Algorithm SHA256
@@ -116,10 +118,10 @@ Quyidagi tekshiruvlar Windows 11 kompyuterida bajariladi; GitHub Actions talab q
 
 Build muvaffaqiyatli tugagach, quyidagi fayllar yaratiladi:
 
-- `dist\\RELEASE-MANIFEST.json` — versiya, build muhiti, artefakt hajmi va SHA-256 xeshlar.
 - `dist\\INTEGRIX.exe.sha256` — portable dastur checksum'i.
 - `dist\\installer\\INTEGRIX-Setup-0.7.0.exe.sha256` — installer checksum'i.
-- `dist\\RELEASE-MANIFEST.json` — EXE va Setup nomi, hajmi, SHA-256, versiya, arxitektura va test holati.\n- `dist\\RELEASE-EVIDENCE.json` — Windows build muhiti, commit, Authenticode holati va artefakt xeshlarini qayd etuvchi avtomatik dalil hisoboti.
+- `dist\\RELEASE-MANIFEST.json` — EXE va Setup nomi, hajmi, SHA-256, versiya, arxitektura va test holati.
+- `dist\\RELEASE-EVIDENCE.json` — Windows build muhiti, commit, Authenticode holati va artefakt xeshlarini qayd etuvchi avtomatik dalil hisoboti.
 
 Yakuniy tekshiruv:
 
@@ -139,4 +141,19 @@ Manifest xeshi artefaktlar aynan shu build'da yaratilganini tekshirishga yordam 
 ## Windows EXE versiya ma'lumotlari
 
 PyInstaller `INTEGRIX.spec` ichidagi `build/version_info.txt` resursidan foydalanadi. EXE faylining Windows Properties → Details oynasida mahsulot nomi, ishlab chiqaruvchi va 0.7.0.0 versiyasi ko‘rinishi kerak. Bu resurs faylning raqamli imzosi emas.
-\n## Build oldi tekshiruvini alohida bajarish\n\nTo‘liq topshirish paketi uchun:\n\n```powershell\n.\\scripts\\check_windows_build.ps1 -RequireInstaller\n```\n\nFaqat portable/debug build uchun Inno Setup talabi tekshirilmaydi:\n\n```powershell\n.\\scripts\\check_windows_build.ps1\n```\n\nTekshiruv loyiha tarkibi, Python versiyasi/bitligi va bo‘sh disk joyini tekshiradi. Bu build yoki Windows runtime sinovi o‘rnini bosmaydi.\n
+
+## Build oldi tekshiruvini alohida bajarish
+
+To‘liq topshirish paketi uchun:
+
+```powershell
+.\\scripts\\check_windows_build.ps1 -RequireInstaller
+```
+
+Faqat portable/debug build uchun Inno Setup talabi tekshirilmaydi:
+
+```powershell
+.\\scripts\\check_windows_build.ps1
+```
+
+Tekshiruv loyiha tarkibi, Python versiyasi/bitligi va bo‘sh disk joyini tekshiradi. Bu build yoki Windows runtime sinovi o‘rnini bosmaydi.
