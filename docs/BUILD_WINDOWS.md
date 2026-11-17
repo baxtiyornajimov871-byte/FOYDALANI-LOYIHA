@@ -121,7 +121,7 @@ Build muvaffaqiyatli tugagach, quyidagi fayllar yaratiladi:
 - `dist\\INTEGRIX.exe.sha256` — portable dastur checksum'i.
 - `dist\\installer\\INTEGRIX-Setup-0.7.0.exe.sha256` — installer checksum'i.
 - `dist\\RELEASE-MANIFEST.json` — EXE va Setup nomi, hajmi, SHA-256, versiya, arxitektura va test holati.
-- `dist\\RELEASE-EVIDENCE.json` — Windows build muhiti, commit, Authenticode holati va artefakt xeshlarini qayd etuvchi avtomatik dalil hisoboti.
+- `dist\\pytest-results.xml` — to‘liq pytest natijalarining JUnit hisoboti.\n- `dist\\RELEASE-EVIDENCE.json` — Windows build muhiti, commit, Authenticode holati va artefakt xeshlarini qayd etuvchi avtomatik dalil hisoboti.
 
 Yakuniy tekshiruv:
 
