@@ -364,6 +364,15 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
                 os.fsync(output_stream.fileno())
             if not zipfile.is_zipfile(temporary_plaintext):
                 raise ValueError("AES-GCM arxivi ochildi, ammo ichidagi ZIP tuzilmasi yaroqsiz.")
+            # AES-GCM butun bayt oqimini tasdiqlaydi; ZIP CRC va a'zolar
+            # siyosati esa arxiv ichidagi mantiqiy tuzilmani alohida tekshiradi.
+            with zipfile.ZipFile(temporary_plaintext, "r") as verified_zip:
+                _validate_backup_zip_members(verified_zip)
+                damaged_member = verified_zip.testzip()
+                if damaged_member is not None:
+                    raise ValueError(
+                        f"Zaxira ZIP arxivida buzilgan CRC yoki ma'lumot topildi: {damaged_member}"
+                    )
             _restrict_acl(temporary_plaintext)
             # Hard-link yakuniy nomni atomik va mavjud faylni ustidan yozmasdan
             # yaratadi. Manba va manzil bir jildda, demak bir fayl tizimida.
