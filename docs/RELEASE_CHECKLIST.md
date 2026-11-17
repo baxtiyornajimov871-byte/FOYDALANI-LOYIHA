@@ -4,7 +4,7 @@ Ushbu ro'yxat kod tayyorligini real Windows release bilan aralashtirmaslik uchun
 
 ## 1. Mahalliy Windows build
 
-- [ ] `feature/advanced-threat-detection` branch'ining oxirgi commit'ini oling.
+- [ ] `integration/upstream-adaptations-01` branch'ining oxirgi commit'ini oling.
 - [ ] 64-bit Python 3.13 o'rnatilganini tekshiring.
 - [ ] PowerShell'da `Set-ExecutionPolicy -Scope Process Bypass` bajaring.
 - [ ] `.\scripts\build_windows.ps1` ishga tushiring.
