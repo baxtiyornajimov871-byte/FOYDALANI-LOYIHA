@@ -398,3 +398,8 @@ Sozlamalar bo‘limidagi **Fon kuzatuvi qaydlari** kartasi mustaqil fon jarayoni
 ### Mahalliy ma’lumotlar joylashuvi
 
 **Sozlamalar → Mahalliy ma’lumotlar joylashuvi** kartasida INTEGRIX ma’lumotlar bazasi va qaydlar saqlanadigan foydalanuvchi jildi ko‘rsatiladi. **Saqlash jildini ochish** tugmasi shu manzilni Windows Explorer’da ochadi. Jild ramziy havola yoki boshqa maxsus yo‘naltirish orqali almashtirilgan bo‘lsa, xavfsizlik sababli ochish rad etiladi. Ma’lumotlar bazasi, DPAPI kalitlari va himoyalangan jurnallarni qo‘lda ko‘chirmang yoki o‘chirmang.
+
+
+### Dastur qaydlari
+
+**Sozlamalar → Dastur qaydlari** tugmasi INTEGRIX ichki ish qaydlarini Windows muharririda ochadi. Fayl hali yaratilmagan bo‘lsa, dastur bu haqda xabar beradi. Qaydlar jildi yoki fayli ramziy havola orqali o‘zgartirilgan bo‘lsa, xavfsizlik sababli ochish rad etiladi.
