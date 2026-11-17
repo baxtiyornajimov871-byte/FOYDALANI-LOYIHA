@@ -51,6 +51,16 @@ class _Handler(FileSystemEventHandler):
         else:
             self.owner._moved(event.src_path, event.dest_path)
 
+    def on_events_lost(self, event) -> None:
+        """Kuzatuvchi buferida yo‘qolgan hodisalar uchun to‘liq qayta solishtirishni boshlaydi.
+
+        Watchdog versiyalarining hammasi EventsLostEvent turini bermaydi; shu sabab
+        hodisa turi import qilinmaydi va faqat src_path maydoni talab qilinadi.
+        """
+        lost_path = getattr(event, "src_path", None)
+        if lost_path:
+            self.owner._events_lost(os.fspath(lost_path))
+
     def dispatch(self, event: FileSystemEvent) -> None:
         """Observer callbackidagi kutilmagan xato kuzatuvni jim to‘xtatib qo‘ymasligi kerak."""
         try:
