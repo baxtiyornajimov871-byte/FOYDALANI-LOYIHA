@@ -611,6 +611,9 @@ class FIMDashboard:
         self.dashboard_file_table.heading("hash", text=_UI_SCREEN_BY_KEY["dashboard"]["panels"][3]["table"][1])
         self.dashboard_file_table.column("path", width=190, minwidth=100, stretch=True)
         self.dashboard_file_table.column("hash", width=105, minwidth=80, stretch=False)
+        for table in (self.dashboard_file_table, self.dashboard_event_table):
+            table.tag_configure("row_even", background="#131F33")
+            table.tag_configure("row_odd", background=self.PANEL)
         self.dashboard_file_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         self.dashboard_event_table = ttk.Treeview(
             recent_events_box, columns=("time", "event", "path"), show="headings", height=5,
@@ -751,6 +754,8 @@ class FIMDashboard:
             self.file_table.column(col, width=width, minwidth=90,
                                    anchor="w", stretch=col == "path")
         self.file_table.tag_configure("empty", foreground=self.MUTED)
+        self.file_table.tag_configure("row_even", background="#131F33")
+        self.file_table.tag_configure("row_odd", background=self.PANEL)
         file_scroll = ttk.Scrollbar(file_wrap, orient="vertical",
                                     command=self.file_table.yview)
         file_scroll_x = ttk.Scrollbar(file_wrap, orient="horizontal",
@@ -1272,12 +1277,13 @@ class FIMDashboard:
                 key=lambda item: str(item.get("updated_at") or ""),
                 reverse=True,
             )[:5]
-            for item in rows:
+            for row_index, item in enumerate(rows):
                 digest = str(item.get("sha256") or "—")
                 digest_preview = digest if digest == "—" else f"{digest[:16]}…"
                 self.dashboard_file_table.insert(
                     "", "end",
                     values=(str(item.get("path") or ""), digest_preview),
+                    tags=("row_even" if row_index % 2 == 0 else "row_odd",),
                 )
             if not rows:
                 label = "Etalon yaratilmagan" if not self.database.has_baseline_root() else "Etalon jildi bo‘sh"
@@ -1314,7 +1320,7 @@ class FIMDashboard:
                 text=str(recent_risk_count),
                 fg=self.RED if recent_risk_count else self.ACCENT,
             )
-            for event in recent_events:
+            for row_index, event in enumerate(recent_events):
                 self.dashboard_event_table.insert(
                     "", "end",
                     values=(
@@ -1322,6 +1328,7 @@ class FIMDashboard:
                         self._event_label(str(event.get("event_type") or "UNKNOWN")),
                         str(event.get("path") or "—"),
                     ),
+                    tags=("row_even" if row_index % 2 == 0 else "row_odd",),
                 )
             if not recent_events:
                 self.dashboard_event_table.insert("", "end", values=("—", "Hozircha hodisa yo‘q", "—"))
@@ -1451,13 +1458,14 @@ class FIMDashboard:
             self._file_page = min(max(0, self._file_page), page_count - 1)
             start = self._file_page * self._file_page_size
             page_rows = filtered[start:start + self._file_page_size]
-            for item in page_rows:
+            for row_index, item in enumerate(page_rows):
                 path = str(item.get("path", ""))
                 size = item.get("size", 0)
                 digest = str(item.get("sha256", ""))
                 self.file_table.insert(
                     "", "end",
                     values=(path, f"{int(size):,} B" if str(size).isdigit() else size, digest),
+                    tags=("row_even" if row_index % 2 == 0 else "row_odd",),
                 )
             if total == 0:
                 if query:
