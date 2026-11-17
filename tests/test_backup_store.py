@@ -81,3 +81,31 @@ def test_restore_refuses_symlink_destination(tmp_path: Path, store: BackupStore)
 def test_backup_store_rejects_malformed_sha256_name(tmp_path: Path, store: BackupStore) -> None:
     with pytest.raises(ValueError, match="SHA-256"):
         store.has_snapshot("../../outside")
+
+
+def test_restore_applies_restrictive_acl_before_replacing_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import fim_app.core.backups as backups_module
+
+    restricted: list[Path] = []
+    monkeypatch.setattr(
+        backups_module, "_restrict_acl",
+        lambda path: restricted.append(Path(path)),
+    )
+    store = BackupStore(tmp_path / "backup-store")
+    root = tmp_path / "watched"
+    root.mkdir()
+    target = root / "sample.txt"
+    target.write_bytes(b"trusted original")
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    store.store_file(target, digest)
+    restricted.clear()
+
+    target.write_bytes(b"modified")
+    store.restore_file(target, digest, root)
+
+    assert len(restricted) == 1
+    assert restricted[0].name.startswith(".sample.txt.fim-restore-")
+    assert restricted[0].exists() is False
+    assert target.read_bytes() == b"trusted original"
