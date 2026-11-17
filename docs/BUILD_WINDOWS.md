@@ -104,7 +104,7 @@ Quyidagi tekshiruvlar Windows 11 kompyuterida bajariladi; GitHub Actions talab q
 3. Oddiy, foydalanuvchi o‘qiy oladigan test jildini tanlang va **Tanlangan jild ruxsatlarini tekshirish** tugmasini bosing. Natija oynani muzlatmasdan chiqishi kerak.
 4. O‘qish huquqi berilmagan ichki jild mavjud bo‘lgan test daraxtida tekshiruv aniq ruxsat xatosi bilan yakunlanishi kerak; qisman ruxsat berilgan deb ko‘rsatilmasin.
 5. Ramziy havola yoki junction orqali ko‘rsatilgan asosiy jild tanlanganda monitoring va fon avtomatik ishga tushishi rad etilishi kerak.
-6. Yuqori DPI (125%, 150%, 200%) ekranlarda asosiy oyna va yordamchi oynalar kesilmasdan ochilishi, tugmalar ko‘rinishi kerak.
+6. Yuqori DPI (125%, 150%, 200%) ekranlarda Per-Monitor DPI Awareness V2 yoki Windows fallback rejimi bilan asosiy oyna va yordamchi oynalar kesilmasdan ochilishi, tugmalar ko‘rinishi kerak.
 7. Task Scheduler vazifasini standart foydalanuvchi huquqida yoqing va o‘chiring. Vazifa LIMITED huquq darajasida yaratilishi, administrator huquqi avtomatik talab qilinmasligi kerak.
 8. Himoyalangan Windows kataloglariga kirish ruxsati yetarli bo‘lmasa, INTEGRIX UAC'ni chetlab o‘tmasligi yoki ACL'ni o‘zgartirmasligi; foydalanuvchiga aniq xabar berishi kerak.
 9. Tekshiruvlardan so‘ng dastur qaydlari va hodisalar jurnalida ruxsat xatolari tushunarli qayd etilganini tekshiring.
