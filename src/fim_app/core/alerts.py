@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from dataclasses import dataclass
+import math
 import os
 import threading
 import time
@@ -24,12 +25,20 @@ class AlertManager:
     """Bir xil xavfsizlik hodisasiga vaqtinçalik çeklov qöyadi va xotirani çegaralaydi."""
 
     def __init__(self, cooldown_seconds: float = 30.0, max_entries: int = 4096) -> None:
-        if cooldown_seconds < 0:
-            raise ValueError("Takroriy ogohlantiriş oraliği manfiy bölişi mumkin emas")
+        if isinstance(cooldown_seconds, bool):
+            raise ValueError("Takroriy ogohlantirish oralig'i son bo'lishi kerak")
+        try:
+            cooldown = float(cooldown_seconds)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Takroriy ogohlantirish oralig'i son bo'lishi kerak") from exc
+        if not math.isfinite(cooldown) or cooldown < 0:
+            raise ValueError("Takroriy ogohlantirish oralig'i chekli va manfiy bo'lmagan son bo'lishi kerak")
+        if isinstance(max_entries, bool) or not isinstance(max_entries, int):
+            raise ValueError("Ogohlantirish xotirasi chegarasi butun son bo'lishi kerak")
         if max_entries < 32:
-            raise ValueError("Saqlanadigan hodisalar soni kamida 32 bölişi kerak")
-        self.cooldown_seconds = float(cooldown_seconds)
-        self.max_entries = int(max_entries)
+            raise ValueError("Saqlanadigan hodisalar soni kamida 32 bo'lishi kerak")
+        self.cooldown_seconds = cooldown
+        self.max_entries = max_entries
         self._recent: OrderedDict[tuple[str, str, str], float] = OrderedDict()
         self._lock = threading.Lock()
 
