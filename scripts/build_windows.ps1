@@ -23,8 +23,9 @@ $ExePath = Join-Path $DistDir "INTEGRIX.exe"
 $InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
 $ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
 @($ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256", $ManifestPath,
-  (Join-Path $DistDir "RELEASE-EVIDENCE.json")) |
+  (Join-Path $DistDir "RELEASE-EVIDENCE.json"), (Join-Path $DistDir "pytest-results.xml")) |
     ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
+New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
 Write-Host "[0/5] Checking Windows build prerequisites..." -ForegroundColor Cyan
 $PreflightArgs = @{}
@@ -67,7 +68,7 @@ if ($LASTEXITCODE -ne 0) { throw "INTEGRIX dependencies could not be installed."
 if (-not $SkipTests) {
     Write-Host "[2/5] Running the complete test suite..." -ForegroundColor Cyan
     $env:PYTHONPATH = "src"
-    & $BuildPython -m pytest -q
+    & $BuildPython -m pytest -q --junitxml (Join-Path $DistDir "pytest-results.xml")
     if ($LASTEXITCODE -ne 0) { throw "Tests failed. No release artifact was produced." }
 } else {
     Write-Warning "Tests were explicitly skipped; release is NOT verified."
