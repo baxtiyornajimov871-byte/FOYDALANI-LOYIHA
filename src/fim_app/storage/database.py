@@ -1613,8 +1613,13 @@ class Database:
                 )
                 os.close(encrypted_fd)
                 encrypted_archive = Path(encrypted_name)
+                # mkstemp() band qilgan nomni bo'shatamiz: shifrlash funksiyasi
+                # yakuniy vaqtinchalik natijani hard-link orqali faqat mavjud
+                # bo'lmagan nomga atomik e'lon qiladi. Mavjud faylni o'chirib
+                # yuborish yoki ustidan yozish xavfi tug'ilmasligi uchun bu
+                # faqat biz yaratgan bo'sh placeholder fayliga qo'llanadi.
+                encrypted_archive.unlink()
                 try:
-                    _restrict_acl(encrypted_archive)
                     _encrypt_backup_file(temporary_archive, encrypted_archive, key_material, key_blob)
                     _restrict_acl(encrypted_archive)
                     os.replace(encrypted_archive, target)
