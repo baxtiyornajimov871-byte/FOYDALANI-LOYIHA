@@ -25,6 +25,7 @@ from fim_app.core.alerts import AlertManager
 from fim_app.core.backups import BackupStore
 from fim_app.reports.exporter import ReportExporter
 from fim_app.storage.database import Database
+from fim_app.security.windows_compat import inspect_windows_environment
 from fim_app.security.windows import check_directory_access
 from fim_app.background import (
     start_background_worker, stop_background_worker,
@@ -1033,6 +1034,20 @@ class FIMDashboard:
         tk.Label(about_box, text="Loyiha muallifi: BAXTIYOR NAJIMOV",
                  bg=self.PANEL, fg=self.TEXT,
                  font=("Segoe UI Semibold", 9)).pack(anchor="w", padx=17, pady=(0, 18))
+
+        compatibility_box = panel(
+            about, "Windows muhiti mosligi",
+            "Windows versiyasi, Python arxitekturasi va ishga tushirish huquqlarini tekshirish",
+        )
+        self.compatibility_summary = tk.Label(
+            compatibility_box, text="Muhit holati hali tekshirilmagan",
+            bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8), justify="left",
+        )
+        self.compatibility_summary.pack(anchor="w", padx=17, pady=(0, 10))
+        ttk.Button(
+            compatibility_box, text="Windows muhitini tekshirish",
+            command=self._show_windows_compatibility,
+        ).pack(anchor="w", padx=17, pady=(0, 15))
 
         status_row = tk.Frame(main, bg="#0d1421")
         status_row.pack(side="bottom", fill="x")
@@ -4511,6 +4526,31 @@ class FIMDashboard:
             label.config(text=f"Holat: mavjud · {size_kb:,} KB · Yangilangan: {updated}", fg=self.ACCENT)
         except OSError as exc:
             label.config(text=f"Holatni aniqlab bo‘lmadi: {exc}", fg=self.YELLOW)
+
+    def _show_windows_compatibility(self) -> None:
+        """Windows muhitini o'zgartirmasdan tekshiradi va natijani ko'rsatadi."""
+        try:
+            report = inspect_windows_environment()
+            state = "Mos" if report.compatible else "Ogohlantirish mavjud"
+            self.compatibility_summary.config(
+                text=f"{state} · Windows: {report.windows_version} · "
+                     f"Arxitektura: {report.os_architecture} · Python: {report.process_bits}-bit",
+                fg=self.ACCENT if report.compatible else self.YELLOW,
+            )
+            lines = [
+                f"Tizim: {report.windows_version}",
+                f"Windows 11 yoki yangi: {'Ha' if report.is_windows_11_or_newer else 'Yo‘q'}",
+                f"Arxitektura: {report.os_architecture}",
+                f"Python: {report.process_bits}-bit · talabga mos: {'Ha' if report.python_supported else 'Yo‘q'}",
+                f"Administrator huquqi: {'Ha' if report.elevated else 'Yo‘q' if report.elevated is False else 'Aniqlanmadi'}",
+            ]
+            if report.warnings:
+                lines.extend(("", "Ogohlantirishlar:", *[f"• {item}" for item in report.warnings]))
+            else:
+                lines.extend(("", "Muhit bo‘yicha ogohlantirish topilmadi."))
+            messagebox.showinfo("Windows muhiti diagnostikasi", "\n".join(lines), parent=self.root)
+        except Exception as exc:
+            self._show_error(f"Windows muhitini tekshirib bo‘lmadi: {exc}")
 
     def _open_application_log(self) -> None:
         """Dastur jurnalini yo‘naltirilmagan oddiy fayl bo‘lsa ochadi."""
