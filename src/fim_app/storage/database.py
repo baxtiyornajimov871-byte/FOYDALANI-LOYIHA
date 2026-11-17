@@ -327,6 +327,15 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
         try:
             _restrict_acl(temporary_plaintext)
             with source.open("rb") as input_stream, os.fdopen(fd, "wb") as output_stream:
+                opened_info = os.fstat(input_stream.fileno())
+                if (
+                    (opened_info.st_dev, opened_info.st_ino)
+                    != (source_info.st_dev, source_info.st_ino)
+                    or opened_info.st_size != source_info.st_size
+                    or opened_info.st_mtime_ns != source_info.st_mtime_ns
+                    or opened_info.st_ctime_ns != source_info.st_ctime_ns
+                ):
+                    raise RuntimeError("Ochishdan oldin zaxira fayli almashtirilgan yoki o'zgartirilgan.")
                 input_stream.seek(ciphertext_start)
                 remaining = ciphertext_size
                 while remaining:
@@ -340,6 +349,17 @@ def _materialize_backup_zip(source: Path, destination: Path) -> Path:
                 final = decryptor.finalize()
                 if final:
                     output_stream.write(final)
+                current_info = os.fstat(input_stream.fileno())
+                path_info = source.lstat()
+                identity = (opened_info.st_dev, opened_info.st_ino)
+                if (
+                    (current_info.st_dev, current_info.st_ino) != identity
+                    or (path_info.st_dev, path_info.st_ino) != identity
+                    or current_info.st_size != opened_info.st_size
+                    or current_info.st_mtime_ns != opened_info.st_mtime_ns
+                    or current_info.st_ctime_ns != opened_info.st_ctime_ns
+                ):
+                    raise RuntimeError("AES-GCM ochish davomida zaxira fayli o'zgardi.")
                 output_stream.flush()
                 os.fsync(output_stream.fileno())
             if not zipfile.is_zipfile(temporary_plaintext):
