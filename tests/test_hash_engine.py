@@ -43,3 +43,28 @@ def test_sha256_rejects_symlink_when_platform_supports_nofollow(tmp_path: Path) 
     link.symlink_to(target)
     with pytest.raises(OSError):
         calculate_sha256(link)
+
+
+def test_sha256_rejects_path_replacement_after_open(tmp_path: Path, monkeypatch) -> None:
+    import os
+    from fim_app.core import hash_engine
+
+    target = tmp_path / "protected.bin"
+    replacement = tmp_path / "replacement.bin"
+    target.write_bytes(b"trusted-original-content")
+    replacement.write_bytes(b"attacker-replacement-content")
+    real_open = hash_engine._open_file_descriptor
+    calls = {"done": False}
+
+    def replace_after_open(path, flags):
+        fd = real_open(path, flags)
+        if not calls["done"]:
+            calls["done"] = True
+            displaced = tmp_path / "displaced.bin"
+            os.replace(target, displaced)
+            os.replace(replacement, target)
+        return fd
+
+    monkeypatch.setattr(hash_engine, "_open_file_descriptor", replace_after_open)
+    with pytest.raises(OSError, match="o‘zgardi|almashtirildi"):
+        calculate_sha256(target)
