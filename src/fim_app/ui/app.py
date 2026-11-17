@@ -233,13 +233,25 @@ class FIMDashboard:
         style = ttk.Style(self.root)
         style.theme_use("clam")
         style.configure(".", font=("Segoe UI", 10), background=self.BG, foreground=self.TEXT)
-        style.configure("Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-                        foreground=self.TEXT, rowheight=40, borderwidth=0,
-                        font=("Segoe UI", 9))
-        style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground="#71809b",
-                        font=("Segoe UI Semibold", 9), relief="flat", padding=(12, 12))
-        style.map("Treeview", background=[("selected", "#24476a")],
-                  foreground=[("selected", "#ffffff")])
+        style.configure(
+            "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
+            foreground=self.TEXT, rowheight=42, borderwidth=0, relief="flat",
+            font=("Segoe UI", 9), padding=(3, 2),
+        )
+        style.configure(
+            "Treeview.Heading", background=self.PANEL_ALT, foreground="#8FA1BD",
+            font=("Segoe UI Semibold", 8), relief="flat", padding=(13, 13),
+        )
+        style.map(
+            "Treeview",
+            background=[("selected", "#24476a")],
+            foreground=[("selected", "#ffffff")],
+        )
+        style.map(
+            "Treeview.Heading",
+            background=[("active", "#20314D")],
+            foreground=[("active", "#EAF0FF")],
+        )
         style.configure("TButton", padding=(14, 10), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
                         focuscolor=self.BLUE, font=("Segoe UI Semibold", 9))
