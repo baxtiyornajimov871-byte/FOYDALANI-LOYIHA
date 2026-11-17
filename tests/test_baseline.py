@@ -709,3 +709,22 @@ def test_hmac_key_replacement_between_open_and_validation_fails_closed(
     monkeypatch.setattr(baseline_module, "_open_file_descriptor", replace_after_open)
     with pytest.raises(PermissionError):
         integrity._load_existing_key()
+
+
+def test_deleting_event_guard_is_not_silently_repaired_on_startup(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    integrity = BaselineIntegrity(tmp_path / "secret.key")
+    database = Database(database_path, integrity)
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    guard_path = database._event_guard_path
+    assert database.verify_event_integrity()
+
+    guard_path.unlink()
+    restarted = Database(database_path, integrity)
+    restarted.initialize()
+
+    assert not guard_path.exists()
+    assert not restarted.verify_event_integrity()
+    with pytest.raises(PermissionError):
+        restarted.add_event("MODIFIED", "one.txt")
