@@ -528,3 +528,43 @@ def test_decryption_rejects_source_hardlink(tmp_path):
     with pytest.raises(ValueError, match="bitta havolali"):
         _materialize_backup_zip(alias, tmp_path / "opened.zip")
     assert not (tmp_path / "opened.zip.key.dpapi").exists()
+
+
+
+def test_authenticated_backup_rejects_zip_path_traversal_after_decryption(tmp_path):
+    source = tmp_path / "unsafe.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("../outside.txt", b"must not be extracted")
+    key = os.urandom(32)
+    blob = _dpapi(key, protect=True) if os.name == "nt" else key
+    encrypted = tmp_path / "unsafe.fimbackup"
+    _encrypt_backup_file(source, encrypted, key, blob)
+
+    destination = tmp_path / "unsafe-opened.zip"
+    with pytest.raises(ValueError, match="xavfsiz bo'lmagan fayl yo'li"):
+        _materialize_backup_zip(encrypted, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+
+
+def test_authenticated_backup_rejects_zip_crc_corruption(tmp_path):
+    original = tmp_path / "original.zip"
+    with zipfile.ZipFile(original, "w", compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr("payload.txt", b"integrity-check-payload")
+    damaged_bytes = bytearray(original.read_bytes())
+    with zipfile.ZipFile(original, "r") as archive:
+        info = archive.getinfo("payload.txt")
+    data_offset = info.header_offset + 30 + len(info.filename.encode("utf-8")) + len(info.extra)
+    damaged_bytes[data_offset] ^= 0x01
+    damaged_zip = tmp_path / "damaged.zip"
+    damaged_zip.write_bytes(damaged_bytes)
+
+    key = os.urandom(32)
+    blob = _dpapi(key, protect=True) if os.name == "nt" else key
+    encrypted = tmp_path / "damaged.fimbackup"
+    _encrypt_backup_file(damaged_zip, encrypted, key, blob)
+
+    destination = tmp_path / "damaged-opened.zip"
+    with pytest.raises(ValueError, match="CRC"):
+        _materialize_backup_zip(encrypted, destination)
+    assert not destination.exists()
