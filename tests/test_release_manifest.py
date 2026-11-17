@@ -62,3 +62,34 @@ def test_describe_rejects_symlink_artifact(tmp_path):
         pytest.skip(f"Symlink unavailable: {exc}")
     with pytest.raises(ValueError):
         manifest_module.describe(link)
+
+def test_manifest_generator_writes_atomic_release_metadata(tmp_path, monkeypatch):
+    exe = tmp_path / "INTEGRIX.exe"
+    exe.write_bytes(b"X" * (5 * 1024 * 1024))
+    output = tmp_path / "dist" / "RELEASE-MANIFEST.json"
+    import sys
+    old_argv = sys.argv
+    try:
+        sys.argv = [
+            "create_release_manifest.py", "--exe", str(exe),
+            "--output", str(output),
+        ]
+        assert manifest_module.main() == 0
+    finally:
+        sys.argv = old_argv
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["product"] == "INTEGRIX"
+    assert payload["version"] == "0.7.0"
+    assert payload["artifacts"][0]["sha256"] == manifest_module.sha256_file(exe)
+
+
+def test_manifest_verification_rejects_non_object_json(tmp_path):
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    output.write_text("[]", encoding="utf-8")
+    import sys
+    old_argv = sys.argv
+    try:
+        sys.argv = ["create_release_manifest.py", "--output", str(output), "--verify"]
+        assert manifest_module.main() == 2
+    finally:
+        sys.argv = old_argv
