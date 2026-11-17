@@ -645,18 +645,16 @@ def test_add_events_rejects_oversized_and_invalid_event_metadata(tmp_path: Path)
 def test_failed_event_guard_creation_rolls_back_journal_transaction(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from fim_app.storage import database as database_module
-
     database = Database(
         tmp_path / "fim.db",
         BaselineIntegrity(tmp_path / "secret.key"),
     )
     database.initialize()
 
-    def fail_guard(_path):
+    def fail_guard():
         raise PermissionError("simulated guard ACL failure")
 
-    monkeypatch.setattr(database_module, "_restrict_acl", fail_guard)
+    monkeypatch.setattr(database, "_write_event_guard", fail_guard)
     with pytest.raises(PermissionError, match="guard ACL"):
         database.add_event("CREATED", "safe.txt")
     with sqlite3.connect(database.database_path) as connection:
