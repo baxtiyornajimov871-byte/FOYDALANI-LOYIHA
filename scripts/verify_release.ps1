@@ -52,6 +52,9 @@ $ManifestFiles = @($Manifest.artifacts | ForEach-Object { $_.file })
 if ($Manifest.product -ne "INTEGRIX" -or $Manifest.version -ne "0.7.0" -or $Manifest.architecture_bits -ne 64) {
     throw "Release manifest mahsulot, versiya yoki arxitektura talablariga mos emas."
 }
+if ($RequireInstaller -and $Manifest.tests_passed -ne $true) {
+    throw "Topshirish release'i uchun to‘liq testlar muvaffaqiyatli o‘tgan bo‘lishi shart."
+}
 if ($ManifestFiles -notcontains "INTEGRIX.exe") {
     throw "Release manifest portable EXE artefaktini o‘z ichiga olmaydi."
 }
