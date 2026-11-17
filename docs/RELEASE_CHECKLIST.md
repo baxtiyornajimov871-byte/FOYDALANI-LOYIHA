@@ -104,3 +104,14 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - [ ] `INTEGRIX.exe` → Properties → Details oynasida INTEGRIX nomi, BAXTIYOR NAJIMOV ishlab chiqaruvchisi va 0.7.0.0 versiyasi ko‘rinadi.
 - [ ] Manifestda `tests_passed=true` faqat to‘liq pytest muvaffaqiyatli tugaganidan keyin yozilgan.
 - [ ] Testsiz portable build `-RequireInstaller` release tekshiruvidan o‘tmasligi tasdiqlangan.
+
+
+## 9. Build oldi va topshirish paketi
+
+- [ ] `scripts/check_windows_build.ps1 -RequireInstaller` muvaffaqiyatli tugadi.
+- [ ] Build diski kamida 3 GB bo‘sh joyga ega edi.
+- [ ] Release uchun Python 3.13 x64 va Inno Setup 6 tekshirildi.
+- [ ] Build logida preflight, pytest, PyInstaller va Inno Setup bosqichlari muvaffaqiyatli tugadi.
+- [ ] `docs/TOPSHIRISH_PAKETI_TARKIBI.md` bo‘yicha papka tayyorlandi.
+- [ ] `docs/TAQDIMOT_REJASI.md` asosida haqiqiy dastur skrinshotlari bilan slaydlar yaratildi.
+- [ ] Sinov hisoboti va dalil fayllari topshirish paketiga joylandi.
