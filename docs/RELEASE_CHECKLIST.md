@@ -68,6 +68,7 @@ INTEGRIX’ning asosiy Windows ilovasi mahalliy ishlaydi. Universitet topshirig�
 - [ ] Setup faylining `.sha256` checksum faylini ham tekshiring.
 - [ ] Release notes tayyorlanadi.
 - [ ] Toza Windows 11 x64 profilida Setup o'rnatish va uninstall qayta tekshiriladi.
+- [ ] `docs/RELEASE_NOTES_0.7.0.md` va `docs/TOPSHIRISH_YORIQNOMASI.md` topshirish to‘plamiga kiritiladi.
 - [ ] Release faqat barcha majburiy bandlar tasdiqlangandan keyin e'lon qilinadi.
 
 ## Hozirgi cheklovlar
