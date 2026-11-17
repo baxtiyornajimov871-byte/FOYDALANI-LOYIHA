@@ -461,3 +461,31 @@ def test_desktop_ui_binds_all_nine_screen_shortcuts():
     for index in range(1, 10):
         assert f"<Control-Key-{index}>" in source
     assert "_shortcut_if_not_typing" in source
+
+
+def test_web_navigation_updates_accessibility_state_and_supports_alt_number_shortcuts():
+    from pathlib import Path
+
+    script = Path("static/integrix.js").read_text(encoding="utf-8")
+    template = Path("templates/index.html").read_text(encoding="utf-8")
+    assert 'setAttribute("aria-hidden",String(!active))' in script
+    assert 'setAttribute("aria-current","page")' in script
+    assert 'event.altKey' in script
+    assert 'target.isContentEditable' in script
+    assert 'aria-label="Asosiy bo‘limlar"' in template
+    assert 'aria-current="page"' in template
+
+
+def test_all_nine_screen_specs_have_titles_descriptions_and_panel_labels():
+    import json
+    from pathlib import Path
+
+    contract = json.loads(Path("static/ui_contract.json").read_text(encoding="utf-8"))
+    for screen in contract["screens"]:
+        assert screen["title"].strip()
+        assert screen["description"].strip()
+        assert screen["layout"] in {"dashboard", "standard", "table"}
+        assert isinstance(screen["panels"], list) and screen["panels"]
+        for panel in screen["panels"]:
+            assert panel["title"].strip()
+            assert panel["description"].strip()
