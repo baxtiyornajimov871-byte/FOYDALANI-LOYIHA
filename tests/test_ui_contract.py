@@ -670,3 +670,31 @@ def test_dashboard_quick_actions_wrap_into_responsive_grid():
     assert 'self.full_scan_buttons.append(dashboard_full_scan)' in source
     assert 'if action_key == "compare_files":' in source
 
+def test_security_actions_share_a_responsive_two_column_layout():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'security_actions.grid_columnconfigure(0, weight=1, uniform="security-actions")' in source
+    assert 'security_actions.grid_columnconfigure(1, weight=1, uniform="security-actions")' in source
+    assert 'security_full_scan.grid(row=0, column=1, sticky="ew", padx=(5, 0))' in source
+
+
+def test_backup_actions_share_a_three_column_layout():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'backup_actions.grid_columnconfigure(column, weight=1, uniform="backup-actions")' in source
+    assert 'row=0, column=2, sticky="ew", padx=(5, 0)' in source
+    assert 'style="Danger.TButton", command=self._restore_secure_backup' in source
+
+
+def test_report_exports_use_a_responsive_two_column_grid():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'report_actions.grid_columnconfigure(column, weight=1, uniform="report-actions")' in source
+    assert 'row=action_index // 2, column=action_index % 2, sticky="ew"' in source
+    assert 'self._export_pdf' in source
+    assert 'self._export_baseline' in source
+
+
+def test_backup_history_uses_alternating_row_surfaces():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'self.backup_history_table.tag_configure("row_even", background="#131F33")' in source
+    assert 'self.backup_history_table.tag_configure("row_odd", background=self.PANEL)' in source
+    assert 'tags=("row_even" if row_index % 2 == 0 else "row_odd",)' in source
+
