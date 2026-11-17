@@ -1356,12 +1356,19 @@ def test_watchdog_file_events_are_dispatched_to_expected_monitor_actions(
     monitor = FileMonitor(watched)
     calls = []
     monkeypatch.setattr(monitor, "_queue", lambda kind, path, delay=None: calls.append((kind, path)))
+    monkeypatch.setattr(
+        monitor, "_queue_background_job",
+        lambda kind, path, callback, *args: calls.append((kind, path, callback, args)),
+    )
     monkeypatch.setattr(monitor, "_deleted", lambda path: calls.append(("DELETED", path)))
 
     path = str(watched / "sample.txt")
     _Handler(monitor).dispatch(event_factory(path))
 
-    assert calls == [(expected, path)]
+    if expected == "DELETED":
+        assert calls == [("DELETED", path, monitor._deleted, (path,))]
+    else:
+        assert calls == [(expected, path)]
     monitor.stop()
 
 
