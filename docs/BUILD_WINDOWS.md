@@ -93,3 +93,20 @@ Setup checksum'ini ham xuddi shu tartibda tekshiring.
 - Ommaviy tarqatishdan oldin ishonchli code-signing sertifikati bilan imzolang va imzoni tekshiring.
 - Toza Windows 11 x64 profilida o'rnatish, ishga tushirish, yangilash va uninstall sinovini bajaring.
 - Testlar, Windows funksional sinovlari, collector deployment va xavfsizlik tekshiruvlari tugamaguncha build'ni production-ready deb e'lon qilmang.
+
+
+## Windows 11 va standart foydalanuvchi huquqlari bo‘yicha qo‘lda tekshiruv
+
+Quyidagi tekshiruvlar Windows 11 kompyuterida bajariladi; GitHub Actions talab qilinmaydi.
+
+1. INTEGRIX'ni odatiy standart foydalanuvchi hisobida ishga tushiring. Dastur administrator huquqini o‘zi so‘ramasligi kerak.
+2. **Dastur haqida → Windows muhiti mosligi** orqali Windows versiyasi/build raqami, OS arxitekturasi, Python bitligi va administrator holatini ko‘ring.
+3. Oddiy, foydalanuvchi o‘qiy oladigan test jildini tanlang va **Tanlangan jild ruxsatlarini tekshirish** tugmasini bosing. Natija oynani muzlatmasdan chiqishi kerak.
+4. O‘qish huquqi berilmagan ichki jild mavjud bo‘lgan test daraxtida tekshiruv aniq ruxsat xatosi bilan yakunlanishi kerak; qisman ruxsat berilgan deb ko‘rsatilmasin.
+5. Ramziy havola yoki junction orqali ko‘rsatilgan asosiy jild tanlanganda monitoring va fon avtomatik ishga tushishi rad etilishi kerak.
+6. Yuqori DPI (125%, 150%, 200%) ekranlarda asosiy oyna va yordamchi oynalar kesilmasdan ochilishi, tugmalar ko‘rinishi kerak.
+7. Task Scheduler vazifasini standart foydalanuvchi huquqida yoqing va o‘chiring. Vazifa LIMITED huquq darajasida yaratilishi, administrator huquqi avtomatik talab qilinmasligi kerak.
+8. Himoyalangan Windows kataloglariga kirish ruxsati yetarli bo‘lmasa, INTEGRIX UAC'ni chetlab o‘tmasligi yoki ACL'ni o‘zgartirmasligi; foydalanuvchiga aniq xabar berishi kerak.
+9. Tekshiruvlardan so‘ng dastur qaydlari va hodisalar jurnalida ruxsat xatolari tushunarli qayd etilganini tekshiring.
+
+**Eslatma:** ushbu ro‘yxat sinov rejasi. Hozircha haqiqiy Windows 11 qurilmasida bajarilgan deb hisoblanmaydi.
