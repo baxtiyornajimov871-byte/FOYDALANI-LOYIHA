@@ -480,9 +480,12 @@ class FileMonitor:
         """Hodisalarni cheklangan worker hovuziga uzatadi; thread bo‘roniga yo‘l qo‘ymaydi."""
         with self._lock:
             timer_key = self._path_key(path)
+            # Bekor qilingan eski Timer callback'i yangi debounce Timer'ini
+            # o'chirib yubormasligi uchun faqat o'z Timer'i joriy bo'lsa ishlaydi.
+            if self._timers.get(timer_key) is not threading.current_thread():
+                return
             self._timers.pop(timer_key, None)
             if self._closed:
-                self._timers.pop(timer_key, None)
                 return
         slots = self._processing_slots
         if not slots.acquire(blocking=False):
