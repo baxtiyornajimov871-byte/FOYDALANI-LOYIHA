@@ -628,6 +628,16 @@
               "Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi."
             ]
           ]
+        },
+        {
+          "title": "Windows muhiti mosligi",
+          "description": "Windows versiyasi, Python arxitekturasi va ishga tushirish huquqlarini tekshirish",
+          "actions": [
+            [
+              "windows_compatibility",
+              "Windows muhitini tekshirish"
+            ]
+          ]
         }
       ]
     }
