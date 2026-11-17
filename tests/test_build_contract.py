@@ -91,10 +91,12 @@ def test_windows_preflight_checks_python_disk_space_and_installer():
     assert "INTEGRIX.spec" in preflight
 
 
-def test_release_build_removes_stale_artifacts_before_packaging():
+def test_release_build_preserves_previous_artifacts_before_packaging():
     build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
-    assert 'Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue' in build
+    assert "previous-build-" in build
+    assert "Move-Item -LiteralPath $Artifact -Destination $PreservedPath" in build
     assert "RELEASE-MANIFEST.json" in build
+    assert 'Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue' not in build
 
 def test_submission_documents_are_linked_from_readme():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -120,12 +122,15 @@ def test_submission_guide_does_not_claim_unperformed_windows_tests():
     assert "Bajarilmagan testni bajarildi deb ko‘rsatmang" in guide
     assert "Bajarilmadi" in report
 
-def test_stale_release_outputs_are_removed_before_pytest():
+def test_previous_release_outputs_are_preserved_before_pytest():
     build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
-    cleanup = build.index("Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue")
+    preservation = build.index("$PreviousArtifacts = @(")
+    move = build.index("Move-Item -LiteralPath $Artifact -Destination $PreservedPath")
     tests = build.index("& $BuildPython -m pytest -q")
-    assert cleanup < tests
+    assert preservation < move < tests
+    assert "previous-build-" in build[:tests]
     assert "RELEASE-EVIDENCE.json" in build[:tests]
+    assert "pytest-results.xml" in build[:tests]
 
 
 def test_release_evidence_requires_verified_manifest_and_both_checksums():
