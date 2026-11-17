@@ -35,6 +35,9 @@ class RansomwareDetector:
     WATCHED_EVENTS = frozenset({
         "MODIFIED", "DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED",
     })
+    MAX_WINDOW_SECONDS = 3600.0
+    MAX_COOLDOWN_SECONDS = 86400.0
+    MAX_SAMPLES = 65536
 
     def __init__(
         self,
@@ -51,9 +54,21 @@ class RansomwareDetector:
         integer_limits = (minimum_events, minimum_unique_paths, max_samples)
         if any(type(value) is not int for value in integer_limits):
             raise ValueError("Tahdid aniqlash hodisa va xotira chegaralari butun son bo‘lishi kerak.")
-        if window_seconds <= 0 or minimum_events < 2 or minimum_unique_paths < 2:
+        if (
+            window_seconds <= 0
+            or window_seconds > self.MAX_WINDOW_SECONDS
+            or minimum_events < 2
+            or minimum_unique_paths < 2
+            or minimum_events > self.MAX_SAMPLES
+            or minimum_unique_paths > self.MAX_SAMPLES
+        ):
             raise ValueError("Tahdid aniqlash chegaralari noto‘g‘ri.")
-        if cooldown_seconds < 0 or max_samples < max(minimum_events, minimum_unique_paths):
+        if (
+            cooldown_seconds < 0
+            or cooldown_seconds > self.MAX_COOLDOWN_SECONDS
+            or max_samples < max(minimum_events, minimum_unique_paths)
+            or max_samples > self.MAX_SAMPLES
+        ):
             raise ValueError("Tahdid aniqlash xotira yoki vaqt chegarasi noto‘g‘ri.")
         self.window_seconds = float(window_seconds)
         self.minimum_events = int(minimum_events)
