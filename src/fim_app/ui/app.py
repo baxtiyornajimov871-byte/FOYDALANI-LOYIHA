@@ -1325,8 +1325,11 @@ class FIMDashboard:
         """Boshqaruv panelidagi so‘nggi fayl va hodisalarni haqiqiy bazadan yangilaydi."""
         if not hasattr(self, "dashboard_file_table"):
             return
+        # Jadval adapterlari va haqiqiy ttk.Treeview uchun bir xil xavfsiz tozalash:
+        # ayrim test/alternativ adapterlar delete() ga faqat bitta ID qabul qiladi.
         for table in (self.dashboard_file_table, self.dashboard_event_table):
-            table.delete(*table.get_children())
+            for item_id in table.get_children():
+                table.delete(item_id)
         try:
             rows = self.database.get_all_baseline()
             rows = sorted(
