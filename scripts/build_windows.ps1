@@ -16,6 +16,16 @@ if ($SkipTests -and -not $SkipInstaller) {
     throw "-SkipTests faqat -SkipInstaller bilan ishlatiladi. Testsiz build Setup.exe release sifatida yaratilmaydi."
 }
 
+# Remove old outputs before tests: a failed test run must never leave stale EXE/Setup
+# files that could be mistaken for artifacts from the current source revision.
+$DistDir = Join-Path $ProjectRoot "dist"
+$ExePath = Join-Path $DistDir "INTEGRIX.exe"
+$InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
+$ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
+@($ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256", $ManifestPath,
+  (Join-Path $DistDir "RELEASE-EVIDENCE.json")) |
+    ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
+
 Write-Host "[0/5] Checking Windows build prerequisites..." -ForegroundColor Cyan
 $PreflightArgs = @{}
 if (-not $SkipInstaller) { $PreflightArgs.RequireInstaller = $true }
@@ -108,8 +118,6 @@ $DistDir = Join-Path $ProjectRoot "dist"
 $ExePath = Join-Path $DistDir "INTEGRIX.exe"
 $InstallerPath = Join-Path $DistDir "installer\INTEGRIX-Setup-0.7.0.exe"
 $ManifestPath = Join-Path $DistDir "RELEASE-MANIFEST.json"
-@($ExePath, "$ExePath.sha256", $InstallerPath, "$InstallerPath.sha256", $ManifestPath) |
-    ForEach-Object { Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue }
 & $BuildPython -m PyInstaller --clean --noconfirm INTEGRIX.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
 if (-not (Test-Path $ExePath -PathType Leaf)) { throw "Expected executable was not created: $ExePath" }
