@@ -191,3 +191,22 @@ def test_ensure_key_revalidates_directory_and_file_acl_on_each_initialization(
     integrity.ensure_key()
     assert calls == {"directory": 1, "file": 1}
     assert len(integrity._load_existing_key()) == 32
+
+
+
+@pytest.mark.parametrize("protect", [None, 0, 1, "yes"])
+def test_dpapi_rejects_non_boolean_protection_mode(protect):
+    import pytest
+    from fim_app.security.baseline import _dpapi
+
+    with pytest.raises(ValueError, match="mantiqiy"):
+        _dpapi(b"secret", protect=protect)
+
+
+@pytest.mark.parametrize("data", [None, b"", bytearray(b"secret"), "secret", b"x" * (64 * 1024 + 1)])
+def test_dpapi_rejects_invalid_data_before_platform_call(data):
+    import pytest
+    from fim_app.security.baseline import _dpapi
+
+    with pytest.raises(ValueError):
+        _dpapi(data, protect=True)
