@@ -81,6 +81,7 @@ class ReportExporter:
             self.database.database_path,
             self.database.integrity.key_path,
             self.database._event_guard_path,
+            self.database.signature_path,
             self.database.remote_audit_cursor_path,
             self.database.remote_audit_device_path,
             self.database.exclusions_path,
