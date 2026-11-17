@@ -12,13 +12,16 @@
 
 **EXE SHA-256:** ___________________________
 
-**Setup SHA-256:** _________________________\n\n**Pytest jami / xato / o‘tkazib yuborilgan:** _________________________
+**Setup SHA-256:** _________________________
+
+**Pytest jami / xato / o‘tkazib yuborilgan:** _________________________
 
 ## 1. Build va testlar
 
 | Tekshiruv | Natija | Izoh |
 |---|---|---|
-| To‘liq `pytest -q` | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |\n| JUnit hisoboti (`pytest-results.xml`) | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
+| To‘liq `pytest -q` | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
+| JUnit hisoboti (`pytest-results.xml`) | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | PyInstaller EXE | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | Inno Setup installer | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
 | Release manifest | ☐ O‘tdi ☐ Xato ☐ Bajarilmadi | |
