@@ -27,6 +27,7 @@ class ThreatSignal:
     changed_extensions: tuple[str, ...]
     event_breakdown: tuple[tuple[str, int], ...]
     destructive_events: int
+    severity: str
 
 
 class RansomwareDetector:
@@ -151,6 +152,9 @@ class RansomwareDetector:
                 count for kind, count in breakdown
                 if kind in {"DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
             )
+            # Ko'p o'chirish/ko'chirish hodisalari bo'lsa yuqori, aks holda kuzatuv darajasi.
+            destructive_ratio = destructive_events / max(1, event_count)
+            severity = "YUQORI" if destructive_events >= 3 and destructive_ratio >= 0.35 else "KUZATUV"
             return ThreatSignal(
                 event_count=event_count,
                 unique_paths=len(unique_paths),
@@ -158,6 +162,7 @@ class RansomwareDetector:
                 changed_extensions=extensions[:24],
                 event_breakdown=breakdown,
                 destructive_events=destructive_events,
+                severity=severity,
             )
 
     def reset(self) -> None:
