@@ -931,6 +931,9 @@ class FIMDashboard:
         ttk.Button(report_box, text=_ui_action_text("reports", "export_json", "JSON  Hodisalar hisobotini saqlash"),
                    command=self._export_json).pack(
                        anchor="w", padx=17, pady=(0, 8))
+        ttk.Button(report_box, text="HTML  Brauzer uchun xavfsizlik hisobotini saqlash",
+                   command=self._export_html).pack(
+                       anchor="w", padx=17, pady=(0, 8))
         ttk.Button(report_box, text=_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"),
                    command=self._export_baseline).pack(
                        anchor="w", padx=17, pady=(0, 15))
@@ -4054,6 +4057,7 @@ class FIMDashboard:
         labels = {
             "events_csv": "Hodisalar CSV hisoboti",
             "events_json": "Hodisalar JSON hisoboti",
+            "events_html": "Brauzer uchun HTML xavfsizlik hisoboti",
             "baseline_csv": "Etalon fayllari CSV hisoboti",
         }
         self.status.set(f"{labels[kind]} tayyorlanmoqda…")
@@ -4066,6 +4070,8 @@ class FIMDashboard:
                     exporter.export_csv(destination)
                 elif kind == "events_json":
                     exporter.export_json(destination)
+                elif kind == "events_html":
+                    exporter.export_html(destination)
                 elif kind == "baseline_csv":
                     exporter.export_baseline_csv(destination)
                 else:
@@ -4104,6 +4110,7 @@ class FIMDashboard:
         descriptions = {
             "events_csv": "Hodisalar jurnali CSV formatida eksport qilindi",
             "events_json": "HMAC bilan tekshirilgan hodisalar jurnali JSON formatida eksport qilindi",
+            "events_html": "Xavfsizlik hodisalari brauzer uchun HTML hisobotga eksport qilindi",
             "baseline_csv": "HMAC bilan tasdiqlangan etalon fayllari CSV formatida eksport qilindi",
         }
         journal_saved = self._record_ui_action("REPORT_EXPORTED", destination, descriptions[kind])
@@ -4146,6 +4153,22 @@ class FIMDashboard:
         )
         if destination:
             self._start_report_export("events_json", destination)
+
+    def _export_html(self) -> None:
+        if self._scan_active:
+            messagebox.showinfo(
+                "Boshqa amal bajarilmoqda", "Avval joriy tekshiruv yoki eksport yakunlanishini kuting.",
+                parent=self.root,
+            )
+            return
+        destination = filedialog.asksaveasfilename(
+            title="Xavfsizlik hisobotini HTML formatida saqlash",
+            defaultextension=".html",
+            filetypes=[("Brauzer hisoboti (HTML)", "*.html")],
+            initialfile="integrix_xavfsizlik_hisoboti.html",
+        )
+        if destination:
+            self._start_report_export("events_html", destination)
 
     def _export_baseline(self) -> None:
         if self._scan_active:
