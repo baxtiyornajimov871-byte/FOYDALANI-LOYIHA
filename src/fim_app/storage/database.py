@@ -847,17 +847,44 @@ class Database:
         """Hodisalarni atomik qo‘shadi; berilgan etalon imzosini shu tranzaksiyada qayta tasdiqlaydi."""
         prepared: list[dict[str, Any]] = []
         for item in events:
-            event_type = str(item.get("event_type") or "").strip()
-            path = str(item.get("path") or "")
-            if not event_type or not path:
-                raise ValueError("Hodisa turi va fayl/jild manzili bo‘sh bo‘lmasligi kerak.")
+            if not isinstance(item, Mapping):
+                raise TypeError("Jurnal hodisasi lug‘at ko‘rinishida bo‘lishi kerak.")
+            event_type = item.get("event_type")
+            path = item.get("path")
+            if (
+                not isinstance(event_type, str) or not event_type.strip()
+                or "\\x00" in event_type or len(event_type) > 128
+            ):
+                raise ValueError("Hodisa turi noto‘g‘ri yoki juda uzun.")
+            if (
+                not isinstance(path, str) or not path.strip()
+                or "\\x00" in path or len(path) > 32768
+            ):
+                raise ValueError("Hodisa fayl/jild manzili noto‘g‘ri yoki juda uzun.")
+            event_type = event_type.strip()
+            for digest_name in ("old_sha256", "new_sha256"):
+                digest = item.get(digest_name)
+                if digest is not None and (
+                    not isinstance(digest, str) or not _EVENT_SHA256_RE.fullmatch(digest)
+                ):
+                    raise ValueError(f"{digest_name} SHA-256 qiymati noto‘g‘ri.")
+            details = item.get("details")
+            if details is not None and (
+                not isinstance(details, str) or len(details) > 64 * 1024
+            ):
+                raise ValueError("Jurnal tafsiloti matn ko‘rinishida va 64 KiB dan kichik bo‘lishi kerak.")
+            created_at = item.get("created_at")
+            if created_at is not None and (
+                not isinstance(created_at, str) or not created_at.strip() or len(created_at) > 128
+            ):
+                raise ValueError("Jurnal vaqt belgisi noto‘g‘ri.")
             prepared.append({
                 "event_type": event_type,
                 "path": path,
                 "old_sha256": item.get("old_sha256"),
                 "new_sha256": item.get("new_sha256"),
-                "details": item.get("details"),
-                "created_at": item.get("created_at"),
+                "details": details,
+                "created_at": created_at,
             })
         if not prepared:
             return []
@@ -1111,16 +1138,21 @@ class Database:
             last_signed = "GENESIS"
             saw_signed = False
             last_id = 0
+            previous_id = 0
 
             def signed_rows():
-                nonlocal previous, last_signed, saw_signed, last_id
+                nonlocal previous, last_signed, saw_signed, last_id, previous_id
                 while True:
                     batch = cursor.fetchmany(512)
                     if not batch:
                         break
                     for raw in batch:
                         row = dict(raw)
-                        last_id = int(row["id"])
+                        event_id = row.get("id")
+                        if isinstance(event_id, bool) or not isinstance(event_id, int) or event_id <= previous_id:
+                            raise ValueError("Jurnal yozuvlari ID tartibi noto‘g‘ri.")
+                        previous_id = event_id
+                        last_id = event_id
                         signature = row.get("event_hmac")
                         if signature is None:
                             if saw_signed:
