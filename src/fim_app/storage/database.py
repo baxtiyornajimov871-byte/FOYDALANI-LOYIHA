@@ -809,11 +809,11 @@ class Database:
         previous_hmac = row.get("previous_hmac")
         if isinstance(event_id, bool) or not isinstance(event_id, int) or event_id < 1:
             raise ValueError("Jurnal yozuvining ID qiymati noto‘g‘ri.")
-        if not isinstance(event_type, str) or not event_type.strip() or "\x00" in event_type:
-            raise ValueError("Jurnal hodisasi turi noto‘g‘ri.")
-        if not isinstance(path, str) or not path.strip() or "\x00" in path:
-            raise ValueError("Jurnal fayl manzili noto‘g‘ri.")
-        if not isinstance(created_at, str) or not created_at.strip():
+        if not isinstance(event_type, str) or not event_type.strip() or "\x00" in event_type or len(event_type) > 128:
+            raise ValueError("Jurnal hodisasi turi noto‘g‘ri yoki juda uzun.")
+        if not isinstance(path, str) or not path.strip() or "\x00" in path or len(path) > 32768:
+            raise ValueError("Jurnal fayl manzili noto‘g‘ri yoki juda uzun.")
+        if not isinstance(created_at, str) or not created_at.strip() or len(created_at) > 128:
             raise ValueError("Jurnal vaqt belgisi noto‘g‘ri.")
         if previous_hmac != "GENESIS" and (
             not isinstance(previous_hmac, str)
@@ -834,8 +834,10 @@ class Database:
                 not isinstance(digest, str) or not _EVENT_SHA256_RE.fullmatch(digest)
             ):
                 raise ValueError(f"Jurnal yozuvidagi {key} SHA-256 qiymati noto‘g‘ri.")
-        if payload["details"] is not None and not isinstance(payload["details"], str):
-            raise ValueError("Jurnal tafsiloti matn ko‘rinishida bo‘lishi kerak.")
+        if payload["details"] is not None and (
+            not isinstance(payload["details"], str) or len(payload["details"]) > 64 * 1024
+        ):
+            raise ValueError("Jurnal tafsiloti matn ko‘rinishida va 64 KiB dan kichik bo‘lishi kerak.")
         return payload
 
     def add_events(
@@ -995,16 +997,21 @@ class Database:
         saw_signed_event = False
         last_signed = "GENESIS"
         current_last_id = 0
+        previous_id = 0
 
         def signed_rows():
-            nonlocal previous, saw_signed_event, last_signed, current_last_id
+            nonlocal previous, saw_signed_event, last_signed, current_last_id, previous_id
             while True:
                 batch = cursor.fetchmany(512)
                 if not batch:
                     break
                 for raw in batch:
                     row = dict(raw)
-                    current_last_id = int(row["id"])
+                    event_id = row.get("id")
+                    if isinstance(event_id, bool) or not isinstance(event_id, int) or event_id <= previous_id:
+                        raise ValueError("Jurnal yozuvlari ID tartibi noto‘g‘ri.")
+                    previous_id = event_id
+                    current_last_id = event_id
                     signature = row.get("event_hmac")
                     if signature is None:
                         if saw_signed_event:
@@ -1035,8 +1042,11 @@ class Database:
         if not anchor_row:
             return False
         try:
+            anchor_text = anchor_row["value"]
+            if not isinstance(anchor_text, str) or len(anchor_text) > 4096:
+                return False
             anchor = json.loads(
-                str(anchor_row["value"]), object_pairs_hook=_unique_json_object,
+                anchor_text, object_pairs_hook=_unique_json_object,
             )
             if not isinstance(anchor, dict) or set(anchor) != {"last_id", "last_hmac", "signature"}:
                 return False
