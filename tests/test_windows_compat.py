@@ -74,3 +74,29 @@ def test_admin_execution_is_reported_as_a_warning(monkeypatch):
     assert report.elevated is True
     assert any("administrator" in warning.lower() for warning in report.warnings)
     assert report.compatible is False
+
+def test_dpi_awareness_is_noop_off_windows(monkeypatch):
+    monkeypatch.setattr(windows_compat.sys, "platform", "linux")
+    assert "Windows emas" in windows_compat.enable_dpi_awareness()
+
+
+def test_dpi_awareness_prefers_per_monitor_v2(monkeypatch):
+    calls = []
+    user32 = SimpleNamespace(
+        SetProcessDpiAwarenessContext=lambda context: calls.append(context) or 1,
+    )
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(windows_compat.ctypes, "windll", SimpleNamespace(user32=user32), raising=False)
+    assert windows_compat.enable_dpi_awareness() == "Per-Monitor DPI Awareness V2"
+    assert len(calls) == 1
+
+
+def test_dpi_awareness_falls_back_when_v2_is_unavailable(monkeypatch):
+    shcore = SimpleNamespace(SetProcessDpiAwareness=lambda _level: 0)
+    user32 = SimpleNamespace()
+    monkeypatch.setattr(windows_compat.sys, "platform", "win32")
+    monkeypatch.setattr(
+        windows_compat.ctypes, "windll",
+        SimpleNamespace(shcore=shcore, user32=user32), raising=False,
+    )
+    assert windows_compat.enable_dpi_awareness() == "Per-Monitor DPI Awareness"
