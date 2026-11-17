@@ -35,8 +35,8 @@ class AlertManager:
             raise ValueError("Takroriy ogohlantirish oralig'i chekli va manfiy bo'lmagan son bo'lishi kerak")
         if isinstance(max_entries, bool) or not isinstance(max_entries, int):
             raise ValueError("Ogohlantirish xotirasi chegarasi butun son bo'lishi kerak")
-        if max_entries < 32:
-            raise ValueError("Saqlanadigan hodisalar soni kamida 32 bo'lishi kerak")
+        if max_entries < 32 or max_entries > 65536:
+            raise ValueError("Saqlanadigan hodisalar soni 32 dan 65536 gacha bo'lishi kerak")
         self.cooldown_seconds = cooldown
         self.max_entries = max_entries
         self._recent: OrderedDict[tuple[str, str, str], float] = OrderedDict()
