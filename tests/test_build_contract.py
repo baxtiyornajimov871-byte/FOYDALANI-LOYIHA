@@ -175,6 +175,9 @@ def test_preflight_and_powershell_scripts_use_terminating_error_flow():
     assert 'if ($LASTEXITCODE -ne 0) { throw "Windows build oldi tekshiruvi' not in build
     assert 'verify_release.ps1") -RequireInstaller' in build
     assert 'collect_release_evidence.ps1") -PythonPath' in build
+    verify_call = build.index('verify_release.ps1") -RequireInstaller')
+    evidence_call = build.index('collect_release_evidence.ps1") -PythonPath')
+    assert "$LASTEXITCODE -ne 0" not in build[verify_call:evidence_call]
 
 
 def test_preflight_requires_release_evidence_collector_script():
