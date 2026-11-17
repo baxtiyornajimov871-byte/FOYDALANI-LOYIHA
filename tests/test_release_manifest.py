@@ -23,7 +23,11 @@ def test_release_manifest_describes_and_verifies_artifact(tmp_path, monkeypatch)
     payload = {
         "product": "INTEGRIX",
         "version": manifest_module.VERSION,
-        "artifacts": [manifest_module.describe(exe)],
+        "architecture_bits": 64,
+        "artifacts": [{
+            **manifest_module.describe(exe),
+            "file": "INTEGRIX.exe",
+        }],
     }
     output.parent.mkdir()
     (output.parent / exe.name).write_bytes(exe.read_bytes())
@@ -120,3 +124,19 @@ def test_manifest_tracks_nested_installer_relative_path(tmp_path):
         sys.argv = old_argv
     payload = json.loads(output.read_text(encoding="utf-8"))
     assert payload["artifacts"][1]["file"] == "installer/INTEGRIX-Setup-0.7.0.exe"
+
+def test_manifest_verification_rejects_invalid_hash_and_size(tmp_path):
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    output.write_text(json.dumps({
+        "product": "INTEGRIX",
+        "version": manifest_module.VERSION,
+        "architecture_bits": 64,
+        "artifacts": [{"file": "missing.exe", "sha256": "invalid", "size_bytes": -1}],
+    }), encoding="utf-8")
+    import sys
+    old_argv = sys.argv
+    try:
+        sys.argv = ["create_release_manifest.py", "--output", str(output), "--verify"]
+        assert manifest_module.main() == 2
+    finally:
+        sys.argv = old_argv
