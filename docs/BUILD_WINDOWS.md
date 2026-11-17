@@ -110,3 +110,26 @@ Quyidagi tekshiruvlar Windows 11 kompyuterida bajariladi; GitHub Actions talab q
 9. Tekshiruvlardan so‘ng dastur qaydlari va hodisalar jurnalida ruxsat xatolari tushunarli qayd etilganini tekshiring.
 
 **Eslatma:** ushbu ro‘yxat sinov rejasi. Hozircha haqiqiy Windows 11 qurilmasida bajarilgan deb hisoblanmaydi.
+
+
+## Release manifest va yakuniy checksum tekshiruvi
+
+Build muvaffaqiyatli tugagach, quyidagi fayllar yaratiladi:
+
+- `dist\\RELEASE-MANIFEST.json` — versiya, build muhiti, artefakt hajmi va SHA-256 xeshlar.
+- `dist\\INTEGRIX.exe.sha256` — portable dastur checksum'i.
+- `dist\\installer\\INTEGRIX-Setup-0.7.0.exe.sha256` — installer checksum'i.
+
+Yakuniy tekshiruv:
+
+```powershell
+.\\scripts\\verify_release.ps1 -RequireInstaller
+```
+
+Manifestni alohida tekshirish:
+
+```powershell
+.\\.venv\\Scripts\\python.exe scripts\\create_release_manifest.py --output dist\\RELEASE-MANIFEST.json --verify
+```
+
+Manifest xeshi artefaktlar aynan shu build'da yaratilganini tekshirishga yordam beradi; u code-signing sertifikati o‘rnini bosmaydi.
