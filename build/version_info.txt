@@ -12,7 +12,7 @@ VSVersionInfo(
   kids=[
     StringFileInfo([
       StringTable(
-        '042204B0',
+        '044304B0',
         [
           StringStruct('CompanyName', 'BAXTIYOR NAJIMOV'),
           StringStruct('FileDescription', 'INTEGRIX — Fayl yaxlitligi va tahdidlar nazorati'),
@@ -25,6 +25,6 @@ VSVersionInfo(
         ]
       )
     ]),
-    VarFileInfo([VarStruct('Translation', [1058, 1200])])
+    VarFileInfo([VarStruct('Translation', [1091, 1200])])
   ]
 )
