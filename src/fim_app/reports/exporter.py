@@ -298,17 +298,17 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
 <footer>Hisobot INTEGRIX tomonidan yaratildi. Jami: {total}; jiddiy: {critical}; o‘rta: {medium}.
 <br>Hisobotdagi ma’lumotlar HMAC bilan tekshiriladigan nazorat jurnalidan olindi.</footer>
 </main><script>
-(()=>{const table=document.getElementById("eventTable");if(!table)return;
+(()=>{{const table=document.getElementById("eventTable");if(!table)return;
 const controls=["reportSearch","reportRisk","reportFrom","reportTo"].map(id=>document.getElementById(id));
 const rows=[...table.tBodies[0].rows];const visible=document.getElementById("reportVisible");
-function apply(){const [q,risk,from,to]=controls.map(x=>x.value.trim().toLocaleLowerCase());
-let count=0;for(const row of rows){const text=row.textContent.toLocaleLowerCase();
+function apply(){{const [q,risk,from,to]=controls.map(x=>x.value.trim().toLocaleLowerCase());
+let count=0;for(const row of rows){{const text=row.textContent.toLocaleLowerCase();
 const date=(row.dataset.date||"").slice(0,10);const level=(row.dataset.risk||"").toLocaleLowerCase();
 const ok=(!q||text.includes(q))&&(!risk||level===risk)&&(!from||date>=from)&&(!to||date<=to);
-row.hidden=!ok;if(ok)count++;}visible.textContent="Ko‘rsatilmoqda: "+count+" / "+rows.length;}
+row.hidden=!ok;if(ok)count++;}}visible.textContent="Ko‘rsatilmoqda: "+count+" / "+rows.length;}}
 controls.forEach(x=>x.addEventListener("input",apply));
-document.getElementById("reportReset").addEventListener("click",()=>{controls.forEach(x=>x.value="");apply();});
-apply();})();
+document.getElementById("reportReset").addEventListener("click",()=>{{controls.forEach(x=>x.value="");apply();}});
+apply();}})();
 </script></body></html>""")
                 stream.flush()
                 os.fsync(stream.fileno())
