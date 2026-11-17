@@ -92,6 +92,10 @@ def test_secure_restore_restores_database_key_guard_and_exclusions(tmp_path):
 
     backup = tmp_path / "secure-restore.fimbackup"
     database.export_secure_backup(backup)
+    # Legacy signature and remote cursors are tied to the previous DB history.
+    database.signature_path.write_text("legacy-signature", encoding="utf-8")
+    database.remote_audit_cursor_path.write_bytes(b"old-cursor")
+    database.remote_audit_device_path.write_bytes(b"old-device")
 
     database.add_event("DELETED", str(watched / "after-backup.txt"))
     database.replace_baseline([], root=watched)
@@ -103,6 +107,9 @@ def test_secure_restore_restores_database_key_guard_and_exclusions(tmp_path):
     assert result
     assert key_path.read_bytes() == original_key
     assert database._event_guard_path.is_file()
+    assert not database.signature_path.exists()
+    assert not database.remote_audit_cursor_path.exists()
+    assert not database.remote_audit_device_path.exists()
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
     with database._connect() as connection:
