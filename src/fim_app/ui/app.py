@@ -7,6 +7,7 @@ import getpass
 import json
 import os
 import socket
+import stat
 import sys
 import threading
 import time
@@ -91,6 +92,20 @@ def _ui_action_text(screen_key: str, action_key: str, fallback: str) -> str:
                 return action[1]
     return fallback
 
+
+
+def _safe_local_regular_file(path: str | Path) -> bool:
+    """Mahalliy fayl oddiy fayl va ota yo‘llari reparse-point emasligini tekshiradi."""
+    target = Path(path)
+    try:
+        if has_reparse_component(target.parent):
+            return False
+        info = target.lstat()
+        return stat.S_ISREG(info.st_mode) and not (
+            getattr(info, "st_file_attributes", 0) & 0x400
+        )
+    except OSError:
+        return False
 
 
 def _enable_windows_dpi_awareness() -> None:
@@ -4359,7 +4374,7 @@ class FIMDashboard:
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
     def _refresh_autostart_status(self, *, force: bool = False) -> None:
-        if self._autostart_check_active and not force:
+        if self._autostart_check_active:
             return
         self._autostart_check_generation += 1
         generation = self._autostart_check_generation
@@ -4557,8 +4572,8 @@ class FIMDashboard:
         try:
             if has_reparse_component(LOG_PATH.parent):
                 raise PermissionError("Dastur qaydlari jildi maxsus yo‘naltirilgan manzil.")
-            if LOG_PATH.is_symlink():
-                raise PermissionError("Dastur qaydlari fayli ramziy havola bo‘lishi mumkin emas.")
+            if not _safe_local_regular_file(LOG_PATH):
+                raise PermissionError("Dastur qaydlari oddiy mahalliy fayl emas yoki ota jildi maxsus yo‘naltirilgan.")
             if not LOG_PATH.is_file():
                 messagebox.showinfo("Dastur qaydlari", "Hozircha dastur qaydlari fayli yaratilmagan.", parent=self.root)
                 return
@@ -4568,8 +4583,8 @@ class FIMDashboard:
 
     def _open_worker_log(self) -> None:
         self._refresh_worker_log_summary()
-        if WORKER_LOG.is_symlink():
-            messagebox.showwarning("Fon qaydlari", "Xavfsizlik sababli ramziy havola bo‘lgan qayd fayli ochilmadi.", parent=self.root)
+        if not _safe_local_regular_file(WORKER_LOG):
+            messagebox.showwarning("Fon qaydlari", "Xavfsizlik sababli oddiy mahalliy fayl bo‘lmagan qayd manzili ochilmadi.", parent=self.root)
             return
         if not WORKER_LOG.is_file():
             messagebox.showinfo("Fon qaydlari", "Hozircha fon kuzatuvi qaydlar fayli yaratilmagan.", parent=self.root)
