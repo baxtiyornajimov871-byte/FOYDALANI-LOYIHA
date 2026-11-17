@@ -237,29 +237,46 @@ class BaselineIntegrity:
         return key
 
     def _create_key(self) -> bytes:
-        """Kalitni faqat bir marta yaratadi; ACL xatosida himoyasiz faylni qoldirmaydi."""
+        """Kalitni avval himoyalangan vaqtinchalik faylda tayyorlab, atomik e'lon qiladi."""
         self.key_path.parent.mkdir(parents=True, exist_ok=True)
         _restrict_directory_acl(self.key_path.parent)
         if has_reparse_component(self.key_path):
             raise PermissionError(f"HMAC kalit yo'li reparse-point bo'lishi mumkin emas: {self.key_path}")
         key = secrets.token_bytes(32)
         stored = _dpapi(key, protect=True) if os.name == "nt" else key
-        fd = os.open(self.key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+
+        # Kalitni yakuniy nomga to'g'ridan-to'g'ri yozish boshqa jarayonning
+        # qisman yozilgan blobni o'qishiga olib kelishi mumkin. Avval ayni jildda
+        # 0600/cheklangan ACL bilan to'liq yozamiz, so'ng hard-link orqali O_EXCL
+        # kabi atomik va ustidan yozmaydigan e'lon qilamiz.
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{self.key_path.name}.", suffix=".tmp", dir=self.key_path.parent
+        )
+        temporary = Path(temporary_name)
         try:
             with os.fdopen(fd, "wb") as stream:
                 stream.write(stored)
                 stream.flush()
                 os.fsync(stream.fileno())
-            _restrict_acl(self.key_path)
-        except Exception:
-            # Yo'lni stat() qilib keyin unlink() qilish TOCTOU poygasiga ochiq:
-            # shu ikki amal orasida boshqa jarayon faylni almashtirishi mumkin.
-            # Kalit jildi fayl yaratilishidan oldin cheklangan ACL bilan himoyalanadi,
-            # fayl esa O_EXCL va 0600 bilan yaratiladi. Xato bo'lsa noma'lum faylni
-            # o'chirish o'rniga fail-closed holatda qoldiramiz; keyingi ishga
-            # tushishda mavjud blob tekshiriladi, buzilgan bo'lsa yangi kalit
-            # yaratilib eski HMAC ma'lumotlari yashirilmaydi.
-            raise
+            _restrict_acl(temporary)
+            if has_reparse_component(self.key_path):
+                raise PermissionError("HMAC kalit yo'li e'lon qilishdan oldin reparse-pointga aylandi.")
+            try:
+                os.link(temporary, self.key_path)
+            except FileExistsError:
+                # Boshqa jarayon g'olib bo'ldi; chaqiruvchi mavjud kalitni qayta o'qiydi.
+                raise
+            temporary_info = os.stat(temporary, follow_symlinks=False)
+            published_info = os.stat(self.key_path, follow_symlinks=False)
+            if (temporary_info.st_dev, temporary_info.st_ino) != (
+                published_info.st_dev, published_info.st_ino
+            ):
+                raise PermissionError("E'lon qilingan HMAC kalit fayli atomik tekshiruvdan o'tmadi.")
+            loaded = self._load_existing_key()
+            if not hmac.compare_digest(loaded, key):
+                raise PermissionError("E'lon qilingan HMAC kaliti qayta o'qilganda mos kelmadi.")
+        finally:
+            temporary.unlink(missing_ok=True)
         return key
 
     def _key_for_signing(self) -> bytes:
