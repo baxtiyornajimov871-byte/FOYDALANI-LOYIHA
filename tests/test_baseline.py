@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import pytest
 import hashlib
 import hmac
