@@ -193,6 +193,26 @@ def test_duplicate_directory_child_move_is_recorded_once(tmp_path: Path) -> None
     assert len([event for event in events if event["event_type"] == "MOVED"]) == 1
 
 
+def test_pending_queue_coalesces_windows_case_variants(tmp_path: Path, monkeypatch) -> None:
+    monitor = FileMonitor(tmp_path)
+    monkeypatch.setattr(monitor, "_path_key", lambda path: os.path.abspath(os.fspath(path)).lower())
+    monkeypatch.setattr(monitor, "_path_is_within_root", lambda _path: True)
+    monkeypatch.setattr(monitor, "_is_excluded_path", lambda _path: False)
+    monkeypatch.setattr(monitor, "_path_has_reparse_component", lambda _path: False)
+
+    first = str(tmp_path / "Report.TXT")
+    second = str(tmp_path / "REPORT.txt")
+    monitor._queue("CREATED", first, delay=60)
+    first_timer = next(iter(monitor._timers.values()))
+    monitor._queue("MODIFIED", second, delay=60)
+
+    assert len(monitor._timers) == 1
+    assert first_timer.finished.is_set() or first_timer.is_alive() is False
+    current_timer = next(iter(monitor._timers.values()))
+    assert current_timer.args == ("MODIFIED", os.path.abspath(second))
+    monitor.stop()
+
+
 def test_pending_event_queue_is_bounded_and_reports_overflow(tmp_path: Path) -> None:
     database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
     database.initialize()
