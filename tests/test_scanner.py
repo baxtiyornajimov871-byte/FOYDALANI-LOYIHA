@@ -80,3 +80,11 @@ def test_scanner_reports_reparse_inspection_errors(tmp_path: Path, monkeypatch) 
     hashes, errors = scanner.scan_directory_detailed(root)
     assert not hashes
     assert any(item.path == str(blocked) for item in errors)
+
+
+@pytest.mark.parametrize("attempts", [0, -1, True, False, 1.5, "3", None])
+def test_stable_hash_rejects_invalid_retry_count(tmp_path: Path, attempts) -> None:
+    target = tmp_path / "sample.txt"
+    target.write_text("sample", encoding="utf-8")
+    with pytest.raises(ValueError):
+        scanner._stable_sha256(target, attempts=attempts)
