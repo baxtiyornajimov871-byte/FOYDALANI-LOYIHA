@@ -198,17 +198,17 @@ class ReportExporter:
         target = self._prepare_target(destination)
         total = critical = medium = 0
         event_counts: dict[str, int] = {}
-        # Summary is calculated before creating the temporary output so an
-        # integrity failure cannot leave an open descriptor or orphaned file.
-        for summary_row in self.database.iter_events(batch_size=512):
-            summary_risk = classify_event_risk(str(summary_row.get("event_type") or ""))
+        # Avval jurnal to'liq tekshiriladi; xato bo'lsa vaqtinchalik fayl ochilmaydi.
+        for row in self.database.iter_events(batch_size=512):
+            event_type = str(row.get("event_type") or "")
+            event_counts[event_type] = event_counts.get(event_type, 0) + 1
             total += 1
-            summary_type = str(summary_row.get("event_type") or "")
-            event_counts[summary_type] = event_counts.get(summary_type, 0) + 1
-            if summary_risk == "KRITIK":
+            risk = classify_event_risk(event_type)
+            if risk == "KRITIK":
                 critical += 1
-            elif summary_risk == "O'RTA":
+            elif risk == "O'RTA":
                 medium += 1
+
         fd, temporary_name = tempfile.mkstemp(
             prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
         )
@@ -233,40 +233,34 @@ table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;
 th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px;overflow-wrap:anywhere}
 .risk{font-weight:700}.critical{color:var(--red)}.medium{color:var(--amber)}footer{margin-top:22px;color:var(--muted)}
 @media(max-width:700px){body{padding:16px}.cards{grid-template-columns:1fr}.top{display:block}}
-@media print{body{background:#fff;color:#111;padding:0}.card,.wrap{background:#fff;border-color:#ccc}th{background:#eee;color:#333}td,th{border-color:#ddd}.muted,footer{color:#555}}
+@media print{body{background:#fff;color:#111;padding:0}.card,.wrap{background:#fff;border-color:#ccc}th{background:#eee;color:#333}td,th{border-color:#ddd}.muted,footer{color:#555}.actions{display:none}}
 </style></head><body><main>
 <div class="top"><div><div class="tag">INTEGRIX / AUDIT</div><h1>Xavfsizlik hisoboti</h1>
 <div class="muted">Fayl yaxlitligi monitoringi va nazorat jurnali</div></div>
 <div class="muted">Yaratilgan vaqt: """)
                 stream.write(html.escape(datetime.now(timezone.utc).isoformat(timespec="seconds"), quote=True))
-                stream.write("""</div></div><section class="cards">
-<div class="card"><div class="muted">Jami hodisalar</div><div class="number">__TOTAL__</div></div>
-<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical">__CRITICAL__</div></div>
-<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium">__MEDIUM__</div></div>
+                stream.write(f"""</div></div><section class="cards">
+<div class="card"><div class="muted">Jami hodisalar</div><div class="number">{total}</div></div>
+<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical">{critical}</div></div>
+<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium">{medium}</div></div>
 </section><h2>Hodisalar tarkibi</h2><div class="wrap"><table><thead><tr>
 <th>Hodisa turi</th><th>Soni</th><th>Ulushi</th>
 </tr></thead><tbody>
-__BREAKDOWN__
-</tbody></table></div>
-<div class="actions"><button type="button" onclick="window.print()">Chop etish / PDF saqlash</button></div>
-<h2>Hodisalarning batafsil ro‘yxati</h2><div class="wrap"><table><thead><tr>
-<th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
-</tr></thead><tbody>
-""".replace("__TOTAL__", str(total)).replace("__CRITICAL__", str(critical)).replace("__MEDIUM__", str(medium)))
+""")
                 maximum_count = max(event_counts.values(), default=1)
-                breakdown_rows = []
                 for event_type, count in sorted(event_counts.items(), key=lambda item: (-item[1], item[0])):
                     label = html.escape(EVENT_LABELS.get(event_type, "BOSHQA HODISA"), quote=True)
-                    percentage = (count / max(1, total)) * 100
+                    percentage = count / max(1, total) * 100
                     width = max(1, round(count / maximum_count * 100))
-                    breakdown_rows.append(
+                    stream.write(
                         f"<tr><td>{label}</td><td>{count}</td>"
                         f'<td><div class="bar"><span style="width:{width}%"></span></div> '
-                        f"{percentage:.1f}%</td></tr>"
+                        f"{percentage:.1f}%</td></tr>\\n"
                     )
-                stream.write("\\n".join(breakdown_rows) if breakdown_rows else
-                             '<tr><td colspan="3">Hozircha hodisa mavjud emas</td></tr>')
+                if not event_counts:
+                    stream.write('<tr><td colspan="3">Hozircha hodisa mavjud emas</td></tr>')
                 stream.write("""</tbody></table></div>
+<div class="actions"><button type="button" onclick="window.print()">Chop etish / PDF saqlash</button></div>
 <h2>Hodisalarning batafsil ro‘yxati</h2><div class="wrap"><table><thead><tr>
 <th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
 </tr></thead><tbody>
@@ -274,12 +268,11 @@ __BREAKDOWN__
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
                     risk = classify_event_risk(event_type)
-                    risk_label = _risk_label(event_type)
                     risk_class = "critical" if risk == "KRITIK" else "medium" if risk == "O'RTA" else ""
                     values = (
                         row.get("id"), row.get("created_at"),
                         EVENT_LABELS.get(event_type, "BOSHQA HODISA"),
-                        risk_label, row.get("path"), row.get("details"),
+                        _risk_label(event_type), row.get("path"), row.get("details"),
                     )
                     stream.write("<tr>")
                     for index, value in enumerate(values):
@@ -289,7 +282,7 @@ __BREAKDOWN__
                     stream.write("</tr>\\n")
                 stream.write(f"""</tbody></table></div>
 <footer>Hisobot INTEGRIX tomonidan yaratildi. Jami: {total}; jiddiy: {critical}; o‘rta: {medium}.
-<br>Hisobotdagi ma’lumotlar nazorat jurnalidan olindi.</footer>
+<br>Hisobotdagi ma’lumotlar HMAC bilan tekshiriladigan nazorat jurnalidan olindi.</footer>
 </main></body></html>""")
                 stream.flush()
                 os.fsync(stream.fileno())
