@@ -116,3 +116,42 @@ def test_windows_dpapi_rejects_tampered_protected_blob(tmp_path) -> None:
 
     with pytest.raises(OSError):
         integrity._load_existing_key()
+
+
+def test_windows_acl_helpers_reject_wrong_target_types(tmp_path) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("Windows ACL validation requires Windows")
+
+    from fim_app.security.baseline import _restrict_acl, _restrict_directory_acl
+
+    directory = tmp_path / "not-a-file"
+    directory.mkdir()
+    regular_file = tmp_path / "not-a-directory"
+    regular_file.write_text("data", encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        _restrict_acl(directory)
+    with pytest.raises(ValueError):
+        _restrict_directory_acl(regular_file)
+
+
+def test_windows_dpapi_does_not_recreate_missing_or_corrupt_key(tmp_path) -> None:
+    import os
+    import pytest
+
+    if os.name != "nt":
+        pytest.skip("Windows DPAPI behavior requires Windows")
+
+    from fim_app.security.baseline import BaselineIntegrity
+
+    key_path = tmp_path / "security.key.dpapi"
+    integrity = BaselineIntegrity(key_path)
+    integrity.ensure_key()
+    key_path.write_bytes(b"corrupted DPAPI blob")
+
+    with pytest.raises(OSError):
+        integrity.ensure_key()
+    assert key_path.read_bytes() == b"corrupted DPAPI blob"
