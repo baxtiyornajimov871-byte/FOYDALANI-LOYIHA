@@ -2093,7 +2093,7 @@ class Database:
                                 restored_digest = _copy_file_durable(snapshot, rollback_temp)
                                 if restored_digest != expected_digest:
                                     raise PermissionError(f"Rollback ko'chirmasi SHA-256 tekshiruvidan o'tmadi: {old_path.name}")
-                                if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
+                                if old_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
                                     _restrict_acl(rollback_temp)
                                 os.replace(rollback_temp, old_path)
                                 if _sha256_file(old_path) != expected_digest:
@@ -2104,7 +2104,7 @@ class Database:
                         self._storage_acl_ready = False
                         self._secure_storage_acl()
                         self._storage_acl_ready = True
-                        for protected_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target):
+                        for protected_path in (key_target, guard_target, exclusions_target, remote_cursor_target, remote_device_target, legacy_signature_target):
                             if protected_path.exists():
                                 _restrict_acl(protected_path)
                     except Exception as acl_error:
