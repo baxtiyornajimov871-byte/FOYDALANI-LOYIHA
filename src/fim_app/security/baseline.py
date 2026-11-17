@@ -245,6 +245,8 @@ class BaselineIntegrity:
     def sign_value(self, records: Iterable[Mapping[str, Any]], context: Mapping[str, Any] | None = None) -> str:
         # Context (masalan, kuzatiladigan root katalog) ham baseline imzosiga kiradi.
         records = list(records)
+        if context is not None and not isinstance(context, Mapping):
+            raise TypeError("HMAC konteksti lug‘at ko‘rinishida bo‘lishi kerak.")
         payload = {"records": json.loads(self._canonical_full(records)), "context": dict(context or {})}
         return hmac.new(self._load_existing_key(), self._canonical_payload(payload), hashlib.sha256).hexdigest()
 
@@ -279,23 +281,51 @@ class BaselineIntegrity:
 
     @staticmethod
     def _canonical_full(records: Iterable[Mapping[str, Any]]) -> bytes:
-        normalized = []
+        normalized: list[dict[str, Any]] = []
+        seen_paths: set[str] = set()
         for item in records:
-            row = {"path": str(item["path"]), "sha256": str(item["sha256"])}
-            for key in ("size", "mtime_ns", "updated_at"):
+            if not isinstance(item, Mapping):
+                raise TypeError("HMAC etalon yozuvi lug‘at ko‘rinishida bo‘lishi kerak.")
+            path, digest = item.get("path"), item.get("sha256")
+            if not isinstance(path, str) or not path.strip() or "\x00" in path:
+                raise ValueError("HMAC etalon fayl manzili bo‘sh yoki noto‘g‘ri.")
+            if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
+                raise ValueError("HMAC etalon SHA-256 qiymati noto‘g‘ri.")
+            path_key = os.path.normcase(os.path.abspath(path))
+            if path_key in seen_paths:
+                raise ValueError(f"HMAC etalonida takroriy fayl manzili: {path}")
+            seen_paths.add(path_key)
+            row: dict[str, Any] = {"path": path, "sha256": digest.lower()}
+            for key in ("size", "mtime_ns"):
                 if key in item:
-                    row[key] = item[key]
+                    value = item[key]
+                    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                        raise ValueError(f"HMAC etalonidagi {key} qiymati manfiy bo‘lmagan butun son bo‘lishi kerak.")
+                    row[key] = value
+            if "updated_at" in item:
+                if not isinstance(item["updated_at"], str):
+                    raise ValueError("HMAC etalonidagi updated_at matn bo‘lishi kerak.")
+                row["updated_at"] = item["updated_at"]
             normalized.append(row)
-        normalized.sort(key=lambda x: x["path"].casefold())
+        normalized.sort(key=lambda x: (os.path.normcase(os.path.abspath(x["path"])), x["path"]))
         return json.dumps(normalized, ensure_ascii=False, sort_keys=True,
-                          separators=(",", ":"), default=str).encode("utf-8")
+                          separators=(",", ":"), allow_nan=False).encode("utf-8")
 
     @staticmethod
     def _canonical(records: Iterable[Mapping[str, Any]]) -> bytes:
-        normalized = [{"path": str(x["path"]), "sha256": str(x["sha256"])} for x in records]
-        normalized.sort(key=lambda x: x["path"].casefold())
+        normalized = []
+        for item in records:
+            if not isinstance(item, Mapping):
+                raise TypeError("HMAC etalon yozuvi lug‘at ko‘rinishida bo‘lishi kerak.")
+            path, digest = item.get("path"), item.get("sha256")
+            if not isinstance(path, str) or not path.strip() or "\x00" in path:
+                raise ValueError("HMAC etalon fayl manzili bo‘sh yoki noto‘g‘ri.")
+            if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
+                raise ValueError("HMAC etalon SHA-256 qiymati noto‘g‘ri.")
+            normalized.append({"path": path, "sha256": digest.lower()})
+        normalized.sort(key=lambda x: (os.path.normcase(os.path.abspath(x["path"])), x["path"]))
         return json.dumps(normalized, ensure_ascii=False, sort_keys=True,
-                          separators=(",", ":")).encode("utf-8")
+                          separators=(",", ":"), allow_nan=False).encode("utf-8")
 
     def sign(self, records: Iterable[Mapping[str, Any]], signature_path: str | Path) -> str:
         """Imzoni shu katalogdagi noyob vaqtinchalik fayldan atomik almashtiradi."""
