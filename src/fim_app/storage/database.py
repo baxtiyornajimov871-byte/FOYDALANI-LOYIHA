@@ -199,6 +199,14 @@ def _encrypt_backup_file(
         # FD avval kontekstga olinadi: manba ochilmay qolsa ham descriptor yopiladi.
         with os.fdopen(fd, "wb") as output_stream:
             with source.open("rb") as input_stream:
+                opened_info = os.fstat(input_stream.fileno())
+                if (
+                    not stat.S_ISREG(opened_info.st_mode)
+                    or opened_info.st_nlink != 1
+                    or (opened_info.st_dev, opened_info.st_ino)
+                    != (source_info.st_dev, source_info.st_ino)
+                ):
+                    raise PermissionError("Shifrlash manbasi tekshiruv va ochish oralig'ida almashtirildi.")
                 output_stream.write(header)
                 while True:
                     chunk = input_stream.read(1024 * 1024)
@@ -210,6 +218,17 @@ def _encrypt_backup_file(
                 final = encryptor.finalize()
                 if final:
                     output_stream.write(final)
+                current_info = os.fstat(input_stream.fileno())
+                path_info = source.lstat()
+                identity = (opened_info.st_dev, opened_info.st_ino)
+                if (
+                    (current_info.st_dev, current_info.st_ino) != identity
+                    or (path_info.st_dev, path_info.st_ino) != identity
+                    or current_info.st_size != opened_info.st_size
+                    or current_info.st_mtime_ns != opened_info.st_mtime_ns
+                    or current_info.st_ctime_ns != opened_info.st_ctime_ns
+                ):
+                    raise RuntimeError("Shifrlash davomida manba fayl o'zgardi; zaxira e'lon qilinmadi.")
                 output_stream.write(encryptor.tag)
                 output_stream.flush()
                 os.fsync(output_stream.fileno())
