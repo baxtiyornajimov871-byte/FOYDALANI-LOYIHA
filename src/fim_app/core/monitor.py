@@ -12,7 +12,7 @@ from pathlib import Path
 import os
 from typing import Callable
 
-from watchdog.events import EventsLostEvent, FileSystemEvent, FileSystemEventHandler
+from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 from fim_app.core.hash_engine import calculate_sha256, has_reparse_component
@@ -50,10 +50,6 @@ class _Handler(FileSystemEventHandler):
             self.owner._moved_directory(event.src_path, event.dest_path)
         else:
             self.owner._moved(event.src_path, event.dest_path)
-
-    def on_events_lost(self, event: EventsLostEvent) -> None:
-        """Watchdog Windows buferi to'lib, hodisalar yo'qolganda to'liq qayta tekshiradi."""
-        self.owner._events_lost(event.src_path)
 
     def dispatch(self, event: FileSystemEvent) -> None:
         """Observer callbackidagi kutilmagan xato kuzatuvni jim to‘xtatib qo‘ymasligi kerak."""
