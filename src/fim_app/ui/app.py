@@ -1160,7 +1160,7 @@ class FIMDashboard:
             return
         active = getattr(self, "current_page", "dashboard") == key
         focused = self.root.focus_get() is button
-        highlighted = active or (hovered and (not focused or hovered)) or focused
+        highlighted = active or hovered or focused
         background = "#1C2D4A" if active else "#17243A" if highlighted else "#0A0F1C"
         foreground = "#FFFFFF" if active or highlighted else _UI_THEME["sidebar_text"]
         button.configure(
