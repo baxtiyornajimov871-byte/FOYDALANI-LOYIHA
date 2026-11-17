@@ -179,6 +179,7 @@ class FIMDashboard:
         # Watchdog ishchi oqimidan Tkinter API chaqirilmaydi: hodisalar thread-safe navbatga tushadi.
         self._pending_ui_events: queue.Queue[dict[str, str | None]] = queue.Queue(maxsize=5000)
         self._ui_event_overflow_count = 0
+        self._ui_event_overflow_lock = threading.Lock()
         self._ui_event_poll_after: str | None = None
         self._event_refresh_after: str | None = None
         self._search_refresh_after: str | None = None
@@ -2713,7 +2714,8 @@ class FIMDashboard:
         except queue.Full:
             # Hodisaning o'zi SQLite audit jurnalida saqlangan. UI navbati to'lsa,
             # keyingi asosiy oqim aylanishi jurnal jadvallarini qayta yuklaydi.
-            self._ui_event_overflow_count += 1
+            with self._ui_event_overflow_lock:
+                self._ui_event_overflow_count += 1
 
     def _poll_pending_ui_events(self) -> None:
         """Tk mainloop ichida navbatni o'qib, barcha UI o'zgarishlarini xavfsiz bajaradi."""
@@ -2727,8 +2729,9 @@ class FIMDashboard:
                     pending.append(self._pending_ui_events.get_nowait())
                 except queue.Empty:
                     break
-            overflow_count = self._ui_event_overflow_count
-            self._ui_event_overflow_count = 0
+            with self._ui_event_overflow_lock:
+                overflow_count = self._ui_event_overflow_count
+                self._ui_event_overflow_count = 0
             if pending or overflow_count:
                 current_page = getattr(self, "current_page", None)
                 if current_page == "events":
