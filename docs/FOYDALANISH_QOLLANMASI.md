@@ -408,3 +408,8 @@ Sozlamalar bo‘limidagi **Fon kuzatuvi qaydlari** kartasi mustaqil fon jarayoni
 ## Windows 11 muhitini tekshirish
 
 **Dastur haqida → Windows muhiti mosligi → Windows muhitini tekshirish** tugmasi Windows versiyasi/build raqami, tizim va Python arxitekturasi, Python versiyasi hamda administrator huquqini aniqlaydi. Tekshiruv tizim sozlamalarini o‘zgartirmaydi va huquqni oshirmaydi. Odatiy ishlash uchun administrator huquqi talab qilinmaydi.
+
+
+### Mahalliy qayd fayllari xavfsizligi
+
+Dastur va fon kuzatuvi qaydlarini ochishda faylning o‘zi oddiy fayl ekanligi, shuningdek ota jildlar ramziy havola yoki Windows maxsus yo‘naltirish nuqtasi emasligi tekshiriladi. Tekshiruvdan o‘tmagan manzil ochilmaydi. Avtomatik ishga tushirish holatini yangilashda parallel tekshiruv oqimlari takroran ishga tushirilmaydi.
