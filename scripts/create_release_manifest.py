@@ -42,15 +42,19 @@ def main() -> int:
     try:
         if args.verify:
             manifest = json.loads(args.output.read_text(encoding="utf-8"))
-            if manifest.get("version") != VERSION or not isinstance(manifest.get("artifacts"), list):
+            if not isinstance(manifest, dict) or manifest.get("version") != VERSION or not isinstance(manifest.get("artifacts"), list):
                 raise ValueError("Manifest versiyasi yoki artefaktlar ro‘yxati noto‘g‘ri.")
             checked = 0
+            seen_files: set[str] = set()
             for item in manifest["artifacts"]:
                 if not isinstance(item, dict) or not isinstance(item.get("file"), str):
                     raise ValueError("Manifest ichida noto‘g‘ri artefakt yozuvi mavjud.")
                 filename = item["file"]
                 if filename in {"", ".", ".."} or "/" in filename or "\\" in filename:
                     raise ValueError("Manifest ichida ruxsat etilmagan fayl nomi mavjud.")
+                if filename in seen_files:
+                    raise ValueError("Manifestda takrorlangan artefakt nomi mavjud.")
+                seen_files.add(filename)
                 target = args.output.parent / filename
                 actual = describe(target)
                 if actual["sha256"] != item.get("sha256") or actual["size_bytes"] != item.get("size_bytes"):
