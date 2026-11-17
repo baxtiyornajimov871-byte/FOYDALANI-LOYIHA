@@ -61,6 +61,7 @@ class RansomwareDetector:
         self._samples: deque[tuple[float, str, str, str]] = deque()
         self._last_alert: float | None = None
         self._last_timestamp: float | None = None
+        self._explicit_timestamp_mode: bool | None = None
         self._lock = threading.Lock()
 
     def observe(
@@ -100,6 +101,12 @@ class RansomwareDetector:
                 raise ValueError("Tahdid hodisasi vaqti chekli son bo‘lishi kerak.")
         extension = Path(normalized).suffix.lower()[:24] or "[kengaytmasiz]"
         with self._lock:
+            if self._explicit_timestamp_mode is None:
+                self._explicit_timestamp_mode = explicit_timestamp
+            elif self._explicit_timestamp_mode != explicit_timestamp:
+                raise ValueError(
+                    "Tahdid aniqlashda aniq va avtomatik vaqt manbalarini bitta oqimda aralashtirib bo'lmaydi."
+                )
             if timestamp is None:
                 timestamp = time.monotonic()
             elif self._last_timestamp is not None and timestamp < self._last_timestamp:
@@ -131,3 +138,4 @@ class RansomwareDetector:
             self._samples.clear()
             self._last_alert = None
             self._last_timestamp = None
+            self._explicit_timestamp_mode = None
