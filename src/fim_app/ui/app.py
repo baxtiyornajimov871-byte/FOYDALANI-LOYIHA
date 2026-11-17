@@ -1389,7 +1389,8 @@ class FIMDashboard:
             return
         try:
             rows = self.database.get_all_baseline()
-            self.file_table.delete(*self.file_table.get_children())
+            for item_id in self.file_table.get_children():
+                self.file_table.delete(item_id)
             query = self.file_search.get().strip().lower() if hasattr(self, "file_search") else ""
             if query == "fayl yoki manzilni qidirish...":
                 query = ""
