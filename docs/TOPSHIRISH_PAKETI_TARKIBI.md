@@ -8,7 +8,7 @@ Taqdim etishdan oldin quyidagi tuzilmani yarating. Bu tavsiya etilgan papka tuzi
     ├── 01-Dastur/
     │   ├── INTEGRIX-Setup-0.7.0.exe
     │   ├── INTEGRIX.exe
-    │   ├── RELEASE-MANIFEST.json
+    │   ├── RELEASE-MANIFEST.json\n    │   ├── RELEASE-EVIDENCE.json
     │   ├── INTEGRIX.exe.sha256
     │   └── installer/
     │       └── INTEGRIX-Setup-0.7.0.exe.sha256
@@ -32,7 +32,7 @@ Taqdim etishdan oldin quyidagi tuzilmani yarating. Bu tavsiya etilgan papka tuzi
 - [ ] EXE va Setup real Windows 11 x64 muhitida yig‘ilgan.
 - [ ] To‘liq pytest natijasi saqlangan.
 - [ ] RELEASE-MANIFEST.json ichida tests_passed=true.
-- [ ] EXE va Setup SHA-256 tekshiruvlari muvaffaqiyatli.
+- [ ] EXE va Setup SHA-256 tekshiruvlari muvaffaqiyatli.\n- [ ] RELEASE-EVIDENCE.json haqiqiy Windows build muhitidan yaratilgan.
 - [ ] O‘rnatish, ishga tushirish va uninstall sinovlari bajarilgan.
 - [ ] Windows 11 DPI, ruxsatlar va Task Scheduler sinovlari qayd etilgan.
 - [ ] Zaxira va to‘liq tiklash sinovlari qayd etilgan.
@@ -54,5 +54,5 @@ Topshirish paketiga quyidagilarni kiritmang:
 - foydalanuvchining shaxsiy hujjatlari yoki ma'lumotlar bazasi;
 - ishlab chiqish muhitidagi .venv, vaqtinchalik build fayllari va debug loglar.
 
-## 5. Hozirgi holat
+## 5. Release dalillari\n\n`RELEASE-EVIDENCE.json` build yakunida manifest va checksum tekshiruvlaridan so‘ng yaratiladi. Unda Windows build, commit, fayl versiyalari, Authenticode holati va artefakt xeshlari qayd etiladi. Qo‘lda bajariladigan sinovlar ataylab `NOT_RECORDED` holatida qoladi; ularni faqat haqiqiy sinovdan keyin alohida hisobotda tasdiqlang.\n\n## 6. Hozirgi holat
 Ushbu hujjat topshirish tarkibi uchun shablon. EXE, Setup, sinov hisoboti va skrinshotlar real yaratilmaguncha ularni tayyor deb hisoblamang.
