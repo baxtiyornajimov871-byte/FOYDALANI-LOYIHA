@@ -89,3 +89,17 @@ def test_html_report_refuses_to_replace_protected_database(tmp_path: Path) -> No
         ReportExporter(database).export_html(database.database_path)
     assert database.database_path.read_bytes() == before
     assert database.verify_event_integrity()
+
+
+
+def test_html_report_refuses_to_replace_legacy_signature_sidecar(tmp_path: Path) -> None:
+    import pytest
+
+    database = _database(tmp_path)
+    database.signature_path.write_bytes(b"protected-signature")
+    before = database.signature_path.read_bytes()
+
+    with pytest.raises(ValueError, match="himoyalangan"):
+        ReportExporter(database).export_html(database.signature_path)
+
+    assert database.signature_path.read_bytes() == before
