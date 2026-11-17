@@ -83,7 +83,7 @@ class RansomwareDetector:
         if (
             not isinstance(raw_path, str)
             or not raw_path.strip()
-            or "\\x00" in raw_path
+            or "\x00" in raw_path
             or len(raw_path) > 32767
         ):
             raise ValueError("Tahdid hodisasi yo'li bo'sh, noto'g'ri yoki juda uzun.")
