@@ -611,9 +611,6 @@ class FIMDashboard:
         self.dashboard_file_table.heading("hash", text=_UI_SCREEN_BY_KEY["dashboard"]["panels"][3]["table"][1])
         self.dashboard_file_table.column("path", width=190, minwidth=100, stretch=True)
         self.dashboard_file_table.column("hash", width=105, minwidth=80, stretch=False)
-        for table in (self.dashboard_file_table, self.dashboard_event_table):
-            table.tag_configure("row_even", background="#131F33")
-            table.tag_configure("row_odd", background=self.PANEL)
         self.dashboard_file_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         self.dashboard_event_table = ttk.Treeview(
             recent_events_box, columns=("time", "event", "path"), show="headings", height=5,
@@ -624,6 +621,9 @@ class FIMDashboard:
             self.dashboard_event_table.heading(col, text=label)
             self.dashboard_event_table.column(col, width=width, minwidth=70,
                                               stretch=col == "path")
+        for table in (self.dashboard_file_table, self.dashboard_event_table):
+            table.tag_configure("row_even", background="#131F33")
+            table.tag_configure("row_odd", background=self.PANEL)
         self.dashboard_event_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
 
         # Monitoring
