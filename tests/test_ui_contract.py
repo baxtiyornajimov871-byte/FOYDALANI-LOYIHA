@@ -764,6 +764,7 @@ def test_watchdog_ui_queue_overflow_keeps_audit_journal_authoritative():
     end = source.find("\n    def ", start + len(marker))
     callback = source[start:end]
     assert "except queue.Full:" in callback
+    assert "with self._ui_event_overflow_lock:" in callback
     assert "self._ui_event_overflow_count += 1" in callback
     assert "SQLite audit jurnalida saqlangan" in callback
 
