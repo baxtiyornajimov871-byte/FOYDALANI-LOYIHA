@@ -1,16 +1,22 @@
 # -*- mode: python ; coding: utf-8 -*-
 """Reproducible Windows one-file build for INTEGRIX."""
+from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 watchdog_datas, watchdog_binaries, watchdog_hidden = collect_all("watchdog")
 crypto_datas, crypto_binaries, crypto_hidden = collect_all("cryptography")
 reportlab_datas, reportlab_binaries, reportlab_hidden = collect_all("reportlab")
 
+icon_path = Path("build/INTEGRIX.ico")
+application_datas = [("static/ui_contract.json", "static")]
+if icon_path.is_file():
+    application_datas.append((str(icon_path), "assets"))
+
 a = Analysis(
     ["run.py"],
     pathex=["src"],
     binaries=watchdog_binaries + crypto_binaries + reportlab_binaries,
-    datas=watchdog_datas + crypto_datas + reportlab_datas + [("build/INTEGRIX.ico", "assets"), ("static/ui_contract.json", "static")],
+    datas=watchdog_datas + crypto_datas + reportlab_datas + application_datas,
     hiddenimports=watchdog_hidden + crypto_hidden + reportlab_hidden + collect_submodules("watchdog"),
     hookspath=[],
     hooksconfig={},
@@ -39,6 +45,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon="build/INTEGRIX.ico",
+    icon=str(icon_path) if icon_path.is_file() else None,
     uac_admin=False,
 )
