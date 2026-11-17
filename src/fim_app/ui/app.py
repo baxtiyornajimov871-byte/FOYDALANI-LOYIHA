@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import ctypes
-from collections import deque
+import queue
 import getpass
 import json
 import os
@@ -176,8 +176,10 @@ class FIMDashboard:
         self.alert_manager = AlertManager(cooldown_seconds=30.0)
         self.backup_store = BackupStore()
         self._event_rows: dict[int, dict[str, object]] = {}
-        self._pending_ui_events: deque[dict[str, str | None]] = deque(maxlen=500)
-        self._ui_refresh_scheduled = False
+        # Watchdog ishchi oqimidan Tkinter API chaqirilmaydi: hodisalar thread-safe navbatga tushadi.
+        self._pending_ui_events: queue.Queue[dict[str, str | None]] = queue.Queue(maxsize=5000)
+        self._ui_event_overflow_count = 0
+        self._ui_event_poll_after: str | None = None
         self._event_refresh_after: str | None = None
         self._search_refresh_after: str | None = None
         self._file_search_after: str | None = None
@@ -214,6 +216,7 @@ class FIMDashboard:
                 pass
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.root.after(1200, self._poll_background_status)
+        self._ui_event_poll_after = self.root.after(100, self._poll_pending_ui_events)
 
     def _apply_window_icon(self) -> None:
         candidates = []
@@ -2660,7 +2663,7 @@ class FIMDashboard:
                 self._stop_monitor(require_drained=True)
             self.monitor = FileMonitor(
                 folder, self.database,
-                callback=lambda event: self.root.after(0, self._queue_event_ui_update, event),
+                callback=self._queue_event_ui_update,
                 exclude_patterns=self.exclusion_patterns,
             )
             self.monitor.start()
@@ -2704,30 +2707,50 @@ class FIMDashboard:
         return True
 
     def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:
-        """Coalesce bursts so Tk redraws the audit view once per burst."""
-        self._pending_ui_events.append(event)
-        if not self._ui_refresh_scheduled:
-            self._ui_refresh_scheduled = True
-            self._event_refresh_after = self.root.after(140, self._flush_event_ui_updates)
+        """Watchdog oqimidan faqat thread-safe navbatga yozadi; Tk API chaqirmaydi."""
+        try:
+            self._pending_ui_events.put_nowait(dict(event))
+        except queue.Full:
+            # Hodisaning o'zi SQLite audit jurnalida saqlangan. UI navbati to'lsa,
+            # keyingi asosiy oqim aylanishi jurnal jadvallarini qayta yuklaydi.
+            self._ui_event_overflow_count += 1
 
-    def _flush_event_ui_updates(self) -> None:
-        self._ui_refresh_scheduled = False
-        self._event_refresh_after = None
-        if not self.root.winfo_exists():
-            self._pending_ui_events.clear()
+    def _poll_pending_ui_events(self) -> None:
+        """Tk mainloop ichida navbatni o'qib, barcha UI o'zgarishlarini xavfsiz bajaradi."""
+        self._ui_event_poll_after = None
+        try:
+            if not self.root.winfo_exists():
+                return
+            pending: list[dict[str, str | None]] = []
+            for _ in range(500):
+                try:
+                    pending.append(self._pending_ui_events.get_nowait())
+                except queue.Empty:
+                    break
+            overflow_count = self._ui_event_overflow_count
+            self._ui_event_overflow_count = 0
+            if pending or overflow_count:
+                current_page = getattr(self, "current_page", None)
+                if current_page == "events":
+                    self._refresh_events()
+                elif current_page == "dashboard":
+                    self._refresh_dashboard_activity()
+                self._update_event_counts_fast()
+                for event in pending:
+                    self._on_event(event, refresh=False)
+                if overflow_count:
+                    self.status.set(
+                        f"UI bildirishnomalari navbati {overflow_count} ta hodisaga to‘ldi; "
+                        "barcha hodisalar audit jurnalida saqlangan."
+                    )
+        except tk.TclError:
             return
-        pending = list(self._pending_ui_events)
-        self._pending_ui_events.clear()
-        if not pending:
-            return
-        current_page = getattr(self, "current_page", None)
-        if current_page == "events":
-            self._refresh_events()
-        elif current_page == "dashboard":
-            self._refresh_dashboard_activity()
-        self._update_event_counts_fast()
-        for event in pending:
-            self._on_event(event, refresh=False)
+        finally:
+            try:
+                if self.root.winfo_exists():
+                    self._ui_event_poll_after = self.root.after(100, self._poll_pending_ui_events)
+            except tk.TclError:
+                self._ui_event_poll_after = None
 
     def _schedule_search_refresh(self, _event=None) -> None:
         if self._search_refresh_after is not None:
@@ -4807,15 +4830,14 @@ class FIMDashboard:
             self.root.after(1000, self._on_close)
             return
         for callback_id in (
-            self._event_refresh_after, self._search_refresh_after, self._file_search_after,
+            self._event_refresh_after, self._search_refresh_after, self._file_search_after,\n            self._ui_event_poll_after,
         ):
             if callback_id is not None:
                 try:
                     self.root.after_cancel(callback_id)
                 except tk.TclError:
                     pass
-        self._pending_ui_events.clear()
-        self.root.destroy()
+        while True:\n            try:\n                self._pending_ui_events.get_nowait()\n            except queue.Empty:\n                break\n        self.root.destroy()
 
     def run(self) -> None:
         self.root.mainloop()
