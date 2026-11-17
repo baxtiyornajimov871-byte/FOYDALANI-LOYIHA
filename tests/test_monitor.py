@@ -213,6 +213,23 @@ def test_pending_queue_coalesces_windows_case_variants(tmp_path: Path, monkeypat
     monitor.stop()
 
 
+def test_observed_hash_cache_uses_canonical_path_key_for_delete(tmp_path: Path, monkeypatch) -> None:
+    target = tmp_path / "Report.TXT"
+    target.write_text("content", encoding="utf-8")
+    monitor = FileMonitor(tmp_path)
+    monkeypatch.setattr(
+        monitor, "_path_key",
+        lambda path: os.path.abspath(os.fspath(path)).lower(),
+    )
+    monitor._process("CREATED", str(target))
+    canonical = os.path.abspath(str(target)).lower()
+    assert canonical in monitor._last_seen_hashes
+
+    monitor._deleted(str(target).replace("Report.TXT", "REPORT.txt"))
+    assert canonical not in monitor._last_seen_hashes
+    monitor.stop()
+
+
 def test_pending_event_queue_is_bounded_and_reports_overflow(tmp_path: Path) -> None:
     database = Database(tmp_path / "fim.db", BaselineIntegrity(tmp_path / "secret.key"))
     database.initialize()
