@@ -108,8 +108,8 @@ def _handle_matches_path(handle_info: os.stat_result, path_info: os.stat_result)
 
 def calculate_sha256(file_path: str | Path, chunk_size: int = 1024 * 1024) -> str:
     """Faylni bo'laklab xeshlaydi; yo'l linklari va xeshlash paytidagi o'zgarishni rad etadi."""
-    if chunk_size < 1:
-        raise ValueError("Bo‘lak hajmi kamida 1 bayt bo‘lishi kerak")
+    if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size < 1:
+        raise ValueError("Bo‘lak hajmi musbat butun son bo‘lishi kerak")
     path = Path(os.path.abspath(os.fspath(file_path)))
     if has_reparse_component(path):
         raise OSError(f"Ramziy havola yoki maxsus yo‘naltirilgan manzil rad etildi: {path}")
