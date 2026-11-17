@@ -190,6 +190,8 @@ class FIMDashboard:
         self._build_styles()
         self._build_layout()
         self._refresh_events()
+        self._refresh_worker_log_summary()
+        self._refresh_autostart_status(force=True)
         if self.exclusion_load_error:
             try:
                 self.database.add_event(
@@ -966,23 +968,20 @@ class FIMDashboard:
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
             bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8),
         )
-        self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 12))
+        self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
+        ttk.Button(startup_box, text=_ui_action_text("settings", "refresh_autostart", "Holatni yangilash"), command=lambda: self._refresh_autostart_status(force=True)).pack(anchor="w", padx=17, pady=(0, 14))
 
         worker_log_box = panel(
             settings, "Fon kuzatuvi qaydlari",
             "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
         )
-        tk.Label(
-            worker_log_box,
-            text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.",
-            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=("Segoe UI", 8),
-        ).pack(anchor="w", padx=17, pady=(0, 10))
-        ttk.Button(
-            worker_log_box,
-            text=_ui_action_text("settings", "worker_log", "Fon qaydlari faylini ochish"),
-            command=self._open_worker_log,
-        ).pack(anchor="w", padx=17, pady=(0, 15))
+        tk.Label(worker_log_box, text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.", bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left", font=("Segoe UI", 8)).pack(anchor="w", padx=17, pady=(0, 8))
+        self.worker_log_summary = tk.Label(worker_log_box, text="Qayd fayli holati tekshirilmoqda…", bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 8), justify="left")
+        self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
+        log_actions = tk.Frame(worker_log_box, bg=self.PANEL)
+        log_actions.pack(fill="x", padx=17, pady=(0, 15))
+        ttk.Button(log_actions, text=_ui_action_text("settings", "worker_log", "Fon qaydlari faylini ochish"), command=self._open_worker_log).pack(side="left")
+        ttk.Button(log_actions, text=_ui_action_text("settings", "refresh_worker_log", "Yangilash"), command=self._refresh_worker_log_summary).pack(side="left", padx=(8, 0))
 
         # About
         about = page("about", "INTEGRIX HAQIDA",
@@ -4454,9 +4453,32 @@ class FIMDashboard:
         self._refresh_autostart_status(force=True)
         (messagebox.showwarning if partial or not ok else messagebox.showinfo)("Avtomatik boshlash", message)
 
+    def _refresh_worker_log_summary(self) -> None:
+        """Fon jurnali mavjudligi, hajmi va yangilangan vaqtini ko‘rsatadi."""
+        label = getattr(self, "worker_log_summary", None)
+        if label is None:
+            return
+        try:
+            if not WORKER_LOG.exists():
+                label.config(text="Holat: qayd fayli hali yaratilmagan", fg=self.MUTED)
+                return
+            if WORKER_LOG.is_symlink() or not WORKER_LOG.is_file():
+                label.config(text="Holat: qayd manzili oddiy fayl emas — ochish bloklandi", fg=self.RED)
+                return
+            info = WORKER_LOG.stat()
+            updated = datetime.fromtimestamp(info.st_mtime).strftime("%d.%m.%Y %H:%M:%S")
+            size_kb = max(1, (info.st_size + 1023) // 1024)
+            label.config(text=f"Holat: mavjud · {size_kb:,} KB · Yangilangan: {updated}", fg=self.ACCENT)
+        except OSError as exc:
+            label.config(text=f"Holatni aniqlab bo‘lmadi: {exc}", fg=self.YELLOW)
+
     def _open_worker_log(self) -> None:
+        self._refresh_worker_log_summary()
+        if WORKER_LOG.is_symlink():
+            messagebox.showwarning("Fon qaydlari", "Xavfsizlik sababli ramziy havola bo‘lgan qayd fayli ochilmadi.", parent=self.root)
+            return
         if not WORKER_LOG.is_file():
-            messagebox.showinfo("Fon qaydlari", "Hozircha fon kuzatuvi qaydlar fayli yaratilmagan.")
+            messagebox.showinfo("Fon qaydlari", "Hozircha fon kuzatuvi qaydlar fayli yaratilmagan.", parent=self.root)
             return
         try:
             os.startfile(str(WORKER_LOG))
