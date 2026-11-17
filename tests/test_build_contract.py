@@ -95,3 +95,27 @@ def test_release_build_removes_stale_artifacts_before_packaging():
     build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
     assert 'Remove-Item -LiteralPath $_ -Force -ErrorAction SilentlyContinue' in build
     assert "RELEASE-MANIFEST.json" in build
+
+def test_submission_documents_are_linked_from_readme():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in (
+        "TAQDIMOT_REJASI.md",
+        "TOPSHIRISH_PAKETI_TARKIBI.md",
+        "NAMOYISH_SENARIYSI.md",
+        "SINOV_NATIJALARI_SHABLONI.md",
+    ):
+        assert name in readme
+
+
+def test_release_checklist_requires_preflight_and_real_evidence():
+    checklist = (ROOT / "docs" / "RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
+    assert "check_windows_build.ps1 -RequireInstaller" in checklist
+    assert "TOPSHIRISH_PAKETI_TARKIBI.md" in checklist
+    assert "TAQDIMOT_REJASI.md" in checklist
+
+
+def test_submission_guide_does_not_claim_unperformed_windows_tests():
+    guide = (ROOT / "docs" / "TOPSHIRISH_YORIQNOMASI.md").read_text(encoding="utf-8")
+    report = (ROOT / "docs" / "SINOV_NATIJALARI_SHABLONI.md").read_text(encoding="utf-8")
+    assert "Bajarilmagan testni bajarildi deb ko‘rsatmang" in guide
+    assert "Bajarilmadi" in report
