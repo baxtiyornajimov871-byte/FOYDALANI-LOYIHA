@@ -963,6 +963,8 @@ class FIMDashboard:
             backup_history_box, columns=("time", "action", "path"),
             show="headings", height=6,
         )
+        self.backup_history_table.tag_configure("row_even", background="#131F33")
+        self.backup_history_table.tag_configure("row_odd", background=self.PANEL)
         for col, label, width in (
             ("time", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][0], 155),
             ("action", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][1], 190),
@@ -1283,7 +1285,7 @@ class FIMDashboard:
                     backups.append(row)
                     if len(backups) == 30:
                         break
-            for row in backups:
+            for row_index, row in enumerate(backups):
                 self.backup_history_table.insert(
                     "", "end",
                     values=(
@@ -1291,6 +1293,7 @@ class FIMDashboard:
                         labels[str(row.get("event_type"))],
                         str(row.get("path") or "—"),
                     ),
+                    tags=("row_even" if row_index % 2 == 0 else "row_odd",),
                 )
             if not backups:
                 self.backup_history_table.insert(
