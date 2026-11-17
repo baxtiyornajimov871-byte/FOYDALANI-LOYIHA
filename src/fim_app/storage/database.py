@@ -230,7 +230,17 @@ def _encrypt_backup_file(
 def _materialize_backup_zip(source: Path, destination: Path) -> Path:
     """Yangi AES-GCM arxivini vaqtinchalik ZIPga ochadi; eski ZIP formatini ham o'qiydi."""
     source = Path(source)
-    if source.stat().st_size > 9 * 1024 * 1024 * 1024:
+    destination = Path(destination)
+    if has_reparse_component(source):
+        raise PermissionError("Zaxira manbasi reparse-point orqali yo'naltirilgan bo'lishi mumkin emas.")
+    if has_reparse_component(destination.parent):
+        raise PermissionError("Ochilgan zaxira joylashadigan katalog reparse-point bo'lishi mumkin emas.")
+    source_info = source.lstat()
+    if not stat.S_ISREG(source_info.st_mode) or source_info.st_nlink != 1:
+        raise ValueError("Zaxira manbasi bitta havolali oddiy fayl bo'lishi kerak.")
+    if source.resolve(strict=False) == destination.resolve(strict=False):
+        raise ValueError("Zaxira manbasi va ochish manzili bir xil bo'lishi mumkin emas.")
+    if source_info.st_size > 9 * 1024 * 1024 * 1024:
         raise ValueError("Zaxira arxivi 9 GiB xavfsizlik chegarasidan katta.")
     with source.open("rb") as stream:
         prefix = stream.read(len(_BACKUP_ENCRYPTED_MAGIC))
