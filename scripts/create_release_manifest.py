@@ -8,7 +8,7 @@ import platform
 import struct
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 VERSION = "0.7.0"
 
@@ -21,13 +21,21 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def describe(path: Path) -> dict[str, object]:
+def describe(path: Path, base: Path | None = None) -> dict[str, object]:
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Release artefakti oddiy fayl emas: {path}")
+    resolved = path.resolve(strict=True)
+    if base is None:
+        filename = path.name
+    else:
+        try:
+            filename = resolved.relative_to(base.resolve(strict=True)).as_posix()
+        except ValueError as exc:
+            raise ValueError(f"Release artefakti manifest jildidan tashqarida: {path}") from exc
     return {
-        "file": path.name,
-        "size_bytes": path.stat().st_size,
-        "sha256": sha256_file(path),
+        "file": filename,
+        "size_bytes": resolved.stat().st_size,
+        "sha256": sha256_file(resolved),
     }
 
 
@@ -50,13 +58,17 @@ def main() -> int:
                 if not isinstance(item, dict) or not isinstance(item.get("file"), str):
                     raise ValueError("Manifest ichida noto‘g‘ri artefakt yozuvi mavjud.")
                 filename = item["file"]
-                if filename in {"", ".", ".."} or "/" in filename or "\\" in filename:
-                    raise ValueError("Manifest ichida ruxsat etilmagan fayl nomi mavjud.")
+                relative = PurePosixPath(filename)
+                if (
+                    filename in {"", ".", ".."} or relative.is_absolute()
+                    or "\\" in filename or any(part in {"", ".", ".."} for part in relative.parts)
+                ):
+                    raise ValueError("Manifest ichida ruxsat etilmagan fayl yo‘li mavjud.")
                 if filename in seen_files:
                     raise ValueError("Manifestda takrorlangan artefakt nomi mavjud.")
                 seen_files.add(filename)
-                target = args.output.parent / filename
-                actual = describe(target)
+                target = args.output.parent.joinpath(*relative.parts)
+                actual = describe(target, args.output.parent)
                 if actual["sha256"] != item.get("sha256") or actual["size_bytes"] != item.get("size_bytes"):
                     raise ValueError(f"Xesh yoki hajm mos kelmadi: {target}")
                 checked += 1
@@ -65,9 +77,10 @@ def main() -> int:
             print(f"Manifest ishonchli: {checked} ta artefakt SHA-256 bo‘yicha tekshirildi.")
             return 0
 
-        artifacts = [describe(args.exe)]
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        artifacts = [describe(args.exe, args.output.parent)]
         if args.installer is not None:
-            artifacts.append(describe(args.installer))
+            artifacts.append(describe(args.installer, args.output.parent))
         for item in artifacts:
             if int(item["size_bytes"]) < 5 * 1024 * 1024:
                 raise ValueError(f"Artefakt hajmi kutilganidan kichik: {item['file']}")
@@ -80,7 +93,6 @@ def main() -> int:
             "platform": platform.platform(),
             "artifacts": artifacts,
         }
-        args.output.parent.mkdir(parents=True, exist_ok=True)
         temporary = args.output.with_name(args.output.name + ".tmp")
         temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(args.output)
