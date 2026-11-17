@@ -51,7 +51,7 @@ Ushbu hujjat dastur funksiyalarini tavsiflaydi, ammo o‘zi build yoki test muva
 
 - Windows build oldi tekshiruvi: zarur manba fayllari, Python 3.13 x64, kamida 3 GB bo‘sh joy va Inno Setup 6 mavjudligini tekshiradi.
 - Release manifestida artefakt nomi, hajmi, SHA-256, arxitektura va testlar holati qayd etiladi.
-- Testsiz build Setup.exe topshirish release'i sifatida tasdiqlanmaydi.
+- Testsiz build Setup.exe topshirish release'i sifatida tasdiqlanmaydi.\n- Build natijalari uchun `RELEASE-EVIDENCE.json` avtomatik yaratiladi; u Windows muhiti, commit, Authenticode holati va artefakt xeshlarini qayd etadi.\n- Build testlardan oldin eski EXE/Setup/manifest/dalil fayllarini tozalaydi; test xatosidan keyin eski artefaktlar yangi release deb adashtirilmaydi.
 - Taqdimot rejasi, himoya savol-javoblari va topshirish paketi tarkibi bo‘yicha o‘zbekcha hujjatlar qo‘shildi.
 
 **Holat eslatmasi:** hujjatlar va build kontrakti kod darajasida tayyorlanmoqda. Haqiqiy Windows 11 build, pytest natijasi, Setup o‘rnatish va amaliy xavfsizlik sinovlari bajarilgandan keyingina release to‘liq tekshirilgan hisoblanadi.
