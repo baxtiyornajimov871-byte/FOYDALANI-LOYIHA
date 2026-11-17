@@ -8,7 +8,7 @@ Taqdim etishdan oldin quyidagi tuzilmani yarating. Bu tavsiya etilgan papka tuzi
     ├── 01-Dastur/
     │   ├── INTEGRIX-Setup-0.7.0.exe
     │   ├── INTEGRIX.exe
-    │   ├── RELEASE-MANIFEST.json\n    │   ├── RELEASE-EVIDENCE.json
+    │   ├── RELEASE-MANIFEST.json\n    │   ├── RELEASE-EVIDENCE.json\n    │   ├── pytest-results.xml
     │   ├── INTEGRIX.exe.sha256
     │   └── installer/
     │       └── INTEGRIX-Setup-0.7.0.exe.sha256
