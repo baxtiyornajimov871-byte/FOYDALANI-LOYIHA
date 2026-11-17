@@ -134,3 +134,8 @@ Manifestni alohida tekshirish:
 ```
 
 Manifest xeshi artefaktlar aynan shu build'da yaratilganini tekshirishga yordam beradi; u code-signing sertifikati o‘rnini bosmaydi.
+
+
+## Windows EXE versiya ma'lumotlari
+
+PyInstaller `INTEGRIX.spec` ichidagi `build/version_info.txt` resursidan foydalanadi. EXE faylining Windows Properties → Details oynasida mahsulot nomi, ishlab chiqaruvchi va 0.7.0.0 versiyasi ko‘rinishi kerak. Bu resurs faylning raqamli imzosi emas.
