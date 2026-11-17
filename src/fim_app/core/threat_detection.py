@@ -25,6 +25,8 @@ class ThreatSignal:
     unique_paths: int
     window_seconds: float
     changed_extensions: tuple[str, ...]
+    event_breakdown: tuple[tuple[str, int], ...]
+    destructive_events: int
 
 
 class RansomwareDetector:
@@ -126,11 +128,21 @@ class RansomwareDetector:
                 return None
             self._last_alert = timestamp
             extensions = tuple(sorted({sample[3] for sample in self._samples}))
+            event_counts: dict[str, int] = {}
+            for _sample_time, _sample_path, sample_kind, _sample_extension in self._samples:
+                event_counts[sample_kind] = event_counts.get(sample_kind, 0) + 1
+            breakdown = tuple(sorted(event_counts.items()))
+            destructive_events = sum(
+                count for kind, count in breakdown
+                if kind in {"DELETED", "MOVED", "DIRECTORY_DELETED", "DIRECTORY_MOVED"}
+            )
             return ThreatSignal(
                 event_count=event_count,
                 unique_paths=len(unique_paths),
                 window_seconds=self.window_seconds,
                 changed_extensions=extensions[:24],
+                event_breakdown=breakdown,
+                destructive_events=destructive_events,
             )
 
     def reset(self) -> None:
