@@ -216,3 +216,32 @@ def test_build_success_banner_is_emitted_only_after_release_verification():
     verify = build.index("verify_release.ps1")
     evidence = build.index("collect_release_evidence.ps1")
     assert success > verify and success > evidence
+
+def test_windows_icon_is_generated_before_pyinstaller_and_optional_in_spec():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    spec = (ROOT / "INTEGRIX.spec").read_text(encoding="utf-8")
+    icon_step = build.index("Creating the INTEGRIX application icon")
+    pyinstaller_step = build.index("Building the standalone INTEGRIX executable")
+    assert icon_step < pyinstaller_step
+    assert 'icon_path = Path("build/INTEGRIX.ico")' in spec
+    assert "if icon_path.is_file():" in spec
+    assert 'icon=str(icon_path) if icon_path.is_file() else None' in spec
+
+
+def test_inno_installer_is_utf8_uzbek_and_preserves_local_fim_data():
+    installer = (ROOT / "installer" / "INTEGRIX.iss").read_text(encoding="utf-8")
+    assert installer.startswith("#pragma code_page = 65001")
+    assert "PrivilegesRequired=lowest" in installer
+    assert "INTEGRIX dasturini o‘rnatish ustasiga xush kelibsiz" in installer
+    assert "DefaultDirName={localappdata}\\\\Programs\\\\INTEGRIX" in installer
+    assert "[UninstallDelete]" not in installer
+    assert "%LOCALAPPDATA%\\\\FIM" not in installer
+
+
+def test_windows_build_uses_portable_program_files_x86_lookup():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    preflight = (ROOT / "scripts" / "check_windows_build.ps1").read_text(encoding="utf-8")
+    assert 'GetEnvironmentVariable("ProgramFiles(x86)")' in build
+    assert 'GetEnvironmentVariable("ProgramFiles(x86)")' in preflight
+    assert '$env:ProgramFiles(x86)' not in build
+    assert '$env:ProgramFiles(x86)' not in preflight
