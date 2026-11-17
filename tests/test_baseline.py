@@ -539,3 +539,23 @@ def test_dpapi_is_explicitly_windows_only() -> None:
         pytest.skip("Windows DPAPI integration is covered by the Windows-only test")
     with pytest.raises(OSError, match="Windows"):
         _dpapi(b"x" * 32, protect=True)
+
+
+def test_event_guard_rejects_non_regular_file(tmp_path: Path) -> None:
+    import os
+
+    database = Database(
+        tmp_path / "fim.db",
+        BaselineIntegrity(tmp_path / "secret.key"),
+    )
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    guard_path = database._event_guard_path
+    guard_path.unlink()
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("FIFO special files are not available on this platform")
+    try:
+        os.mkfifo(guard_path)
+    except OSError:
+        pytest.skip("Creating FIFO special files is not permitted")
+    assert not database.verify_event_integrity()
