@@ -559,3 +559,17 @@ def test_event_guard_rejects_non_regular_file(tmp_path: Path) -> None:
     except OSError:
         pytest.skip("Creating FIFO special files is not permitted")
     assert not database.verify_event_integrity()
+
+
+def test_hmac_key_loader_rejects_fifo_without_blocking(tmp_path: Path) -> None:
+    import os
+
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("FIFO special files are not available on this platform")
+    key_path = tmp_path / "key.fifo"
+    try:
+        os.mkfifo(key_path)
+    except OSError:
+        pytest.skip("Creating FIFO special files is not permitted")
+    with pytest.raises(ValueError, match="turi yoki hajmi"):
+        BaselineIntegrity(key_path)._load_existing_key()
