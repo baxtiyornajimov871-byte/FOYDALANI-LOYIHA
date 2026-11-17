@@ -137,3 +137,14 @@ def test_directory_access_opens_only_regular_files(tmp_path, monkeypatch):
     assert accessible is True
     assert detail is None
     assert calls == ["readable.txt"]
+
+def test_directory_access_fails_closed_when_path_security_check_errors(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setattr(
+        windows, "has_reparse_component",
+        lambda _path: (_ for _ in ()).throw(OSError("metadata unavailable")),
+    )
+    accessible, detail = windows.check_directory_access(root)
+    assert accessible is False
+    assert "xavfsizlik atributlarini" in (detail or "").lower()
