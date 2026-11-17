@@ -853,12 +853,12 @@ class Database:
             path = item.get("path")
             if (
                 not isinstance(event_type, str) or not event_type.strip()
-                or "\\x00" in event_type or len(event_type) > 128
+                or "\x00" in event_type or len(event_type) > 128
             ):
                 raise ValueError("Hodisa turi noto‘g‘ri yoki juda uzun.")
             if (
                 not isinstance(path, str) or not path.strip()
-                or "\\x00" in path or len(path) > 32768
+                or "\x00" in path or len(path) > 32768
             ):
                 raise ValueError("Hodisa fayl/jild manzili noto‘g‘ri yoki juda uzun.")
             event_type = event_type.strip()
