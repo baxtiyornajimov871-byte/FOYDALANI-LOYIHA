@@ -175,3 +175,49 @@ def test_full_scan_rejects_malformed_exclusion_rules_before_scanning(tmp_path: P
         perform_full_integrity_scan(database, root, [None])  # type: ignore[list-item]
     assert database.count_events() == 0
     assert database.verify_baseline_integrity()
+
+
+def test_full_scan_rejects_monitor_root_replacement_during_scan(tmp_path: Path, monkeypatch) -> None:
+    import pytest
+    from fim_app.core import integrity_scan
+
+    root = tmp_path / "watched"
+    root.mkdir()
+    sample = root / "trusted.txt"
+    sample.write_text("trusted", encoding="utf-8")
+    replacement = tmp_path / "replacement"
+    replacement.mkdir()
+    (replacement / "attacker.txt").write_text("replacement tree", encoding="utf-8")
+
+    database = Database(
+        tmp_path / "fim.db",
+        integrity=BaselineIntegrity(tmp_path / "security.key"),
+    )
+    database.initialize()
+    info = sample.stat()
+    database.replace_baseline(
+        [{
+            "path": str(sample),
+            "sha256": __import__("hashlib").sha256(sample.read_bytes()).hexdigest(),
+            "size": info.st_size,
+            "mtime_ns": info.st_mtime_ns,
+        }],
+        root=root,
+        exclusions=(),
+    )
+    real_scan = integrity_scan.scan_directory_detailed
+
+    def scan_then_swap_root(*args, **kwargs):
+        result = real_scan(*args, **kwargs)
+        displaced = tmp_path / "displaced"
+        root.rename(displaced)
+        replacement.rename(root)
+        return result
+
+    monkeypatch.setattr(integrity_scan, "scan_directory_detailed", scan_then_swap_root)
+    with pytest.raises(RuntimeError, match="boshqa obyekt"):
+        perform_full_integrity_scan(database, root, ())
+
+    assert database.count_events() == 0
+    assert database.verify_baseline_integrity()
+    assert database.verify_event_integrity()
