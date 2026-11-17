@@ -160,7 +160,7 @@ def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
     if not isinstance(key_material, bytes) or len(key_material) != 32:
         raise ValueError("AES-256 uchun asosiy kalit aynan 32 bayt bo'lishi kerak.")
     if not isinstance(salt, bytes) or len(salt) != _BACKUP_SALT_SIZE:
-        raise ValueError("AES-GCM salt 16 baytli bytes bo'lishi kerak.")
+        raise ValueError("AES-GCM salt uzunligi aynan 16 bayt bo'lishi kerak.")
     return HKDF(
         algorithm=hashes.SHA256(),
         length=32,
