@@ -203,3 +203,11 @@ def test_release_evidence_records_actual_pytest_counts_and_report_hash():
     assert "$ErrorCount" in evidence
     assert "report_sha256" in evidence
     assert 'result = "PASSED"' in evidence
+
+
+def test_build_success_banner_is_emitted_only_after_release_verification():
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    success = build.index("INTEGRIX to‘liq release build muvaffaqiyatli yakunlandi.")
+    verify = build.index("verify_release.ps1")
+    evidence = build.index("collect_release_evidence.ps1")
+    assert success > verify and success > evidence
