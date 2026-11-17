@@ -588,11 +588,10 @@ def test_key_creation_keeps_fail_closed_key_when_acl_hardening_fails(tmp_path: P
     integrity = BaselineIntegrity(key_path)
     with pytest.raises(PermissionError, match="ACL"):
         integrity.ensure_key()
-    # Fayl jildi oldindan cheklangan va fayl O_EXCL/0600 bilan yaratilgan.
-    # Fail-closed fayl saqlanadi; yo'lni tekshirib-o'chirish TOCTOU poygasini
-    # yuzaga keltirmaslik uchun boshqa jarayon fayliga tegilmaydi.
-    assert key_path.is_file()
-    assert len(integrity._load_existing_key()) == 32
+    # Kalit yakuniy nomga atomik e'lon qilinishidan oldin ACL xatosi yuz berdi.
+    # Vaqtinchalik fayl tozalanadi, yakuniy kalit yo'li esa bo'sh qoladi.
+    assert not key_path.exists()
+    assert not list(tmp_path.glob(".security.key.*.tmp"))
 
 
 def test_key_creation_stops_before_writing_when_directory_acl_fails(
@@ -755,8 +754,8 @@ def test_key_creation_failure_preserves_replacement_file(
     integrity = baseline_module.BaselineIntegrity(key_path)
 
     def replace_key_then_fail(path: Path) -> None:
-        Path(path).unlink()
-        Path(path).write_bytes(b"replacement-owned-by-another-process")
+        # Kalit hali staging faylida: boshqa jarayon final nomni band qiladi.
+        key_path.write_bytes(b"replacement-owned-by-another-process")
         raise PermissionError("simulated ACL failure")
 
     monkeypatch.setattr(baseline_module, "_restrict_acl", replace_key_then_fail)
