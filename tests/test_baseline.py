@@ -340,3 +340,64 @@ def test_event_chain_rejects_malformed_hmac_signature(tmp_path: Path) -> None:
         assert False, "Malformed event HMAC must block further journal writes"
     except PermissionError:
         pass
+
+
+def test_event_chain_rejects_empty_signature_instead_of_treating_it_as_legacy(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    event_id = database.add_event("CREATED", "trusted.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("UPDATE events SET event_hmac='' WHERE id=?", (event_id,))
+    assert not database.verify_event_integrity()
+
+
+def test_event_chain_rejects_malformed_event_fields(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    event_id = database.add_event("MODIFIED", "trusted.txt", new_sha256="a" * 64)
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE events SET new_sha256=?, details=? WHERE id=?",
+            ("not-a-sha256", "tampered", event_id),
+        )
+    assert not database.verify_event_integrity()
+
+
+def test_event_chain_detects_middle_record_deletion(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    middle_id = database.add_event("MODIFIED", "one.txt")
+    database.add_event("DELETED", "one.txt")
+    assert database.verify_event_integrity()
+    with sqlite3.connect(database_path) as connection:
+        connection.execute("DELETE FROM events WHERE id=?", (middle_id,))
+    assert not database.verify_event_integrity()
+
+
+def test_event_anchor_rejects_duplicate_json_keys(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "UPDATE security_metadata SET value=? WHERE key='event_anchor'",
+            ('{"last_id":1,"last_id":1,"last_hmac":"GENESIS","signature":"bad"}',),
+        )
+    assert not database.verify_event_integrity()
+
+
+def test_event_guard_rejects_duplicate_json_keys(tmp_path: Path) -> None:
+    database_path = tmp_path / "fim.db"
+    database = Database(database_path, BaselineIntegrity(tmp_path / "secret.key"))
+    database.initialize()
+    database.add_event("CREATED", "one.txt")
+    database._event_guard_path.write_text(
+        '{"version":1,"version":1,"database":"wrong","signature":"bad"}',
+        encoding="utf-8",
+    )
+    assert not database.verify_event_integrity()
