@@ -4830,14 +4830,19 @@ class FIMDashboard:
             self.root.after(1000, self._on_close)
             return
         for callback_id in (
-            self._event_refresh_after, self._search_refresh_after, self._file_search_after,\n            self._ui_event_poll_after,
+            self._event_refresh_after, self._search_refresh_after, self._file_search_after,
+            self._ui_event_poll_after,
         ):
             if callback_id is not None:
                 try:
                     self.root.after_cancel(callback_id)
                 except tk.TclError:
                     pass
-        while True:\n            try:\n                self._pending_ui_events.get_nowait()\n            except queue.Empty:\n                break\n        self.root.destroy()
+        while True:
+            try:
+                self._pending_ui_events.get_nowait()
+            except queue.Empty:
+                break\n        self.root.destroy()
 
     def run(self) -> None:
         self.root.mainloop()
