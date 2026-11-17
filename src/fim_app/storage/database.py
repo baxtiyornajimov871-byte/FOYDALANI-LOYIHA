@@ -1490,7 +1490,7 @@ class Database:
 
         with tempfile.TemporaryDirectory(prefix=".fim-secure-backup-", dir=target.parent) as work_name:
             work = Path(work_name)
-            _restrict_acl(work)
+            _restrict_directory_acl(work)
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
             snapshot_guard = work / "fim.db.event.guard"
@@ -1640,7 +1640,7 @@ class Database:
         # ayni Windows foydalanuvchisi DPAPI nusxasini tekshira oladi.
         with tempfile.TemporaryDirectory(prefix=".fim-verify-backup-") as work_name:
             work = Path(work_name)
-            _restrict_acl(work)
+            _restrict_directory_acl(work)
             snapshot_db = work / "fim.db"
             snapshot_key = work / "security.key.dpapi"
             snapshot_exclusions = work / "exclusions.json"
