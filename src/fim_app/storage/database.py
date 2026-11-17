@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import secrets
 import sqlite3
 import stat
 import struct
@@ -1608,17 +1609,13 @@ class Database:
                         if digest.hexdigest() != expected_hash:
                             raise OSError(f"Zaxira arxivida fayl xeşi mos emas: {archive_name}")
 
-                encrypted_fd, encrypted_name = tempfile.mkstemp(
-                    prefix=f".{target.name}.", suffix=".enc.tmp", dir=target.parent
+                # Faqat noyob nom tanlaymiz; oldindan bo'sh fayl yaratmaymiz.
+                # _encrypt_backup_file() natijani hard-link bilan e'lon qiladi,
+                # shu sabab tasodifiy to'qnashuv yoki tashqi fayl mavjud bo'lsa
+                # u hech qachon ustidan yozilmaydi.
+                encrypted_archive = target.parent / (
+                    f".{target.name}.{secrets.token_hex(16)}.enc.tmp"
                 )
-                os.close(encrypted_fd)
-                encrypted_archive = Path(encrypted_name)
-                # mkstemp() band qilgan nomni bo'shatamiz: shifrlash funksiyasi
-                # yakuniy vaqtinchalik natijani hard-link orqali faqat mavjud
-                # bo'lmagan nomga atomik e'lon qiladi. Mavjud faylni o'chirib
-                # yuborish yoki ustidan yozish xavfi tug'ilmasligi uchun bu
-                # faqat biz yaratgan bo'sh placeholder fayliga qo'llanadi.
-                encrypted_archive.unlink()
                 try:
                     _encrypt_backup_file(temporary_archive, encrypted_archive, key_material, key_blob)
                     _restrict_acl(encrypted_archive)
