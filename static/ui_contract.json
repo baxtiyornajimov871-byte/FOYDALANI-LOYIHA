@@ -636,6 +636,10 @@
             [
               "windows_compatibility",
               "Windows muhitini tekshirish"
+            ],
+            [
+              "folder_permissions",
+              "Tanlangan jild ruxsatlarini tekshirish"
             ]
           ]
         }
