@@ -68,8 +68,8 @@ Bu tugma dastur oynasi ochiq turganida ishlaydi. Oynani yopsangiz, shu oynaga bo
 5. **Xavfsizlik markazi** — etalon va jurnal HMAC imzolarini tekshirish hamda tanlangan jilddagi barcha fayllarni etalon bilan to‘liq solishtirish. To‘liq solishtirishdan oldin mahalliy va fon kuzatuvini to‘xtating. Farqlar avtomatik yangi etalon bilan yopilmaydi, himoyalangan jurnalga yoziladi. Zaxira va Windows ruxsatlari holati faqat tegishli tekshiruv bajarilgandan keyin ko‘rsatiladi.
 6. **Zaxira nusxalari** — AES-256-GCM bilan shifrlangan himoyalangan arxiv yaratish, tekshirish, to‘liq tiklash va zaxira amallari tarixini ko‘rish.
 7. **Hisobotlar** — HMAC bilan tekshirilgan hodisalar jurnalini CSV, JSON, HTML va mustaqil PDF formatida, etalon fayllari ro‘yxatini esa CSV formatida eksport qilish. HTML hisobotda qidiruv, xavf darajasi va sana filtrlari bor.
-8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish, Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish va Vazifalar rejalashtirgichidagi haqiqiy holatni ko‘rish. Holat tekshiruvi ruxsat yoki tizim xatosi sababli bajarilmasa, dastur uni noto‘g‘ri ravishda «O‘chiq» deb ko‘rsatmaydi.
-9. **Dastur haqida** — INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari.
+8. **Sozlamalar** — imzolangan kuzatuv istisnolarini boshqarish, Windows tizimiga kirishda avtomatik ishga tushirishni yoqish/o‘chirish, Vazifalar rejalashtirgichidagi haqiqiy holatni ko‘rish, dastur va fon qaydlarini xavfsiz ochish hamda mahalliy ma’lumotlar jildiga kirish. Holat tekshiruvi ruxsat yoki tizim xatosi sababli bajarilmasa, dastur uni noto‘g‘ri ravishda «O‘chiq» deb ko‘rsatmaydi.
+9. **Dastur haqida** — INTEGRIX versiyasi, vazifasi va asosiy himoya texnologiyalari; Windows build, OS/Python arxitekturasi, administrator holati hamda tanlangan jildning fayllarni o‘qish ruxsatlarini tekshirish.
 
 Sahifa oynaga sig‘masa, o‘ng tomondagi aylantirish paneli yoki sichqoncha g‘ildiragidan foydalaning. Fayl va hodisa jadvallarida uzun manzil/xeshlarni ko‘rish uchun gorizontal aylantirish paneli mavjud. Dastur oxirgi ishonchli etalon jildini qayta ochilganda avtomatik eslab qoladi.
 
@@ -418,3 +418,15 @@ Dastur va fon kuzatuvi qaydlarini ochishda faylning o‘zi oddiy fayl ekanligi, 
 ### Tanlangan jild ruxsatlarini tekshirish
 
 **Dastur haqida → Windows muhiti mosligi → Tanlangan jild ruxsatlarini tekshirish** tugmasi jild va uning ichki tarkibiga o‘qish/kirish imkoniyatini tekshiradi. Tekshiruv alohida fon oqimida bajariladi, shu sababli katta jildlarda ham dastur oynasi javob berishda davom etadi. Jild tanlovi tekshiruv vaqtida o‘zgarsa, eski natija yangi tanlovga qo‘llanmaydi. Dastur UAC yoki Windows ACL sozlamalarini o‘zgartirmaydi.
+
+
+## 14. Windows muhitini va jild ruxsatlarini tekshirish
+
+**Dastur haqida → Windows muhiti mosligi** bo‘limida Windows build raqami, kompyuter arxitekturasi, Python bitligi va administrator huquqi ko‘rsatiladi. **Tanlangan jild ruxsatlarini tekshirish** jildlar ro‘yxatini olish bilan cheklanmaydi: ichki kataloglarga kirish va oddiy fayllarni o‘qish uchun handle ochish imkoniyati ham tekshiriladi. Tekshiruv fon oqimida bajariladi.
+
+Tekshiruv ruxsat yetishmasligini ko‘rsatsa:
+- Windows ACL sozlamalarini qo‘lda o‘zgartirmang;
+- INTEGRIX'ni administrator sifatida qayta ishga tushirishga shoshilmang;
+- kerakli fayllarni o‘qish huquqi berilgan boshqa jildni tanlang yoki tizim administratoriga murojaat qiling.
+
+Dastur Windows UAC va ACL himoyasini chetlab o‘tmaydi.
