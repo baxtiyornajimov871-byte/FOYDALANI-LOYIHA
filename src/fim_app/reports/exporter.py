@@ -524,9 +524,19 @@ apply();}})();
                 )
                 writer.writeheader()
                 # get_all_baseline() eksportdan oldin HMAC imzosini tekshiradi.
+                # Foydalanuvchiga mutlaq ichki yo'l o'rniga rootga nisbiy manzil ko'rsatiladi.
+                baseline_root = self.database.get_baseline_root()
                 for row in self.database.get_all_baseline():
+                    display_path = row.get("path")
+                    if baseline_root and isinstance(display_path, str):
+                        try:
+                            display_path = os.path.relpath(display_path, baseline_root)
+                        except ValueError:
+                            # Rootdan tashqaridagi yozuv imzolangan baseline tekshiruvida
+                            # rad etilishi kerak; eksportda yo'lni yashirmaymiz.
+                            pass
                     values = (
-                        row.get("path"), row.get("size"), row.get("sha256"),
+                        display_path, row.get("size"), row.get("sha256"),
                         row.get("updated_at"),
                     )
                     writer.writerow({
