@@ -2,7 +2,7 @@
 
 **Foydalanish qo‘llanmasi:** [Dasturdan foydalanish bo‘yicha batafsil qo‘llanma](docs/FOYDALANISH_QOLLANMASI.md). Qo‘llanma dastur ichida yuqori o‘ng burchakdagi **?** tugmasi yoki **F1** orqali ham ochiladi.
 
-**Texnik qo‘llanmalar:** [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro‘yxati](docs/RELEASE_CHECKLIST.md).
+**Texnik qo‘llanmalar:** [Windows build va release](docs/BUILD_WINDOWS.md) · [Yakuniy release tekshiruv ro‘yxati](docs/RELEASE_CHECKLIST.md) · [0.7.0 versiya qaydlari](docs/RELEASE_NOTES_0.7.0.md) · [Topshirish va himoya yo‘riqnomasi](docs/TOPSHIRISH_YORIQNOMASI.md).
 
 ## Loyiha haqida
 
@@ -71,6 +71,14 @@ PowerShell oynasida loyiha papkasiga o‘ting va quyidagi buyruqlarni bajaring:
 Sinovlarni qo‘lda ishga tushirish:
 
     python -m pytest -q
+
+Windows release build (EXE + Setup.exe + SHA-256 manifest):
+
+    .\\scripts\\build_windows.ps1
+
+Tayyor release fayllarini qayta tekshirish:
+
+    .\\scripts\\verify_release.ps1 -RequireInstaller
 
 Agar PowerShell virtual muhit skriptlarini ishga tushirishni bloklasa, joriy oynada quyidagi buyruqdan foydalanish mumkin:
 
