@@ -146,3 +146,77 @@ def test_manifest_verification_rejects_invalid_hash_and_size(tmp_path):
         assert manifest_module.main() == 2
     finally:
         sys.argv = old_argv
+
+def _verify_manifest(output):
+    import sys
+    old_argv = sys.argv
+    try:
+        sys.argv = ["create_release_manifest.py", "--output", str(output), "--verify"]
+        return manifest_module.main()
+    finally:
+        sys.argv = old_argv
+
+
+def _manifest_payload(artifacts):
+    return {
+        "product": "INTEGRIX",
+        "version": manifest_module.VERSION,
+        "architecture_bits": 64,
+        "tests_passed": False,
+        "artifacts": artifacts,
+    }
+
+
+def test_manifest_verification_rejects_duplicate_artifact_paths(tmp_path):
+    artifact = tmp_path / "INTEGRIX.exe"
+    artifact.write_bytes(b"A" * 128)
+    described = manifest_module.describe(artifact)
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    output.write_text(json.dumps(_manifest_payload([described, described])), encoding="utf-8")
+    assert _verify_manifest(output) == 2
+
+
+def test_manifest_verification_rejects_empty_artifact_list(tmp_path):
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    output.write_text(json.dumps(_manifest_payload([])), encoding="utf-8")
+    assert _verify_manifest(output) == 2
+
+
+@pytest.mark.parametrize("field,value", [
+    ("product", "OTHER"),
+    ("version", "99.0"),
+    ("architecture_bits", 32),
+    ("tests_passed", "yes"),
+])
+def test_manifest_verification_rejects_invalid_metadata(tmp_path, field, value):
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    payload = _manifest_payload([{"file": "INTEGRIX.exe", "sha256": "0" * 64, "size_bytes": 10}])
+    payload[field] = value
+    output.write_text(json.dumps(payload), encoding="utf-8")
+    assert _verify_manifest(output) == 2
+
+
+def test_manifest_verification_detects_artifact_tampering(tmp_path):
+    artifact = tmp_path / "INTEGRIX.exe"
+    artifact.write_bytes(b"trusted artifact")
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    output.write_text(json.dumps(_manifest_payload([manifest_module.describe(artifact)])), encoding="utf-8")
+    artifact.write_bytes(b"modified artifact")
+    assert _verify_manifest(output) == 2
+
+
+def test_manifest_verification_rejects_missing_artifact(tmp_path):
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    output.write_text(json.dumps(_manifest_payload([{
+        "file": "missing.exe", "sha256": "0" * 64, "size_bytes": 128,
+    }])), encoding="utf-8")
+    assert _verify_manifest(output) == 2
+
+
+def test_manifest_verification_rejects_windows_drive_and_unc_paths(tmp_path):
+    output = tmp_path / "RELEASE-MANIFEST.json"
+    for unsafe in ("C:/Windows/system32.exe", "//server/share.exe", "folder\\file.exe"):
+        output.write_text(json.dumps(_manifest_payload([{
+            "file": unsafe, "sha256": "0" * 64, "size_bytes": 128,
+        }])), encoding="utf-8")
+        assert _verify_manifest(output) == 2
