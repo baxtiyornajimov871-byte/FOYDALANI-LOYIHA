@@ -70,10 +70,23 @@ class RansomwareDetector:
         *,
         now: float | None = None,
     ) -> ThreatSignal | None:
-        kind = str(event_type or "").upper()
+        if not isinstance(event_type, str):
+            raise ValueError("Tahdid hodisasi turi matn bo'lishi kerak.")
+        kind = event_type.strip().upper()
         if kind not in self.WATCHED_EVENTS:
             return None
-        normalized = os.path.normcase(os.path.abspath(os.fspath(path)))
+        try:
+            raw_path = os.fspath(path)
+        except TypeError as exc:
+            raise ValueError("Tahdid hodisasi yo'li matn bo'lishi kerak.") from exc
+        if (
+            not isinstance(raw_path, str)
+            or not raw_path.strip()
+            or "\\x00" in raw_path
+            or len(raw_path) > 32767
+        ):
+            raise ValueError("Tahdid hodisasi yo'li bo'sh, noto'g'ri yoki juda uzun.")
+        normalized = os.path.normcase(os.path.abspath(raw_path))
         explicit_timestamp = now is not None
         timestamp = None
         if explicit_timestamp:
