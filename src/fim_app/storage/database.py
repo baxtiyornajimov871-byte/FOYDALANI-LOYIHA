@@ -52,20 +52,42 @@ def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
 
 
 def _copy_file_durable(source: Path, destination: Path) -> str:
-    """Faylni yangi manzilga nusxalaydi, diskka flush qiladi va SHA-256 qaytaradi."""
+    """Manbani o'zgarish poygasidan himoyalab nusxalaydi va SHA-256 qaytaradi."""
     source = Path(source)
     destination = Path(destination)
     digest = hashlib.sha256()
-    with source.open("rb") as input_stream, destination.open("xb") as output_stream:
-        while True:
-            chunk = input_stream.read(1024 * 1024)
-            if not chunk:
-                break
-            output_stream.write(chunk)
-            digest.update(chunk)
-        output_stream.flush()
-        os.fsync(output_stream.fileno())
-    return digest.hexdigest()
+    created = False
+    try:
+        with source.open("rb") as input_stream:
+            opened = os.fstat(input_stream.fileno())
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                raise PermissionError("Nusxalash manbasi bitta havolali oddiy fayl bo'lishi kerak.")
+            with destination.open("xb") as output_stream:
+                created = True
+                while True:
+                    chunk = input_stream.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    output_stream.write(chunk)
+                    digest.update(chunk)
+                current = os.fstat(input_stream.fileno())
+                path_info = source.lstat()
+                identity = (opened.st_dev, opened.st_ino)
+                if (
+                    (current.st_dev, current.st_ino) != identity
+                    or (path_info.st_dev, path_info.st_ino) != identity
+                    or current.st_size != opened.st_size
+                    or current.st_mtime_ns != opened.st_mtime_ns
+                    or current.st_ctime_ns != opened.st_ctime_ns
+                ):
+                    raise RuntimeError("Nusxalash davomida manba fayl o'zgardi.")
+                output_stream.flush()
+                os.fsync(output_stream.fileno())
+        return digest.hexdigest()
+    except Exception:
+        if created:
+            destination.unlink(missing_ok=True)
+        raise
 
 
 _BACKUP_ENCRYPTED_MAGIC = b"FIMENC1\x00"
