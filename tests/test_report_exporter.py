@@ -109,3 +109,37 @@ def test_html_report_refuses_to_replace_legacy_signature_sidecar(tmp_path: Path)
         ReportExporter(database).export_html(database.signature_path)
 
     assert database.signature_path.read_bytes() == before
+
+
+
+def test_html_report_supports_empty_verified_journal(tmp_path: Path) -> None:
+    database = _database(tmp_path)
+    destination = tmp_path / "empty-report.html"
+
+    ReportExporter(database).export_html(destination)
+    report = destination.read_text(encoding="utf-8")
+
+    assert "Jami hodisalar" in report
+    assert "Jiddiy xavf" in report
+    assert "O‘rta xavf" in report
+    assert "Hozircha hodisa mavjud emas" in report
+    assert "Jami: 0; jiddiy: 0; o‘rta: 0." in report
+
+
+def test_html_report_does_not_create_temp_output_if_journal_verification_fails(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    database = _database(tmp_path)
+
+    def fail_events(*_args, **_kwargs):
+        raise RuntimeError("journal verification failed")
+
+    monkeypatch.setattr(database, "iter_events", fail_events)
+    destination = tmp_path / "must-not-exist.html"
+
+    import pytest
+    with pytest.raises(RuntimeError, match="journal verification failed"):
+        ReportExporter(database).export_html(destination)
+
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".must-not-exist.html.*.tmp"))
