@@ -175,6 +175,13 @@ class FileMonitor:
                 raise RuntimeError("Oldingi kuzatuv yoki qayta tiklash oqimi hali tugamagan; yangi kuzatuv xavfsiz emas.")
             if self._observer and self._observer.is_alive():
                 raise RuntimeError("Oldingi fayl kuzatuvchisi hali to'xtamagan; yangi kuzatuv xavfsiz emas.")
+            # Fail-closed yo'li observerni to'xtatishi mumkin, ammo avval yuborilgan
+            # workerlar hali fayl/jurnal ustida ishlayotgan bo'lishi ehtimoli bor.
+            # Eski ishlar tugamaguncha yangi sessiya cancel tokenini almashtirmaymiz.
+            if self._active_jobs > 0 or not self._jobs_drained.is_set():
+                raise RuntimeError(
+                    "Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas."
+                )
             if self._executor_shutdown and not self._jobs_drained.is_set():
                 raise RuntimeError("Oldingi fayl hodisalari hali yakunlanmagan; yangi kuzatuvni boshlash xavfsiz emas.")
             self._root_identity = self._directory_identity()
