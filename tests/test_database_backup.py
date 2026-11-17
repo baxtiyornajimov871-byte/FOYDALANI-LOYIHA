@@ -88,7 +88,6 @@ def test_secure_restore_restores_database_key_guard_and_exclusions(tmp_path):
     database.replace_baseline([], root=watched)
     database.add_event("CREATED", str(watched / "before-restore.txt"))
     original_key = key_path.read_bytes()
-    original_guard = database._event_guard_path.read_bytes()
 
     backup = tmp_path / "secure-restore.fimbackup"
     database.export_secure_backup(backup)
@@ -105,7 +104,5 @@ def test_secure_restore_restores_database_key_guard_and_exclusions(tmp_path):
     assert database._event_guard_path.is_file()
     assert database.verify_baseline_integrity()
     assert database.verify_event_integrity()
-    assert database.verify_baseline_exclusions(
-        database._baseline_exclusions()
-    ) if False else True
-    assert database.get_event_count() == 1
+    with database._connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 1
