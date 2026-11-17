@@ -224,6 +224,9 @@ class ReportExporter:
 *{box-sizing:border-box}body{margin:0;padding:32px;background:var(--bg);color:var(--text);font:14px/1.55 Segoe UI,Arial,sans-serif}
 main{max-width:1200px;margin:auto}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}
 h1{font-size:28px;margin:0 0 6px}.muted{color:var(--muted)}.tag{color:var(--blue);font-weight:700;letter-spacing:.12em}
+.filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0 16px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.filters label{display:grid;gap:5px;color:var(--muted);font-size:11px}.filters input,.filters select,.filters button{min-height:34px;padding:7px 9px;background:#0d1628;border:1px solid var(--line);border-radius:7px;color:var(--text)}
+.filters button{cursor:pointer;background:#17243b}.filters span{color:var(--muted);font-size:11px}
 .actions{display:flex;justify-content:flex-end;margin:12px 0}.actions button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
 .bar{height:8px;background:#263650;border-radius:9px;overflow:hidden;min-width:90px}.bar span{display:block;height:100%;background:var(--blue)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
@@ -261,7 +264,16 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
                     stream.write('<tr><td colspan="3">Hozircha hodisa mavjud emas</td></tr>')
                 stream.write("""</tbody></table></div>
 <div class="actions"><button type="button" onclick="window.print()">Chop etish / PDF saqlash</button></div>
-<h2>Hodisalarning batafsil ro‘yxati</h2><div class="wrap"><table><thead><tr>
+<h2>Hodisalarning batafsil ro‘yxati</h2>
+<div class="filters" aria-label="Hisobot filtrlari">
+<label>Qidiruv <input id="reportSearch" type="search" placeholder="Fayl manzili yoki izoh"></label>
+<label>Xavf darajasi <select id="reportRisk"><option value="">Barcha darajalar</option><option value="JIDDIY">Jiddiy</option><option value="O‘RTA">O‘rta</option><option value="PAST">Past</option><option value="ANIQLANMAGAN">Aniqlanmagan</option></select></label>
+<label>Boshlanish sanasi <input id="reportFrom" type="date"></label>
+<label>Tugash sanasi <input id="reportTo" type="date"></label>
+<button type="button" id="reportReset">Filtrlarni tozalash</button>
+<span id="reportVisible" aria-live="polite"></span>
+</div>
+<div class="wrap"><table id="eventTable"><thead><tr>
 <th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
 </tr></thead><tbody>
 """)
@@ -274,7 +286,9 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
                         EVENT_LABELS.get(event_type, "BOSHQA HODISA"),
                         _risk_label(event_type), row.get("path"), row.get("details"),
                     )
-                    stream.write("<tr>")
+                    row_date = html.escape(str(row.get("created_at") or ""), quote=True)
+                    row_risk = html.escape(_risk_label(event_type), quote=True)
+                    stream.write(f'<tr data-date="{row_date}" data-risk="{row_risk}">')
                     for index, value in enumerate(values):
                         cell = html.escape("" if value is None else str(value), quote=True)
                         css = ' class="path"' if index == 4 else f' class="risk {risk_class}"' if index == 3 else ""
@@ -283,7 +297,19 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
                 stream.write(f"""</tbody></table></div>
 <footer>Hisobot INTEGRIX tomonidan yaratildi. Jami: {total}; jiddiy: {critical}; o‘rta: {medium}.
 <br>Hisobotdagi ma’lumotlar HMAC bilan tekshiriladigan nazorat jurnalidan olindi.</footer>
-</main></body></html>""")
+</main><script>
+(()=>{const table=document.getElementById("eventTable");if(!table)return;
+const controls=["reportSearch","reportRisk","reportFrom","reportTo"].map(id=>document.getElementById(id));
+const rows=[...table.tBodies[0].rows];const visible=document.getElementById("reportVisible");
+function apply(){const [q,risk,from,to]=controls.map(x=>x.value.trim().toLocaleLowerCase());
+let count=0;for(const row of rows){const text=row.textContent.toLocaleLowerCase();
+const date=(row.dataset.date||"").slice(0,10);const level=(row.dataset.risk||"").toLocaleLowerCase();
+const ok=(!q||text.includes(q))&&(!risk||level===risk)&&(!from||date>=from)&&(!to||date<=to);
+row.hidden=!ok;if(ok)count++;}visible.textContent="Ko‘rsatilmoqda: "+count+" / "+rows.length;}
+controls.forEach(x=>x.addEventListener("input",apply));
+document.getElementById("reportReset").addEventListener("click",()=>{controls.forEach(x=>x.value="");apply();});
+apply();})();
+</script></body></html>""")
                 stream.flush()
                 os.fsync(stream.fileno())
             self._check_target_parent(target)
