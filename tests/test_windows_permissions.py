@@ -205,7 +205,13 @@ def test_dpapi_rejects_non_boolean_protection_mode(protect):
         _dpapi(b"secret", protect=protect)
 
 
-@pytest.mark.parametrize("data", [None, b"", bytearray(b"secret"), "secret", b"x" * (64 * 1024 + 1)])
+@pytest.mark.parametrize("data", [
+    None,
+    b"",
+    bytearray(b"secret"),
+    "secret",
+    pytest.param(b"x" * (64 * 1024 + 1), id="oversized"),
+])
 def test_dpapi_rejects_invalid_data_before_platform_call(data):
     import pytest
     from fim_app.security.baseline import _dpapi
