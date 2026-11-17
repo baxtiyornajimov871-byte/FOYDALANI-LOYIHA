@@ -766,3 +766,14 @@ def test_watchdog_ui_queue_overflow_keeps_audit_journal_authoritative():
     assert "except queue.Full:" in callback
     assert "self._ui_event_overflow_count += 1" in callback
     assert "SQLite audit jurnalida saqlangan" in callback
+
+
+def test_ui_event_overflow_replays_recent_verified_audit_events():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    marker = "def _poll_pending_ui_events(self) -> None:"
+    start = source.index(marker)
+    end = source.find("\n    def ", start + len(marker))
+    poller = source[start:end]
+    assert "self.database.get_events(limit=500)" in poller
+    assert "reversed(self.database.get_events(limit=500))" in poller
+    assert "self._on_event(stored_event, refresh=False)" in poller
