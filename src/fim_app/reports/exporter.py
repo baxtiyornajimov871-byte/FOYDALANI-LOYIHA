@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import html
 import json
 import os
 import tempfile
@@ -183,6 +184,79 @@ class ReportExporter:
                         label: _safe_spreadsheet_cell(values.get(key))
                         for label, key in columns
                     })
+                stream.flush()
+                os.fsync(stream.fileno())
+            self._check_target_parent(target)
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+    def export_html(self, destination: str | Path) -> None:
+        """Himoyalangan jurnalni brauzerda ochiladigan, o'zbekcha HTML hisobotga chiqaradi."""
+        target = self._prepare_target(destination)
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        temporary = Path(temporary_name)
+        total = critical = medium = 0
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+                stream.write("""<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTEGRIX — Xavfsizlik hisoboti</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0f1c;--panel:#111a2e;--line:#263650;--text:#f2f5fc;--muted:#91a0b8;--blue:#5b8def;--red:#ff7373;--amber:#f3bd62}
+*{box-sizing:border-box}body{margin:0;padding:32px;background:var(--bg);color:var(--text);font:14px/1.55 Segoe UI,Arial,sans-serif}
+main{max-width:1200px;margin:auto}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}
+h1{font-size:28px;margin:0 0 6px}.muted{color:var(--muted)}.tag{color:var(--blue);font-weight:700;letter-spacing:.12em}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.number{font-size:26px;font-weight:700}
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px;overflow-wrap:anywhere}
+.risk{font-weight:700}.critical{color:var(--red)}.medium{color:var(--amber)}footer{margin-top:22px;color:var(--muted)}
+@media(max-width:700px){body{padding:16px}.cards{grid-template-columns:1fr}.top{display:block}}
+@media print{body{background:#fff;color:#111;padding:0}.card,.wrap{background:#fff;border-color:#ccc}th{background:#eee;color:#333}td,th{border-color:#ddd}.muted,footer{color:#555}}
+</style></head><body><main>
+<div class="top"><div><div class="tag">INTEGRIX / AUDIT</div><h1>Xavfsizlik hisoboti</h1>
+<div class="muted">Fayl yaxlitligi monitoringi va nazorat jurnali</div></div>
+<div class="muted">Yaratilgan vaqt: """)
+                stream.write(html.escape(datetime.now(timezone.utc).isoformat(timespec="seconds"), quote=True))
+                stream.write("""</div></div><section class="cards">
+<div class="card"><div class="muted">Jami hodisalar</div><div class="number" id="total">0</div></div>
+<div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical" id="critical">0</div></div>
+<div class="card"><div class="muted">O‘rta xavf</div><div class="number medium" id="medium">0</div></div>
+</section><div class="wrap"><table><thead><tr>
+<th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
+</tr></thead><tbody>
+""")
+                for row in self.database.iter_events(batch_size=512):
+                    event_type = str(row.get("event_type") or "")
+                    risk = classify_event_risk(event_type)
+                    total += 1
+                    if risk == "KRITIK":
+                        critical += 1
+                    elif risk == "O'RTA":
+                        medium += 1
+                    risk_label = _risk_label(event_type)
+                    risk_class = "critical" if risk == "KRITIK" else "medium" if risk == "O'RTA" else ""
+                    values = (
+                        row.get("id"), row.get("created_at"),
+                        EVENT_LABELS.get(event_type, "BOSHQA HODISA"),
+                        risk_label, row.get("path"), row.get("details"),
+                    )
+                    stream.write("<tr>")
+                    for index, value in enumerate(values):
+                        cell = html.escape("" if value is None else str(value), quote=True)
+                        css = ' class="path"' if index == 4 else f' class="risk {risk_class}"' if index == 3 else ""
+                        stream.write(f"<td{css}>{cell}</td>")
+                    stream.write("</tr>\\n")
+                stream.write(f"""</tbody></table></div>
+<footer>Hisobot INTEGRIX tomonidan yaratildi. Jami: {total}; jiddiy: {critical}; o‘rta: {medium}.
+<br>Hisobotdagi ma’lumotlar nazorat jurnalidan olindi.</footer>
+</main></body></html>""")
                 stream.flush()
                 os.fsync(stream.fileno())
             self._check_target_parent(target)
