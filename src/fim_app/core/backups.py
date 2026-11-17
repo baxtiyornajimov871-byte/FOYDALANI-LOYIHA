@@ -175,7 +175,7 @@ class BackupStore:
         except ValueError as exc:
             raise ValueError("Tiklaş manzili kuzatiladigan jilddan taşqarida") from exc
         if common != os.path.normcase(str(root)) or os.path.normcase(str(target)) == os.path.normcase(str(root)):
-            raise ValueError("Tiklaş manzili kuzatiladigan jild içida bölişi kerak")
+            raise ValueError("Tiklash manzili kuzatiladigan jild ichida bo‘lishi kerak")
         if has_reparse_component(target.parent) or has_reparse_component(target):
             raise PermissionError("Tiklaş manzili ramziy havola, ulaniş jildi yoki maxsus yönaltirilgan manzil orqali ötadi")
         target.parent.mkdir(parents=True, exist_ok=True)
