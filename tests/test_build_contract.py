@@ -57,3 +57,11 @@ def test_release_verifier_requires_manifest_to_list_installer():
     assert 'ManifestFiles -notcontains "INTEGRIX.exe"' in verify
     assert 'ManifestFiles -notcontains "installer/INTEGRIX-Setup-0.7.0.exe"' in verify
     assert '$Manifest.architecture_bits -ne 64' in verify
+
+def test_release_manifest_records_full_test_suite_status():
+    manifest = (ROOT / "scripts" / "create_release_manifest.py").read_text(encoding="utf-8")
+    build = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    verify = (ROOT / "scripts" / "verify_release.ps1").read_text(encoding="utf-8")
+    assert '"tests_passed": bool(args.tests_passed)' in manifest
+    assert '$ManifestArgs += "--tests-passed"' in build
+    assert '$Manifest.tests_passed -ne $true' in verify
