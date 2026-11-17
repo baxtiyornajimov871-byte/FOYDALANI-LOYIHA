@@ -546,20 +546,34 @@ class FIMDashboard:
                       "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
         quick_row = tk.Frame(quick, bg=self.PANEL)
         quick_row.pack(fill="x", padx=17, pady=(0, 16))
-        ttk.Button(quick_row, text=_ui_action_text("dashboard", "choose_folder", "＋  Jildni tanlash"),
-                   command=self._choose_folder).pack(side="left", padx=(0, 8))
-        ttk.Button(quick_row, text=_ui_action_text("dashboard", "create_baseline", "◉  Etalon yaratish"),
-                   style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=4)
-        ttk.Button(quick_row, text=_ui_action_text("dashboard", "start_monitor", "▶  Monitoringni boshlash"),
-                   command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(quick_row, text=_ui_action_text("dashboard", "verify_signatures", "✓  Imzolarni tekshirish"),
-                   command=self._verify_integrity).pack(side="left", padx=4)
-        dashboard_full_scan = ttk.Button(
-            quick_row, text=_ui_action_text("dashboard", "compare_files", "⌕  Fayllarni solishtirish"),
-            command=self._scan_files_against_baseline,
+        for column in range(3):
+            quick_row.grid_columnconfigure(column, weight=1, uniform="quick-actions")
+        quick_actions = (
+            ("choose_folder", "＋  Jildni tanlash", self._choose_folder, None),
+            ("create_baseline", "◉  Etalon yaratish", self._scan_baseline, "Accent.TButton"),
+            ("start_monitor", "▶  Monitoringni boshlash", self._start_monitor, None),
+            ("verify_signatures", "✓  Imzolarni tekshirish", self._verify_integrity, None),
+            ("compare_files", "⌕  Fayllarni solishtirish", self._scan_files_against_baseline, None),
         )
-        dashboard_full_scan.pack(side="left", padx=4)
-        self.full_scan_buttons.append(dashboard_full_scan)
+        dashboard_full_scan = None
+        for action_index, (action_key, fallback, callback, style_name) in enumerate(quick_actions):
+            options = {"command": callback}
+            if style_name:
+                options["style"] = style_name
+            button = ttk.Button(
+                quick_row,
+                text=_ui_action_text("dashboard", action_key, fallback),
+                **options,
+            )
+            button.grid(
+                row=action_index // 3, column=action_index % 3,
+                sticky="ew", padx=(0 if action_index % 3 == 0 else 5, 5),
+                pady=(0, 7 if action_index < 3 else 0),
+            )
+            if action_key == "compare_files":
+                dashboard_full_scan = button
+        if dashboard_full_scan is not None:
+            self.full_scan_buttons.append(dashboard_full_scan)
 
         info = panel(dash, "Himoya imkoniyatlari",
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
