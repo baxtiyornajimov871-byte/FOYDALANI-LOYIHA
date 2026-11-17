@@ -55,6 +55,13 @@ class _Handler(FileSystemEventHandler):
         """Watchdog Windows buferi to'lib, hodisalar yo'qolganda to'liq qayta tekshiradi."""
         self.owner._events_lost(event.src_path)
 
+    def dispatch(self, event: FileSystemEvent) -> None:
+        """Observer callbackidagi kutilmagan xato kuzatuvni jim to‘xtatib qo‘ymasligi kerak."""
+        try:
+            super().dispatch(event)
+        except Exception as exc:
+            self.owner._observer_callback_failed(event, exc)
+
 
 class FileMonitor:
     """Fayl hodisalarini qayd etadi; etalon xeshlarni avtomatik o‘zgartirmaydi."""
@@ -550,6 +557,36 @@ class FileMonitor:
                 details="Ishchi oqim xatosidan keyin ishonchli etalon mavjud emas; kuzatuv xavfsiz to'xtatildi.",
             )
             self.stop(wait_timeout=10.0)
+
+    def _observer_callback_failed(self, event: FileSystemEvent, error: Exception) -> None:
+        """Watchdog observer threadidagi callback xatosini auditga yozib, recovery qiladi."""
+        with self._lock:
+            if self._closed:
+                return
+        event_path = getattr(event, "src_path", None) or str(self.directory)
+        self._record(
+            "ERROR",
+            os.path.abspath(os.fspath(event_path)),
+            None,
+            details=(
+                "Watchdog hodisasini qayta ishlashda kutilmagan xato yuz berdi: "
+                f"{type(error).__name__}: {error}. "
+                "O‘tkazib yuborilgan o‘zgarishlarni aniqlash uchun to‘liq qayta solishtirish talab qilinadi."
+            ),
+        )
+        if self.database is not None:
+            self._schedule_overflow_recovery()
+            return
+        self._record(
+            "SECURITY_ERROR",
+            str(self.directory),
+            None,
+            details=(
+                "Watchdog hodisasi xatosidan keyin ishonchli etalon mavjud emas; "
+                "kuzatuv xavfsizlik sababli to‘xtatildi."
+            ),
+        )
+        self.stop(wait_timeout=10.0)
 
     def _reconcile_startup_state(self) -> bool:
         """Bir vaqtda faqat bitta to‘liq solishtirish bajarilishiga ruxsat beradi."""
