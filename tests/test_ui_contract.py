@@ -552,3 +552,14 @@ def test_settings_has_refreshable_autostart_and_safe_worker_log_diagnostics():
     assert 'WORKER_LOG.is_symlink()' in source
     assert 'WORKER_LOG.stat()' in source
     assert 'command=self._refresh_worker_log_summary' in source
+
+
+def test_settings_can_open_local_data_folder_with_reparse_protection():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    screen = next(item for item in contract["screens"] if item["key"] == "settings")
+    actions = {action[0] for panel in screen["panels"] for action in panel.get("actions", []) + panel.get("secondaryActions", [])}
+    assert "open_data_folder" in actions
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def _open_data_folder(self)" in source
+    assert "has_reparse_component(APP_DATA_DIR)" in source
+    assert "os.startfile(str(APP_DATA_DIR))" in source
