@@ -49,7 +49,7 @@ def test_alert_manager_rejects_invalid_cooldown_values(value) -> None:
         AlertManager(cooldown_seconds=value)
 
 
-@pytest.mark.parametrize("value", [True, 32.5, "64", None, 31])
+@pytest.mark.parametrize("value", [True, 32.5, "64", None, 31, 65537])
 def test_alert_manager_rejects_invalid_memory_limits(value) -> None:
     import pytest
 
