@@ -599,3 +599,44 @@ def test_durable_copy_removes_partial_destination_when_flush_fails(tmp_path, mon
     with pytest.raises(OSError, match="injected disk flush failure"):
         database_module._copy_file_durable(source, destination)
     assert not destination.exists()
+
+
+
+@pytest.mark.parametrize("tamper", ["ciphertext", "key-blob"])
+def test_backup_rejects_ciphertext_or_wrapped_key_tampering(tmp_path, tamper):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("payload.txt", b"authenticated payload" * 32)
+    key_material = os.urandom(32)
+    key_blob = _dpapi(key_material, protect=True) if os.name == "nt" else key_material
+    encrypted = tmp_path / "valid.fimbackup"
+    _encrypt_backup_file(source, encrypted, key_material, key_blob)
+
+    damaged = bytearray(encrypted.read_bytes())
+    if tamper == "key-blob":
+        damaged[40] ^= 0x01
+    else:
+        header_size = 8 + 16 + 12 + 4 + len(key_blob)
+        damaged[header_size + 2] ^= 0x01
+    tampered = tmp_path / f"{tamper}.fimbackup"
+    tampered.write_bytes(damaged)
+
+    destination = tmp_path / f"{tamper}.opened.zip"
+    with pytest.raises(Exception):
+        _materialize_backup_zip(tampered, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(f".{destination.name}.*.decrypting"))
+
+
+def test_backup_encryption_rejects_redirected_output_directory(tmp_path):
+    source = tmp_path / "source.zip"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("item.txt", b"data")
+    redirected = tmp_path / "redirected"
+    redirected.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(redirected, target_is_directory=True)
+
+    with pytest.raises(PermissionError, match="jild havola"):
+        _encrypt_backup_file(source, alias / "backup.fimbackup", os.urandom(32), b"wrapped-key")
+    assert not (redirected / "backup.fimbackup").exists()
