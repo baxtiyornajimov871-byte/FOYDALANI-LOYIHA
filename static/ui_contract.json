@@ -581,6 +581,16 @@
               "Yangilash"
             ]
           ]
+        },
+        {
+          "title": "Mahalliy ma’lumotlar joylashuvi",
+          "description": "Barcha asosiy ma’lumotlar ushbu Windows foydalanuvchi profilida saqlanadi",
+          "actions": [
+            [
+              "open_data_folder",
+              "Saqlash jildini ochish"
+            ]
+          ]
         }
       ]
     },
