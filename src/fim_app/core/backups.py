@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fim_app.config.settings import APP_DATA_DIR
 from fim_app.core.hash_engine import has_reparse_component, _open_file_descriptor, calculate_sha256
-from fim_app.security.baseline import _restrict_acl
+from fim_app.security.baseline import _restrict_acl, _restrict_directory_acl
 
 
 def _valid_digest(value: str) -> str:
@@ -75,13 +75,13 @@ class BackupStore:
         self.directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(self.directory):
             raise PermissionError(f"Zaxira jildi maxsus yönaltirilgan manzil bölişi mumkin emas: {self.directory}")
-        _restrict_acl(self.directory)
+        _restrict_directory_acl(self.directory)
         if has_reparse_component(directory.parent):
             raise PermissionError(f"Zaxira jildining ota yöli maxsus yönaltirilgan manzil: {directory.parent}")
         directory.mkdir(parents=True, exist_ok=True)
         if has_reparse_component(directory):
             raise PermissionError(f"Zaxira jildi maxsus yönaltirilgan manzil bölişi mumkin emas: {directory}")
-        _restrict_acl(directory)
+        _restrict_directory_acl(directory)
 
     def _snapshot_path(self, digest: str) -> Path:
         safe_digest = _valid_digest(digest)
