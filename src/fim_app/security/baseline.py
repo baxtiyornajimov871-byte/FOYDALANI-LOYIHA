@@ -313,8 +313,18 @@ class BaselineIntegrity:
         return self.verify_payloads([(payload, signature)])
 
     def ensure_key(self) -> None:
-        """Faqat yangi, ishonchli omborni boshlashda kalit yaratishga ruxsat beradi."""
+        """Kalitni tekshiradi va Windows'da himoya ACL'larini qayta tasdiqlaydi.
+
+        Mavjud DPAPI blob buzilgan yoki boshqa foydalanuvchiga tegishli bo'lsa,
+        yangi kalit bilan almashtirilmaydi. ACL qayta qo'llanishi startup paytida
+        meros yoki qo'shimcha ruxsatlar kiritilgan holatlarni yopadi.
+        """
         self._key_for_signing()
+        if os.name == "nt":
+            # Faqat bir martalik boshlang'ich tekshiruv/sozlash; har bir HMAC
+            # operatsiyasida PowerShell chaqirilmaydi.
+            _restrict_directory_acl(self.key_path.parent)
+            _restrict_acl(self.key_path)
 
     def sign_value(self, records: Iterable[Mapping[str, Any]], context: Mapping[str, Any] | None = None) -> str:
         # Context (masalan, kuzatiladigan root katalog) ham baseline imzosiga kiradi.
