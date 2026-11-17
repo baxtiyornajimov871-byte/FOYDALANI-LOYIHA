@@ -63,3 +63,30 @@ button,input,select{font:inherit}button{cursor:pointer}.app{position:relative;z-
 .user-email{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
 .modal-back{z-index:40}.modal{max-width:460px}.modal-actions .btn{min-width:94px}
 .avatar{display:grid;place-items:center;flex:none}
+
+
+/* 9 ekran uchun yagona klaviatura va moslashuvchanlik qatlami */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+ outline:2px solid #8DA8FF;
+ outline-offset:3px;
+}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ .app{grid-template-columns:205px minmax(0,1fr)}
+ .main{padding:18px 18px 30px}
+ .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .topbar{gap:8px}
+ .top-actions{gap:6px}
+ .user-email{max-width:125px}
+ .page-head .actions{width:100%}
+ .page-head .actions .btn{flex:1;justify-content:center}
+ .panel{padding:14px}
+ .table-wrap{overscroll-behavior-x:contain}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
