@@ -874,6 +874,9 @@ class FIMDashboard:
         self.table.tag_configure("medium", foreground="#f5c66a")
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
+        # Risk ranglari saqlanadi; oxirgi tag faqat qator fonini belgilaydi.
+        self.table.tag_configure("row_even", background="#131F33")
+        self.table.tag_configure("row_odd", background=self.PANEL)
         self.table.bind("<Double-1>", self._show_selected_event)
         self.table.bind("<Button-3>", self._show_event_context_menu)
         search.bind("<Control-a>", self._select_all_search)
@@ -2921,7 +2924,7 @@ class FIMDashboard:
             return
 
         visible_count = 0
-        for event in events:
+        for row_index, event in enumerate(events):
             digest = event.get("new_sha256") or "—"
             event_type = event.get("event_type", "")
             risk = classify_event_risk(event_type)
@@ -2949,7 +2952,10 @@ class FIMDashboard:
             self._event_rows[event_id] = event
             self.table.insert("", "end", values=(
                 event_id, self._display_timestamp(created_at), event_type_label, risk_label, path, digest
-            ), tags=(risk_tag,))
+            ), tags=(
+                risk_tag,
+                "row_even" if row_index % 2 == 0 else "row_odd",
+            ))
             visible_count += 1
 
         if visible_count == 0:
