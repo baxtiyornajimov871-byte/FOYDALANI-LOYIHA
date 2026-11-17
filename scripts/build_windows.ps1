@@ -16,6 +16,12 @@ if ($SkipTests -and -not $SkipInstaller) {
     throw "-SkipTests faqat -SkipInstaller bilan ishlatiladi. Testsiz build Setup.exe release sifatida yaratilmaydi."
 }
 
+Write-Host "[0/5] Checking Windows build prerequisites..." -ForegroundColor Cyan
+$PreflightArgs = @{}
+if (-not $SkipInstaller) { $PreflightArgs.RequireInstaller = $true }
+& (Join-Path $PSScriptRoot "check_windows_build.ps1") @PreflightArgs
+if ($LASTEXITCODE -ne 0) { throw "Windows build oldi tekshiruvi muvaffaqiyatsiz." }
+
 $Python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $Python) {
     throw "Python 3.13 was not found. Install 64-bit Python 3.13 and retry."
