@@ -4842,7 +4842,8 @@ class FIMDashboard:
             try:
                 self._pending_ui_events.get_nowait()
             except queue.Empty:
-                break\n        self.root.destroy()
+                break
+        self.root.destroy()
 
     def run(self) -> None:
         self.root.mainloop()
