@@ -31,7 +31,7 @@ class _Handler(FileSystemEventHandler):
 
     def on_created(self, event: FileSystemEvent) -> None:
         if event.is_directory:
-            self.owner._created_directory(event.src_path)
+            self.owner._queue_directory_created(event.src_path)
         else:
             self.owner._queue("CREATED", event.src_path)
 
@@ -41,7 +41,7 @@ class _Handler(FileSystemEventHandler):
 
     def on_deleted(self, event: FileSystemEvent) -> None:
         if event.is_directory:
-            self.owner._deleted_directory(event.src_path)
+            self.owner._queue_directory_deleted(event.src_path)
         else:
             self.owner._deleted(event.src_path)
 
@@ -1119,6 +1119,16 @@ class FileMonitor:
         src = os.path.abspath(os.fspath(source))
         dst = os.path.abspath(os.fspath(destination))
         self._queue_background_job("DIRECTORY_MOVED", src, self._moved_directory, src, dst)
+
+    def _queue_directory_created(self, path: str) -> None:
+        """Yangi jildni skanerlashni Watchdog oqimidan tashqarida bajaradi."""
+        target = os.path.abspath(os.fspath(path))
+        self._queue_background_job("DIRECTORY_CREATED", target, self._created_directory, target)
+
+    def _queue_directory_deleted(self, path: str) -> None:
+        """O'chirilgan jildning ichki etalonlarini worker oqimida qayd etadi."""
+        target = os.path.abspath(os.fspath(path))
+        self._queue_background_job("DIRECTORY_DELETED", target, self._deleted_directory, target)
 
     def _moved(self, source: str, destination: str) -> None:
         cancel_event = self._process_cancel
