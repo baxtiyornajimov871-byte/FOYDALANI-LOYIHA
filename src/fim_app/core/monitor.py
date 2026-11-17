@@ -475,10 +475,19 @@ class FileMonitor:
             if old:
                 old.cancel()
             if len(self._timers) >= self._max_pending_events:
-                if not self._overflow_reported:
-                    self._overflow_reported = True
-                    self._record("ERROR", str(self.directory), None, details=f"Kuzatuv navbati {self._max_pending_events} ta hodisa chegarasiga yetdi; navbat bo‘shagach avtomatik qayta solishtirish boshlanadi")
-                    self._schedule_overflow_recovery()
+                first_overflow = not self._overflow_reported
+                self._overflow_reported = True
+                if first_overflow:
+                    self._record(
+                        "ERROR", str(self.directory), None,
+                        details=(
+                            f"Kuzatuv navbati {self._max_pending_events} ta hodisa chegarasiga yetdi; "
+                            "navbat bo‘shagach avtomatik qayta solishtirish boshlanadi"
+                        ),
+                    )
+                # Oldingi recovery oqimi tugab ulgurgan bo‘lishi mumkin. Har bir
+                # overflow yangi urinishni so'raydi; scheduler parallel oqimni bloklaydi.
+                self._schedule_overflow_recovery()
                 return
             timer = threading.Timer(
                 self.debounce_seconds if delay is None else max(0.1, delay),
