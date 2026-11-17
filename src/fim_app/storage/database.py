@@ -135,10 +135,10 @@ def _validate_backup_zip_members(archive: zipfile.ZipFile) -> None:
 
 def _derive_backup_key(key_material: bytes, salt: bytes) -> bytes:
     """DPAPI bilan saqlangan 256-bit kalitdan arxiv uchun alohida AES-256 kalit hosil qiladi."""
-    if len(key_material) != 32:
+    if not isinstance(key_material, bytes) or len(key_material) != 32:
         raise ValueError("AES-256 uchun asosiy kalit aynan 32 bayt bo'lishi kerak.")
-    if len(salt) != _BACKUP_SALT_SIZE:
-        raise ValueError("AES-GCM salt uzunligi noto'g'ri.")
+    if not isinstance(salt, bytes) or len(salt) != _BACKUP_SALT_SIZE:
+        raise ValueError("AES-GCM salt 16 baytli bytes bo'lishi kerak.")
     return HKDF(
         algorithm=hashes.SHA256(),
         length=32,
@@ -161,8 +161,10 @@ def _encrypt_backup_file(
                 raise ValueError("Shifrlash manbasi va natijasi bir xil faylga ishora qilmoqda.")
         except OSError:
             pass
-    if not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
-        raise ValueError("DPAPI kalit bloki ruxsat etilgan hajmda emas.")
+    if not isinstance(key_material, bytes) or len(key_material) != 32:
+        raise ValueError("AES-256 uchun asosiy kalit aynan 32 baytli bytes bo'lishi kerak.")
+    if not isinstance(key_blob, bytes) or not key_blob or len(key_blob) > _BACKUP_MAX_KEY_BLOB:
+        raise ValueError("DPAPI kalit bloki bytes ko'rinishida va ruxsat etilgan hajmda bo'lishi kerak.")
     salt = os.urandom(_BACKUP_SALT_SIZE)
     nonce = os.urandom(_BACKUP_NONCE_SIZE)
     header = (
