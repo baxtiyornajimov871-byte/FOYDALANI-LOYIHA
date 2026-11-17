@@ -662,3 +662,11 @@ def test_file_and_dashboard_tables_use_subtle_alternating_rows():
         'for table in (self.dashboard_file_table, self.dashboard_event_table):'
     )
 
+def test_dashboard_quick_actions_wrap_into_responsive_grid():
+    source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'quick_row.grid_columnconfigure(column, weight=1, uniform="quick-actions")' in source
+    assert 'row=action_index // 3, column=action_index % 3' in source
+    assert 'sticky="ew"' in source
+    assert 'self.full_scan_buttons.append(dashboard_full_scan)' in source
+    assert 'if action_key == "compare_files":' in source
+
