@@ -576,7 +576,7 @@ def test_hmac_key_loader_rejects_fifo_without_blocking(tmp_path: Path) -> None:
         BaselineIntegrity(key_path)._load_existing_key()
 
 
-def test_key_creation_removes_partial_file_when_acl_hardening_fails(tmp_path: Path, monkeypatch) -> None:
+def test_key_creation_keeps_fail_closed_key_when_acl_hardening_fails(tmp_path: Path, monkeypatch) -> None:
     from fim_app.security import baseline as baseline_module
 
     key_path = tmp_path / "security.key"
@@ -588,7 +588,11 @@ def test_key_creation_removes_partial_file_when_acl_hardening_fails(tmp_path: Pa
     integrity = BaselineIntegrity(key_path)
     with pytest.raises(PermissionError, match="ACL"):
         integrity.ensure_key()
-    assert not key_path.exists()
+    # Fayl jildi oldindan cheklangan va fayl O_EXCL/0600 bilan yaratilgan.
+    # Fail-closed fayl saqlanadi; yo'lni tekshirib-o'chirish TOCTOU poygasini
+    # yuzaga keltirmaslik uchun boshqa jarayon fayliga tegilmaydi.
+    assert key_path.is_file()
+    assert len(integrity._load_existing_key()) == 32
 
 
 def test_key_creation_stops_before_writing_when_directory_acl_fails(
@@ -742,7 +746,7 @@ def test_hmac_key_loader_rejects_hard_linked_key_file(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="havolalar soni"):
         BaselineIntegrity(key_path)._load_existing_key()
 
-def test_key_creation_cleanup_preserves_replacement_file(
+def test_key_creation_failure_preserves_replacement_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import fim_app.security.baseline as baseline_module
