@@ -2739,10 +2739,21 @@ class FIMDashboard:
                 for event in pending:
                     self._on_event(event, refresh=False)
                 if overflow_count:
-                    self.status.set(
-                        f"UI bildirishnomalari navbati {overflow_count} ta hodisaga to‘ldi; "
-                        "barcha hodisalar audit jurnalida saqlangan."
-                    )
+                    # Navbatdan tushib qolgan bildirishnomalar uchun eng so'nggi
+                    # audit yozuvlarini bazadan qayta o'qiymiz. AlertManager takroriy
+                    # ogohlantirishlarni cooldown orqali birlashtiradi.
+                    try:
+                        for stored_event in reversed(self.database.get_events(limit=500)):
+                            self._on_event(stored_event, refresh=False)
+                        self.status.set(
+                            f"UI navbati {overflow_count} ta hodisani o'tkazib yubordi; "
+                            "so'nggi audit yozuvlari qayta yuklandi."
+                        )
+                    except Exception as exc:
+                        self.status.set(
+                            "UI navbati to'ldi va audit jurnalini qayta o'qish amalga oshmadi: "
+                            f"{type(exc).__name__}: {exc}"
+                        )
         except tk.TclError:
             return
         finally:
