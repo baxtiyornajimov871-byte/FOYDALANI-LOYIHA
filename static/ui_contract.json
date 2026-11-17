@@ -591,6 +591,16 @@
               "Saqlash jildini ochish"
             ]
           ]
+        },
+        {
+          "title": "Dastur qaydlari",
+          "description": "INTEGRIX ishga tushishi va ichki xatolar haqidagi mahalliy qaydlar",
+          "actions": [
+            [
+              "open_app_log",
+              "Dastur qaydlarini ochish"
+            ]
+          ]
         }
       ]
     },
