@@ -197,11 +197,14 @@ class ReportExporter:
         """Himoyalangan jurnalni brauzerda ochiladigan, o'zbekcha HTML hisobotga chiqaradi."""
         target = self._prepare_target(destination)
         total = critical = medium = 0
+        event_counts: dict[str, int] = {}
         # Summary is calculated before creating the temporary output so an
         # integrity failure cannot leave an open descriptor or orphaned file.
         for summary_row in self.database.iter_events(batch_size=512):
             summary_risk = classify_event_risk(str(summary_row.get("event_type") or ""))
             total += 1
+            summary_type = str(summary_row.get("event_type") or "")
+            event_counts[summary_type] = event_counts.get(summary_type, 0) + 1
             if summary_risk == "KRITIK":
                 critical += 1
             elif summary_risk == "O'RTA":
@@ -221,6 +224,8 @@ class ReportExporter:
 *{box-sizing:border-box}body{margin:0;padding:32px;background:var(--bg);color:var(--text);font:14px/1.55 Segoe UI,Arial,sans-serif}
 main{max-width:1200px;margin:auto}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}
 h1{font-size:28px;margin:0 0 6px}.muted{color:var(--muted)}.tag{color:var(--blue);font-weight:700;letter-spacing:.12em}
+.actions{display:flex;justify-content:flex-end;margin:12px 0}.actions button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+.bar{height:8px;background:#263650;border-radius:9px;overflow:hidden;min-width:90px}.bar span{display:block;height:100%;background:var(--blue)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.number{font-size:26px;font-weight:700}
 .wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -238,10 +243,34 @@ th{color:var(--muted);font-weight:600;background:#17243b}td.path{max-width:360px
 <div class="card"><div class="muted">Jami hodisalar</div><div class="number">__TOTAL__</div></div>
 <div class="card"><div class="muted">Jiddiy xavf</div><div class="number critical">__CRITICAL__</div></div>
 <div class="card"><div class="muted">O‘rta xavf</div><div class="number medium">__MEDIUM__</div></div>
-</section><div class="wrap"><table><thead><tr>
+</section><h2>Hodisalar tarkibi</h2><div class="wrap"><table><thead><tr>
+<th>Hodisa turi</th><th>Soni</th><th>Ulushi</th>
+</tr></thead><tbody>
+__BREAKDOWN__
+</tbody></table></div>
+<div class="actions"><button type="button" onclick="window.print()">Chop etish / PDF saqlash</button></div>
+<h2>Hodisalarning batafsil ro‘yxati</h2><div class="wrap"><table><thead><tr>
 <th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
 </tr></thead><tbody>
 """.replace("__TOTAL__", str(total)).replace("__CRITICAL__", str(critical)).replace("__MEDIUM__", str(medium)))
+                maximum_count = max(event_counts.values(), default=1)
+                breakdown_rows = []
+                for event_type, count in sorted(event_counts.items(), key=lambda item: (-item[1], item[0])):
+                    label = html.escape(EVENT_LABELS.get(event_type, "BOSHQA HODISA"), quote=True)
+                    percentage = (count / max(1, total)) * 100
+                    width = max(1, round(count / maximum_count * 100))
+                    breakdown_rows.append(
+                        f"<tr><td>{label}</td><td>{count}</td>"
+                        f'<td><div class="bar"><span style="width:{width}%"></span></div> '
+                        f"{percentage:.1f}%</td></tr>"
+                    )
+                stream.write("\\n".join(breakdown_rows) if breakdown_rows else
+                             '<tr><td colspan="3">Hozircha hodisa mavjud emas</td></tr>')
+                stream.write("""</tbody></table></div>
+<h2>Hodisalarning batafsil ro‘yxati</h2><div class="wrap"><table><thead><tr>
+<th>№</th><th>Sana va vaqt</th><th>Hodisa</th><th>Xavf</th><th>Manzil</th><th>Izoh</th>
+</tr></thead><tbody>
+""")
                 for row in self.database.iter_events(batch_size=512):
                     event_type = str(row.get("event_type") or "")
                     risk = classify_event_risk(event_type)
