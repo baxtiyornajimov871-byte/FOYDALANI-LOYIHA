@@ -491,3 +491,51 @@ def test_event_chain_rejects_oversized_details(tmp_path: Path) -> None:
             ("x" * (64 * 1024 + 1), event_id),
         )
     assert not database.verify_event_integrity()
+
+
+def test_hmac_key_loader_rejects_oversized_key_file(tmp_path: Path) -> None:
+    key_path = tmp_path / "oversized.key"
+    key_path.write_bytes(b"x" * (64 * 1024 + 1))
+    integrity = BaselineIntegrity(key_path)
+    try:
+        integrity._load_existing_key()
+        assert False, "Oversized key files must be rejected before unbounded reads"
+    except ValueError:
+        pass
+
+
+def test_hmac_key_loader_rejects_non_regular_key_file(tmp_path: Path) -> None:
+    key_path = tmp_path / "key-directory"
+    key_path.mkdir()
+    integrity = BaselineIntegrity(key_path)
+    try:
+        integrity._load_existing_key()
+        assert False, "A directory cannot be used as the HMAC key file"
+    except (OSError, ValueError):
+        pass
+
+
+def test_hmac_key_loader_rejects_symlinked_key_file(tmp_path: Path) -> None:
+    target = tmp_path / "actual.key"
+    target.write_bytes(b"x" * 32)
+    link = tmp_path / "linked.key"
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are not available on this platform")
+    integrity = BaselineIntegrity(link)
+    try:
+        integrity._load_existing_key()
+        assert False, "A redirected key file must never be trusted"
+    except PermissionError:
+        pass
+
+
+def test_dpapi_is_explicitly_windows_only() -> None:
+    import os
+    from fim_app.security.baseline import _dpapi
+
+    if os.name == "nt":
+        pytest.skip("Windows DPAPI integration is covered by the Windows-only test")
+    with pytest.raises(OSError, match="Windows"):
+        _dpapi(b"x" * 32, protect=True)
