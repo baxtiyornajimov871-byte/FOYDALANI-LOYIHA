@@ -1,6 +1,8 @@
 """Permission policy tests: do not request elevation when access already exists."""
 from __future__ import annotations
 
+import pytest
+
 from fim_app.security import windows
 
 
