@@ -490,3 +490,27 @@ def test_all_nine_screen_specs_have_titles_descriptions_and_panel_labels():
         for panel in screen["panels"]:
             assert panel["title"].strip()
             assert panel["description"].strip()
+
+
+def test_web_shell_has_skip_navigation_dialog_semantics_and_mobile_menu_state():
+    root = CONTRACT_PATH.parents[1]
+    template = (root / "templates" / "index.html").read_text(encoding="utf-8")
+    script = (root / "static" / "integrix.js").read_text(encoding="utf-8")
+    css = (root / "static" / "integrix.css").read_text(encoding="utf-8")
+    assert 'class="skip-link" href="#mainContent"' in template
+    assert 'role="dialog" aria-modal="true"' in template
+    assert 'aria-live="polite"' in template
+    assert 'aria-expanded' in script
+    assert 'e.key==="Escape"' in script
+    assert ".skip-link:focus" in css
+    assert "max-width:380px" in css
+
+
+def test_auxiliary_windows_share_safe_centering_and_escape_behavior():
+    root = CONTRACT_PATH.parents[1]
+    source = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def _prepare_auxiliary_window(" in source
+    assert 'window.bind("<Escape>"' in source
+    assert 'window.protocol("WM_DELETE_WINDOW", window.destroy)' in source
+    assert 'modal=True' in source
+    assert "screen_width - min_width" in source
