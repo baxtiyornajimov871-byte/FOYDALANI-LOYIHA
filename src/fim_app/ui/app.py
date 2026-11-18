@@ -552,23 +552,35 @@ class FIMDashboard:
         quick_row.pack(fill="x", padx=17, pady=(0, 16))
         for column in range(3):
             quick_row.grid_columnconfigure(column, weight=1, uniform="quick-actions")
-        quick_actions = (
-            ("choose_folder", "＋  Jildni tanlash", self._choose_folder, None),
-            ("create_baseline", "◉  Etalon yaratish", self._scan_baseline, "Accent.TButton"),
-            ("start_monitor", "▶  Monitoringni boshlash", self._start_monitor, None),
-            ("verify_signatures", "✓  Imzolarni tekshirish", self._verify_integrity, None),
-            ("compare_files", "⌕  Fayllarni solishtirish", self._scan_files_against_baseline, None),
+        dashboard_buttons = (
+            ("choose_folder", ttk.Button(
+                quick_row,
+                text=_ui_action_text("dashboard", "choose_folder", "＋  Jildni tanlash"),
+                command=self._choose_folder,
+            )),
+            ("create_baseline", ttk.Button(
+                quick_row,
+                text=_ui_action_text("dashboard", "create_baseline", "◉  Etalon yaratish"),
+                style="Accent.TButton", command=self._scan_baseline,
+            )),
+            ("start_monitor", ttk.Button(
+                quick_row,
+                text=_ui_action_text("dashboard", "start_monitor", "▶  Monitoringni boshlash"),
+                command=self._start_monitor,
+            )),
+            ("verify_signatures", ttk.Button(
+                quick_row,
+                text=_ui_action_text("dashboard", "verify_signatures", "✓  Imzolarni tekshirish"),
+                command=self._verify_integrity,
+            )),
+            ("compare_files", ttk.Button(
+                quick_row,
+                text=_ui_action_text("dashboard", "compare_files", "⌕  Fayllarni solishtirish"),
+                command=self._scan_files_against_baseline,
+            )),
         )
         dashboard_full_scan = None
-        for action_index, (action_key, fallback, callback, style_name) in enumerate(quick_actions):
-            options = {"command": callback}
-            if style_name:
-                options["style"] = style_name
-            button = ttk.Button(
-                quick_row,
-                text=_ui_action_text("dashboard", action_key, fallback),
-                **options,
-            )
+        for action_index, (action_key, button) in enumerate(dashboard_buttons):
             button.grid(
                 row=action_index // 3, column=action_index % 3,
                 sticky="ew", padx=(0 if action_index % 3 == 0 else 5, 5),
@@ -1023,17 +1035,34 @@ class FIMDashboard:
         for column in range(2):
             report_actions.grid_columnconfigure(column, weight=1, uniform="report-actions")
         report_buttons = (
-            (_ui_action_text("reports", "export_csv", "↓  Hodisalar hisobotini CSV formatida saqlash"), self._export, "Accent.TButton"),
-            (_ui_action_text("reports", "export_json", "JSON  Hodisalar hisobotini saqlash"), self._export_json, None),
-            ("HTML  Brauzer uchun xavfsizlik hisobotini saqlash", self._export_html, None),
-            ("PDF  Mustaqil PDF xavfsizlik hisobotini saqlash", self._export_pdf, None),
-            (_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"), self._export_baseline, None),
+            ttk.Button(
+                report_actions,
+                text=_ui_action_text("reports", "export_csv", "↓  Hodisalar hisobotini CSV formatida saqlash"),
+                style="Accent.TButton", command=self._export,
+            ),
+            ttk.Button(
+                report_actions,
+                text=_ui_action_text("reports", "export_json", "JSON  Hodisalar hisobotini saqlash"),
+                command=self._export_json,
+            ),
+            ttk.Button(
+                report_actions,
+                text=_ui_action_text("reports", "export_html", "HTML  Brauzer uchun xavfsizlik hisoboti"),
+                command=self._export_html,
+            ),
+            ttk.Button(
+                report_actions,
+                text=_ui_action_text("reports", "export_pdf", "PDF  Mustaqil xavfsizlik hisobotini saqlash"),
+                command=self._export_pdf,
+            ),
+            ttk.Button(
+                report_actions,
+                text=_ui_action_text("reports", "export_baseline", "▤  Etalon fayllari ro‘yxatini CSV formatida saqlash"),
+                command=self._export_baseline,
+            ),
         )
-        for action_index, (label, callback, style_name) in enumerate(report_buttons):
-            options = {"command": callback}
-            if style_name:
-                options["style"] = style_name
-            ttk.Button(report_actions, text=label, **options).grid(
+        for action_index, button in enumerate(report_buttons):
+            button.grid(
                 row=action_index // 2, column=action_index % 2, sticky="ew",
                 padx=(0 if action_index % 2 == 0 else 5, 5),
                 pady=(0, 7 if action_index < 4 else 0),
@@ -1065,7 +1094,11 @@ class FIMDashboard:
             padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
-        ttk.Button(startup_box, text=_ui_action_text("settings", "refresh_autostart", "Holatni yangilash"), command=lambda: self._refresh_autostart_status(force=True)).pack(anchor="w", padx=17, pady=(0, 14))
+        ttk.Button(
+            startup_box,
+            text=_ui_action_text("settings", "refresh_autostart", "Holatni yangilash"),
+            command=self._refresh_autostart_status_from_button,
+        ).pack(anchor="w", padx=17, pady=(0, 14))
 
         data_box = panel(
             settings, "Mahalliy ma’lumotlar joylashuvi",
@@ -1152,7 +1185,8 @@ class FIMDashboard:
         )
         self.compatibility_summary.pack(anchor="w", padx=17, pady=(0, 10))
         ttk.Button(
-            compatibility_box, text="Windows muhitini tekshirish",
+            compatibility_box,
+            text=_ui_action_text("about", "windows_compatibility", "Windows muhitini tekshirish"),
             command=self._show_windows_compatibility,
         ).pack(anchor="w", padx=17, pady=(0, 15))
         self.folder_access_summary = tk.Label(
@@ -1162,7 +1196,8 @@ class FIMDashboard:
         )
         self.folder_access_summary.pack(anchor="w", padx=17, pady=(0, 9))
         ttk.Button(
-            compatibility_box, text="Tanlangan jild ruxsatlarini tekshirish",
+            compatibility_box,
+            text=_ui_action_text("about", "folder_permissions", "Tanlangan jild ruxsatlarini tekshirish"),
             command=self._check_selected_folder_access,
         ).pack(anchor="w", padx=17, pady=(0, 15))
 
@@ -2893,8 +2928,7 @@ class FIMDashboard:
             self._event_page = 0
             self._last_event_query = query
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
-        previous_risk_label = getattr(self, "_last_event_risk_filter", "Barcha darajalar")
-        if selected_risk_label != previous_risk_label:
+        if selected_risk_label != self._last_event_risk_filter:
             self._event_page = 0
             self._last_event_risk_filter = selected_risk_label
         selected_risk = {
@@ -4553,6 +4587,10 @@ class FIMDashboard:
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
 
+    def _refresh_autostart_status_from_button(self) -> None:
+        """Sozlamalardagi tugma orqali avtomatik ishga tushirish holatini yangilaydi."""
+        self._refresh_autostart_status(force=True)
+
     def _refresh_autostart_status(self, *, force: bool = False) -> None:
         if self._autostart_check_active:
             return
@@ -4812,6 +4850,8 @@ class FIMDashboard:
         try:
             if has_reparse_component(LOG_PATH.parent):
                 raise PermissionError("Dastur qaydlari jildi maxsus yo‘naltirilgan manzil.")
+            if LOG_PATH.is_symlink():
+                raise PermissionError("Dastur qaydlari ramziy havola bo‘lishi mumkin emas.")
             if not _safe_local_regular_file(LOG_PATH):
                 raise PermissionError("Dastur qaydlari oddiy mahalliy fayl emas yoki ota jildi maxsus yo‘naltirilgan.")
             if not LOG_PATH.is_file():
