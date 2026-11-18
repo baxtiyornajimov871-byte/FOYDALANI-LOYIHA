@@ -2764,10 +2764,14 @@ class FIMDashboard:
             return
         if not getattr(self, "_ui_refresh_scheduled", False):
             self._ui_refresh_scheduled = True
-            try:
-                self.root.after(140, self._flush_pending_ui_event_batch)
-            except (AttributeError, tk.TclError, RuntimeError):
-                self._ui_refresh_scheduled = False
+            self._schedule_deque_ui_event_flush()
+
+    def _schedule_deque_ui_event_flush(self) -> None:
+        """Deque sinov adapteri uchun UI oqimidagi kechiktirilgan yangilash."""
+        try:
+            self.root.after(140, self._flush_pending_ui_event_batch)
+        except (AttributeError, tk.TclError, RuntimeError):
+            self._ui_refresh_scheduled = False
 
     def _flush_pending_ui_event_batch(self) -> None:
         self._ui_refresh_scheduled = False
