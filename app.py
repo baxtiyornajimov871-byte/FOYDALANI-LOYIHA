@@ -226,7 +226,7 @@ def login():
                         or verified_email != email
                         or email not in ADMIN_EMAILS
                     ):
-                        error = "Ushbu hisobga boshqaruvchi sifatida ruxsat etilmagan."
+                        error = "Ushbu hisobga tizim boshqaruvchisi sifatida ruxsat etilmagan."
                     else:
                         try:
                             lifetime = max(60, min(int(expires_in), 8 * 60 * 60))
