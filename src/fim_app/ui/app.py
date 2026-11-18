@@ -1588,9 +1588,10 @@ class FIMDashboard:
                 else:
                     summary = "Etalon yaratilmagan"
                 self.file_summary.config(text=summary, fg=self.MUTED)
-            if hasattr(self, "status"):
+            status_set = getattr(getattr(self, "status", None), "set", None)
+            if callable(status_set):
                 suffix = f" · qidiruv: {total} ta natija" if query else ""
-                self.status.set(f"Etalon ro‘yxati yangilandi: {total} ta fayl{suffix}")
+                status_set(f"Etalon ro‘yxati yangilandi: {total} ta fayl{suffix}")
         except Exception as exc:
             if hasattr(self, "file_summary"):
                 self.file_summary.config(text="Etalon o‘qilmadi", fg=self.RED)
@@ -2756,8 +2757,45 @@ class FIMDashboard:
         except (queue.Full, IndexError):
             # Hodisaning o'zi SQLite audit jurnalida saqlangan. UI navbati to'lsa,
             # keyingi asosiy oqim aylanishi jurnal jadvallarini qayta yuklaydi.
-            with self._ui_event_overflow_lock:
-                self._ui_event_overflow_count += 1
+            overflow_lock = getattr(self, "_ui_event_overflow_lock", None)
+            if overflow_lock is None:
+                self._ui_event_overflow_count = getattr(self, "_ui_event_overflow_count", 0) + 1
+            else:
+                with overflow_lock:
+                    self._ui_event_overflow_count += 1
+        # Jadval yangilanishini hodisa oqimidan ajratib, 140 ms davomida
+        # kelgan hodisalarni bitta UI yangilanishiga birlashtiramiz.
+        if not getattr(self, "_ui_refresh_scheduled", False):
+            self._ui_refresh_scheduled = True
+            try:
+                self.root.after(140, self._flush_pending_ui_event_batch)
+            except (AttributeError, tk.TclError, RuntimeError):
+                self._ui_refresh_scheduled = False
+
+    def _flush_pending_ui_event_batch(self) -> None:
+        self._ui_refresh_scheduled = False
+        pending_queue = getattr(self, "_pending_ui_events", None)
+        if pending_queue is None:
+            return
+        pending: list[dict[str, str | None]] = []
+        for _ in range(500):
+            try:
+                if hasattr(pending_queue, "get_nowait"):
+                    pending.append(pending_queue.get_nowait())
+                else:
+                    pending.append(pending_queue.popleft())
+            except (queue.Empty, IndexError):
+                break
+        if not pending:
+            return
+        current_page = getattr(self, "current_page", None)
+        if current_page == "events":
+            self._refresh_events()
+        elif current_page == "dashboard":
+            self._refresh_dashboard_activity()
+        self._update_event_counts_fast()
+        for event in pending:
+            self._on_event(event, refresh=False)
 
     def _poll_pending_ui_events(self) -> None:
         """Tk mainloop ichida navbatni o'qib, barcha UI o'zgarishlarini xavfsiz bajaradi."""
