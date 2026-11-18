@@ -72,7 +72,7 @@ def perform_full_integrity_scan(
             + details + extra
         )
     if exclusion_policy is not None and exclusion_policy.load() != expected_exclusions:
-        raise RuntimeError("Tekshiruv davomida istisno qoidalari o‘zgardi; natija bekor qilindi.")
+        raise RuntimeError("Tekshiruv davomida istisno qoidalari o'zgardi; natija bekor qilindi.")
 
     baseline_after, signature_after = database.get_trusted_baseline_snapshot(
         root, expected_exclusions, include_signature=True,
