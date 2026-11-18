@@ -147,10 +147,10 @@ if (-not $SkipInstaller) {
     Write-Host "[5/5] Building the per-user Windows installer..." -ForegroundColor Cyan
     $ISCC = Get-Command ISCC.exe -ErrorAction SilentlyContinue
     if (-not $ISCC) {
+        $ProgramFilesX86 = [Environment]::GetEnvironmentVariable("ProgramFiles(x86)")
         $Candidates = @(
             "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-            "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe",
-            (([Environment]::GetEnvironmentVariable("ProgramFiles(x86)") + "\Inno Setup 6\ISCC.exe")),
+            $(if ($ProgramFilesX86) { Join-Path $ProgramFilesX86 "Inno Setup 6\ISCC.exe" }),
             "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
         )
         $ISCCPath = $Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
