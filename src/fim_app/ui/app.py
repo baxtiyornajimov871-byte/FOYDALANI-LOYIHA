@@ -2746,25 +2746,29 @@ class FIMDashboard:
 
     def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:
         """Watchdog oqimidan faqat thread-safe navbatga yozadi; Tk API chaqirmaydi."""
-        try:
-            pending_events = self._pending_ui_events
-            if hasattr(pending_events, "put_nowait"):
+        pending_events = self._pending_ui_events
+        if hasattr(pending_events, "put_nowait"):
+            try:
                 pending_events.put_nowait(dict(event))
-            else:
-                # deque faqat UI sinovlari va yengil adapterlarda ishlatilishi mumkin;
-                # haqiqiy dasturda chegaralangan thread-safe Queue qo‘llanadi.
-                pending_events.append(dict(event))
-        except (queue.Full, IndexError):
-            # Hodisaning o'zi SQLite audit jurnalida saqlangan. UI navbati to'lsa,
-            # keyingi asosiy oqim aylanishi jurnal jadvallarini qayta yuklaydi.
-            overflow_lock = getattr(self, "_ui_event_overflow_lock", None)
-            if overflow_lock is None:
-                self._ui_event_overflow_count = getattr(self, "_ui_event_overflow_count", 0) + 1
-            else:
-                with overflow_lock:
-                    self._ui_event_overflow_count += 1
-        # Jadval yangilanishini hodisa oqimidan ajratib, 140 ms davomida
-        # kelgan hodisalarni bitta UI yangilanishiga birlashtiramiz.
+            except queue.Full:
+                # Hodisaning o‘zi SQLite audit jurnalida saqlangan. Navbat to‘lsa,
+                # Tk asosiy oqimidagi davriy tekshiruv jurnalni qayta yuklaydi.
+                overflow_lock = getattr(self, "_ui_event_overflow_lock", None)
+                if overflow_lock is None:
+                    self._ui_event_overflow_count = getattr(self, "_ui_event_overflow_count", 0) + 1
+                else:
+                    with overflow_lock:
+                        self._ui_event_overflow_count += 1
+            return
+
+        # deque faqat sinov/yengil adapter uchun: u yerda Tk oqimi bilan
+        # sinxron ishlash mumkin. Ishlab turgan dasturda yuqoridagi Queue
+        # yo‘li Tk API chaqirmaydi; UI yangilanishini 100 ms lik mainloop
+        # polleri bajaradi.
+        try:
+            pending_events.append(dict(event))
+        except (AttributeError, IndexError):
+            return
         if not getattr(self, "_ui_refresh_scheduled", False):
             self._ui_refresh_scheduled = True
             try:
