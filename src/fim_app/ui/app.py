@@ -2746,27 +2746,20 @@ class FIMDashboard:
 
     def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:
         """Watchdog oqimidan faqat thread-safe navbatga yozadi; Tk API chaqirmaydi."""
-        pending_events = self._pending_ui_events
-        if hasattr(pending_events, "put_nowait"):
+        if hasattr(self._pending_ui_events, "put_nowait"):
             try:
-                pending_events.put_nowait(dict(event))
+                self._pending_ui_events.put_nowait(dict(event))
             except queue.Full:
-                # Hodisaning o‘zi SQLite audit jurnalida saqlangan. Navbat to‘lsa,
+                # Hodisa SQLite audit jurnalida saqlangan; navbat to‘lsa,
                 # Tk asosiy oqimidagi davriy tekshiruv jurnalni qayta yuklaydi.
-                overflow_lock = getattr(self, "_ui_event_overflow_lock", None)
-                if overflow_lock is None:
-                    self._ui_event_overflow_count = getattr(self, "_ui_event_overflow_count", 0) + 1
-                else:
-                    with overflow_lock:
-                        self._ui_event_overflow_count += 1
+                with self._ui_event_overflow_lock:
+                    self._ui_event_overflow_count += 1
             return
 
-        # deque faqat sinov/yengil adapter uchun: u yerda Tk oqimi bilan
-        # sinxron ishlash mumkin. Ishlab turgan dasturda yuqoridagi Queue
-        # yo‘li Tk API chaqirmaydi; UI yangilanishini 100 ms lik mainloop
-        # polleri bajaradi.
+        # deque faqat sinov/yengil adapter uchun. Haqiqiy Queue yo‘li
+        # yuqorida Tk API chaqirmasdan yakunlanadi.
         try:
-            pending_events.append(dict(event))
+            self._pending_ui_events.append(dict(event))
         except (AttributeError, IndexError):
             return
         if not getattr(self, "_ui_refresh_scheduled", False):
@@ -2986,8 +2979,9 @@ class FIMDashboard:
             self._event_page = 0
             self._last_event_query = query
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
-        previous_risk_filter = getattr(self, "_last_event_risk_filter", "Barcha darajalar")
-        if selected_risk_label != previous_risk_filter:
+        if not hasattr(self, "_last_event_risk_filter"):
+            self._last_event_risk_filter = "Barcha darajalar"
+        if selected_risk_label != self._last_event_risk_filter:
             self._event_page = 0
         self._last_event_risk_filter = selected_risk_label
         selected_risk = {
