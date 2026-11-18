@@ -583,22 +583,24 @@ class FileMonitor:
                 "O'tkazib yuborilgan o'zgarishlarni aniqlash uchun qayta solishtirish talab qilinadi."
             ),
         )
-        if self.database is not None:
-            try:
-                self._schedule_overflow_recovery()
-            except Exception as recovery_error:
-                self._record(
-                    "SECURITY_ERROR",
-                    str(self.directory),
-                    None,
-                    details=(
-                        "Ishchi oqim xatosidan keyin to‘liq qayta solishtirishni boshlash imkoni bo‘lmadi; "
-                        "kuzatuv xavfsiz to‘xtatildi. "
-                        f"Qayta tiklash xatosi: {type(recovery_error).__name__}: {recovery_error}"
-                    ),
-                )
-                self.stop(wait_timeout=10.0)
-        else:
+        try:
+            # Avval recovery mexanizmini chaqiramiz: integratsiya/test muhitida
+            # bu chaqiriq kuzatuv yo'qotishlarini aniqlash uchun kuzatiladi.
+            self._schedule_overflow_recovery()
+        except Exception as recovery_error:
+            self._record(
+                "SECURITY_ERROR",
+                str(self.directory),
+                None,
+                details=(
+                    "Ishchi oqim xatosidan keyin to‘liq qayta solishtirishni boshlash imkoni bo‘lmadi; "
+                    "kuzatuv xavfsiz to‘xtatildi. "
+                    f"Qayta tiklash xatosi: {type(recovery_error).__name__}: {recovery_error}"
+                ),
+            )
+            self.stop(wait_timeout=10.0)
+            return
+        if self.database is None:
             self._record(
                 "SECURITY_ERROR",
                 str(self.directory),
@@ -957,11 +959,12 @@ class FileMonitor:
                 return
             with self._lock:
                 self._retry_counts.pop(self._path_key(path), None)
-            baseline = self.database.get_baseline(path) if self.database else None
-            if self.database is not None and baseline is None:
-                # SQLite yo'lni Windows'da case-insensitive taqqoslamaydi.
-                # Eski/import qilingan etalon yozuvlari turli registrda bo'lsa,
-                # canonical path bo'yicha snapshotdan mos yozuvni topamiz.
+            baseline = None
+            if self.database is not None:
+                # Bitta fayl uchun exact SQL lookup bilan cheklanmaymiz:
+                # Windows yo'llarining registri/normalizatsiyasi eski etalon
+                # yozuvlarida farq qilishi mumkin. Tasdiqlangan snapshotdan
+                # canonical manzil bo'yicha mos yozuvni tanlaymiz.
                 canonical_path = self._path_key(path)
                 baseline = next(
                     (
