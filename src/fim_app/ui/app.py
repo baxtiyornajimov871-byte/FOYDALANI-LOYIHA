@@ -1557,6 +1557,7 @@ class FIMDashboard:
             self._file_page = min(max(0, self._file_page), page_count - 1)
             start = self._file_page * self._file_page_size
             page_rows = filtered[start:start + self._file_page_size]
+            has_next_page = start + len(page_rows) < total
             for row_index, item in enumerate(page_rows):
                 path = str(item.get("path", ""))
                 size = item.get("size", 0)
@@ -1577,7 +1578,7 @@ class FIMDashboard:
                     "", "end", values=(empty_text, "—", "—"), tags=("empty",)
                 )
             self.file_prev_button.config(state="normal" if self._file_page > 0 else "disabled")
-            self.file_next_button.config(state="normal" if self._file_page + 1 < page_count else "disabled")
+            self.file_next_button.config(state="normal" if has_next_page else "disabled")
             self.file_page_label.config(text=f"{self._file_page + 1} / {page_count}")
             if hasattr(self, "file_summary"):
                 if query:
@@ -2745,8 +2746,14 @@ class FIMDashboard:
     def _queue_event_ui_update(self, event: dict[str, str | None]) -> None:
         """Watchdog oqimidan faqat thread-safe navbatga yozadi; Tk API chaqirmaydi."""
         try:
-            self._pending_ui_events.put_nowait(dict(event))
-        except queue.Full:
+            pending_events = self._pending_ui_events
+            if hasattr(pending_events, "put_nowait"):
+                pending_events.put_nowait(dict(event))
+            else:
+                # deque faqat UI sinovlari va yengil adapterlarda ishlatilishi mumkin;
+                # haqiqiy dasturda chegaralangan thread-safe Queue qo‘llanadi.
+                pending_events.append(dict(event))
+        except (queue.Full, IndexError):
             # Hodisaning o'zi SQLite audit jurnalida saqlangan. UI navbati to'lsa,
             # keyingi asosiy oqim aylanishi jurnal jadvallarini qayta yuklaydi.
             with self._ui_event_overflow_lock:
@@ -2761,8 +2768,12 @@ class FIMDashboard:
             pending: list[dict[str, str | None]] = []
             for _ in range(500):
                 try:
-                    pending.append(self._pending_ui_events.get_nowait())
-                except queue.Empty:
+                    pending_queue = self._pending_ui_events
+                    if hasattr(pending_queue, "get_nowait"):
+                        pending.append(pending_queue.get_nowait())
+                    else:
+                        pending.append(pending_queue.popleft())
+                except (queue.Empty, IndexError):
                     break
             with self._ui_event_overflow_lock:
                 overflow_count = self._ui_event_overflow_count
@@ -2928,9 +2939,10 @@ class FIMDashboard:
             self._event_page = 0
             self._last_event_query = query
         selected_risk_label = self.risk_filter.get() if hasattr(self, "risk_filter") else "Barcha darajalar"
-        if selected_risk_label != self._last_event_risk_filter:
+        previous_risk_filter = getattr(self, "_last_event_risk_filter", "Barcha darajalar")
+        if selected_risk_label != previous_risk_filter:
             self._event_page = 0
-            self._last_event_risk_filter = selected_risk_label
+        self._last_event_risk_filter = selected_risk_label
         selected_risk = {
             "JIDDIY": "KRITIK", "YUQORI": "YUQORI", "O‘RTA": "O'RTA",
             "PAST": "PAST", "ANIQLANMAGAN": "NOMA'LUM",
@@ -4894,8 +4906,12 @@ class FIMDashboard:
                     pass
         while True:
             try:
-                self._pending_ui_events.get_nowait()
-            except queue.Empty:
+                pending_queue = self._pending_ui_events
+                if hasattr(pending_queue, "get_nowait"):
+                    pending_queue.get_nowait()
+                else:
+                    pending_queue.popleft()
+            except (queue.Empty, IndexError):
                 break
         self.root.destroy()
 
