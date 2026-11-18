@@ -28,7 +28,8 @@ def test_windows_build_script_finds_per_user_inno_setup():
     root = Path(__file__).resolve().parents[1]
     script = (root / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
     assert '"$env:LOCALAPPDATA\\Programs\\Inno Setup 6\\ISCC.exe"' in script
-    assert '"$env:ProgramFiles(x86)\\Inno Setup 6\\ISCC.exe"' in script
+    assert 'GetEnvironmentVariable("ProgramFiles(x86)")' in script
+    assert '$env:ProgramFiles(x86)' not in script
     assert '"$env:ProgramFiles\\Inno Setup 6\\ISCC.exe"' in script
 
 
