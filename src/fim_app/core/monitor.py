@@ -743,6 +743,10 @@ class FileMonitor:
 
     def _schedule_overflow_recovery(self) -> None:
         """Navbat bo‘shagach baseline bilan qayta solishtirib, tushib qolgan hodisalarni topadi."""
+        # Ishonchli etalon bo‘lmasa reconciliation hech narsani tasdiqlay olmaydi.
+        # Bunday holatda chaqiruvchi SECURITY_ERROR qayd etib, kuzatuvni to‘xtatadi.
+        if self.database is None:
+            return
         with self._recovery_lock:
             if self._recovery_thread and self._recovery_thread.is_alive():
                 return
@@ -979,7 +983,14 @@ class FileMonitor:
                 if old_hash == digest:
                     return
                 self._last_seen_hashes[path_key] = digest
-            self._record("MODIFIED" if old_hash else "CREATED", path, digest, old_hash)
+            # Audit yo‘llari Windows registriga bog‘liq bo‘lmasligi uchun
+            # bazaga va callback'ga bitta canonical ko‘rinishda uzatiladi.
+            self._record(
+                "MODIFIED" if old_hash else "CREATED",
+                self._path_key(path),
+                digest,
+                old_hash,
+            )
         except PermissionError as exc:
             if self.database and not self.database.verify_baseline_integrity():
                 self._halt_for_integrity_error(path)
