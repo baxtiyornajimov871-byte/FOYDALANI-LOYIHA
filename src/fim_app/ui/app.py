@@ -2775,9 +2775,14 @@ class FIMDashboard:
                         pending.append(pending_queue.popleft())
                 except (queue.Empty, IndexError):
                     break
-            with self._ui_event_overflow_lock:
-                overflow_count = self._ui_event_overflow_count
+            overflow_lock = getattr(self, "_ui_event_overflow_lock", None)
+            if overflow_lock is None:
+                overflow_count = getattr(self, "_ui_event_overflow_count", 0)
                 self._ui_event_overflow_count = 0
+            else:
+                with overflow_lock:
+                    overflow_count = self._ui_event_overflow_count
+                    self._ui_event_overflow_count = 0
             if pending or overflow_count:
                 current_page = getattr(self, "current_page", None)
                 if current_page == "events":
