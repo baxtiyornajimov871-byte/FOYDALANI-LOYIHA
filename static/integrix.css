@@ -1,8 +1,8 @@
 
 :root{
- --bg:#0A0F1C;--panel:#111A2E;--panel2:#17243B;--line:rgba(38,54,80,.82);
- --text:#F2F5FC;--muted:#91A0B8;--blue:#5B8DEF;--cyan:#51D6E8;--purple:#8B7CFF;
- --green:#43d6a0;--yellow:#f5c66a;--red:#ff7188;--radius:18px;
+ --bg:#080B14;--panel:#101625;--panel2:#131D30;--line:rgba(154,174,211,.13);
+ --text:#EEF3FF;--muted:#8D9BB5;--blue:#6D8CFF;--cyan:#51D6E8;--purple:#9A7BFF;
+ --green:#43D6A0;--yellow:#F5C66A;--red:#FF7188;--radius:18px;
 }
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -10%,rgba(91,141,239,.13),transparent 35%),radial-gradient(ellipse at 90% 10%,rgba(67,214,160,.055),transparent 30%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");z-index:0}
