@@ -119,3 +119,39 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
 
 .update-time{color:var(--muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:720px){.update-time{display:none}}
+
+
+/* Compact-screen finishing: prevent header and status content from forcing page overflow */
+@media(max-width:520px){
+ .topbar>div:first-child{min-width:0;flex:1}
+ .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .top-actions{flex:none}
+ .top-actions form{margin:0}
+ .page-head>div:first-child{min-width:0;max-width:100%}
+ .page-head h1,.page-head p{overflow-wrap:anywhere}
+ .status-banner{align-items:flex-start;flex-wrap:wrap}
+ .status-banner>div:nth-child(2){min-width:0;flex:1}
+ .status-banner .right{margin-left:47px;white-space:normal;max-width:100%}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
+ .panel-head>div{min-width:0;max-width:100%}
+ .table-tools{width:100%;min-width:0}
+ .table-tools .search{flex:1;min-width:0;width:auto}
+ .table-tools .select{max-width:100%}
+ .donut-wrap{align-items:flex-start}
+ .legend-list{min-width:0}
+ .legend-row{font-size:10px}
+ .toast-wrap{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .toast{max-width:none}
+}
+@media(max-width:360px){
+ .main{padding-left:12px;padding-right:12px}
+ .topbar{gap:6px}
+ .crumb{font-size:10px}
+ .top-actions .icon-btn{width:32px;height:32px}
+ .page-head h1{font-size:21px}
+ .panel{padding:12px}
+ .donut{width:96px;height:96px}
+ .donut:after{inset:10px}
+ .donut-center strong{font-size:20px}
+ .legend-row{gap:5px;align-items:flex-start}
+}
