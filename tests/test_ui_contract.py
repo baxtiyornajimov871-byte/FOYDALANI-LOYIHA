@@ -646,6 +646,7 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     assert 'card.grid_configure(' in source
     assert 'indicator = tk.Frame(heading, bg=accent, width=7, height=7)' in metric
     assert 'padx=(0 if column == 0 else 6, 6 if column < 4 else 0)' in metric
+    assert 'pady=(0, 8)' in metric
 
 def test_desktop_tables_have_polished_rows_and_interactive_headers():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
