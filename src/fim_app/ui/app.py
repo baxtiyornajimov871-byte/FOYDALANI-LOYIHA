@@ -1618,6 +1618,30 @@ class FIMDashboard:
             command=self._refresh_autostart_status_from_button,
         ).pack(anchor="w", padx=17, pady=(0, 14))
 
+        worker_log_box = panel(
+            settings, "Fon kuzatuvi qaydlari",
+            "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
+        )
+        worker_log_info = tk.Label(
+            worker_log_box,
+            text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.",
+            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+            font=(self.FONT, 8),
+        )
+        worker_log_info.pack(anchor="w", padx=17, pady=(0, 8))
+        fit_wrapping_label(worker_log_info, worker_log_box)
+        self.worker_log_summary = tk.Label(
+            worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
+            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold"),
+            justify="left", anchor="w", padx=11, pady=8,
+        )
+        self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
+        fit_wrapping_label(self.worker_log_summary, worker_log_box)
+        log_actions = tk.Frame(worker_log_box, bg=self.PANEL)
+        log_actions.pack(fill="x", padx=17, pady=(0, 15))
+        ttk.Button(log_actions, text=_ui_action_text("settings", "worker_log", "Fon qaydlari faylini ochish"), command=self._open_worker_log).pack(side="left")
+        ttk.Button(log_actions, text=_ui_action_text("settings", "refresh_worker_log", "Yangilash"), command=self._refresh_worker_log_summary).pack(side="left", padx=(8, 0))
+
         data_box = panel(
             settings, "Mahalliy ma’lumotlar joylashuvi",
             "Barcha asosiy ma’lumotlar ushbu Windows foydalanuvchi profilida saqlanadi",
@@ -1649,30 +1673,6 @@ class FIMDashboard:
             app_log_box, text=_ui_action_text("settings", "open_app_log", "Dastur qaydlarini ochish"),
             command=self._open_application_log,
         ).pack(anchor="w", padx=17, pady=(0, 15))
-
-        worker_log_box = panel(
-            settings, "Fon kuzatuvi qaydlari",
-            "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
-        )
-        worker_log_info = tk.Label(
-            worker_log_box,
-            text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.",
-            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=(self.FONT, 8),
-        )
-        worker_log_info.pack(anchor="w", padx=17, pady=(0, 8))
-        fit_wrapping_label(worker_log_info, worker_log_box)
-        self.worker_log_summary = tk.Label(
-            worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
-            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold"),
-            justify="left", anchor="w", padx=11, pady=8,
-        )
-        self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
-        fit_wrapping_label(self.worker_log_summary, worker_log_box)
-        log_actions = tk.Frame(worker_log_box, bg=self.PANEL)
-        log_actions.pack(fill="x", padx=17, pady=(0, 15))
-        ttk.Button(log_actions, text=_ui_action_text("settings", "worker_log", "Fon qaydlari faylini ochish"), command=self._open_worker_log).pack(side="left")
-        ttk.Button(log_actions, text=_ui_action_text("settings", "refresh_worker_log", "Yangilash"), command=self._refresh_worker_log_summary).pack(side="left", padx=(8, 0))
 
         # About
         about = page("about", "INTEGRIX HAQIDA",
