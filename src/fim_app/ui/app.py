@@ -524,6 +524,17 @@ class FIMDashboard:
             divider.pack(fill="x", padx=20)
             return box
 
+        def fit_wrapping_label(label: tk.Label, parent: tk.Widget, inset: int = 34) -> None:
+            """Uzun izohlarni joriy panel kengligiga moslab, kesilib qolishdan saqlaydi."""
+            def update_width(event) -> None:
+                label.configure(wraplength=max(220, event.width - inset))
+            parent.bind("<Configure>", update_width, add="+")
+            parent.after_idle(
+                lambda: label.configure(
+                    wraplength=max(220, parent.winfo_width() - inset)
+                )
+            )
+
         # Dashboard
         dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
                     _UI_SCREEN_TITLES["dashboard"],
@@ -1132,16 +1143,20 @@ class FIMDashboard:
             settings, "Mahalliy ma’lumotlar joylashuvi",
             "Barcha asosiy ma’lumotlar ushbu Windows foydalanuvchi profilida saqlanadi",
         )
-        tk.Label(
+        data_path_label = tk.Label(
             data_box, text=f"Saqlash jildi: {APP_DATA_DIR}",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
             font=(self.FONT, 8),
-        ).pack(anchor="w", padx=17, pady=(0, 5))
-        tk.Label(
+        )
+        data_path_label.pack(anchor="w", padx=17, pady=(0, 5))
+        fit_wrapping_label(data_path_label, data_box)
+        data_files_label = tk.Label(
             data_box, text=f"Ma’lumotlar bazasi: {DATABASE_PATH.name}  ·  Dastur qaydlari: {LOG_PATH.name}",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
             font=(self.FONT, 8),
-        ).pack(anchor="w", padx=17, pady=(0, 10))
+        )
+        data_files_label.pack(anchor="w", padx=17, pady=(0, 10))
+        fit_wrapping_label(data_files_label, data_box)
         ttk.Button(
             data_box, text=_ui_action_text("settings", "open_data_folder", "Saqlash jildini ochish"),
             command=self._open_data_folder,
@@ -1160,7 +1175,14 @@ class FIMDashboard:
             settings, "Fon kuzatuvi qaydlari",
             "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
         )
-        tk.Label(worker_log_box, text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.", bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left", font=(self.FONT, 8)).pack(anchor="w", padx=17, pady=(0, 8))
+        worker_log_info = tk.Label(
+            worker_log_box,
+            text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.",
+            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+            font=(self.FONT, 8),
+        )
+        worker_log_info.pack(anchor="w", padx=17, pady=(0, 8))
+        fit_wrapping_label(worker_log_info, worker_log_box)
         self.worker_log_summary = tk.Label(
             worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
             bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold"),
@@ -1189,16 +1211,22 @@ class FIMDashboard:
         tk.Label(about_box, text="SHA-256  ·  Haqiqiy vaqtdagi kuzatuv  ·  AES-256-GCM",
                  bg=self.PANEL, fg="#aebcff",
                  font=(self.FONT, 10, "bold")).pack(anchor="w", padx=17, pady=(0, 10))
-        tk.Label(about_box,
-                 text="INTEGRIX fayl va papkalarning yaxlitligini nazorat qilish, o‘zgarishlarni aniqlash, xavfsizlik hodisalarini qayd etish hamda himoyalangan zaxira nusxalarini yaratish uchun ishlab chiqilgan.",
-                 bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-                 font=(self.FONT, 9)).pack(anchor="w", padx=17, pady=(0, 16))
-        tk.Label(
+        about_description = tk.Label(
+            about_box,
+            text="INTEGRIX fayl va papkalarning yaxlitligini nazorat qilish, o‘zgarishlarni aniqlash, xavfsizlik hodisalarini qayd etish hamda himoyalangan zaxira nusxalarini yaratish uchun ishlab chiqilgan.",
+            bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
+            font=(self.FONT, 9),
+        )
+        about_description.pack(anchor="w", padx=17, pady=(0, 16))
+        fit_wrapping_label(about_description, about_box)
+        about_license = tk.Label(
             about_box,
             text="Mustaqil va bepul dastur. Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi.",
             bg=self.PANEL, fg=self.ACCENT, wraplength=760, justify="left",
             font=(self.FONT, 9, "bold"),
-        ).pack(anchor="w", padx=17, pady=(0, 16))
+        )
+        about_license.pack(anchor="w", padx=17, pady=(0, 16))
+        fit_wrapping_label(about_license, about_box)
         tk.Label(about_box, text="Loyiha muallifi: BAXTIYOR NAJIMOV",
                  bg=self.PANEL, fg=self.TEXT,
                  font=(self.FONT, 9, "bold")).pack(anchor="w", padx=17, pady=(0, 18))
@@ -1223,6 +1251,7 @@ class FIMDashboard:
             wraplength=760,
         )
         self.folder_access_summary.pack(anchor="w", padx=17, pady=(0, 9))
+        fit_wrapping_label(self.folder_access_summary, compatibility_box)
         ttk.Button(
             compatibility_box,
             text=_ui_action_text("about", "folder_permissions", "Tanlangan jild ruxsatlarini tekshirish"),
