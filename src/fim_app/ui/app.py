@@ -1343,7 +1343,7 @@ class FIMDashboard:
         self.event_prev_button.pack(side="left", padx=(0, 5))
         self.event_page_label = tk.Label(
             event_page_controls, text="1 / 1", bg=self.PANEL, fg=self.MUTED,
-            font=(self.FONT, 8),
+            font=(self.FONT, 10, "bold"), padx=5,
         )
         self.event_page_label.pack(side="left", padx=5)
         self.event_next_button = ttk.Button(
