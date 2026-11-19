@@ -13,6 +13,17 @@ TASK_NAME = "INTEGRIX Fon Kuzatuvi"
 LEGACY_TASK_NAMES = ("FIM Fon Kuzatuvi", "FIM Background Monitor")
 
 
+def _run_hidden(*args, **kwargs):
+    """Windows konsol oynasini ko‘rsatmasdan yordamchi buyruqni bajaradi."""
+    if os.name == "nt":
+        # CREATE_NO_WINDOW: schtasks.exe uchun alohida qora terminal oynasi ochilmasin.
+        kwargs["creationflags"] = (
+            kwargs.get("creationflags", 0)
+            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        )
+    return subprocess.run(*args, **kwargs)
+
+
 def _validated_directory(directory: str | Path) -> Path:
     path = Path(os.path.abspath(os.path.expanduser(os.fspath(directory))))
     if not path.is_dir():
@@ -40,7 +51,7 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
         # Yangi vazifa muvaffaqiyatli yaratilmaguncha eski FIM vazifasini o'chirmaymiz.
         # Yangilash xatosi fon kuzatuvini tasodifan yo'qotmaydi.
         run_level = "HIGHEST" if is_windows_admin() else "LIMITED"
-        result = subprocess.run(
+        result = _run_hidden(
             ["schtasks.exe", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
              "/TR", action, "/RL", run_level, "/F"],
             capture_output=True, text=True, check=False, timeout=30,
@@ -54,7 +65,7 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
     cleanup_warnings = []
     for old_name in LEGACY_TASK_NAMES:
         try:
-            cleanup = subprocess.run(
+            cleanup = _run_hidden(
                 ["schtasks.exe", "/Delete", "/TN", old_name, "/F"],
                 capture_output=True, text=True, check=False, timeout=10,
             )
@@ -75,7 +86,7 @@ def get_logon_task_status() -> tuple[bool | None, str]:
     if os.name != "nt":
         return None, "Avtomatik boshlash holati faqat Windows tizimida tekshiriladi."
     try:
-        result = subprocess.run(
+        result = _run_hidden(
             ["schtasks.exe", "/Query", "/FO", "CSV", "/NH"],
             capture_output=True, text=True, check=False, timeout=15,
         )
@@ -107,7 +118,7 @@ def remove_logon_task() -> tuple[bool, str]:
     try:
         results = []
         for task_name in (TASK_NAME, *LEGACY_TASK_NAMES):
-            results.append(subprocess.run(
+            results.append(_run_hidden(
                 ["schtasks.exe", "/Delete", "/TN", task_name, "/F"],
                 capture_output=True, text=True, check=False, timeout=30,
             ))
