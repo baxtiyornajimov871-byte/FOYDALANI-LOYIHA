@@ -808,3 +808,6 @@ def test_settings_and_about_long_descriptions_adapt_to_panel_width():
     ):
         assert f"fit_wrapping_label({label}," in desktop
     assert "fit_wrapping_label(self.folder_access_summary, compatibility_box)" in desktop
+    assert "fit_wrapping_label(self.autostart_status_label, startup_box)" in desktop
+    assert "fit_wrapping_label(self.worker_log_summary, worker_log_box)" in desktop
+    assert "fit_wrapping_label(self.compatibility_summary, compatibility_box)" in desktop
