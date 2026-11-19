@@ -488,6 +488,11 @@ class FIMDashboard:
         self.page_crumb.pack(side="left")
         right = tk.Frame(topbar, bg=self.BG)
         right.pack(side="right", anchor="center")
+        self.topbar_updated_label = tk.Label(
+            right, text="Ma’lumotlar yangilanmoqda", bg=self.BG,
+            fg="#71809A", font=(self.FONT, 8),
+        )
+        self.topbar_updated_label.pack(side="left", padx=(0, 12))
         help_button = ttk.Button(right, text="?  Yordam", command=self._show_help)
         help_button.pack(side="left", padx=(0, 8))
         notification_button = tk.Canvas(
@@ -546,6 +551,10 @@ class FIMDashboard:
 
         def adapt_topbar(event) -> None:
             compact = event.width < 560
+            if event.width < 680:
+                self.topbar_updated_label.pack_forget()
+            elif not self.topbar_updated_label.winfo_manager():
+                self.topbar_updated_label.pack(side="left", padx=(0, 12))
             help_button.configure(text="?")
             if not compact:
                 help_button.configure(text="?  Yordam")
@@ -1932,6 +1941,10 @@ class FIMDashboard:
         self.page_canvas.yview_moveto(0)
         # Breadcrumb nomlari ham W/W va Windows uchun yagona shartnomadan olinadi.
         self.page_crumb.config(text=_UI_SCREEN_TITLES[key])
+        if hasattr(self, "topbar_updated_label"):
+            self.topbar_updated_label.configure(
+                text=f"Yangilandi · {datetime.now().astimezone().strftime('%H:%M:%S')}"
+            )
         for name in self._nav_buttons:
             self._set_nav_hover(name, False)
         if key in {"dashboard", "security", "reports"}:
