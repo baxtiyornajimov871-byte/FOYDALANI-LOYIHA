@@ -798,7 +798,9 @@ def test_desktop_page_and_panel_headings_adapt_to_available_width():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'heading.bind("<Configure>", fit_heading_text, add="+")' in desktop
-    assert 'wraplength=max(280, event.width - 44)' in desktop
+    assert 'available = max(180, event.width - 44)' in desktop
+    assert "panel_title_label.configure(wraplength=available)" in desktop
+    assert "subtitle_label.configure(wraplength=available)" in desktop
     assert 'title_label.configure(wraplength=available)' in desktop
     assert 'description_label.configure(wraplength=available)' in desktop
 
