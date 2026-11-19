@@ -974,3 +974,11 @@ def test_report_metrics_use_their_own_responsive_card_grid():
     assert "enumerate(getattr(report_stats, \"_metric_cards\", []))" in desktop
     assert "columns = 4 if event.width >= 900 else 2 if event.width >= 620 else 1" in desktop
     assert 'report_stats.bind("<Configure>", arrange_report_metrics, add="+")' in desktop
+
+
+def test_report_export_actions_stack_on_narrow_screens():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def arrange_report_actions(event) -> None:" in desktop
+    assert "columns = 2 if event.width >= 760 else 1" in desktop
+    assert 'report_actions.bind("<Configure>", arrange_report_actions, add="+")' in desktop
