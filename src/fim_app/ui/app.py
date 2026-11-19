@@ -1019,8 +1019,19 @@ class FIMDashboard:
             text_block.pack(side="left", fill="x", expand=True)
             tk.Label(text_block, text=label, bg=self.PANEL, fg=self.TEXT,
                      font=(self.FONT, 9, "bold")).pack(anchor="w")
-            tk.Label(text_block, text=detail, bg=self.PANEL, fg=self.MUTED,
-                     font=(self.FONT, 8)).pack(anchor="w", pady=(2, 0))
+            detail_label = tk.Label(
+                text_block, text=detail, bg=self.PANEL, fg=self.MUTED,
+                font=(self.FONT, 8), justify="left", anchor="w",
+                wraplength=640,
+            )
+            detail_label.pack(anchor="w", fill="x", pady=(2, 0))
+            text_block.bind(
+                "<Configure>",
+                lambda event, target=detail_label: target.configure(
+                    wraplength=max(180, event.width - 8)
+                ),
+                add="+",
+            )
             state = tk.Label(line, text=initial_status, bg=self.PANEL, fg=self.MUTED,
                              font=(self.FONT, 8, "bold"))
             state.pack(side="right", padx=(8, 0))
