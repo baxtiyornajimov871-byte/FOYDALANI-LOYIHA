@@ -778,3 +778,11 @@ def test_ui_event_overflow_replays_recent_verified_audit_events():
     assert "self.database.get_events(limit=500)" in poller
     assert "reversed(self.database.get_events(limit=500))" in poller
     assert "self._on_event(stored_event, refresh=False)" in poller
+
+def test_desktop_uses_installed_inter_font_with_windows_fallback():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "tkfont.families(self.root)" in desktop
+    assert 'self.FONT = "Inter" if "Inter" in installed_fonts else "Segoe UI"' in desktop
+    assert 'font=("Inter"' not in desktop
+    assert "font=(self.FONT" in desktop
