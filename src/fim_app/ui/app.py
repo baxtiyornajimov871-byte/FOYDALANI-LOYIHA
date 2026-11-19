@@ -2151,14 +2151,12 @@ class FIMDashboard:
             wraplength=930, justify="left", anchor="w",
         )
         help_hero_description.pack(anchor="w")
-        hero.bind(
-            "<Configure>",
-            lambda event: (
-                help_hero_title.configure(wraplength=max(220, event.width - 48)),
-                help_hero_description.configure(wraplength=max(220, event.width - 48)),
-            ),
-            add="+",
-        )
+        def fit_help_hero(event) -> None:
+            available = max(220, event.width - 48)
+            help_hero_title.configure(wraplength=available)
+            help_hero_description.configure(wraplength=available)
+
+        hero.bind("<Configure>", fit_help_hero, add="+")
 
         body = tk.Frame(window, bg=self.BG)
         body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
