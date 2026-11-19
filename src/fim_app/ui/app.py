@@ -1281,12 +1281,27 @@ class FIMDashboard:
                           f"Fayl yaxlitligi nazorati  ·  {APP_VERSION}-versiya")
         about_features = tk.Frame(about_box, bg=self.PANEL)
         about_features.pack(fill="x", padx=17, pady=(0, 12))
+        feature_chips: list[tk.Label] = []
         for feature in ("SHA-256", "HMAC himoyasi", "AES-256-GCM", "Windows DPAPI"):
             chip = tk.Label(
                 about_features, text=feature, bg="#1A2B45", fg="#AFC5F5",
                 padx=10, pady=5, font=(self.FONT, 8, "bold"),
             )
-            chip.pack(side="left", padx=(0, 7), pady=2)
+            feature_chips.append(chip)
+
+        def arrange_feature_chips(event) -> None:
+            columns = 4 if event.width >= 620 else 2 if event.width >= 360 else 1
+            for column in range(4):
+                about_features.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                )
+            for index, chip in enumerate(feature_chips):
+                chip.grid(
+                    row=index // columns, column=index % columns,
+                    sticky="w", padx=(0, 7), pady=2,
+                )
+
+        about_features.bind("<Configure>", arrange_feature_chips, add="+")
         tk.Label(about_box, text="SHA-256  ·  Haqiqiy vaqtdagi kuzatuv  ·  AES-256-GCM",
                  bg=self.PANEL, fg="#aebcff",
                  font=(self.FONT, 10, "bold")).pack(anchor="w", padx=17, pady=(0, 10))
