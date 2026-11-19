@@ -1380,3 +1380,11 @@ def test_dashboard_activity_chart_matches_html_panel_colors_and_type_scale():
     assert 'fill="#6D8CFF", outline="", width=0' in desktop
     assert 'fill=self.MUTED, font=(self.FONT, 9)' in desktop
     assert 'text=str(value), fill=self.TEXT, font=(self.FONT, 9, "bold")' in desktop
+
+
+def test_desktop_tables_match_html_row_density_and_typography():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'foreground="#C5D0E4", rowheight=42' in desktop
+    assert 'font=(self.FONT, 11), padding=(9, 6)' in desktop
+    assert 'foreground="#71809B"' in desktop
+    assert 'font=(self.FONT, 9, "bold"), relief="flat", padding=(10, 9)' in desktop
