@@ -462,7 +462,7 @@ class FIMDashboard:
                 fg="#9BB2FF", font=("Inter", 8, "bold"),
             ).pack(side="left", padx=(8, 0))
             tk.Label(copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                     font=("Inter", 26, "bold")).pack(anchor="w")
+                     font=("Inter", 28, "bold")).pack(anchor="w")
             tk.Label(copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
                      font=("Inter", 9)).pack(anchor="w", pady=(5, 0))
             if actions is not None:
@@ -500,30 +500,30 @@ class FIMDashboard:
         dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
                     _UI_SCREEN_TITLES["dashboard"],
                     "Etalon va nazorat jurnalining kriptografik holati, monitoring hamda xavfsizlik hodisalari.")
-        banner = tk.Frame(dash, bg="#142b2b", highlightbackground="#28534b",
+        banner = tk.Frame(dash, bg="#102B2B", highlightbackground="#28534B",
                           highlightthickness=1)
         banner.pack(fill="x", pady=(0, 16))
         self.dashboard_banner = banner
         self.dashboard_status_icon = tk.Label(
-            banner, text="✓", bg="#1a3a35", fg=self.ACCENT,
+            banner, text="✓", bg="#183B36", fg=self.ACCENT,
             font=("Inter", 17, "bold"), width=3, pady=7,
         )
         self.dashboard_status_icon.pack(side="left", padx=12, pady=10)
-        banner_text = tk.Frame(banner, bg="#142b2b")
+        banner_text = tk.Frame(banner, bg="#102B2B")
         self.dashboard_banner_text = banner_text
         banner_text.pack(side="left", fill="x", expand=True, pady=10)
         self.dashboard_banner_title = tk.Label(
             banner_text, text="INTEGRIX himoya holati",
-            bg="#142b2b", fg=self.TEXT, font=("Inter", 10, "bold"),
+            bg="#102B2B", fg=self.TEXT, font=("Inter", 10, "bold"),
         )
         self.dashboard_banner_title.pack(anchor="w")
         self.dashboard_banner_message = tk.Label(
-            banner_text, textvariable=self.status, bg="#142b2b",
+            banner_text, textvariable=self.status, bg="#102B2B",
             fg=self.MUTED, font=("Inter", 8), wraplength=720, justify="left",
         )
         self.dashboard_banner_message.pack(anchor="w", pady=(3, 0))
         self.dashboard_banner_badge = tk.Label(
-            banner, text="TEKSHIRILMOQDA", bg="#142b2b", fg=self.ACCENT,
+            banner, text="TEKSHIRILMOQDA", bg="#102B2B", fg=self.ACCENT,
             font=("Inter", 8, "bold"),
         )
         self.dashboard_banner_badge.pack(side="right", padx=18)
@@ -652,7 +652,7 @@ class FIMDashboard:
             self.dashboard_event_table.column(col, width=width, minwidth=70,
                                               stretch=col == "path")
         for table in (self.dashboard_file_table, self.dashboard_event_table):
-            table.tag_configure("row_even", background="#131F33")
+            table.tag_configure("row_even", background="#131D30")
             table.tag_configure("row_odd", background=self.PANEL)
             table.tag_configure("empty", foreground=self.MUTED)
         self.dashboard_event_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
@@ -785,7 +785,7 @@ class FIMDashboard:
             self.file_table.column(col, width=width, minwidth=90,
                                    anchor="w", stretch=col == "path")
         self.file_table.tag_configure("empty", foreground=self.MUTED)
-        self.file_table.tag_configure("row_even", background="#131F33")
+        self.file_table.tag_configure("row_even", background="#131D30")
         self.file_table.tag_configure("row_odd", background=self.PANEL)
         file_scroll = ttk.Scrollbar(file_wrap, orient="vertical",
                                     command=self.file_table.yview)
@@ -892,7 +892,7 @@ class FIMDashboard:
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
         # Risk ranglari saqlanadi; oxirgi tag faqat qator fonini belgilaydi.
-        self.table.tag_configure("row_even", background="#131F33")
+        self.table.tag_configure("row_even", background="#131D30")
         self.table.tag_configure("row_odd", background=self.PANEL)
         self.table.bind("<Double-1>", self._show_selected_event)
         self.table.bind("<Button-3>", self._show_event_context_menu)
@@ -983,7 +983,7 @@ class FIMDashboard:
             backup_history_box, columns=("time", "action", "path"),
             show="headings", height=6,
         )
-        self.backup_history_table.tag_configure("row_even", background="#131F33")
+        self.backup_history_table.tag_configure("row_even", background="#131D30")
         self.backup_history_table.tag_configure("row_odd", background=self.PANEL)
         for col, label, width in (
             ("time", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][0], 155),
@@ -1090,7 +1090,7 @@ class FIMDashboard:
             side="left", padx=8)
         self.autostart_status_label = tk.Label(
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
-            bg="#0D1728", fg=self.MUTED, font=("Inter", 8, "bold"),
+            bg="#0C1422", fg=self.MUTED, font=("Inter", 8, "bold"),
             padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
@@ -1135,7 +1135,7 @@ class FIMDashboard:
         tk.Label(worker_log_box, text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.", bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left", font=("Inter", 8)).pack(anchor="w", padx=17, pady=(0, 8))
         self.worker_log_summary = tk.Label(
             worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
-            bg="#0D1728", fg=self.MUTED, font=("Inter", 8, "bold"),
+            bg="#0C1422", fg=self.MUTED, font=("Inter", 8, "bold"),
             justify="left", anchor="w", padx=11, pady=8,
         )
         self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
