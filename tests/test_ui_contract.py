@@ -1027,6 +1027,7 @@ def test_desktop_sidebar_and_accent_colors_use_shared_theme_tokens():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert '_UI_THEME["sidebar_background"]' in desktop
+    assert '_UI_THEME["sidebar_muted"]' in desktop
     assert '_UI_THEME["blue"]' in desktop
     assert '_UI_THEME["purple"]' in desktop
     assert '"#0A0F1C"' not in desktop
