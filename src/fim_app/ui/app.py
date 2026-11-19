@@ -396,9 +396,9 @@ class FIMDashboard:
         for group_title, items in groups:
             group_label = tk.Label(
                 nav_host, text=group_title, bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_muted"],
-                font=(self.FONT, 8, "bold"),
+                font=(self.FONT, 9, "bold"),
             )
-            group_label.pack(anchor="w", padx=10, pady=(5, 9))
+            group_label.pack(anchor="w", padx=10, pady=(5, 8))
             bind_navigation_scroll(group_label)
             for key, glyph, label in items:
                 nav_item = tk.Frame(nav_host, bg=_UI_THEME["sidebar_background"])
@@ -412,7 +412,7 @@ class FIMDashboard:
                     bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
-                    font=(self.FONT, 8), takefocus=True,
+                    font=(self.FONT, 9), takefocus=True,
                     highlightthickness=1, highlightbackground=_UI_THEME["sidebar_background"],
                     highlightcolor=self.BLUE,
                     wraplength=max(118, self._sidebar_width - 58),
