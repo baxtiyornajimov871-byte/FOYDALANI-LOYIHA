@@ -1674,6 +1674,61 @@ class FIMDashboard:
             command=self._open_application_log,
         ).pack(anchor="w", padx=17, pady=(0, 15))
 
+        advanced_box = panel(
+            settings, "Kengaytirilgan himoya sozlamalari",
+            "Majburiy kriptografik himoya qatlamlari va ularning amaldagi sozlamalari",
+        )
+        advanced_note = tk.Label(
+            advanced_box,
+            text="Bu himoya mexanizmlari xavfsizlik uchun majburiy. Ularni o‘chirish yoki zaiflashtirish mumkin emas; amaldagi holatni Xavfsizlik markazida tekshirishingiz mumkin.",
+            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 8),
+            justify="left", anchor="w", wraplength=760,
+        )
+        advanced_note.pack(fill="x", padx=17, pady=(0, 10))
+        fit_wrapping_label(advanced_note, advanced_box)
+        advanced_grid = tk.Frame(advanced_box, bg=self.PANEL)
+        advanced_grid.pack(fill="x", padx=17, pady=(0, 12))
+        advanced_settings = (
+            ("Fayl xesh algoritmi", "SHA-256"),
+            ("Jurnal imzosi", "HMAC-SHA256"),
+            ("Zaxira shifrlash", "AES-256-GCM"),
+            ("Kalit himoyasi", "Windows DPAPI"),
+            ("Etalon-jild bog‘lanishi", "Tekshiriladi"),
+            ("Jurnal yaxlitligi", "Zanjirli nazorat"),
+        )
+        advanced_cards: list[tk.Frame] = []
+        for setting_title, setting_value in advanced_settings:
+            item = tk.Frame(advanced_grid, bg=_UI_THEME["panel_alt"])
+            advanced_cards.append(item)
+            tk.Label(
+                item, text=setting_title, bg=_UI_THEME["panel_alt"],
+                fg=self.MUTED, font=(self.FONT, 8), anchor="w",
+            ).pack(anchor="w", padx=12, pady=(9, 2))
+            tk.Label(
+                item, text=setting_value, bg=_UI_THEME["panel_alt"],
+                fg=self.ACCENT, font=(self.FONT, 9, "bold"), anchor="w",
+            ).pack(anchor="w", padx=12, pady=(0, 9))
+
+        def arrange_advanced_settings(event) -> None:
+            columns = 2 if event.width >= 760 else 1
+            for column in range(2):
+                advanced_grid.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="advanced-settings" if column < columns else "",
+                )
+            for index, item in enumerate(advanced_cards):
+                item.grid(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 8), pady=(0, 8),
+                )
+
+        advanced_grid.bind("<Configure>", arrange_advanced_settings, add="+")
+        ttk.Button(
+            advanced_box,
+            text=_ui_action_text("settings", "open_security_center", "Xavfsizlik markaziga o‘tish"),
+            command=lambda: self._show_page("security"),
+        ).pack(anchor="w", padx=17, pady=(0, 15))
+
         # About
         about = page("about", "INTEGRIX HAQIDA",
                      _UI_SCREEN_TITLES["about"],
