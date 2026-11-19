@@ -1401,3 +1401,10 @@ def test_sidebar_navigation_typography_matches_html_scale():
     desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'font=(self.FONT, 9, "bold"),\n            )\n            group_label.pack(anchor="w", padx=10, pady=(5, 8))' in desktop
     assert 'font=(self.FONT, 9), takefocus=True' in desktop
+
+
+def test_monitor_file_and_event_status_text_match_html_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'fg=self.MUTED, font=(self.FONT, 10, "bold"),\n        )\n        self.local_monitor_status_label.pack' in desktop
+    assert 'fg=self.MUTED, font=(self.FONT, 10),\n        )\n        self.file_summary.pack' in desktop
+    assert 'fg=self.MUTED, font=(self.FONT, 10), justify="left"' in desktop
