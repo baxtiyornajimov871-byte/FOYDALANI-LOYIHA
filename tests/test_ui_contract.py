@@ -794,3 +794,17 @@ def test_desktop_page_and_panel_headings_adapt_to_available_width():
     assert 'wraplength=max(280, event.width - 44)' in desktop
     assert 'title_label.configure(wraplength=available)' in desktop
     assert 'description_label.configure(wraplength=available)' in desktop
+
+
+def test_settings_and_about_long_descriptions_adapt_to_panel_width():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def fit_wrapping_label(label: tk.Label, parent: tk.Widget, inset: int = 34)" in desktop
+    assert 'parent.bind("<Configure>", update_width, add="+")' in desktop
+    assert "wraplength=max(220, event.width - inset)" in desktop
+    for label in (
+        "data_path_label", "data_files_label", "worker_log_info",
+        "about_description", "about_license",
+    ):
+        assert f"fit_wrapping_label({label}," in desktop
+    assert "fit_wrapping_label(self.folder_access_summary, compatibility_box)" in desktop
