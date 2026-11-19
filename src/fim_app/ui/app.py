@@ -469,7 +469,7 @@ class FIMDashboard:
                 fg="#9BB2FF", font=(self.FONT, 8, "bold"),
             ).pack(side="left", padx=(8, 0))
             tk.Label(copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                     font=(self.FONT, 30, "bold")).pack(anchor="w")
+                     font=(self.FONT, 28, "bold")).pack(anchor="w")
             tk.Label(copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
                      font=(self.FONT, 10)).pack(anchor="w", pady=(7, 0))
             if actions is not None:
@@ -494,7 +494,7 @@ class FIMDashboard:
             head = tk.Frame(box, bg=self.PANEL)
             head.pack(fill="x", padx=22, pady=(20, 15))
             tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
-                     font=(self.FONT, 11, "bold")).pack(anchor="w")
+                     font=(self.FONT, 12, "bold")).pack(anchor="w")
             if subtitle:
                 tk.Label(head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
                          font=(self.FONT, 9), wraplength=1040,
