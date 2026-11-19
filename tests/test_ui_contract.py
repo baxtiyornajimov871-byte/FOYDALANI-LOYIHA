@@ -1371,3 +1371,12 @@ def test_dashboard_status_banner_matches_html_typography_and_palette():
     assert 'font=(self.FONT, 12, "bold")' in desktop
     assert 'fg=self.MUTED, font=(self.FONT, 11)' in desktop
     assert 'font=(self.FONT, 11, "bold")' in desktop
+
+
+def test_dashboard_activity_chart_matches_html_panel_colors_and_type_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'activity_box, height=180, bg="#101625"' in desktop
+    assert 'fill="#29354B", width=1, dash=(2, 4)' in desktop
+    assert 'fill="#6D8CFF", outline="", width=0' in desktop
+    assert 'fill=self.MUTED, font=(self.FONT, 9)' in desktop
+    assert 'text=str(value), fill=self.TEXT, font=(self.FONT, 9, "bold")' in desktop
