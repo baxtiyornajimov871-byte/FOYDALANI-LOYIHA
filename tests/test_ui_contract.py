@@ -640,7 +640,8 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     assert 'def fit_metric_text(event) -> None:' in metric
     assert 'available = max(90, event.width - 32)' in metric
     assert 'card.bind("<Configure>", fit_metric_text, add="+")' in metric
-    assert "self._metric_cards.append(card)" in metric
+    assert "metric_cards.append(card)" in metric
+    assert 'enumerate(getattr(stats, "_metric_cards", []))' in source
     assert "columns = 5 if event.width >= 900 else 3 if event.width >= 620 else 2" in source
     assert 'stats.bind("<Configure>", arrange_dashboard_metrics, add="+")' in source
     assert 'card.grid_configure(' in source
@@ -964,3 +965,12 @@ def test_backup_actions_reflow_without_narrow_button_clipping():
     assert "columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1" in desktop
     assert "button.grid_configure(" in desktop
     assert 'backup_actions.bind("<Configure>", arrange_backup_actions, add="+")' in desktop
+
+
+def test_report_metrics_use_their_own_responsive_card_grid():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def arrange_report_metrics(event) -> None:" in desktop
+    assert "enumerate(getattr(report_stats, \"_metric_cards\", []))" in desktop
+    assert "columns = 4 if event.width >= 900 else 2 if event.width >= 620 else 1" in desktop
+    assert 'report_stats.bind("<Configure>", arrange_report_metrics, add="+")' in desktop
