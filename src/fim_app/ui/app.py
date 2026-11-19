@@ -1293,7 +1293,7 @@ class FIMDashboard:
             fg=foreground,
             activebackground="#263653",
             activeforeground="#FFFFFF",
-            font=("Segoe UI Semibold" if active or highlighted else "Segoe UI", 9),
+            font=("Inter", 9, "bold") if active or highlighted else ("Inter", 9),
         )
         marker = self._nav_markers.get(key)
         if marker is not None:
