@@ -6,33 +6,33 @@
     "language": "uz"
   },
   "theme": {
-    "background": "#0A0F1C",
-    "panel": "#111A2E",
-    "panel_alt": "#17243B",
-    "border": "#263650",
-    "text": "#F2F5FC",
-    "muted": "#91A0B8",
+    "background": "#080B14",
+    "panel": "#101625",
+    "panel_alt": "#131D30",
+    "border": "#29354B",
+    "text": "#EEF3FF",
+    "muted": "#8D9BB5",
     "accent": "#43D6A0",
-    "blue": "#5B8DEF",
-    "purple": "#8B7CFF",
+    "blue": "#6D8CFF",
+    "purple": "#9A7BFF",
     "red": "#FF7188",
     "yellow": "#F5C66A",
-    "sidebar_background": "#0A0F1C",
+    "sidebar_background": "#0A0F1B",
     "sidebar_text": "#A9B5CB",
     "sidebar_muted": "#65738F",
-    "entry_background": "#0D1628",
-    "selection": "#24476A"
+    "entry_background": "#0C1422",
+    "selection": "#263B63"
   },
   "layout": {
     "window": {
-      "max_width": 1440,
-      "min_width": 1000,
-      "max_height": 940,
-      "min_height": 680,
+      "max_width": 1600,
+      "min_width": 1080,
+      "max_height": 1000,
+      "min_height": 720,
       "screen_margin_width": 64,
       "screen_margin_height": 88
     },
-    "sidebar_width": 248,
+    "sidebar_width": 250,
     "auxiliary_windows": {
       "help": {
         "width": 1000,
@@ -45,7 +45,10 @@
       "alert": {
         "kind": "transient"
       }
-    }
+    },
+    "visual_style": "html-prototype",
+    "panel_radius": 17,
+    "content_max_width": 1700
   },
   "navigation": [
     {
