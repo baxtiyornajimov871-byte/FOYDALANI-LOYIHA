@@ -1092,3 +1092,9 @@ def test_brand_typography_matches_html_pixel_sizing():
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'font=(self.FONT, 16, "bold")).pack(expand=True)' in desktop
     assert 'font=(self.FONT, 12, "bold")).pack(anchor="w")' in desktop
+
+
+def test_dashboard_activity_chart_uses_reference_height():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "activity_box, height=180, bg=self.PANEL" in desktop
