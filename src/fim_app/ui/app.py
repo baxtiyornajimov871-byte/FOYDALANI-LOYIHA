@@ -1486,6 +1486,34 @@ class FIMDashboard:
         backup = page("backup", "TIKLASH VA ZAXIRA",
                       _UI_SCREEN_TITLES["backup"],
                       "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
+        backup_status = tk.Frame(
+            backup, bg="#14243A", highlightthickness=1,
+            highlightbackground="#28534B",
+        )
+        backup_status.pack(fill="x", pady=(0, 16))
+        backup_status_icon = tk.Label(
+            backup_status, text="▣", bg="#183B36", fg=self.ACCENT,
+            font=(self.FONT, 16, "bold"), width=3, pady=7,
+        )
+        backup_status_icon.pack(side="left", padx=(12, 10), pady=10)
+        backup_status_text = tk.Frame(backup_status, bg="#14243A")
+        backup_status_text.pack(side="left", fill="x", expand=True, pady=10)
+        tk.Label(
+            backup_status_text, text="Himoyalangan zaxira",
+            bg="#14243A", fg=self.TEXT, font=(self.FONT, 11, "bold"),
+        ).pack(anchor="w")
+        backup_status_description = tk.Label(
+            backup_status_text,
+            text="Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi. Masofaviy boshqaruv agent ulangach faollashadi.",
+            bg="#14243A", fg=self.MUTED, font=(self.FONT, 10),
+            justify="left", anchor="w", wraplength=760,
+        )
+        backup_status_description.pack(anchor="w", pady=(2, 0))
+        fit_wrapping_label(backup_status_description, backup_status_text, inset=10)
+        tk.Label(
+            backup_status, text="AES-256-GCM", bg="#14243A", fg="#72E5B7",
+            font=(self.FONT, 10, "bold"),
+        ).pack(side="right", padx=17)
         backup_box = panel(backup, "Himoyalangan zaxira",
                            "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi")
         backup_actions = tk.Frame(backup_box, bg=self.PANEL)
