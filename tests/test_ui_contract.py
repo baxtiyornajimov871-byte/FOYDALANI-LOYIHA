@@ -838,6 +838,8 @@ def test_sidebar_navigation_scrolls_on_short_windows_displays():
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'nav_canvas = tk.Canvas(' in desktop
     assert 'nav_window = nav_canvas.create_window(' in desktop
+    assert 'nav_scroll = ttk.Scrollbar(' in desktop
+    assert 'nav_canvas.configure(yscrollcommand=nav_scroll.set)' in desktop
     assert 'nav_canvas.configure(scrollregion=nav_canvas.bbox("all"))' in desktop
     assert 'nav_canvas.yview_scroll(direction, "units")' in desktop
     assert 'bind_navigation_scroll(group_label)' in desktop
