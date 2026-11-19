@@ -342,20 +342,34 @@ class FIMDashboard:
         )
         nav_canvas.configure(yscrollcommand=nav_scroll.set)
         nav_canvas.pack(side="left", fill="both", expand=True)
-        nav_scroll.pack(side="right", fill="y")
         nav_host = tk.Frame(nav_canvas, bg=_UI_THEME["sidebar_background"])
         nav_window = nav_canvas.create_window(
             (0, 0), window=nav_host, anchor="nw",
         )
-        nav_host.bind(
-            "<Configure>",
-            lambda _event: nav_canvas.configure(
-                scrollregion=nav_canvas.bbox("all")
-            ),
-        )
+
+        def update_navigation_region(_event=None) -> None:
+            bounds = nav_canvas.bbox("all")
+            nav_canvas.configure(scrollregion=bounds)
+
+            def fit_navigation_scrollbar() -> None:
+                content_height = (bounds[3] - bounds[1]) if bounds else 0
+                viewport_height = max(1, nav_canvas.winfo_height())
+                needs_scroll = content_height > viewport_height + 2
+                if needs_scroll and not nav_scroll.winfo_manager():
+                    nav_scroll.pack(side="right", fill="y")
+                elif not needs_scroll and nav_scroll.winfo_manager():
+                    nav_scroll.pack_forget()
+                    nav_canvas.yview_moveto(0)
+
+            nav_canvas.after_idle(fit_navigation_scrollbar)
+
+        nav_host.bind("<Configure>", update_navigation_region, add="+")
         nav_canvas.bind(
             "<Configure>",
-            lambda event: nav_canvas.itemconfigure(nav_window, width=event.width),
+            lambda event: (
+                nav_canvas.itemconfigure(nav_window, width=event.width),
+                update_navigation_region(),
+            ),
         )
 
         def scroll_navigation(event) -> str:
