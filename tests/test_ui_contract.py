@@ -928,3 +928,12 @@ def test_dashboard_quick_actions_reflow_without_clipping_button_labels():
     assert "columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1" in desktop
     assert "button.grid_configure(" in desktop
     assert 'quick_row.bind("<Configure>", arrange_quick_actions, add="+")' in desktop
+
+
+def test_dashboard_protection_tiles_reflow_to_fit_narrow_content():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "module_tiles: list[tk.Frame] = []" in desktop
+    assert "columns = 4 if event.width >= 900 else 2 if event.width >= 420 else 1" in desktop
+    assert "tile.grid(" in desktop
+    assert 'modules.bind("<Configure>", arrange_module_tiles, add="+")' in desktop
