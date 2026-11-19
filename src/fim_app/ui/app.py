@@ -1432,7 +1432,7 @@ class FIMDashboard:
 
         def arrange_security_actions(event) -> None:
             columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
-            for column in range(2):
+            for column in range(3):
                 security_actions.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
                     uniform="security-actions" if column < columns else "",
@@ -1673,7 +1673,7 @@ class FIMDashboard:
 
         def arrange_report_actions(event) -> None:
             columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
-            for column in range(2):
+            for column in range(3):
                 report_actions.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
                     uniform="report-actions" if column < columns else "",
