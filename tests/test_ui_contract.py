@@ -1010,3 +1010,14 @@ def test_local_monitor_actions_reflow_for_narrow_content():
     assert "local_action_buttons = (" in desktop
     assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in desktop
     assert 'local_actions.bind("<Configure>", arrange_local_actions, add="+")' in desktop
+
+
+def test_background_and_autostart_controls_reflow_for_narrow_windows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "bg_monitor_buttons = (" in desktop
+    assert "def arrange_background_monitor(event) -> None:" in desktop
+    assert "bg_startup_buttons = (" in desktop
+    assert "def arrange_background_startup(event) -> None:" in desktop
+    assert 'bg_monitor_row.bind("<Configure>", arrange_background_monitor, add="+")' in desktop
+    assert 'bg_startup_row.bind("<Configure>", arrange_background_startup, add="+")' in desktop
