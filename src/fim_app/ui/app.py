@@ -13,6 +13,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
@@ -137,6 +138,12 @@ class FIMDashboard:
             self.exclusion_load_error = str(exc)
         _enable_windows_dpi_awareness()
         self.root = tk.Tk()
+        # Inter faqat mavjud bo‘lsa ishlatiladi; aks holda Windows uchun Segoe UI.
+        try:
+            installed_fonts = set(tkfont.families(self.root))
+        except tk.TclError:
+            installed_fonts = set()
+        self.FONT = self.FONT if self.FONT in installed_fonts else "Segoe UI"
         self.root.title(f"{APP_NAME}  ·  v{APP_VERSION}")
         self.root.update_idletasks()
         screen_width = self.root.winfo_screenwidth()
@@ -236,15 +243,15 @@ class FIMDashboard:
     def _build_styles(self) -> None:
         style = ttk.Style(self.root)
         style.theme_use("clam")
-        style.configure(".", font=("Inter", 10), background=self.BG, foreground=self.TEXT)
+        style.configure(".", font=(self.FONT, 10), background=self.BG, foreground=self.TEXT)
         style.configure(
             "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
             foreground=self.TEXT, rowheight=46, borderwidth=0, relief="flat",
-            font=("Inter", 9), padding=(7, 4),
+            font=(self.FONT, 9), padding=(7, 4),
         )
         style.configure(
             "Treeview.Heading", background=self.PANEL_ALT, foreground="#8FA1BD",
-            font=("Inter", 8, "bold"), relief="flat", padding=(13, 12),
+            font=(self.FONT, 8, "bold"), relief="flat", padding=(13, 12),
         )
         style.map(
             "Treeview",
@@ -258,14 +265,14 @@ class FIMDashboard:
         )
         style.configure("TButton", padding=(15, 11), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
-                        focuscolor=self.BLUE, font=("Inter", 9, "bold"))
+                        focuscolor=self.BLUE, font=(self.FONT, 9, "bold"))
         style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background="#6D8CFF", foreground="#ffffff",
-                        font=("Inter", 9, "bold"), padding=(15, 11))
+                        font=(self.FONT, 9, "bold"), padding=(15, 11))
         style.map("Accent.TButton", background=[("active", self.PURPLE)])
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
-                        font=("Inter", 9, "bold"), padding=(11, 9))
+                        font=(self.FONT, 9, "bold"), padding=(11, 9))
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
         style.configure("TEntry", fieldbackground=_UI_THEME["entry_background"], foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
@@ -290,7 +297,7 @@ class FIMDashboard:
         )
         style.configure("TNotebook", background=self.BG, borderwidth=0)
         style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
-                        padding=(15, 10), font=("Inter", 9, "bold"))
+                        padding=(15, 10), font=(self.FONT, 9, "bold"))
         style.map("TNotebook.Tab",
                   background=[("selected", self.PANEL), ("active", "#243653")],
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
@@ -311,13 +318,13 @@ class FIMDashboard:
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
         tk.Label(mark, text="⬡", bg="#243653", fg="#ffffff",
-                 font=("Inter", 22, "bold")).pack(expand=True)
+                 font=(self.FONT, 22, "bold")).pack(expand=True)
         brand_text = tk.Frame(brand, bg="#0A0F1C")
         brand_text.pack(side="left", anchor="center")
         tk.Label(brand_text, text="INTEGRIX", bg="#0A0F1C", fg=self.TEXT,
-                 font=("Inter", 15, "bold")).pack(anchor="w")
+                 font=(self.FONT, 15, "bold")).pack(anchor="w")
         tk.Label(brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0A0F1C",
-                 fg=self.MUTED, font=("Inter", 7)).pack(anchor="w", pady=(3, 0))
+                 fg=self.MUTED, font=(self.FONT, 7)).pack(anchor="w", pady=(3, 0))
 
         nav_host = tk.Frame(sidebar, bg="#0A0F1C")
         nav_host.pack(fill="both", expand=True, padx=12)
@@ -332,7 +339,7 @@ class FIMDashboard:
         )
         for group_title, items in groups:
             tk.Label(nav_host, text=group_title, bg="#0A0F1C", fg="#65738f",
-                     font=("Inter", 8, "bold")).pack(anchor="w", padx=10,
+                     font=(self.FONT, 8, "bold")).pack(anchor="w", padx=10,
                                                          pady=(5, 9))
             for key, glyph, label in items:
                 nav_item = tk.Frame(nav_host, bg="#0A0F1C")
@@ -345,7 +352,7 @@ class FIMDashboard:
                     bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
-                    font=("Inter", 9), takefocus=True,
+                    font=(self.FONT, 9), takefocus=True,
                     highlightthickness=1, highlightbackground="#0A0F1C",
                     highlightcolor=self.BLUE,
                     command=lambda page=key: self._show_page(page),
@@ -365,18 +372,18 @@ class FIMDashboard:
                                highlightthickness=1)
         system_card.pack(fill="x")
         tk.Label(system_card, text="TIZIM HOLATI", bg="#151f33", fg=self.MUTED,
-                 font=("Inter", 8, "bold")).pack(anchor="w", padx=12, pady=(11, 4))
+                 font=(self.FONT, 8, "bold")).pack(anchor="w", padx=12, pady=(11, 4))
         self.sidebar_state = tk.Label(
             system_card, text="●  Tekshirilmoqda", bg="#151f33",
-            fg=self.ACCENT, font=("Inter", 9, "bold"),
+            fg=self.ACCENT, font=(self.FONT, 9, "bold"),
         )
         self.sidebar_state.pack(anchor="w", padx=12)
         tk.Label(system_card, text="Ma’lumotlar shu kompyuterda saqlanadi",
                  bg="#151f33", fg="#71809a",
-                 font=("Inter", 7)).pack(anchor="w", padx=12, pady=(4, 11))
+                 font=(self.FONT, 7)).pack(anchor="w", padx=12, pady=(4, 11))
         tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
                  bg="#0A0F1C", fg="#596783",
-                 font=("Inter", 8)).pack(anchor="w", padx=4, pady=(10, 0))
+                 font=(self.FONT, 8)).pack(anchor="w", padx=4, pady=(10, 0))
 
         main = tk.Frame(shell, bg=self.BG)
         main.pack(side="left", fill="both", expand=True)
@@ -386,22 +393,22 @@ class FIMDashboard:
         crumb = tk.Frame(topbar, bg=self.BG)
         crumb.pack(side="left", anchor="center")
         tk.Label(crumb, text="INTEGRIX", bg=self.BG, fg=self.MUTED,
-                 font=("Inter", 9)).pack(side="left")
+                 font=(self.FONT, 9)).pack(side="left")
         tk.Label(crumb, text="  /  ", bg=self.BG, fg="#4e5d78",
-                 font=("Inter", 9)).pack(side="left")
+                 font=(self.FONT, 9)).pack(side="left")
         self.page_crumb = tk.Label(crumb, text="Boshqaruv paneli",
                                    bg=self.BG, fg=self.TEXT,
-                                   font=("Inter", 9, "bold"))
+                                   font=(self.FONT, 9, "bold"))
         self.page_crumb.pack(side="left")
         right = tk.Frame(topbar, bg=self.BG)
         right.pack(side="right", anchor="center")
         help_button = ttk.Button(right, text="?  Yordam", command=self._show_help)
         help_button.pack(side="left", padx=(0, 10))
         tk.Label(right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
-                 font=("Inter", 8, "bold")).pack(side="left", padx=8)
+                 font=(self.FONT, 8, "bold")).pack(side="left", padx=8)
         avatar = tk.Label(right, text="BN", bg="#28365a", fg="#e7edff",
                           width=4, pady=8,
-                          font=("Inter", 9, "bold"))
+                          font=(self.FONT, 9, "bold"))
         avatar.pack(side="left", padx=(10, 0))
 
         topbar_rule = tk.Frame(main, bg="#1B2940", height=1)
@@ -459,12 +466,12 @@ class FIMDashboard:
             )
             tk.Label(
                 eyebrow_row, text=screen_spec["eyebrow"], bg=self.BG,
-                fg="#9BB2FF", font=("Inter", 8, "bold"),
+                fg="#9BB2FF", font=(self.FONT, 8, "bold"),
             ).pack(side="left", padx=(8, 0))
             tk.Label(copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                     font=("Inter", 30, "bold")).pack(anchor="w")
+                     font=(self.FONT, 30, "bold")).pack(anchor="w")
             tk.Label(copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
-                     font=("Inter", 10)).pack(anchor="w", pady=(7, 0))
+                     font=(self.FONT, 10)).pack(anchor="w", pady=(7, 0))
             if actions is not None:
                 actions.pack(in_=heading, side="right", anchor="e")
             return frame
@@ -487,10 +494,10 @@ class FIMDashboard:
             head = tk.Frame(box, bg=self.PANEL)
             head.pack(fill="x", padx=22, pady=(20, 15))
             tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
-                     font=("Inter", 11, "bold")).pack(anchor="w")
+                     font=(self.FONT, 11, "bold")).pack(anchor="w")
             if subtitle:
                 tk.Label(head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
-                         font=("Inter", 9), wraplength=1040,
+                         font=(self.FONT, 9), wraplength=1040,
                          justify="left").pack(anchor="w", pady=(4, 0))
             divider = tk.Frame(box, bg="#29354B", height=1)
             divider.pack(fill="x", padx=20)
@@ -506,7 +513,7 @@ class FIMDashboard:
         self.dashboard_banner = banner
         self.dashboard_status_icon = tk.Label(
             banner, text="✓", bg="#183B36", fg=self.ACCENT,
-            font=("Inter", 17, "bold"), width=3, pady=7,
+            font=(self.FONT, 17, "bold"), width=3, pady=7,
         )
         self.dashboard_status_icon.pack(side="left", padx=12, pady=10)
         banner_text = tk.Frame(banner, bg="#102B2B")
@@ -514,17 +521,17 @@ class FIMDashboard:
         banner_text.pack(side="left", fill="x", expand=True, pady=10)
         self.dashboard_banner_title = tk.Label(
             banner_text, text="INTEGRIX himoya holati",
-            bg="#102B2B", fg=self.TEXT, font=("Inter", 10, "bold"),
+            bg="#102B2B", fg=self.TEXT, font=(self.FONT, 10, "bold"),
         )
         self.dashboard_banner_title.pack(anchor="w")
         self.dashboard_banner_message = tk.Label(
             banner_text, textvariable=self.status, bg="#102B2B",
-            fg=self.MUTED, font=("Inter", 8), wraplength=720, justify="left",
+            fg=self.MUTED, font=(self.FONT, 8), wraplength=720, justify="left",
         )
         self.dashboard_banner_message.pack(anchor="w", pady=(3, 0))
         self.dashboard_banner_badge = tk.Label(
             banner, text="TEKSHIRILMOQDA", bg="#102B2B", fg=self.ACCENT,
-            font=("Inter", 8, "bold"),
+            font=(self.FONT, 8, "bold"),
         )
         self.dashboard_banner_badge.pack(side="right", padx=18)
 
@@ -600,11 +607,11 @@ class FIMDashboard:
                             highlightthickness=1)
             tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
             tk.Label(tile, text="⬡", bg="#172238", fg="#91a5ff",
-                     font=("Inter", 14)).pack(anchor="w", padx=12, pady=(10, 2))
+                     font=(self.FONT, 14)).pack(anchor="w", padx=12, pady=(10, 2))
             tk.Label(tile, text=label, bg="#172238", fg=self.TEXT,
-                     font=("Inter", 8, "bold")).pack(anchor="w", padx=12)
+                     font=(self.FONT, 8, "bold")).pack(anchor="w", padx=12)
             tk.Label(tile, text=detail, bg="#172238", fg=self.MUTED,
-                     font=("Inter", 7), wraplength=150,
+                     font=(self.FONT, 7), wraplength=150,
                      justify="left").pack(anchor="w", padx=12, pady=(3, 11))
 
         activity_box = panel(
@@ -672,7 +679,7 @@ class FIMDashboard:
                    command=self._manage_exclusions).pack(side="left", padx=(8, 0))
         self.local_monitor_status_label = tk.Label(
             folder_panel, text="Mahalliy kuzatuv: O‘CHIQ", bg=self.PANEL,
-            fg=self.MUTED, font=("Inter", 8, "bold"),
+            fg=self.MUTED, font=(self.FONT, 8, "bold"),
         )
         self.local_monitor_status_label.pack(anchor="w", padx=17, pady=(0, 10))
         local_actions = tk.Frame(folder_panel, bg=self.PANEL)
@@ -688,7 +695,7 @@ class FIMDashboard:
                            "Windows tizimiga kirishda avtomatik ishga tushirish")
         self.background_status_label = tk.Label(
             background, textvariable=self.background_status, bg=self.PANEL,
-            fg=self.MUTED, font=("Inter", 9, "bold"),
+            fg=self.MUTED, font=(self.FONT, 9, "bold"),
         )
         self.background_status_label.pack(anchor="w", padx=17, pady=(0, 12))
         bg_actions = tk.Frame(background, bg=self.PANEL)
@@ -742,7 +749,7 @@ class FIMDashboard:
         ).pack(side="left", padx=(0, 8))
         self.file_summary = tk.Label(
             file_search_row, text="Tayyor", bg=self.PANEL,
-            fg=self.MUTED, font=("Inter", 8),
+            fg=self.MUTED, font=(self.FONT, 8),
         )
         self.file_summary.pack(side="right", padx=(8, 0))
         file_actions = tk.Frame(file_tools, bg=self.PANEL)
@@ -764,7 +771,7 @@ class FIMDashboard:
         self.file_prev_button.pack(side="left", padx=(0, 5))
         self.file_page_label = tk.Label(
             page_controls, text="1 / 1", bg=self.PANEL, fg=self.MUTED,
-            font=("Inter", 8),
+            font=(self.FONT, 8),
         )
         self.file_page_label.pack(side="left", padx=5)
         self.file_next_button = ttk.Button(
@@ -834,7 +841,7 @@ class FIMDashboard:
                          lambda _event: self._reset_event_page_and_refresh())
         self.event_summary = tk.Label(
             tools, text="Jurnal yuklanadi…", bg=self.PANEL,
-            fg=self.MUTED, font=("Inter", 8),
+            fg=self.MUTED, font=(self.FONT, 8),
         )
         self.event_summary.pack(side="right", padx=(8, 0))
         event_actions = tk.Frame(events_box, bg=self.PANEL)
@@ -855,7 +862,7 @@ class FIMDashboard:
         self.event_prev_button.pack(side="left", padx=(0, 5))
         self.event_page_label = tk.Label(
             event_page_controls, text="1 / 1", bg=self.PANEL, fg=self.MUTED,
-            font=("Inter", 8),
+            font=(self.FONT, 8),
         )
         self.event_page_label.pack(side="left", padx=5)
         self.event_next_button = ttk.Button(
@@ -930,16 +937,16 @@ class FIMDashboard:
             line = tk.Frame(modules_box, bg=self.PANEL)
             line.pack(fill="x", padx=17, pady=6)
             dot = tk.Label(line, text="●", bg=self.PANEL, fg=self.MUTED,
-                           font=("Inter", 10))
+                           font=(self.FONT, 10))
             dot.pack(side="left", padx=(0, 10))
             text_block = tk.Frame(line, bg=self.PANEL)
             text_block.pack(side="left", fill="x", expand=True)
             tk.Label(text_block, text=label, bg=self.PANEL, fg=self.TEXT,
-                     font=("Inter", 9, "bold")).pack(anchor="w")
+                     font=(self.FONT, 9, "bold")).pack(anchor="w")
             tk.Label(text_block, text=detail, bg=self.PANEL, fg=self.MUTED,
-                     font=("Inter", 8)).pack(anchor="w", pady=(2, 0))
+                     font=(self.FONT, 8)).pack(anchor="w", pady=(2, 0))
             state = tk.Label(line, text=initial_status, bg=self.PANEL, fg=self.MUTED,
-                             font=("Inter", 8, "bold"))
+                             font=(self.FONT, 8, "bold"))
             state.pack(side="right", padx=(8, 0))
             self.security_status_labels[key] = state
             setattr(self, f"_security_dot_{key}", dot)
@@ -1076,7 +1083,7 @@ class FIMDashboard:
                               "Imzolangan istisnolar ro‘yxatini ko‘rish va boshqarish")
         self.exclusion_summary = tk.Label(
             exclusion_box, text="", bg=self.PANEL, fg=self.MUTED,
-            font=("Inter", 8), justify="left", anchor="w",
+            font=(self.FONT, 8), justify="left", anchor="w",
         )
         self.exclusion_summary.pack(fill="x", padx=17, pady=(0, 10))
         ttk.Button(exclusion_box, text=_ui_action_text("settings", "exclusions", "Istisnolarni boshqarish"),
@@ -1090,7 +1097,7 @@ class FIMDashboard:
             side="left", padx=8)
         self.autostart_status_label = tk.Label(
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
-            bg="#0C1422", fg=self.MUTED, font=("Inter", 8, "bold"),
+            bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold"),
             padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
@@ -1107,12 +1114,12 @@ class FIMDashboard:
         tk.Label(
             data_box, text=f"Saqlash jildi: {APP_DATA_DIR}",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=("Inter", 8),
+            font=(self.FONT, 8),
         ).pack(anchor="w", padx=17, pady=(0, 5))
         tk.Label(
             data_box, text=f"Ma’lumotlar bazasi: {DATABASE_PATH.name}  ·  Dastur qaydlari: {LOG_PATH.name}",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=("Inter", 8),
+            font=(self.FONT, 8),
         ).pack(anchor="w", padx=17, pady=(0, 10))
         ttk.Button(
             data_box, text=_ui_action_text("settings", "open_data_folder", "Saqlash jildini ochish"),
@@ -1132,10 +1139,10 @@ class FIMDashboard:
             settings, "Fon kuzatuvi qaydlari",
             "Mustaqil fon jarayonining ishga tushishi, holati va xatoliklarini mahalliy qaydlardan ko‘rish",
         )
-        tk.Label(worker_log_box, text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.", bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left", font=("Inter", 8)).pack(anchor="w", padx=17, pady=(0, 8))
+        tk.Label(worker_log_box, text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.", bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left", font=(self.FONT, 8)).pack(anchor="w", padx=17, pady=(0, 8))
         self.worker_log_summary = tk.Label(
             worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
-            bg="#0C1422", fg=self.MUTED, font=("Inter", 8, "bold"),
+            bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold"),
             justify="left", anchor="w", padx=11, pady=8,
         )
         self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
@@ -1155,25 +1162,25 @@ class FIMDashboard:
         for feature in ("SHA-256", "HMAC himoyasi", "AES-256-GCM", "Windows DPAPI"):
             chip = tk.Label(
                 about_features, text=feature, bg="#1A2B45", fg="#AFC5F5",
-                padx=10, pady=5, font=("Inter", 8, "bold"),
+                padx=10, pady=5, font=(self.FONT, 8, "bold"),
             )
             chip.pack(side="left", padx=(0, 7), pady=2)
         tk.Label(about_box, text="SHA-256  ·  Haqiqiy vaqtdagi kuzatuv  ·  AES-256-GCM",
                  bg=self.PANEL, fg="#aebcff",
-                 font=("Inter", 10, "bold")).pack(anchor="w", padx=17, pady=(0, 10))
+                 font=(self.FONT, 10, "bold")).pack(anchor="w", padx=17, pady=(0, 10))
         tk.Label(about_box,
                  text="INTEGRIX fayl va papkalarning yaxlitligini nazorat qilish, o‘zgarishlarni aniqlash, xavfsizlik hodisalarini qayd etish hamda himoyalangan zaxira nusxalarini yaratish uchun ishlab chiqilgan.",
                  bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-                 font=("Inter", 9)).pack(anchor="w", padx=17, pady=(0, 16))
+                 font=(self.FONT, 9)).pack(anchor="w", padx=17, pady=(0, 16))
         tk.Label(
             about_box,
             text="Mustaqil va bepul dastur. Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi.",
             bg=self.PANEL, fg=self.ACCENT, wraplength=760, justify="left",
-            font=("Inter", 9, "bold"),
+            font=(self.FONT, 9, "bold"),
         ).pack(anchor="w", padx=17, pady=(0, 16))
         tk.Label(about_box, text="Loyiha muallifi: BAXTIYOR NAJIMOV",
                  bg=self.PANEL, fg=self.TEXT,
-                 font=("Inter", 9, "bold")).pack(anchor="w", padx=17, pady=(0, 18))
+                 font=(self.FONT, 9, "bold")).pack(anchor="w", padx=17, pady=(0, 18))
 
         compatibility_box = panel(
             about, "Windows muhiti mosligi",
@@ -1181,7 +1188,7 @@ class FIMDashboard:
         )
         self.compatibility_summary = tk.Label(
             compatibility_box, text="Muhit holati hali tekshirilmagan",
-            bg=self.PANEL, fg=self.MUTED, font=("Inter", 8), justify="left",
+            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 8), justify="left",
         )
         self.compatibility_summary.pack(anchor="w", padx=17, pady=(0, 10))
         ttk.Button(
@@ -1191,7 +1198,7 @@ class FIMDashboard:
         ).pack(anchor="w", padx=17, pady=(0, 15))
         self.folder_access_summary = tk.Label(
             compatibility_box, text="Tanlangan jild ruxsati hali tekshirilmagan",
-            bg=self.PANEL, fg=self.MUTED, font=("Inter", 8), justify="left",
+            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 8), justify="left",
             wraplength=760,
         )
         self.folder_access_summary.pack(anchor="w", padx=17, pady=(0, 9))
@@ -1205,7 +1212,7 @@ class FIMDashboard:
         status_row.pack(side="bottom", fill="x")
         self.status_bar = tk.Label(status_row, textvariable=self.status, anchor="w",
                                    bg="#0d1421", fg=self.MUTED,
-                                   padx=14, pady=8, font=("Inter", 8))
+                                   padx=14, pady=8, font=(self.FONT, 8))
         self.status_bar.pack(side="left", fill="x", expand=True)
         self.scan_progress = ttk.Progressbar(
             status_row, mode="indeterminate", length=128,
@@ -1293,7 +1300,7 @@ class FIMDashboard:
             fg=foreground,
             activebackground="#263653",
             activeforeground="#FFFFFF",
-            font=("Inter", 9, "bold") if active or highlighted else ("Inter", 9),
+            font=(self.FONT, 9, "bold") if active or highlighted else (self.FONT, 9),
         )
         marker = self._nav_markers.get(key)
         if marker is not None:
@@ -1451,7 +1458,7 @@ class FIMDashboard:
             canvas.create_text(
                 16, height // 2, anchor="w",
                 text="Jurnal ma’lumotlarini o‘qib bo‘lmadi: " + self.dashboard_activity_error[:110],
-                fill=self.RED, font=("Inter", 9),
+                fill=self.RED, font=(self.FONT, 9),
             )
             return
         today = datetime.now().astimezone().date()
@@ -1470,7 +1477,7 @@ class FIMDashboard:
             canvas.create_line(left, y, right, y, fill="#29354b", dash=(2, 4))
             canvas.create_text(
                 left - 8, y, text=str(int(value)), anchor="e",
-                fill=self.MUTED, font=("Inter", 7),
+                fill=self.MUTED, font=(self.FONT, 7),
             )
         slot = (right - left) / 7
         bar_width = max(8, slot * 0.46)
@@ -1487,18 +1494,18 @@ class FIMDashboard:
                 )
             canvas.create_text(
                 x_center, height - 12, text=day_labels[day.weekday()],
-                fill=self.MUTED, font=("Inter", 8),
+                fill=self.MUTED, font=(self.FONT, 8),
             )
             if value:
                 canvas.create_text(
                     x_center, max(top + 5, bottom - bar_height - 9),
-                    text=str(value), fill=self.TEXT, font=("Inter", 7, "bold"),
+                    text=str(value), fill=self.TEXT, font=(self.FONT, 7, "bold"),
                 )
         if max_value == 0:
             canvas.create_text(
                 (left + right) / 2, top + plot_height / 2,
                 text="Oxirgi 7 kunda qayd etilgan hodisa yo‘q",
-                fill=self.MUTED, font=("Inter", 9),
+                fill=self.MUTED, font=(self.FONT, 9),
             )
 
     def _schedule_file_refresh(self, _event=None) -> None:
@@ -2000,13 +2007,13 @@ class FIMDashboard:
         hero.pack(fill="x", padx=18, pady=(18, 12))
         tk.Label(hero, text="INTEGRIX  /  FOYDALANISH QO‘LLANMASI",
                  bg="#123b38", fg=self.ACCENT,
-                 font=("Inter", 10, "bold")).pack(anchor="w")
+                 font=(self.FONT, 10, "bold")).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
                  bg="#123b38", fg="#ffffff",
-                 font=("Inter", 20, "bold")).pack(anchor="w", pady=(6, 4))
+                 font=(self.FONT, 20, "bold")).pack(anchor="w", pady=(6, 4))
         tk.Label(hero, text="Bosqichma-bosqich yo‘riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
                  bg="#123b38", fg="#c3d9d5",
-                 font=("Inter", 9), wraplength=930, justify="left").pack(anchor="w")
+                 font=(self.FONT, 9), wraplength=930, justify="left").pack(anchor="w")
 
         body = tk.Frame(window, bg=self.BG)
         body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
@@ -2197,15 +2204,15 @@ class FIMDashboard:
                 text_frame, wrap="word", bg=self.PANEL, fg=self.TEXT,
                 insertbackground=self.TEXT, relief="flat", bd=0,
                 padx=18, pady=15, spacing1=3, spacing3=8,
-                font=("Inter", 10), cursor="arrow",
+                font=(self.FONT, 10), cursor="arrow",
                 selectbackground="#24476a", selectforeground="#ffffff",
             )
             scroll = ttk.Scrollbar(text_frame, orient="vertical", command=content.yview)
             content.configure(yscrollcommand=scroll.set)
             content.pack(side="left", fill="both", expand=True)
             scroll.pack(side="right", fill="y")
-            content.tag_configure("heading", font=("Inter", 12, "bold"), foreground=self.ACCENT, spacing1=12, spacing3=4)
-            content.tag_configure("body", font=("Inter", 10), foreground=self.TEXT, lmargin1=8, lmargin2=8, spacing3=8)
+            content.tag_configure("heading", font=(self.FONT, 12, "bold"), foreground=self.ACCENT, spacing1=12, spacing3=4)
+            content.tag_configure("body", font=(self.FONT, 10), foreground=self.TEXT, lmargin1=8, lmargin2=8, spacing3=8)
             for heading, paragraph in sections:
                 content.insert("end", heading + "\n", "heading")
                 content.insert("end", paragraph + "\n\n", "body")
@@ -2214,7 +2221,7 @@ class FIMDashboard:
         footer = tk.Frame(window, bg=self.BG)
         footer.pack(fill="x", padx=18, pady=(0, 16))
         tk.Label(footer, text="Qo‘llanmani istalgan vaqtda F1 tugmasi orqali ochishingiz mumkin.",
-                 bg=self.BG, fg=self.MUTED, font=("Inter", 9)).pack(side="left")
+                 bg=self.BG, fg=self.MUTED, font=(self.FONT, 9)).pack(side="left")
         ttk.Button(footer, text="Yopish", command=window.destroy).pack(side="right")
 
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
@@ -2239,16 +2246,16 @@ class FIMDashboard:
         indicator.pack_propagate(False)
         tk.Label(
             heading, text=title, bg=self.PANEL, fg=self.MUTED,
-            font=("Inter", 8, "bold"), anchor="w",
+            font=(self.FONT, 8, "bold"), anchor="w",
         ).pack(side="left", fill="x", expand=True, padx=(7, 0))
         label = tk.Label(
             content, text=value, bg=self.PANEL, fg=self.TEXT,
-            font=("Inter", 22, "bold"), anchor="w",
+            font=(self.FONT, 22, "bold"), anchor="w",
         )
         label.pack(anchor="w", pady=(10, 3))
         tk.Label(
             content, text=subtitle, bg=self.PANEL, fg="#71839f",
-            font=("Inter", 8), anchor="w", justify="left",
+            font=(self.FONT, 8), anchor="w", justify="left",
             wraplength=220,
         ).pack(anchor="w")
         return label
@@ -2326,14 +2333,14 @@ class FIMDashboard:
         self._prepare_auxiliary_window(window, width=700, height=560, min_width=560, min_height=440, modal=True)
         tk.Label(
             window, text="Kuzatuvdan chiqariladigan fayl va jildlar",
-            bg=self.BG, fg=self.TEXT, font=("Inter", 15, "bold"),
+            bg=self.BG, fg=self.TEXT, font=(self.FONT, 15, "bold"),
         ).pack(anchor="w", padx=20, pady=(20, 6))
         tk.Label(
             window,
             text=("Har bir qoidani alohida qatorda yozing. Qoidalar faqat tanlangan kuzatuv jildi ichida ishlaydi. "
                   "O‘zgarishlar yangi etalon va kuzatuv qayta ishga tushirilganda to‘liq qo‘llanadi."),
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
-            font=("Inter", 9),
+            font=(self.FONT, 9),
         ).pack(fill="x", padx=20, pady=(0, 10))
         editor_wrap = tk.Frame(window, bg=self.BG)
         editor_wrap.pack(fill="both", expand=True, padx=20, pady=(0, 10))
@@ -2358,7 +2365,7 @@ class FIMDashboard:
             text=("Misollar:  *.tmp   |   ~$*   |   Cache/   |   build/**   |   hisobotlar/qoralama.docx\n"
                   "Izoh: # bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzil va .. taqiqlanadi."),
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
-            font=("Inter", 8),
+            font=(self.FONT, 8),
         ).pack(fill="x", padx=20, pady=(0, 12))
         buttons = tk.Frame(window, bg=self.BG)
         buttons.pack(fill="x", padx=20, pady=(0, 18))
@@ -2958,11 +2965,11 @@ class FIMDashboard:
         frame = tk.Frame(popup, bg=background, padx=20, pady=16)
         frame.pack(fill="both", expand=True)
         tk.Label(frame, text=f"{self._risk_label(severity)} XAVF", bg=background, fg=accent,
-                 font=("Inter", 10, "bold")).pack(anchor="w")
+                 font=(self.FONT, 10, "bold")).pack(anchor="w")
         tk.Label(frame, text=title, bg=background, fg=self.TEXT,
-                 font=("Inter", 12, "bold")).pack(anchor="w", pady=(5, 7))
+                 font=(self.FONT, 12, "bold")).pack(anchor="w", pady=(5, 7))
         tk.Label(frame, text=message, bg=background, fg=self.MUTED,
-                 font=("Inter", 9), justify="left", wraplength=420).pack(anchor="w")
+                 font=(self.FONT, 9), justify="left", wraplength=420).pack(anchor="w")
         ttk.Button(frame, text="Yopish", command=popup.destroy).pack(anchor="e", pady=(12, 0))
         popup.update_idletasks()
         width, height = popup.winfo_width(), popup.winfo_height()
