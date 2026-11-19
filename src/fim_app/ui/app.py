@@ -156,6 +156,9 @@ class FIMDashboard:
         available_height = max(480, screen_height - window_spec["screen_margin_height"])
         window_width = min(window_spec["max_width"], available_width)
         window_height = min(window_spec["max_height"], available_height)
+        self._sidebar_width = min(
+            _UI_LAYOUT["sidebar_width"], max(180, window_width // 4),
+        )
         window_x = max(0, (screen_width - window_width) // 2)
         window_y = max(0, (screen_height - window_height) // 2)
         self.root.geometry(
@@ -306,7 +309,7 @@ class FIMDashboard:
         shell = tk.Frame(self.root, bg=self.BG)
         shell.pack(fill="both", expand=True)
 
-        sidebar = tk.Frame(shell, bg=_UI_THEME["sidebar_background"], width=_UI_LAYOUT["sidebar_width"],
+        sidebar = tk.Frame(shell, bg=_UI_THEME["sidebar_background"], width=self._sidebar_width,
                            highlightbackground=self.BORDER, highlightthickness=1)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
