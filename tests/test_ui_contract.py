@@ -1493,3 +1493,11 @@ def test_three_column_action_grids_configure_all_html_columns():
     assert "for column in range(3):" in security
     assert "for column in range(3):" in backup
     assert "for column in range(3):" in reports
+
+
+def test_dashboard_copy_matches_html_reference():
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    dashboard = source.split("# Dashboard", 1)[1].split("# Monitoring", 1)[0]
+
+    assert '"Tizimingizdagi fayllar yaxlitligi va xavfsizlik holati."' in dashboard
+    assert 'quick = panel(dash, "Tezkor amallar",\n                      "Windows ilovasidagi asosiy boshqaruvlar")' in dashboard
