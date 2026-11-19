@@ -905,3 +905,12 @@ def test_help_window_header_text_adapts_to_available_dialog_width():
     assert "help_hero_title.configure(wraplength=available)" in desktop
     assert "help_hero_description.configure(wraplength=available)" in desktop
     assert 'hero.bind("<Configure>", fit_help_hero, add="+")' in desktop
+
+
+def test_about_security_feature_chips_reflow_for_narrow_windows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "feature_chips: list[tk.Label] = []" in desktop
+    assert "columns = 4 if event.width >= 620 else 2 if event.width >= 360 else 1" in desktop
+    assert "chip.grid(" in desktop
+    assert 'about_features.bind("<Configure>", arrange_feature_chips, add="+")' in desktop
