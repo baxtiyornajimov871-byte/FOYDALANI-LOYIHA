@@ -1516,7 +1516,7 @@ class FIMDashboard:
             )
 
         def arrange_backup_actions(event) -> None:
-            columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
             for column in range(3):
                 backup_actions.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
@@ -1644,7 +1644,7 @@ class FIMDashboard:
             )
 
         def arrange_report_actions(event) -> None:
-            columns = 2 if event.width >= 760 else 1
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
             for column in range(2):
                 report_actions.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
