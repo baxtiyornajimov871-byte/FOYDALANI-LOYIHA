@@ -116,3 +116,6 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
 }
 
 @media(max-width:720px){body.menu-open{overflow:hidden}}
+
+.update-time{color:var(--muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:720px){.update-time{display:none}}
