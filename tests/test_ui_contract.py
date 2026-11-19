@@ -1120,3 +1120,12 @@ def test_topbar_notifications_open_the_live_event_journal():
     assert 'self._show_page("events")' in desktop
     assert "self._refresh_events()" in desktop
     assert "So‘nggi bildirishnomalar hodisalar jurnalida ko‘rsatilmoqda." in desktop
+
+
+def test_sidebar_system_card_uses_rounded_html_style_surface():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "system_card_background = tk.Canvas(" in desktop
+    assert "def draw_system_card(event) -> None:" in desktop
+    assert 'fill="#151f33", outline=self.BORDER' in desktop
+    assert "system_card_background.create_polygon(" in desktop
