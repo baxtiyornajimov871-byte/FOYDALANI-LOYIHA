@@ -2464,6 +2464,12 @@ class FIMDashboard:
         window.lift()
         window.focus_set()
 
+    def _show_notifications(self) -> None:
+        """Bildirishnomalar tugmasi orqali haqiqiy hodisalar jurnalini ochadi."""
+        self._show_page("events")
+        self._refresh_events()
+        self.status.set("So‘nggi bildirishnomalar hodisalar jurnalida ko‘rsatilmoqda.")
+
     def _show_help(self) -> None:
         """Dastur ichidagi batafsil, bo‘limlarga ajratilgan o‘zbekcha qo‘llanma."""
         window = tk.Toplevel(self.root)
