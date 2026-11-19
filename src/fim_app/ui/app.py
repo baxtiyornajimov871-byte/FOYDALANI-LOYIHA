@@ -795,7 +795,9 @@ class FIMDashboard:
         )
 
         def arrange_dashboard_metrics(event) -> None:
-            columns = 5 if event.width >= 900 else 3 if event.width >= 620 else 2
+            # 945 px content ~= 1251 px window after the 250 px sidebar and page gutters;
+            # this mirrors the web prototype's 1250 px five-to-three-column breakpoint.
+            columns = 5 if event.width >= 945 else 3 if event.width >= 620 else 2
             for column in range(5):
                 stats.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
