@@ -877,7 +877,7 @@ class FIMDashboard:
             self.full_scan_buttons.append(dashboard_full_scan)
 
         def arrange_quick_actions(event) -> None:
-            columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
             for column in range(3):
                 quick_row.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
@@ -1431,7 +1431,7 @@ class FIMDashboard:
         security_buttons = (security_verify_button, security_full_scan)
 
         def arrange_security_actions(event) -> None:
-            columns = 2 if event.width >= 760 else 1
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
             for column in range(2):
                 security_actions.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
@@ -1590,7 +1590,7 @@ class FIMDashboard:
         )
 
         def arrange_report_metrics(event) -> None:
-            columns = 4 if event.width >= 900 else 2 if event.width >= 620 else 1
+            columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1
             for column in range(4):
                 report_stats.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
