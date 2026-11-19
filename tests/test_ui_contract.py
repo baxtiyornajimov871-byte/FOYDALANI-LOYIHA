@@ -1021,3 +1021,14 @@ def test_background_and_autostart_controls_reflow_for_narrow_windows():
     assert "def arrange_background_startup(event) -> None:" in desktop
     assert 'bg_monitor_row.bind("<Configure>", arrange_background_monitor, add="+")' in desktop
     assert 'bg_startup_row.bind("<Configure>", arrange_background_startup, add="+")' in desktop
+
+
+def test_desktop_sidebar_and_accent_colors_use_shared_theme_tokens():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert '_UI_THEME["sidebar_background"]' in desktop
+    assert '_UI_THEME["blue"]' in desktop
+    assert '_UI_THEME["purple"]' in desktop
+    assert '"#0A0F1C"' not in desktop
+    assert '"#5B8DEF"' not in desktop
+    assert '"#8B7CFF"' not in desktop
