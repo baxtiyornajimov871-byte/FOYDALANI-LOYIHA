@@ -155,3 +155,22 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
  .donut-center strong{font-size:20px}
  .legend-row{gap:5px;align-items:flex-start}
 }
+
+
+/* Yakuniy foydalanish qulayligi: katta bosish maydonlari va jadval aylantirish */
+.nav button{min-height:42px}
+.icon-btn{min-width:38px;min-height:38px;display:inline-grid;place-items:center;cursor:pointer}
+.link-btn{min-height:36px;cursor:pointer;border-radius:8px}
+.link-btn:hover{background:#718bff18;color:#c2ceff}
+.row-action{min-width:36px;min-height:36px;border-radius:9px;cursor:pointer}
+.row-action:hover{background:#718bff18;color:#c2ceff}
+.table-wrap{-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#425477 #101625}
+.table-wrap::-webkit-scrollbar{height:8px}
+.table-wrap::-webkit-scrollbar-track{background:#101625;border-radius:8px}
+.table-wrap::-webkit-scrollbar-thumb{background:#425477;border:2px solid #101625;border-radius:8px}
+.search:focus-visible,.select:focus-visible{border-color:#8DA8FF;outline:2px solid #8DA8FF;outline-offset:2px}
+@media(max-width:720px){
+ .nav button{min-height:46px}
+ .row-action{min-width:40px;min-height:40px}
+ .table-wrap{max-width:100%;border-radius:9px}
+}
