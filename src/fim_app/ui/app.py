@@ -606,13 +606,13 @@ class FIMDashboard:
             tile = tk.Frame(modules, bg="#131D30", highlightbackground="#29354B",
                             highlightthickness=1)
             tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
-            tk.Label(tile, text="⬡", bg="#172238", fg="#91a5ff",
-                     font=(self.FONT, 14)).pack(anchor="w", padx=12, pady=(10, 2))
-            tk.Label(tile, text=label, bg="#172238", fg=self.TEXT,
-                     font=(self.FONT, 8, "bold")).pack(anchor="w", padx=12)
-            tk.Label(tile, text=detail, bg="#172238", fg=self.MUTED,
+            tk.Label(tile, text="⬡", bg="#131D30", fg="#91a5ff",
+                     font=(self.FONT, 14)).pack(anchor="w", padx=13, pady=(12, 3))
+            tk.Label(tile, text=label, bg="#131D30", fg=self.TEXT,
+                     font=(self.FONT, 8, "bold")).pack(anchor="w", padx=13)
+            tk.Label(tile, text=detail, bg="#131D30", fg=self.MUTED,
                      font=(self.FONT, 7), wraplength=150,
-                     justify="left").pack(anchor="w", padx=12, pady=(3, 11))
+                     justify="left").pack(anchor="w", padx=13, pady=(4, 13))
 
         activity_box = panel(
             dash, "Monitoring faolligi",
