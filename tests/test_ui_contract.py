@@ -1121,7 +1121,9 @@ def test_topbar_system_badge_compacts_on_narrow_windows():
     assert '"<Button-1>"' in desktop
     assert 'command=self._show_notifications' not in desktop
     assert 'text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"' in desktop
-    assert "avatar.configure(width=3 if event.width < 520 else 4)" in desktop
+    assert 'avatar.create_oval(' in desktop
+    assert 'avatar.create_text(' in desktop
+    assert 'avatar_initials = (getpass.getuser().strip()[:2] or "IN").upper()' in desktop
     assert 'topbar.bind("<Configure>", adapt_topbar, add="+")' in desktop
 
 
@@ -1305,3 +1307,13 @@ def test_desktop_topbar_matches_html_live_update_indicator():
     assert "Yangilandi · {datetime.now().astimezone().strftime('%H:%M:%S')}" in desktop
     assert "self.topbar_updated_label.pack_forget()" in topbar
     assert "event.width < 680" in topbar
+
+
+def test_desktop_avatar_matches_round_html_profile_badge():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    html = (root / "templates" / "index.html").read_text(encoding="utf-8")
+    assert 'class="avatar"' in html
+    assert 'width=34, height=34' in desktop
+    assert 'create_oval(' in desktop
+    assert 'tags="avatar-initials"' in desktop
