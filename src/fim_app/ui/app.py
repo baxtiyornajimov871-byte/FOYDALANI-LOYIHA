@@ -530,7 +530,7 @@ class FIMDashboard:
             )
             description_label.pack(anchor="w", pady=(7, 0))
             def fit_heading_text(event) -> None:
-                available = max(280, event.width - (actions.winfo_reqwidth() + 24 if actions is not None else 0))
+                available = max(180, event.width - (actions.winfo_reqwidth() + 24 if actions is not None else 0))
                 title_label.configure(wraplength=available)
                 description_label.configure(wraplength=available)
             heading.bind("<Configure>", fit_heading_text, add="+")
@@ -555,8 +555,13 @@ class FIMDashboard:
             accent_rule.pack(fill="x")
             head = tk.Frame(box, bg=self.PANEL)
             head.pack(fill="x", padx=22, pady=(20, 15))
-            tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
-                     font=(self.FONT, 12, "bold")).pack(anchor="w")
+            panel_title_label = tk.Label(
+                head, text=title, bg=self.PANEL, fg=self.TEXT,
+                font=(self.FONT, 12, "bold"), justify="left", anchor="w",
+                wraplength=1040,
+            )
+            panel_title_label.pack(anchor="w")
+            subtitle_label: tk.Label | None = None
             if subtitle:
                 subtitle_label = tk.Label(
                     head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
@@ -564,13 +569,14 @@ class FIMDashboard:
                     justify="left", anchor="w",
                 )
                 subtitle_label.pack(anchor="w", pady=(4, 0))
-                head.bind(
-                    "<Configure>",
-                    lambda event: subtitle_label.configure(
-                        wraplength=max(280, event.width - 44)
-                    ),
-                    add="+",
-                )
+
+            def fit_panel_heading(event) -> None:
+                available = max(180, event.width - 44)
+                panel_title_label.configure(wraplength=available)
+                if subtitle_label is not None:
+                    subtitle_label.configure(wraplength=available)
+
+            head.bind("<Configure>", fit_panel_heading, add="+")
             divider = tk.Frame(box, bg="#29354B", height=1)
             divider.pack(fill="x", padx=20)
             return box
