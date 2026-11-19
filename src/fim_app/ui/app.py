@@ -317,7 +317,7 @@ class FIMDashboard:
         mark = tk.Frame(brand, bg=self.BLUE, width=42, height=42)
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
-        tk.Label(mark, text="⬡", bg="#243653", fg="#ffffff",
+        tk.Label(mark, text="⬡", bg=self.BLUE, fg="#ffffff",
                  font=(self.FONT, 22, "bold")).pack(expand=True)
         brand_text = tk.Frame(brand, bg="#0A0F1C")
         brand_text.pack(side="left", anchor="center")
