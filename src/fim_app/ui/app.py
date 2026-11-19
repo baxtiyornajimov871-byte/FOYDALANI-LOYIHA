@@ -645,7 +645,7 @@ class FIMDashboard:
         )
 
         def arrange_dashboard_metrics(event) -> None:
-            columns = 5 if event.width >= 1250 else 3 if event.width >= 760 else 2
+            columns = 5 if event.width >= 900 else 3 if event.width >= 620 else 2
             for column in range(5):
                 stats.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
