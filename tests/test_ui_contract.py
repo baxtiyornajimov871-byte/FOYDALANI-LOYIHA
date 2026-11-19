@@ -627,9 +627,10 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
     from pathlib import Path
 
     source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'accent_rule = tk.Frame(box, bg="#26354B", height=1)' in source
-    assert 'divider = tk.Frame(box, bg=_UI_THEME["border"], height=1)' in source
-    assert 'wraplength=1040' in source
+    assert 'head.pack(fill="x", padx=18, pady=(16, 12))' in source
+    assert 'font=(self.FONT, 8), wraplength=1040' in source
+    assert "accent_rule = tk.Frame(box" not in source
+    assert "divider = tk.Frame(box" not in source
 
 def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
