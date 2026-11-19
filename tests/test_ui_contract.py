@@ -871,3 +871,18 @@ def test_main_page_uses_single_mouse_wheel_handler_without_stealing_table_scroll
     assert "widget_path.startswith(host_path + \".\")" in desktop
     assert 'self.root.bind_all("<MouseWheel>", self._on_page_mousewheel, add="+")' in desktop
     assert "def scroll_page_with_wheel(" not in desktop
+
+
+def test_browser_theme_tokens_match_shared_desktop_contract_palette():
+    root = CONTRACT_PATH.parents[1]
+    contract = json.loads((root / "static" / "ui_contract.json").read_text(encoding="utf-8"))
+    css = (root / "static" / "integrix.css").read_text(encoding="utf-8")
+    theme = contract["theme"]
+    token_map = {
+        "--bg": "background", "--panel": "panel", "--panel2": "panel_alt",
+        "--text": "text", "--muted": "muted", "--blue": "blue",
+        "--purple": "purple", "--red": "red", "--yellow": "yellow",
+        "--green": "accent",
+    }
+    for css_token, contract_token in token_map.items():
+        assert f"{css_token}:{theme[contract_token]}" in css
