@@ -544,9 +544,19 @@ class FIMDashboard:
             font=(self.FONT, 8, "bold"),
         )
         self.windows_badge.pack(side="left", padx=6)
-        avatar = tk.Label(right, text="BN", bg="#28365a", fg="#e7edff",
-                          width=4, pady=8,
-                          font=(self.FONT, 9, "bold"))
+        avatar = tk.Canvas(
+            right, width=34, height=34, bg=self.BG,
+            highlightthickness=0, bd=0,
+        )
+        avatar.create_oval(
+            1, 1, 33, 33, fill="#28365a", outline="#394A70", width=1,
+            tags="avatar-background",
+        )
+        avatar_initials = (getpass.getuser().strip()[:2] or "IN").upper()
+        avatar.create_text(
+            17, 17, text=avatar_initials, fill="#E7EDFF",
+            font=(self.FONT, 9, "bold"), tags="avatar-initials",
+        )
         avatar.pack(side="left", padx=(8, 0))
 
         def adapt_topbar(event) -> None:
@@ -561,7 +571,6 @@ class FIMDashboard:
             self.windows_badge.configure(
                 text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"
             )
-            avatar.configure(width=3 if compact else 4)
 
         topbar.bind("<Configure>", adapt_topbar, add="+")
 
