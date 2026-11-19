@@ -1388,3 +1388,10 @@ def test_desktop_tables_match_html_row_density_and_typography():
     assert 'font=(self.FONT, 11), padding=(9, 6)' in desktop
     assert 'foreground="#71809B"' in desktop
     assert 'font=(self.FONT, 9, "bold"), relief="flat", padding=(10, 9)' in desktop
+
+
+def test_page_heading_eyebrow_and_description_spacing_match_html():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'fg="#8297FF", font=(self.FONT, 10, "bold")' in desktop
+    assert 'description_label.pack(anchor="w", pady=(5, 0))' in desktop
+    assert 'font=(self.FONT, 27, "bold")' in desktop
