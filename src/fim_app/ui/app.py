@@ -1460,10 +1460,10 @@ class FIMDashboard:
             text_block = tk.Frame(line, bg=self.PANEL)
             text_block.pack(side="left", fill="x", expand=True)
             tk.Label(text_block, text=label, bg=self.PANEL, fg=self.TEXT,
-                     font=(self.FONT, 9, "bold")).pack(anchor="w")
+                     font=(self.FONT, 10, "bold")).pack(anchor="w")
             detail_label = tk.Label(
                 text_block, text=detail, bg=self.PANEL, fg=self.MUTED,
-                font=(self.FONT, 8), justify="left", anchor="w",
+                font=(self.FONT, 9), justify="left", anchor="w",
                 wraplength=640,
             )
             detail_label.pack(anchor="w", fill="x", pady=(2, 0))
@@ -1475,7 +1475,7 @@ class FIMDashboard:
                 add="+",
             )
             state = tk.Label(line, text=initial_status, bg=self.PANEL, fg=self.MUTED,
-                             font=(self.FONT, 8, "bold"))
+                             font=(self.FONT, 10, "bold"))
             state.pack(side="right", padx=(8, 0))
             self.security_status_labels[key] = state
             setattr(self, f"_security_dot_{key}", dot)
