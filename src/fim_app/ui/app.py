@@ -266,16 +266,16 @@ class FIMDashboard:
             background=[("active", "#20314D")],
             foreground=[("active", "#EAF0FF")],
         )
-        style.configure("TButton", padding=(15, 11), background=self.PANEL_ALT,
+        style.configure("TButton", padding=(10, 14), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
-                        focuscolor=self.BLUE, font=(self.FONT, 9, "bold"))
+                        focuscolor=self.BLUE, font=(self.FONT, 12, "bold"))
         style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background="#6D8CFF", foreground="#ffffff",
-                        font=(self.FONT, 9, "bold"), padding=(15, 11))
+                        font=(self.FONT, 12, "bold"), padding=(10, 14))
         style.map("Accent.TButton", background=[("active", self.PURPLE)])
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
-                        font=(self.FONT, 9, "bold"), padding=(11, 9))
+                        font=(self.FONT, 12, "bold"), padding=(10, 14))
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
         style.configure("TEntry", fieldbackground=_UI_THEME["entry_background"], foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
@@ -646,12 +646,12 @@ class FIMDashboard:
             ).pack(side="left", padx=(8, 0))
             title_label = tk.Label(
                 copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                font=(self.FONT, 20, "bold"), anchor="w", justify="left",
+                font=(self.FONT, 27, "bold"), anchor="w", justify="left",
             )
             title_label.pack(anchor="w")
             description_label = tk.Label(
                 copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
-                font=(self.FONT, 10), anchor="w", justify="left",
+                font=(self.FONT, 12), anchor="w", justify="left",
             )
             description_label.pack(anchor="w", pady=(7, 0))
             def fit_heading_text(event) -> None:
@@ -701,7 +701,7 @@ class FIMDashboard:
             head.pack(fill="x", padx=18, pady=(16, 12))
             panel_title_label = tk.Label(
                 head, text=title, bg=self.PANEL, fg=self.TEXT,
-                font=(self.FONT, 10, "bold"), justify="left", anchor="w",
+                font=(self.FONT, 13, "bold"), justify="left", anchor="w",
                 wraplength=1040,
             )
             panel_title_label.pack(anchor="w")
@@ -709,7 +709,7 @@ class FIMDashboard:
             if subtitle:
                 subtitle_label = tk.Label(
                     head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
-                    font=(self.FONT, 8), wraplength=1040,
+                    font=(self.FONT, 10), wraplength=1040,
                     justify="left", anchor="w",
                 )
                 subtitle_label.pack(anchor="w", pady=(4, 0))
