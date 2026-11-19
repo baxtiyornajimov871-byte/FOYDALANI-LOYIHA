@@ -574,10 +574,8 @@ class FIMDashboard:
             box = tk.Frame(parent, bg=self.PANEL, highlightbackground=_UI_THEME["border"],
                            highlightthickness=1)
             box.pack(fill="x", pady=(0, 18))
-            accent_rule = tk.Frame(box, bg="#26354B", height=1)
-            accent_rule.pack(fill="x")
             head = tk.Frame(box, bg=self.PANEL)
-            head.pack(fill="x", padx=22, pady=(20, 15))
+            head.pack(fill="x", padx=18, pady=(16, 12))
             panel_title_label = tk.Label(
                 head, text=title, bg=self.PANEL, fg=self.TEXT,
                 font=(self.FONT, 10, "bold"), justify="left", anchor="w",
@@ -588,7 +586,7 @@ class FIMDashboard:
             if subtitle:
                 subtitle_label = tk.Label(
                     head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
-                    font=(self.FONT, 9), wraplength=1040,
+                    font=(self.FONT, 8), wraplength=1040,
                     justify="left", anchor="w",
                 )
                 subtitle_label.pack(anchor="w", pady=(4, 0))
@@ -600,8 +598,6 @@ class FIMDashboard:
                     subtitle_label.configure(wraplength=available)
 
             head.bind("<Configure>", fit_panel_heading, add="+")
-            divider = tk.Frame(box, bg=_UI_THEME["border"], height=1)
-            divider.pack(fill="x", padx=20)
             return box
 
         def fit_wrapping_label(label: tk.Label, parent: tk.Widget, inset: int = 34) -> None:
