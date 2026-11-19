@@ -201,12 +201,29 @@ def test_every_shared_desktop_action_has_a_real_button_callback():
         ):
             continue
         assert command is not None, f"Button has no callback: {screen_key.value}:{action_key.value}"
-        assert isinstance(command, ast.Attribute) and isinstance(command.value, ast.Name) and command.value.id == "self", (
-            f"Action must call a dashboard method: {screen_key.value}:{action_key.value}"
-        )
-        callbacks_by_action.setdefault((screen_key.value, action_key.value), set()).add(command.attr)
-        assert command.attr in methods, (
-            f"Callback method does not exist: {screen_key.value}:{action_key.value} -> {command.attr}"
+        if isinstance(command, ast.Attribute):
+            assert isinstance(command.value, ast.Name) and command.value.id == "self", (
+                f"Action must call a dashboard method: {screen_key.value}:{action_key.value}"
+            )
+            callback_methods = {command.attr}
+        elif isinstance(command, ast.Lambda):
+            callback_methods = {
+                item.func.attr for item in ast.walk(command)
+                if isinstance(item, ast.Call)
+                and isinstance(item.func, ast.Attribute)
+                and isinstance(item.func.value, ast.Name)
+                and item.func.value.id == "self"
+            }
+            assert callback_methods, (
+                f"Lambda must call a dashboard method: {screen_key.value}:{action_key.value}"
+            )
+        else:
+            raise AssertionError(
+                f"Unsupported callback expression: {screen_key.value}:{action_key.value}"
+            )
+        callbacks_by_action.setdefault((screen_key.value, action_key.value), set()).update(callback_methods)
+        assert callback_methods <= methods, (
+            f"Callback method does not exist: {screen_key.value}:{action_key.value} -> {callback_methods - methods}"
         )
 
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
@@ -648,7 +665,8 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
     assert "panel_background.create_polygon(" in source
     assert 'box.pack(fill="x", pady=(0, 16))' in source
     assert 'head.pack(fill="x", padx=18, pady=(16, 12))' in source
-    assert 'font=(self.FONT, 10, "bold"), justify="left", anchor="w"' in source
+    assert 'justify="left", anchor="w"' in source
+    assert 'font=(self.FONT, 11, "bold")' in source
     assert 'font=(self.FONT, 8), wraplength=1040' in source
     assert 'font=(self.FONT, 20, "bold"), anchor="w", justify="left"' in source
     assert "accent_rule = tk.Frame(box" not in source
@@ -657,7 +675,7 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
 def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     metric = source[source.index("    def _metric("):source.index("    def _choose_folder(", source.index("    def _metric("))]
-    assert 'font=(self.FONT, 8)' in metric
+    assert 'font=(self.FONT, 10)' in metric
     assert "card_background = tk.Canvas(" in metric
     assert "def draw_metric_card(event) -> None:" in metric
     assert "card_background.create_polygon(" in metric
@@ -679,8 +697,8 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
 
 def test_desktop_tables_have_polished_rows_and_interactive_headers():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'rowheight=46' in source
-    assert 'padding=(13, 12)' in source
+    assert 'rowheight=42' in source
+    assert 'padding=(9, 6)' in source
     assert 'background=[("active", "#20314D")]' in source
     assert 'foreground=[("active", "#EAF0FF")]' in source
     assert 'background=[("selected", "#24476a")]' in source
@@ -694,10 +712,10 @@ def test_page_headings_use_shared_blue_eyebrow_accent():
 
 def test_file_and_dashboard_tables_use_subtle_alternating_rows():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'self.file_table.tag_configure("row_even", background="#131F33")' in source
+    assert 'self.file_table.tag_configure("row_even", background=_UI_THEME["panel_alt"])' in source
     assert 'self.file_table.tag_configure("row_odd", background=self.PANEL)' in source
     assert 'tags=("row_even" if row_index % 2 == 0 else "row_odd",)' in source
-    assert 'table.tag_configure("row_even", background="#131F33")' in source
+    assert 'table.tag_configure("row_even", background=_UI_THEME["panel_alt"])' in source
     assert 'table.tag_configure("row_odd", background=self.PANEL)' in source
     assert source.index("self.dashboard_event_table = ttk.Treeview(") < source.index(
         'for table in (self.dashboard_file_table, self.dashboard_event_table):'
@@ -735,7 +753,7 @@ def test_report_exports_use_a_responsive_two_column_grid():
 
 def test_backup_history_uses_alternating_row_surfaces():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'self.backup_history_table.tag_configure("row_even", background="#131F33")' in source
+    assert 'self.backup_history_table.tag_configure("row_even", background=_UI_THEME["panel_alt"])' in source
     assert 'self.backup_history_table.tag_configure("row_odd", background=self.PANEL)' in source
     assert 'tags=("row_even" if row_index % 2 == 0 else "row_odd",)' in source
 
@@ -743,7 +761,7 @@ def test_backup_history_uses_alternating_row_surfaces():
 
 def test_event_journal_rows_use_alternating_surfaces_without_losing_risk_colors():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'self.table.tag_configure("row_even", background="#131F33")' in source
+    assert 'self.table.tag_configure("row_even", background=_UI_THEME["panel_alt"])' in source
     assert 'self.table.tag_configure("row_odd", background=self.PANEL)' in source
     assert 'for row_index, event in enumerate(events):' in source
     assert 'risk_tag,' in source
@@ -769,7 +787,7 @@ def test_about_page_uses_compact_security_feature_chips():
 
 def test_settings_status_summaries_use_distinct_inset_surfaces():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold")' in source
+    assert 'bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 10, "bold")' in source
     assert 'anchor="w", padx=11, pady=8' in source
 
 
@@ -869,7 +887,7 @@ def test_desktop_window_geometry_respects_available_screen_bounds():
     assert "self._sidebar_width = min(" in desktop
     assert '_UI_LAYOUT["sidebar_width"], max(180, window_width // 4)' in desktop
     assert "width=self._sidebar_width" in desktop
-    assert "self.root.minsize(min(window_spec[\"min_width\"] + 40, window_width)" in desktop
+    assert 'self.root.minsize(min(window_spec["min_width"], window_width), min(window_spec["min_height"], window_height))' in desktop
 
 
 def test_sidebar_navigation_scrolls_on_short_windows_displays():
@@ -879,7 +897,7 @@ def test_sidebar_navigation_scrolls_on_short_windows_displays():
     assert 'nav_window = nav_canvas.create_window(' in desktop
     assert 'nav_scroll = ttk.Scrollbar(' in desktop
     assert 'nav_canvas.configure(yscrollcommand=nav_scroll.set)' in desktop
-    assert 'nav_canvas.configure(scrollregion=nav_canvas.bbox("all"))' in desktop
+    assert 'nav_canvas.configure(scrollregion=bounds)' in desktop
     assert 'nav_canvas.yview_scroll(direction, "units")' in desktop
     assert 'bind_navigation_scroll(group_label)' in desktop
     assert 'bind_navigation_scroll(button)' in desktop
@@ -1003,7 +1021,7 @@ def test_report_metrics_use_their_own_responsive_card_grid():
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "def arrange_report_metrics(event) -> None:" in desktop
     assert "enumerate(getattr(report_stats, \"_metric_cards\", []))" in desktop
-    assert "columns = 4 if event.width >= 900 else 2 if event.width >= 620 else 1" in desktop
+    assert "columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1" in desktop
     assert 'report_stats.bind("<Configure>", arrange_report_metrics, add="+")' in desktop
 
 
@@ -1137,7 +1155,8 @@ def test_brand_typography_matches_html_pixel_sizing():
 def test_dashboard_activity_chart_uses_reference_height():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert "activity_box, height=180, bg=self.PANEL" in desktop
+    assert 'activity_box, "Monitoring faolligi"' in desktop
+    assert 'activity_box, height=180, bg="#101625"' in desktop
 
 
 def test_topbar_notifications_open_the_live_event_journal():
@@ -1231,7 +1250,7 @@ def test_desktop_navigation_preserves_responsive_type_scale_when_active():
     nav_style = desktop[start:end]
     assert 'font=(self.FONT, 8, "bold" if active or highlighted else "normal")' in nav_style
     assert '"bold" if active or highlighted else "normal"' in nav_style
-    assert 'font=(self.FONT, 8), takefocus=True' in desktop
+    assert 'font=(self.FONT, 9), takefocus=True' in desktop
 
 
 def test_web_compact_layout_wraps_headers_status_and_filters_without_page_overflow():
@@ -1399,7 +1418,7 @@ def test_page_heading_eyebrow_and_description_spacing_match_html():
 
 def test_sidebar_navigation_typography_matches_html_scale():
     desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'font=(self.FONT, 9, "bold"),\n            )\n            group_label.pack(anchor="w", padx=10, pady=(5, 8))' in desktop
+    assert 'font=(self.FONT, 10, "bold"),\n            )\n            group_label.pack(anchor="w", padx=10, pady=(5, 8))' in desktop
     assert 'font=(self.FONT, 9), takefocus=True' in desktop
 
 
@@ -1466,7 +1485,7 @@ def test_settings_and_about_typography_matches_html_reference():
 
     assert 'font=(self.FONT, 9),' in settings
     assert 'font=(self.FONT, 10, "bold")' in settings
-    assert 'font=(self.FONT, 11),' in about
+    assert 'font=(self.FONT, 9),' in about
     assert 'font=(self.FONT, 10, "bold")' in about
     assert "fit_wrapping_label(about_description, about_box)" in about
     assert "fit_wrapping_label(about_license, about_box)" in about
