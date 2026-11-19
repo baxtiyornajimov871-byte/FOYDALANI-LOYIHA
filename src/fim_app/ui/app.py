@@ -693,16 +693,35 @@ class FIMDashboard:
             )),
         )
         dashboard_full_scan = None
+        quick_action_widgets: list[ttk.Button] = []
         for action_index, (action_key, button) in enumerate(dashboard_buttons):
+            quick_action_widgets.append(button)
             button.grid(
                 row=action_index // 3, column=action_index % 3,
                 sticky="ew", padx=(0 if action_index % 3 == 0 else 5, 5),
-                pady=(0, 7 if action_index < 3 else 0),
+                pady=(0, 7),
             )
             if action_key == "compare_files":
                 dashboard_full_scan = button
         if dashboard_full_scan is not None:
             self.full_scan_buttons.append(dashboard_full_scan)
+
+        def arrange_quick_actions(event) -> None:
+            columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1
+            for column in range(3):
+                quick_row.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="quick-actions" if column < columns else "",
+                )
+            for index, button in enumerate(quick_action_widgets):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew",
+                    padx=(0 if index % columns == 0 else 5, 5),
+                    pady=(0, 7),
+                )
+
+        quick_row.bind("<Configure>", arrange_quick_actions, add="+")
 
         info = panel(dash, "Himoya imkoniyatlari",
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
