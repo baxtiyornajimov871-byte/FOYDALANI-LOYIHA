@@ -1413,3 +1413,10 @@ def test_monitor_file_and_event_status_text_match_html_scale():
 def test_sidebar_group_labels_use_html_font_size():
     desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'font=(self.FONT, 10, "bold"),\n            )\n            group_label.pack(anchor="w", padx=10, pady=(5, 8))' in desktop
+
+
+def test_settings_and_about_page_typography_matches_html_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'font=(self.FONT, 10), justify="left", anchor="w",\n        )\n        self.exclusion_summary.pack' in desktop
+    assert 'font=(self.FONT, 10, "bold"),\n            padx=11, pady=8, anchor="w",' in desktop
+    assert 'padx=10, pady=5, font=(self.FONT, 9, "bold"),\n            )\n            feature_chips.append(chip)' in desktop
