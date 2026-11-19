@@ -1655,6 +1655,11 @@ class FIMDashboard:
                                    bg="#0d1421", fg=self.MUTED,
                                    padx=14, pady=8, font=(self.FONT, 8))
         self.status_bar.pack(side="left", fill="x", expand=True)
+
+        def fit_status_bar(event) -> None:
+            self.status_bar.configure(wraplength=max(260, event.width - 28))
+
+        status_row.bind("<Configure>", fit_status_bar, add="+")
         self.scan_progress = ttk.Progressbar(
             status_row, mode="indeterminate", length=128,
             style="INTEGRIX.Horizontal.TProgressbar",
