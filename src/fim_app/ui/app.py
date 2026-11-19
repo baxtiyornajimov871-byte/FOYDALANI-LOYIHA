@@ -314,27 +314,27 @@ class FIMDashboard:
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        brand = tk.Frame(sidebar, bg="#0A0F1C")
+        brand = tk.Frame(sidebar, bg=_UI_THEME["sidebar_background"])
         brand.pack(fill="x", padx=16, pady=(24, 26))
         mark = tk.Frame(brand, bg=self.BLUE, width=42, height=42)
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
         tk.Label(mark, text="⬡", bg=self.BLUE, fg="#ffffff",
                  font=(self.FONT, 22, "bold")).pack(expand=True)
-        brand_text = tk.Frame(brand, bg="#0A0F1C")
+        brand_text = tk.Frame(brand, bg=_UI_THEME["sidebar_background"])
         brand_text.pack(side="left", anchor="center")
-        tk.Label(brand_text, text="INTEGRIX", bg="#0A0F1C", fg=self.TEXT,
+        tk.Label(brand_text, text="INTEGRIX", bg=_UI_THEME["sidebar_background"], fg=self.TEXT,
                  font=(self.FONT, 15, "bold")).pack(anchor="w")
         tk.Label(
-            brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0A0F1C",
+            brand_text, text="FAYL YAXLITLIGI NAZORATI", bg=_UI_THEME["sidebar_background"],
             fg=self.MUTED, font=(self.FONT, 7),
             wraplength=max(96, self._sidebar_width - 84), justify="left",
         ).pack(anchor="w", pady=(3, 0))
 
-        nav_view = tk.Frame(sidebar, bg="#0A0F1C")
+        nav_view = tk.Frame(sidebar, bg=_UI_THEME["sidebar_background"])
         nav_view.pack(fill="both", expand=True, padx=12)
         nav_canvas = tk.Canvas(
-            nav_view, bg="#0A0F1C", highlightthickness=0, bd=0,
+            nav_view, bg=_UI_THEME["sidebar_background"], highlightthickness=0, bd=0,
             yscrollincrement=22,
         )
         nav_scroll = ttk.Scrollbar(
@@ -343,7 +343,7 @@ class FIMDashboard:
         nav_canvas.configure(yscrollcommand=nav_scroll.set)
         nav_canvas.pack(side="left", fill="both", expand=True)
         nav_scroll.pack(side="right", fill="y")
-        nav_host = tk.Frame(nav_canvas, bg="#0A0F1C")
+        nav_host = tk.Frame(nav_canvas, bg=_UI_THEME["sidebar_background"])
         nav_window = nav_canvas.create_window(
             (0, 0), window=nav_host, anchor="nw",
         )
@@ -380,16 +380,16 @@ class FIMDashboard:
         )
         for group_title, items in groups:
             group_label = tk.Label(
-                nav_host, text=group_title, bg="#0A0F1C", fg="#65738f",
+                nav_host, text=group_title, bg=_UI_THEME["sidebar_background"], fg="#65738f",
                 font=(self.FONT, 8, "bold"),
             )
             group_label.pack(anchor="w", padx=10, pady=(5, 9))
             bind_navigation_scroll(group_label)
             for key, glyph, label in items:
-                nav_item = tk.Frame(nav_host, bg="#0A0F1C")
+                nav_item = tk.Frame(nav_host, bg=_UI_THEME["sidebar_background"])
                 nav_item.pack(fill="x", pady=2)
                 bind_navigation_scroll(nav_item)
-                marker = tk.Frame(nav_item, bg="#0A0F1C", width=4)
+                marker = tk.Frame(nav_item, bg=_UI_THEME["sidebar_background"], width=4)
                 marker.pack(side="left", fill="y")
                 marker.pack_propagate(False)
                 button = tk.Button(
@@ -398,7 +398,7 @@ class FIMDashboard:
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
                     font=(self.FONT, 9 if self._sidebar_width >= 220 else 8), takefocus=True,
-                    highlightthickness=1, highlightbackground="#0A0F1C",
+                    highlightthickness=1, highlightbackground=_UI_THEME["sidebar_background"],
                     highlightcolor=self.BLUE,
                     wraplength=max(118, self._sidebar_width - 58),
                     justify="left",
@@ -413,7 +413,7 @@ class FIMDashboard:
                 self._nav_buttons[key] = button
                 self._nav_markers[key] = marker
 
-        bottom = tk.Frame(sidebar, bg="#0A0F1C")
+        bottom = tk.Frame(sidebar, bg=_UI_THEME["sidebar_background"])
         bottom.pack(side="bottom", fill="x", padx=14, pady=16)
         system_card = tk.Frame(bottom, bg="#151f33",
                                highlightbackground=self.BORDER,
@@ -432,7 +432,7 @@ class FIMDashboard:
             wraplength=max(110, self._sidebar_width - 48), justify="left",
         ).pack(anchor="w", padx=12, pady=(4, 11))
         tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
-                 bg="#0A0F1C", fg="#596783",
+                 bg=_UI_THEME["sidebar_background"], fg="#596783",
                  font=(self.FONT, 8)).pack(anchor="w", padx=4, pady=(10, 0))
 
         main = tk.Frame(shell, bg=self.BG)
@@ -630,7 +630,7 @@ class FIMDashboard:
         for col in range(5):
             stats.grid_columnconfigure(col, weight=1, uniform="stats")
         self.metric_files = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][0], "0",
-                                         _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][2], "#5B8DEF", 0)
+                                         _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][2], _UI_THEME["blue"], 0)
         self.metric_events = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][1][0], "0",
                                           _UI_SCREEN_BY_KEY["dashboard"]["metrics"][1][2], self.ACCENT, 1)
         self.metric_integrity = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][0],
@@ -638,7 +638,7 @@ class FIMDashboard:
                                              "#f5c66a", 2)
         self.metric_state = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][0],
                                          _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][1], _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][2],
-                                         "#8B7CFF", 3)
+                                         _UI_THEME["purple"], 3)
         self.metric_risks = self._metric(
             stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][0], "0", _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][2], self.RED, 4,
         )
