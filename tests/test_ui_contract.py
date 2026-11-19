@@ -1201,3 +1201,12 @@ def test_cyan_reference_accent_is_shared_by_contract_and_dashboard():
     assert contract["theme"]["cyan"] == "#51D6E8"
     assert 'CYAN = _UI_THEME["cyan"]' in desktop
     assert "self.CYAN, 3)" in desktop
+
+def test_desktop_navigation_preserves_responsive_type_scale_when_active():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("def _set_nav_hover")
+    end = desktop.index("def _on_page_mousewheel", start)
+    nav_style = desktop[start:end]
+    assert '8 if self._sidebar_width >= 220 else 7' in nav_style
+    assert '"bold" if active or highlighted else "normal"' in nav_style
