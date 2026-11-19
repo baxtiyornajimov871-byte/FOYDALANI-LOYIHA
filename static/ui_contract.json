@@ -604,6 +604,17 @@
               "Dastur qaydlarini ochish"
             ]
           ]
+        },
+        {
+          "title": "Kengaytirilgan himoya sozlamalari",
+          "description": "Majburiy kriptografik himoya qatlamlari va ularning amaldagi sozlamalari",
+          "status": "Himoya sozlamalari avtomatik boshqariladi",
+          "actions": [
+            [
+              "open_security_center",
+              "Xavfsizlik markaziga o‘tish"
+            ]
+          ]
         }
       ]
     },
