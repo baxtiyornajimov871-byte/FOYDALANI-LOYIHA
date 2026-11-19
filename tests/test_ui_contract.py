@@ -662,7 +662,7 @@ def test_page_headings_use_shared_blue_eyebrow_accent():
     assert 'eyebrow_row = tk.Frame(copy, bg=self.BG)' in source
     assert 'tk.Frame(eyebrow_row, bg=self.BLUE, width=18, height=2)' in source
     assert 'text=screen_spec["eyebrow"]' in source
-    assert 'font=(self.FONT, 28, "bold")' in source
+    assert 'font=(self.FONT, 20, "bold")' in source
 
 def test_file_and_dashboard_tables_use_subtle_alternating_rows():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
@@ -856,7 +856,7 @@ def test_sidebar_navigation_scrolls_on_short_windows_displays():
     assert 'bind_navigation_scroll(group_label)' in desktop
     assert 'bind_navigation_scroll(button)' in desktop
     assert 'wraplength=max(118, self._sidebar_width - 58)' in desktop
-    assert 'font=(self.FONT, 9 if self._sidebar_width >= 220 else 8)' in desktop
+    assert 'font=(self.FONT, 8 if self._sidebar_width >= 220 else 7)' in desktop
     assert 'wraplength=max(96, self._sidebar_width - 84)' in desktop
     assert 'wraplength=max(110, self._sidebar_width - 48)' in desktop
 
