@@ -737,7 +737,7 @@ class FIMDashboard:
         # Dashboard
         dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
                     _UI_SCREEN_TITLES["dashboard"],
-                    "Etalon va nazorat jurnalining kriptografik holati, monitoring hamda xavfsizlik hodisalari.")
+                    "Tizimingizdagi fayllar yaxlitligi va xavfsizlik holati.")
         banner = tk.Frame(dash, bg=self.BG)
         banner.pack(fill="x", pady=(0, 16))
         self.dashboard_banner = banner
@@ -830,7 +830,7 @@ class FIMDashboard:
         stats.bind("<Configure>", arrange_dashboard_metrics, add="+")
 
         quick = panel(dash, "Tezkor amallar",
-                      "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
+                      "Windows ilovasidagi asosiy boshqaruvlar")
         quick_row = tk.Frame(quick, bg=self.PANEL)
         quick_row.pack(fill="x", padx=20, pady=(0, 18))
         for column in range(3):
