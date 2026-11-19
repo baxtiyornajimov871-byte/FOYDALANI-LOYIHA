@@ -52,6 +52,9 @@ Windows ilovasida asosiy dizayn o‘lchamlari static/ui_contract.json dan olinad
 - Asosiy panel, yon menyu, matn, chegara va maydon ranglari umumiy shartnoma tokenlariga bog‘langan; brauzer CSS palitrasi ham shu ranglar bilan uyg‘unlashtirilgan.
 - HTML maketdagi piksel o‘lchamlari Tkinter shriftining punkt o‘lchamiga moslashtirildi: sahifa sarlavhasi, panel sarlavhasi, logotip va ko‘rsatkichlar alohida ierarxiyada sozlandi.
 - Panel sarlavhalaridagi ortiqcha chiziqlar olib tashlandi; ichki chetlar va panellar orasidagi masofa HTML maketga yaqinlashtirildi.
+- Asosiy panellar, boshqaruv ko‘rsatkichlari va modul kartalari Tkinter Canvas orqali yumaloq burchaklar bilan chiziladi; yon menyu aylantirish paneli faqat mazmun ekranga sig‘maganda ko‘rinadi.
+- HTML maketidagi qo‘ng‘iroq belgisi o‘rniga bosiladigan, klaviatura orqali ham boshqariladigan vektor bildirishnoma belgisi qo‘llanadi; u hodisalar jurnalini ochadi.
+- HTML ranglar to‘plamidagi `#51D6E8` moviy-yashil urg‘u rangi umumiy shartnomaga kiritildi va boshqaruv panelida ishlatildi.
 - Asosiy panellar, ko‘rsatkich kartalari, himoya kartalari, yon menyudagi holat kartasi va boshqaruv banneri Canvas orqali yumaloq burchakli sirt bilan chiziladi.
 
 Bu moslashuvlar Tkinter oynasining foydalanish qulayligini oshiradi, ammo HTML/CSS va Tkinter vidjetlarining chizilish farqini yo‘qotmaydi. Yakuniy vizual tasdiq uchun Windows ilovasini mahalliy yig‘ib, HTML maket bilan bir xil ekran o‘lchamida yonma-yon solishtirish shart.
