@@ -633,6 +633,9 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     assert 'font=(self.FONT, 8)' in metric
     assert 'font=(self.FONT, value_font_size, "bold")' in metric
     assert 'wraplength=175' in metric
+    assert 'def fit_metric_text(event) -> None:' in metric
+    assert 'available = max(90, event.width - 32)' in metric
+    assert 'card.bind("<Configure>", fit_metric_text, add="+")' in metric
     assert 'indicator = tk.Frame(heading, bg=accent, width=7, height=7)' in metric
     assert 'padx=(0 if column == 0 else 6, 6 if column < 4 else 0)' in metric
 
