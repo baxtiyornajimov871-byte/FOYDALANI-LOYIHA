@@ -21,7 +21,8 @@
     "sidebar_text": "#A9B5CB",
     "sidebar_muted": "#65738F",
     "entry_background": "#0C1422",
-    "selection": "#263B63"
+    "selection": "#263B63",
+    "cyan": "#51D6E8"
   },
   "layout": {
     "window": {
