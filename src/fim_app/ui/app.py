@@ -2734,10 +2734,29 @@ class FIMDashboard:
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
         """Dashboard KPI kartasi: ixcham sarlavha, yirik qiymat va rangli holat belgisi."""
-        card = tk.Frame(
-            parent, bg=self.PANEL, highlightbackground=self.BORDER,
-            highlightthickness=1, padx=0, pady=0,
+        card = tk.Frame(parent, bg=self.BG, padx=0, pady=0)
+        card_background = tk.Canvas(
+            card, bg=self.BG, highlightthickness=0, bd=0,
         )
+        card_background.place(x=0, y=0, relwidth=1, relheight=1)
+        card_background.lower()
+
+        def draw_metric_card(event) -> None:
+            width, height = max(2, event.width), max(2, event.height)
+            radius = min(16, width // 2, height // 2)
+            points = (
+                radius, 1, width - radius, 1, width - 1, radius,
+                width - 1, height - radius, width - radius, height - 1,
+                radius, height - 1, 1, height - radius, 1, radius,
+            )
+            card_background.delete("metric-background")
+            card_background.create_polygon(
+                *points, fill=self.PANEL, outline=self.BORDER,
+                smooth=True, splinesteps=16, width=1,
+                tags="metric-background",
+            )
+
+        card.bind("<Configure>", draw_metric_card, add="+")
         metric_cards = getattr(parent, "_metric_cards", None)
         if metric_cards is None:
             metric_cards = []
@@ -2748,8 +2767,6 @@ class FIMDashboard:
             padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
             pady=(0, 8),
         )
-        stripe = tk.Frame(card, bg=accent, height=3)
-        stripe.pack(fill="x")
         content = tk.Frame(card, bg=self.PANEL)
         content.pack(fill="both", expand=True, padx=15, pady=(13, 14))
         heading = tk.Frame(content, bg=self.PANEL)
