@@ -491,7 +491,8 @@ class FIMDashboard:
         help_button.pack(side="left", padx=(0, 8))
         notification_button = tk.Canvas(
             right, width=34, height=32, bg=self.BG,
-            highlightthickness=0, bd=0, cursor="hand2",
+            highlightthickness=1, highlightbackground=self.BG,
+            highlightcolor=self.BLUE, bd=0, cursor="hand2", takefocus=1,
         )
         notification_button.pack(side="left", padx=(0, 8))
         bell_color = self.MUTED
@@ -523,6 +524,14 @@ class FIMDashboard:
         )
         notification_button.bind(
             "<Leave>", lambda _event: notification_button.configure(bg=self.BG),
+        )
+        notification_button.bind(
+            "<FocusIn>",
+            lambda _event: notification_button.configure(highlightbackground=self.BLUE),
+        )
+        notification_button.bind(
+            "<FocusOut>",
+            lambda _event: notification_button.configure(highlightbackground=self.BG),
         )
         self.windows_badge = tk.Label(
             right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
