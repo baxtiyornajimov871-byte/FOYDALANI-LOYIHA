@@ -573,7 +573,7 @@ class FIMDashboard:
             active_panel_index += 1
             box = tk.Frame(parent, bg=self.PANEL, highlightbackground=_UI_THEME["border"],
                            highlightthickness=1)
-            box.pack(fill="x", pady=(0, 18))
+            box.pack(fill="x", pady=(0, 16))
             head = tk.Frame(box, bg=self.PANEL)
             head.pack(fill="x", padx=18, pady=(16, 12))
             panel_title_label = tk.Label(
