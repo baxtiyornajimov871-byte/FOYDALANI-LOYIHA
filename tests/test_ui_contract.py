@@ -1420,3 +1420,10 @@ def test_settings_and_about_page_typography_matches_html_scale():
     assert 'font=(self.FONT, 10), justify="left", anchor="w",\n        )\n        self.exclusion_summary.pack' in desktop
     assert 'font=(self.FONT, 10, "bold"),\n            padx=11, pady=8, anchor="w",' in desktop
     assert 'padx=10, pady=5, font=(self.FONT, 9, "bold"),\n            )\n            feature_chips.append(chip)' in desktop
+
+
+def test_security_layer_rows_use_html_typography_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'font=(self.FONT, 10, "bold")).pack(anchor="w")\n            detail_label = tk.Label(' in desktop
+    assert 'font=(self.FONT, 9), justify="left", anchor="w",\n                wraplength=640,' in desktop
+    assert 'font=(self.FONT, 10, "bold"))\n            state.pack(side="right", padx=(8, 0))' in desktop
