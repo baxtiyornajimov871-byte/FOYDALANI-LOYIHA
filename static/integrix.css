@@ -114,3 +114,5 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
  .sidebar-backdrop.show{opacity:1;visibility:visible;pointer-events:auto}
  .sidebar{z-index:8}
 }
+
+@media(max-width:720px){body.menu-open{overflow:hidden;touch-action:none}}
