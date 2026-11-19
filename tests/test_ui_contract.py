@@ -893,3 +893,13 @@ def test_browser_theme_tokens_match_shared_desktop_contract_palette():
     }
     for css_token, contract_token in token_map.items():
         assert f"{css_token}:{theme[contract_token]}" in css
+
+
+def test_help_window_header_text_adapts_to_available_dialog_width():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def fit_help_hero(event) -> None:" in desktop
+    assert "available = max(220, event.width - 48)" in desktop
+    assert "help_hero_title.configure(wraplength=available)" in desktop
+    assert "help_hero_description.configure(wraplength=available)" in desktop
+    assert 'hero.bind("<Configure>", fit_help_hero, add="+")' in desktop
