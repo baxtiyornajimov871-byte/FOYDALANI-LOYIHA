@@ -1441,6 +1441,9 @@ def test_desktop_button_palette_matches_html_prototype():
 
 def test_backup_and_report_layouts_follow_html_responsive_breakpoints():
     desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1' in desktop
-    assert 'columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1' in desktop
-    assert 'columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1' in desktop
+    backup_layout = desktop.split("def arrange_backup_actions", 1)[1].split("\n        def ", 1)[0]
+    report_metrics = desktop.split("def arrange_report_metrics", 1)[1].split("\n        def ", 1)[0]
+    report_actions = desktop.split("def arrange_report_actions", 1)[1].split("\n        def ", 1)[0]
+    assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in backup_layout
+    assert "columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1" in report_metrics
+    assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in report_actions
