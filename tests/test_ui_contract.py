@@ -1247,3 +1247,14 @@ def test_web_compact_layout_wraps_headers_status_and_filters_without_page_overfl
         assert rule in compact
     assert "@media(max-width:360px)" in compact
     assert ".donut{width:96px;height:96px}" in compact
+
+
+def test_web_branding_is_uzbek_first_and_icon_controls_have_accessible_names():
+    root = CONTRACT_PATH.parents[1]
+    html = (root / "templates" / "index.html").read_text(encoding="utf-8")
+    assert "<html lang=\"uz\">" in html
+    assert "<title>INTEGRIX · Fayllar yaxlitligini nazorat qilish</title>" in html
+    assert "<small>FAYL YAXLITLIGI NAZORATI</small>" in html
+    assert 'id="helpBtn" title="Yordam" aria-label="Yordamni ochish"' in html
+    assert 'id="bellBtn" title="Bildirishnomalar" aria-label="Bildirishnomalarni ko‘rish"' in html
+    assert 'type="submit" title="Chiqish" aria-label="Tizimdan chiqish"' in html
