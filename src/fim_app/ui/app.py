@@ -325,8 +325,11 @@ class FIMDashboard:
         brand_text.pack(side="left", anchor="center")
         tk.Label(brand_text, text="INTEGRIX", bg="#0A0F1C", fg=self.TEXT,
                  font=(self.FONT, 15, "bold")).pack(anchor="w")
-        tk.Label(brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0A0F1C",
-                 fg=self.MUTED, font=(self.FONT, 7)).pack(anchor="w", pady=(3, 0))
+        tk.Label(
+            brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0A0F1C",
+            fg=self.MUTED, font=(self.FONT, 7),
+            wraplength=max(96, self._sidebar_width - 84), justify="left",
+        ).pack(anchor="w", pady=(3, 0))
 
         nav_view = tk.Frame(sidebar, bg="#0A0F1C")
         nav_view.pack(fill="both", expand=True, padx=12)
@@ -423,9 +426,11 @@ class FIMDashboard:
             fg=self.ACCENT, font=(self.FONT, 9, "bold"),
         )
         self.sidebar_state.pack(anchor="w", padx=12)
-        tk.Label(system_card, text="Ma’lumotlar shu kompyuterda saqlanadi",
-                 bg="#151f33", fg="#71809a",
-                 font=(self.FONT, 7)).pack(anchor="w", padx=12, pady=(4, 11))
+        tk.Label(
+            system_card, text="Ma’lumotlar shu kompyuterda saqlanadi",
+            bg="#151f33", fg="#71809a", font=(self.FONT, 7),
+            wraplength=max(110, self._sidebar_width - 48), justify="left",
+        ).pack(anchor="w", padx=12, pady=(4, 11))
         tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
                  bg="#0A0F1C", fg="#596783",
                  font=(self.FONT, 8)).pack(anchor="w", padx=4, pady=(10, 0))
