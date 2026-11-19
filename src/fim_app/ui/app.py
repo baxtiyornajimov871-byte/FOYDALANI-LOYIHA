@@ -1036,19 +1036,39 @@ class FIMDashboard:
                          lambda _event: self._reset_event_page_and_refresh())
         self.event_summary = tk.Label(
             tools, text="Jurnal yuklanadi…", bg=self.PANEL,
-            fg=self.MUTED, font=(self.FONT, 8),
+            fg=self.MUTED, font=(self.FONT, 8), justify="left",
         )
         self.event_summary.pack(side="right", padx=(8, 0))
+
+        def arrange_event_filters(event) -> None:
+            search.configure(width=27 if event.width >= 900 else 18 if event.width >= 560 else 12)
+            risk_select.configure(width=17 if event.width >= 900 else 14 if event.width >= 560 else 12)
+            search.pack_configure(fill="x", expand=True)
+            self.event_summary.pack_configure(
+                side="right" if event.width >= 760 else "bottom",
+                anchor="w", padx=(8, 0),
+                pady=(0, 0) if event.width >= 760 else (6, 0),
+            )
+
+        tools.bind("<Configure>", arrange_event_filters, add="+")
         event_actions = tk.Frame(events_box, bg=self.PANEL)
         event_actions.pack(fill="x", padx=14, pady=(0, 10))
-        ttk.Button(event_actions, text=_ui_action_text("events", "refresh", "Yangilash"),
-                   command=self._refresh_events).pack(side="left", padx=(0, 8))
-        ttk.Button(event_actions, text=_ui_action_text("events", "clear_filters", "Filtrlarni tozalash"),
-                   command=self._clear_event_filters).pack(side="left", padx=(0, 8))
-        ttk.Button(event_actions, text=_ui_action_text("events", "restore_event", "Tanlangan faylni tiklash"),
-                   command=self._restore_selected_event).pack(side="left", padx=(0, 8))
-        ttk.Button(event_actions, text=_ui_action_text("events", "export", "CSV eksport"),
-                   command=self._export).pack(side="left")
+        event_action_buttons = tk.Frame(event_actions, bg=self.PANEL)
+        event_action_buttons.pack(side="left", fill="x", expand=True)
+        event_buttons = (
+            ttk.Button(event_action_buttons, text=_ui_action_text("events", "refresh", "Yangilash"),
+                       command=self._refresh_events),
+            ttk.Button(event_action_buttons, text=_ui_action_text("events", "clear_filters", "Filtrlarni tozalash"),
+                       command=self._clear_event_filters),
+            ttk.Button(event_action_buttons, text=_ui_action_text("events", "restore_event", "Tanlangan faylni tiklash"),
+                       command=self._restore_selected_event),
+            ttk.Button(event_action_buttons, text=_ui_action_text("events", "export", "CSV eksport"),
+                       command=self._export),
+        )
+        for column in range(4):
+            event_action_buttons.grid_columnconfigure(column, weight=1, uniform="event-actions")
+        for index, button in enumerate(event_buttons):
+            button.grid(row=0, column=index, sticky="ew", padx=(0, 5), pady=(0, 7))
         event_page_controls = tk.Frame(event_actions, bg=self.PANEL)
         event_page_controls.pack(side="right")
         self.event_prev_button = ttk.Button(
@@ -1064,6 +1084,25 @@ class FIMDashboard:
             event_page_controls, text="›", width=3, command=self._next_event_page,
         )
         self.event_next_button.pack(side="left", padx=(5, 0))
+
+        def arrange_event_actions(event) -> None:
+            columns = 4 if event.width >= 1050 else 2 if event.width >= 620 else 1
+            for column in range(4):
+                event_action_buttons.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="event-actions" if column < columns else "",
+                )
+            for index, button in enumerate(event_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 5), pady=(0, 7),
+                )
+            event_page_controls.pack_configure(
+                side="right" if event.width >= 760 else "bottom",
+                anchor="e", pady=(0, 0) if event.width >= 760 else (6, 0),
+            )
+
+        event_actions.bind("<Configure>", arrange_event_actions, add="+")
         event_wrap = tk.Frame(events_box, bg=self.PANEL)
         event_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         columns = ("event_id", "time", "type", "risk", "path", "hash")
