@@ -506,6 +506,11 @@ def test_web_shell_has_skip_navigation_dialog_semantics_and_mobile_menu_state():
     assert 'role="dialog" aria-modal="true"' in template
     assert 'aria-live="polite"' in template
     assert 'aria-expanded' in script
+    assert 'function setMobileMenu(open)' in script
+    assert 'sidebarBackdrop' in script
+    assert 'setMobileMenu(false);$("menuBtn")?.focus()' in script
+    assert 'id="sidebarBackdrop"' in template
+    assert ".sidebar-backdrop.show" in css
     assert 'e.key==="Escape"' in script
     assert ".skip-link:focus" in css
     assert "max-width:380px" in css
