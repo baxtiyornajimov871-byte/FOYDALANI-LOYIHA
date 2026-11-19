@@ -1447,3 +1447,7 @@ def test_backup_and_report_layouts_follow_html_responsive_breakpoints():
     assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in backup_layout
     assert "columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1" in report_metrics
     assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in report_actions
+
+def test_event_pagination_matches_html_secondary_text_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'event_page_controls, text="1 / 1", bg=self.PANEL, fg=self.MUTED,\n            font=(self.FONT, 10, "bold"), padx=5,' in desktop
