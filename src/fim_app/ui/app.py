@@ -331,7 +331,12 @@ class FIMDashboard:
             nav_view, bg="#0A0F1C", highlightthickness=0, bd=0,
             yscrollincrement=22,
         )
-        nav_canvas.pack(fill="both", expand=True)
+        nav_scroll = ttk.Scrollbar(
+            nav_view, orient="vertical", command=nav_canvas.yview,
+        )
+        nav_canvas.configure(yscrollcommand=nav_scroll.set)
+        nav_canvas.pack(side="left", fill="both", expand=True)
+        nav_scroll.pack(side="right", fill="y")
         nav_host = tk.Frame(nav_canvas, bg="#0A0F1C")
         nav_window = nav_canvas.create_window(
             (0, 0), window=nav_host, anchor="nw",
