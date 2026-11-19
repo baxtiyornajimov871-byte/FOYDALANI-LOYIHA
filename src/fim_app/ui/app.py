@@ -981,6 +981,17 @@ class FIMDashboard:
             fg=self.MUTED, font=(self.FONT, 8),
         )
         self.file_summary.pack(side="right", padx=(8, 0))
+
+        def arrange_file_search(event) -> None:
+            file_search_entry.configure(width=36 if event.width >= 900 else 24 if event.width >= 560 else 14)
+            file_search_entry.pack_configure(fill="x", expand=True)
+            self.file_summary.pack_configure(
+                side="right" if event.width >= 760 else "bottom",
+                anchor="w", padx=(8, 0),
+                pady=(0, 0) if event.width >= 760 else (6, 0),
+            )
+
+        file_search_row.bind("<Configure>", arrange_file_search, add="+")
         file_actions = tk.Frame(file_tools, bg=self.PANEL)
         file_actions.pack(fill="x", pady=(8, 0))
         file_action_buttons = tk.Frame(file_actions, bg=self.PANEL)
