@@ -1306,8 +1306,25 @@ class FIMDashboard:
             button.grid(
                 row=action_index // 2, column=action_index % 2, sticky="ew",
                 padx=(0 if action_index % 2 == 0 else 5, 5),
-                pady=(0, 7 if action_index < 4 else 0),
+                pady=(0, 7),
             )
+
+        def arrange_report_actions(event) -> None:
+            columns = 2 if event.width >= 760 else 1
+            for column in range(2):
+                report_actions.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="report-actions" if column < columns else "",
+                )
+            for index, button in enumerate(report_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew",
+                    padx=(0, 5) if index % columns == 0 else (5, 0),
+                    pady=(0, 7),
+                )
+
+        report_actions.bind("<Configure>", arrange_report_actions, add="+")
 
         # Settings
         settings = page("settings", "DASTUR SOZLAMALARI",
