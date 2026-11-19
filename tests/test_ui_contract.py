@@ -91,6 +91,11 @@ def test_desktop_panel_count_matches_shared_contract_per_screen():
             f"{screen['key']}: desktop has {panel_calls} panels, "
             f"contract has {len(screen['panels'])}"
         )
+        actual_titles = re.findall(r'panel\(\s*[^,]+,\s*"([^"]+)"', section)
+        expected_titles = [panel["title"] for panel in screen["panels"]]
+        assert actual_titles == expected_titles, (
+            f"{screen['key']}: panel order differs from the shared UI contract"
+        )
 
 
 def test_first_run_guidance_explains_the_three_required_steps():
