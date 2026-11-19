@@ -1178,3 +1178,12 @@ def test_advanced_settings_show_mandatory_security_controls_and_open_security_ce
     assert 'advanced_grid.bind("<Configure>", arrange_advanced_settings, add="+")' in desktop
     assert 'command=lambda: self._show_page("security")' in desktop
     assert '_ui_action_text("settings", "open_security_center"' in desktop
+
+
+def test_sidebar_scrollbar_is_visible_only_when_navigation_overflows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def update_navigation_region(_event=None) -> None:" in desktop
+    assert "needs_scroll = content_height > viewport_height + 2" in desktop
+    assert "nav_scroll.pack_forget()" in desktop
+    assert "nav_scroll.pack(side=\"right\", fill=\"y\")" in desktop
