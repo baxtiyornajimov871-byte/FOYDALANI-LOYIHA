@@ -1082,6 +1082,8 @@ def test_topbar_system_badge_compacts_on_narrow_windows():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "def adapt_topbar(event) -> None:" in desktop
+    assert 'notification_button = ttk.Button(' in desktop
+    assert 'command=self._show_notifications' in desktop
     assert 'text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"' in desktop
     assert "avatar.configure(width=3 if event.width < 520 else 4)" in desktop
     assert 'topbar.bind("<Configure>", adapt_topbar, add="+")' in desktop
@@ -1098,3 +1100,12 @@ def test_dashboard_activity_chart_uses_reference_height():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "activity_box, height=180, bg=self.PANEL" in desktop
+
+
+def test_topbar_notifications_open_the_live_event_journal():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'def _show_notifications(self) -> None:' in desktop
+    assert 'self._show_page("events")' in desktop
+    assert "self._refresh_events()" in desktop
+    assert "So‘nggi bildirishnomalar hodisalar jurnalida ko‘rsatilmoqda." in desktop
