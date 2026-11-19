@@ -863,11 +863,11 @@ def test_security_layer_descriptions_wrap_inside_status_rows():
     assert 'wraplength=max(180, event.width - 8)' in desktop
 
 
-def test_main_page_uses_mouse_wheel_without_stealing_table_or_entry_scroll():
+def test_main_page_uses_single_mouse_wheel_handler_without_stealing_table_scroll():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert "def scroll_page_with_wheel(event) -> str | None:" in desktop
-    assert "self.root.winfo_containing(event.x_root, event.y_root)" in desktop
-    assert "if isinstance(current, (ttk.Treeview, ttk.Entry, ttk.Combobox)):" in desktop
-    assert 'self.page_canvas.yview_scroll(direction * max(1, abs(event.delta) // 120), "units")' in desktop
-    assert 'self.root.bind_all("<MouseWheel>", scroll_page_with_wheel, add="+")' in desktop
+    assert "def _on_page_mousewheel(self, event) -> str | None:" in desktop
+    assert "isinstance(widget, (ttk.Treeview, tk.Text, tk.Entry, ttk.Entry, ttk.Combobox, ttk.Scrollbar))" in desktop
+    assert "widget_path.startswith(host_path + \".\")" in desktop
+    assert 'self.root.bind_all("<MouseWheel>", self._on_page_mousewheel, add="+")' in desktop
+    assert "def scroll_page_with_wheel(" not in desktop
