@@ -394,9 +394,11 @@ class FIMDashboard:
                     bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
-                    font=(self.FONT, 9), takefocus=True,
+                    font=(self.FONT, 9 if self._sidebar_width >= 220 else 8), takefocus=True,
                     highlightthickness=1, highlightbackground="#0A0F1C",
                     highlightcolor=self.BLUE,
+                    wraplength=max(118, self._sidebar_width - 58),
+                    justify="left",
                     command=lambda page=key: self._show_page(page),
                 )
                 button.pack(side="left", fill="x", expand=True)
