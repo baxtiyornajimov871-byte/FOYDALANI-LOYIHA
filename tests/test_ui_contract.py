@@ -1470,3 +1470,15 @@ def test_settings_and_about_typography_matches_html_reference():
     assert 'font=(self.FONT, 10, "bold")' in about
     assert "fit_wrapping_label(about_description, about_box)" in about
     assert "fit_wrapping_label(about_license, about_box)" in about
+
+def test_backup_status_banner_matches_html_reference():
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    backup_start = source.index("# Backups")
+    reports_start = source.index("# Reports", backup_start)
+    backup = source[backup_start:reports_start]
+
+    assert 'backup_status = tk.Frame(' in backup
+    assert 'highlightbackground="#28534B"' in backup
+    assert 'text="Himoyalangan zaxira"' in backup
+    assert 'text="AES-256-GCM"' in backup
+    assert "fit_wrapping_label(backup_status_description, backup_status_text, inset=10)" in backup
