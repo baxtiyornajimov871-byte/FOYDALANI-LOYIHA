@@ -1293,3 +1293,15 @@ def test_web_visual_finish_has_consistent_controls_tables_and_empty_states():
         "@media(prefers-reduced-motion:reduce){.modal-back.show{animation:none}}",
     ):
         assert rule in css
+
+
+def test_desktop_topbar_matches_html_live_update_indicator():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index("right = tk.Frame(topbar")
+    end = desktop.index("topbar_rule =", start)
+    topbar = desktop[start:end]
+    assert "self.topbar_updated_label = tk.Label(" in topbar
+    assert "Yangilandi · {datetime.now().astimezone().strftime('%H:%M:%S')}" in desktop
+    assert "self.topbar_updated_label.pack_forget()" in topbar
+    assert "event.width < 680" in topbar
