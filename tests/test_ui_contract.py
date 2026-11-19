@@ -827,3 +827,14 @@ def test_desktop_window_geometry_respects_available_screen_bounds():
     assert "window_width = min(window_spec[\"max_width\"], available_width)" in desktop
     assert "window_height = min(window_spec[\"max_height\"], available_height)" in desktop
     assert "self.root.minsize(min(window_spec[\"min_width\"] + 40, window_width)" in desktop
+
+
+def test_sidebar_navigation_scrolls_on_short_windows_displays():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'nav_canvas = tk.Canvas(' in desktop
+    assert 'nav_window = nav_canvas.create_window(' in desktop
+    assert 'nav_canvas.configure(scrollregion=nav_canvas.bbox("all"))' in desktop
+    assert 'nav_canvas.yview_scroll(direction, "units")' in desktop
+    assert 'bind_navigation_scroll(group_label)' in desktop
+    assert 'bind_navigation_scroll(button)' in desktop
