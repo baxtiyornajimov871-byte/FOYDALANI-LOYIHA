@@ -1129,3 +1129,13 @@ def test_sidebar_system_card_uses_rounded_html_style_surface():
     assert "def draw_system_card(event) -> None:" in desktop
     assert 'fill="#151f33", outline=self.BORDER' in desktop
     assert "system_card_background.create_polygon(" in desktop
+
+
+def test_dashboard_status_banner_uses_live_rounded_surface():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "dashboard_banner_background = tk.Canvas(" in desktop
+    assert "def draw_dashboard_banner() -> None:" in desktop
+    assert "dashboard_banner_background.create_polygon(" in desktop
+    assert "self.dashboard_banner_fill = banner_bg" in desktop
+    assert "self._draw_dashboard_banner()" in desktop
