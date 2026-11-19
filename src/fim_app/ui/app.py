@@ -477,6 +477,26 @@ class FIMDashboard:
                 self._page_window, width=event.width
             ),
         )
+
+        def scroll_page_with_wheel(event) -> str | None:
+            """Sichqoncha g‘ildiragi faqat sahifa maydonini aylantirsin."""
+            hovered = self.root.winfo_containing(event.x_root, event.y_root)
+            current = hovered
+            inside_page = False
+            while current is not None:
+                if current is page_view:
+                    inside_page = True
+                    break
+                if isinstance(current, (ttk.Treeview, ttk.Entry, ttk.Combobox)):
+                    return None
+                current = getattr(current, "master", None)
+            if not inside_page or not event.delta:
+                return None
+            direction = -1 if event.delta > 0 else 1
+            self.page_canvas.yview_scroll(direction * max(1, abs(event.delta) // 120), "units")
+            return "break"
+
+        self.root.bind_all("<MouseWheel>", scroll_page_with_wheel, add="+")
         self.pages: dict[str, tk.Frame] = {}
 
         active_screen_key: str | None = None
