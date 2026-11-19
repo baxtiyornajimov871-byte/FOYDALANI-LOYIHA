@@ -2445,13 +2445,21 @@ class FIMDashboard:
             window, text="Kuzatuvdan chiqariladigan fayl va jildlar",
             bg=self.BG, fg=self.TEXT, font=(self.FONT, 15, "bold"),
         ).pack(anchor="w", padx=20, pady=(20, 6))
-        tk.Label(
+        exclusion_description = tk.Label(
             window,
             text=("Har bir qoidani alohida qatorda yozing. Qoidalar faqat tanlangan kuzatuv jildi ichida ishlaydi. "
                   "O‘zgarishlar yangi etalon va kuzatuv qayta ishga tushirilganda to‘liq qo‘llanadi."),
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
             font=(self.FONT, 9),
-        ).pack(fill="x", padx=20, pady=(0, 10))
+        )
+        exclusion_description.pack(fill="x", padx=20, pady=(0, 10))
+        exclusion_description.bind(
+            "<Configure>",
+            lambda event: exclusion_description.configure(
+                wraplength=max(240, event.width - 40)
+            ),
+            add="+",
+        )
         editor_wrap = tk.Frame(window, bg=self.BG)
         editor_wrap.pack(fill="both", expand=True, padx=20, pady=(0, 10))
         editor = tk.Text(
@@ -2465,18 +2473,34 @@ class FIMDashboard:
         editor_scroll.pack(side="right", fill="y")
         initial = "\n".join(self.exclusion_patterns)
         if self.exclusion_load_error:
-            tk.Label(
+            exclusion_error = tk.Label(
                 window, text=f"Avvalgi istisnolar faylida xato: {self.exclusion_load_error}",
                 bg=self.BG, fg=self.RED, wraplength=650, justify="left",
-            ).pack(fill="x", padx=20, pady=(0, 6))
+            )
+            exclusion_error.pack(fill="x", padx=20, pady=(0, 6))
+            exclusion_error.bind(
+                "<Configure>",
+                lambda event: exclusion_error.configure(
+                    wraplength=max(240, event.width - 40)
+                ),
+                add="+",
+            )
         editor.insert("1.0", initial)
-        tk.Label(
+        exclusion_examples = tk.Label(
             window,
             text=("Misollar:  *.tmp   |   ~$*   |   Cache/   |   build/**   |   hisobotlar/qoralama.docx\n"
                   "Izoh: # bilan boshlangan qatorlar sharh hisoblanadi. Mutlaq manzil va .. taqiqlanadi."),
             bg=self.BG, fg=self.MUTED, justify="left", wraplength=650,
             font=(self.FONT, 8),
-        ).pack(fill="x", padx=20, pady=(0, 12))
+        )
+        exclusion_examples.pack(fill="x", padx=20, pady=(0, 12))
+        exclusion_examples.bind(
+            "<Configure>",
+            lambda event: exclusion_examples.configure(
+                wraplength=max(240, event.width - 40)
+            ),
+            add="+",
+        )
         buttons = tk.Frame(window, bg=self.BG)
         buttons.pack(fill="x", padx=20, pady=(0, 18))
 
