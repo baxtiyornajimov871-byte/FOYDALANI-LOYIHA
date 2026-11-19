@@ -1511,11 +1511,12 @@ class FIMDashboard:
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
 
         # Backups
-        backup_header_actions = tk.Frame(self.page_host, bg=self.BG)
         backup = page("backup", "TIKLASH VA ZAXIRA",
                       _UI_SCREEN_TITLES["backup"],
-                      "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.",
-                      actions=backup_header_actions)
+                      "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
+        backup_heading = backup.winfo_children()[0]
+        backup_header_actions = tk.Frame(backup_heading, bg=self.BG)
+        backup_header_actions.pack(side="right", anchor="e")
         backup_status = tk.Frame(
             backup, bg="#14243A", highlightthickness=1,
             highlightbackground="#28534B",
