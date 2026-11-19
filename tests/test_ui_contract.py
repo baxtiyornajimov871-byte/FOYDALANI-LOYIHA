@@ -513,7 +513,11 @@ def test_auxiliary_windows_share_safe_centering_and_escape_behavior():
     assert 'window.bind("<Escape>"' in source
     assert 'window.protocol("WM_DELETE_WINDOW", window.destroy)' in source
     assert 'modal=True' in source
-    assert "screen_width - min_width" in source
+    assert "available_width = max(560, screen_width - 48)" in source
+    assert "available_height = max(420, screen_height - 80)" in source
+    assert "window.minsize(min(min_width, width), min(min_height, height))" in source
+    assert "screen_width - width" in source
+    assert "screen_height - height" in source
 
 
 def test_settings_screen_exposes_real_local_background_log_action():
