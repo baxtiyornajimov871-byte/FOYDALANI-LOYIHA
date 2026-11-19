@@ -786,3 +786,11 @@ def test_desktop_uses_installed_inter_font_with_windows_fallback():
     assert 'self.FONT = "Inter" if "Inter" in installed_fonts else "Segoe UI"' in desktop
     assert 'font=("Inter"' not in desktop
     assert "font=(self.FONT" in desktop
+
+def test_desktop_page_and_panel_headings_adapt_to_available_width():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'heading.bind("<Configure>", fit_heading_text, add="+")' in desktop
+    assert 'wraplength=max(280, event.width - 44)' in desktop
+    assert 'title_label.configure(wraplength=available)' in desktop
+    assert 'description_label.configure(wraplength=available)' in desktop
