@@ -1227,8 +1227,9 @@ def test_desktop_navigation_preserves_responsive_type_scale_when_active():
     start = desktop.index("def _set_nav_hover")
     end = desktop.index("def _on_page_mousewheel", start)
     nav_style = desktop[start:end]
-    assert '8 if self._sidebar_width >= 220 else 7' in nav_style
+    assert 'font=(self.FONT, 8, "bold" if active or highlighted else "normal")' in nav_style
     assert '"bold" if active or highlighted else "normal"' in nav_style
+    assert 'font=(self.FONT, 8), takefocus=True' in desktop
 
 
 def test_web_compact_layout_wraps_headers_status_and_filters_without_page_overflow():
