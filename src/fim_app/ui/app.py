@@ -239,12 +239,12 @@ class FIMDashboard:
         style.configure(".", font=("Inter", 10), background=self.BG, foreground=self.TEXT)
         style.configure(
             "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-            foreground=self.TEXT, rowheight=44, borderwidth=0, relief="flat",
-            font=("Inter", 9), padding=(5, 3),
+            foreground=self.TEXT, rowheight=46, borderwidth=0, relief="flat",
+            font=("Inter", 9), padding=(7, 4),
         )
         style.configure(
             "Treeview.Heading", background=self.PANEL_ALT, foreground="#8FA1BD",
-            font=("Inter", 8, "bold"), relief="flat", padding=(11, 10),
+            font=("Inter", 8, "bold"), relief="flat", padding=(13, 12),
         )
         style.map(
             "Treeview",
@@ -256,13 +256,13 @@ class FIMDashboard:
             background=[("active", "#20314D")],
             foreground=[("active", "#EAF0FF")],
         )
-        style.configure("TButton", padding=(13, 10), background=self.PANEL_ALT,
+        style.configure("TButton", padding=(15, 11), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
                         focuscolor=self.BLUE, font=("Inter", 9, "bold"))
         style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background="#6D8CFF", foreground="#ffffff",
-                        font=("Inter", 9, "bold"), padding=(13, 10))
+                        font=("Inter", 9, "bold"), padding=(15, 11))
         style.map("Accent.TButton", background=[("active", self.PURPLE)])
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
                         font=("Inter", 9, "bold"), padding=(11, 9))
@@ -2231,7 +2231,7 @@ class FIMDashboard:
         stripe = tk.Frame(card, bg=accent, height=3)
         stripe.pack(fill="x")
         content = tk.Frame(card, bg=self.PANEL)
-        content.pack(fill="both", expand=True, padx=12, pady=(10, 11))
+        content.pack(fill="both", expand=True, padx=15, pady=(13, 14))
         heading = tk.Frame(content, bg=self.PANEL)
         heading.pack(fill="x")
         indicator = tk.Frame(heading, bg=accent, width=7, height=7)
@@ -2243,13 +2243,13 @@ class FIMDashboard:
         ).pack(side="left", fill="x", expand=True, padx=(7, 0))
         label = tk.Label(
             content, text=value, bg=self.PANEL, fg=self.TEXT,
-            font=("Inter", 20, "bold"), anchor="w",
+            font=("Inter", 22, "bold"), anchor="w",
         )
-        label.pack(anchor="w", pady=(8, 1))
+        label.pack(anchor="w", pady=(10, 3))
         tk.Label(
             content, text=subtitle, bg=self.PANEL, fg="#71839f",
             font=("Inter", 8), anchor="w", justify="left",
-            wraplength=200,
+            wraplength=220,
         ).pack(anchor="w")
         return label
 
