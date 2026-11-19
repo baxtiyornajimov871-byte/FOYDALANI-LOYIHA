@@ -1511,9 +1511,11 @@ class FIMDashboard:
                    command=self._manage_exclusions).pack(anchor="w", padx=17, pady=(10, 15))
 
         # Backups
+        backup_header_actions = tk.Frame(self.page_host, bg=self.BG)
         backup = page("backup", "TIKLASH VA ZAXIRA",
                       _UI_SCREEN_TITLES["backup"],
-                      "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.")
+                      "Himoyalangan zaxirani yaratish, tekshirish yoki tasdiqlangan nusxadan tiklash.",
+                      actions=backup_header_actions)
         backup_status = tk.Frame(
             backup, bg="#14243A", highlightthickness=1,
             highlightbackground="#28534B",
@@ -1542,51 +1544,43 @@ class FIMDashboard:
             backup_status, text="AES-256-GCM", bg="#14243A", fg="#72E5B7",
             font=(self.FONT, 10, "bold"),
         ).pack(side="right", padx=17)
-        backup_box = panel(backup, "Himoyalangan zaxira",
-                           "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi")
-        backup_actions = tk.Frame(backup_box, bg=self.PANEL)
-        backup_actions.pack(fill="x", padx=17, pady=(0, 15))
         for column in range(3):
-            backup_actions.grid_columnconfigure(column, weight=1, uniform="backup-actions")
+            backup_header_actions.grid_columnconfigure(column, weight=1, uniform="backup-header-actions")
         backup_action_buttons = (
             ttk.Button(
-                backup_actions,
+                backup_header_actions,
                 text=_ui_action_text("backup", "create_backup", "＋  Himoyalangan zaxira yaratish"),
                 style="Accent.TButton", command=self._export_secure_backup,
             ),
             ttk.Button(
-                backup_actions,
+                backup_header_actions,
                 text=_ui_action_text("backup", "verify_backup", "✓  Zaxira arxivini tekshirish"),
                 command=self._verify_secure_backup,
             ),
             ttk.Button(
-                backup_actions,
+                backup_header_actions,
                 text=_ui_action_text("backup", "restore_backup", "↻  Zaxiradan to‘liq tiklash"),
                 style="Danger.TButton", command=self._restore_secure_backup,
             ),
         )
         for index, button in enumerate(backup_action_buttons):
-            button.grid(
-                row=0, column=index, sticky="ew",
-                padx=(0, 5) if index == 0 else (5, 0) if index == 2 else 5,
-            )
+            button.grid(row=0, column=index, sticky="ew", padx=(0, 5) if index == 0 else (5, 0) if index == 2 else 5)
 
         def arrange_backup_actions(event) -> None:
-            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
+            columns = 3 if event.width >= 430 else 2 if event.width >= 280 else 1
             for column in range(3):
-                backup_actions.grid_columnconfigure(
+                backup_header_actions.grid_columnconfigure(
                     column, weight=1 if column < columns else 0,
-                    uniform="backup-actions" if column < columns else "",
+                    uniform="backup-header-actions" if column < columns else "",
                 )
             for index, button in enumerate(backup_action_buttons):
                 button.grid_configure(
                     row=index // columns, column=index % columns,
-                    sticky="ew",
-                    padx=(0, 5) if index % columns == 0 else (5, 0),
-                    pady=(0, 7),
+                    sticky="ew", padx=(0, 5) if index % columns == 0 else (5, 0),
+                    pady=(0, 6),
                 )
 
-        backup_actions.bind("<Configure>", arrange_backup_actions, add="+")
+        backup_header_actions.bind("<Configure>", arrange_backup_actions, add="+")
         backup_history_box = panel(
             backup, "Zaxira amallari tarixi",
             "Jurnaldagi eng so‘nggi 30 ta zaxira yaratish, tekshirish va tiklash amali",
