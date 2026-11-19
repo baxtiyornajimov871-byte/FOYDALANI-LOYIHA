@@ -1522,7 +1522,7 @@ def test_backup_actions_are_placed_in_the_page_header_like_html():
     reports_start = source.index("# Reports", backup_start)
     backup = source[backup_start:reports_start]
 
-    assert 'backup_header_actions = tk.Frame(self.page_host, bg=self.BG)' in backup
-    assert 'actions=backup_header_actions' in backup
+    assert 'backup_header_actions = tk.Frame(backup_heading, bg=self.BG)' in backup
+    assert 'backup_header_actions.pack(side="right", anchor="e")' in backup
     assert 'backup_box = panel(backup, "Himoyalangan zaxira"' not in backup
     assert 'backup_header_actions.bind("<Configure>", arrange_backup_actions, add="+")' in backup
