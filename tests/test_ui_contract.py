@@ -838,3 +838,12 @@ def test_sidebar_navigation_scrolls_on_short_windows_displays():
     assert 'nav_canvas.yview_scroll(direction, "units")' in desktop
     assert 'bind_navigation_scroll(group_label)' in desktop
     assert 'bind_navigation_scroll(button)' in desktop
+
+
+def test_exclusion_dialog_guidance_wraps_to_compact_window_width():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    for label in ("exclusion_description", "exclusion_examples", "exclusion_error"):
+        assert f"{label}.bind(" in desktop
+        assert f"{label}.configure(" in desktop
+    assert "wraplength=max(240, event.width - 40)" in desktop
