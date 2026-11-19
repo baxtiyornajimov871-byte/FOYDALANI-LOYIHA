@@ -1437,3 +1437,10 @@ def test_desktop_button_palette_matches_html_prototype():
     assert 'background=[("active", "#8068E9")]' in desktop
     assert 'background="#2B1D2C", foreground="#FF9AAA"' in desktop
     assert 'background=[("active", "#3A2636")]' in desktop
+
+
+def test_backup_and_report_layouts_follow_html_responsive_breakpoints():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1' in desktop
+    assert 'columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1' in desktop
+    assert 'columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1' in desktop
