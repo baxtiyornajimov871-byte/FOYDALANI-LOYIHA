@@ -1052,3 +1052,14 @@ def test_file_search_and_result_summary_reflow_on_small_windows():
     assert "file_search_entry.configure(width=36 if event.width >= 900 else 24 if event.width >= 560 else 14)" in desktop
     assert "self.file_summary.pack_configure(" in desktop
     assert 'file_search_row.bind("<Configure>", arrange_file_search, add="+")' in desktop
+
+
+def test_main_content_margins_shrink_with_window_width():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def adapt_main_padding(event) -> None:" in desktop
+    assert "if event.width >= 900:" in desktop
+    assert "elif event.width >= 640:" in desktop
+    assert "topbar.pack_configure(padx=inset)" in desktop
+    assert "page_view.pack_configure(padx=(inset, max(10, inset - 8)))" in desktop
+    assert 'main.bind("<Configure>", adapt_main_padding, add="+")' in desktop
