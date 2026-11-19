@@ -1071,3 +1071,12 @@ def test_status_bar_wraps_long_paths_and_security_messages():
     assert "def fit_status_bar(event) -> None:" in desktop
     assert "wraplength=max(260, event.width - 28)" in desktop
     assert 'status_row.bind("<Configure>", fit_status_bar, add="+")' in desktop
+
+
+def test_topbar_system_badge_compacts_on_narrow_windows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def adapt_topbar(event) -> None:" in desktop
+    assert 'text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"' in desktop
+    assert "avatar.configure(width=3 if event.width < 520 else 4)" in desktop
+    assert 'topbar.bind("<Configure>", adapt_topbar, add="+")' in desktop
