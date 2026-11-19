@@ -1961,7 +1961,7 @@ class FIMDashboard:
             fg=foreground,
             activebackground="#263653",
             activeforeground="#FFFFFF",
-            font=(self.FONT, 9, "bold") if active or highlighted else (self.FONT, 9),
+            font=(self.FONT, 8 if self._sidebar_width >= 220 else 7, "bold" if active or highlighted else "normal"),
         )
         marker = self._nav_markers.get(key)
         if marker is not None:
