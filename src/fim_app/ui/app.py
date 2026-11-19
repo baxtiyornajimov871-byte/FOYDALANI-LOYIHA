@@ -548,7 +548,7 @@ class FIMDashboard:
                 if active_screen_key != "about":
                     subtitle = panel_spec.get("description", subtitle)
             active_panel_index += 1
-            box = tk.Frame(parent, bg=self.PANEL, highlightbackground="#29354B",
+            box = tk.Frame(parent, bg=self.PANEL, highlightbackground=_UI_THEME["border"],
                            highlightthickness=1)
             box.pack(fill="x", pady=(0, 18))
             accent_rule = tk.Frame(box, bg="#26354B", height=1)
@@ -577,7 +577,7 @@ class FIMDashboard:
                     subtitle_label.configure(wraplength=available)
 
             head.bind("<Configure>", fit_panel_heading, add="+")
-            divider = tk.Frame(box, bg="#29354B", height=1)
+            divider = tk.Frame(box, bg=_UI_THEME["border"], height=1)
             divider.pack(fill="x", padx=20)
             return box
 
@@ -728,19 +728,19 @@ class FIMDashboard:
         modules.pack(fill="x", padx=20, pady=(0, 20))
         module_tiles: list[tk.Frame] = []
         for label, detail in _UI_SCREEN_BY_KEY["dashboard"]["panels"][1]["cards"]:
-            tile = tk.Frame(modules, bg="#131D30", highlightbackground="#29354B",
+            tile = tk.Frame(modules, bg=_UI_THEME["panel_alt"], highlightbackground=_UI_THEME["border"],
                             highlightthickness=1)
             module_tiles.append(tile)
-            tk.Label(tile, text="⬡", bg="#131D30", fg="#91a5ff",
+            tk.Label(tile, text="⬡", bg=_UI_THEME["panel_alt"], fg="#91a5ff",
                      font=(self.FONT, 14)).pack(anchor="w", padx=13, pady=(12, 3))
             tile_title = tk.Label(
-                tile, text=label, bg="#131D30", fg=self.TEXT,
+                tile, text=label, bg=_UI_THEME["panel_alt"], fg=self.TEXT,
                 font=(self.FONT, 8, "bold"), justify="left", anchor="w",
             )
             tile_title.pack(anchor="w", fill="x", padx=13)
             fit_wrapping_label(tile_title, tile, inset=26)
             tile_detail = tk.Label(
-                tile, text=detail, bg="#131D30", fg=self.MUTED,
+                tile, text=detail, bg=_UI_THEME["panel_alt"], fg=self.MUTED,
                 font=(self.FONT, 7), wraplength=150,
                 justify="left", anchor="w",
             )
@@ -825,7 +825,7 @@ class FIMDashboard:
             self.dashboard_event_table.column(col, width=width, minwidth=70,
                                               stretch=col == "path")
         for table in (self.dashboard_file_table, self.dashboard_event_table):
-            table.tag_configure("row_even", background="#131D30")
+            table.tag_configure("row_even", background=_UI_THEME["panel_alt"])
             table.tag_configure("row_odd", background=self.PANEL)
             table.tag_configure("empty", foreground=self.MUTED)
         self.dashboard_event_table.pack(fill="both", expand=True, padx=12, pady=(0, 12))
@@ -1050,7 +1050,7 @@ class FIMDashboard:
             self.file_table.column(col, width=width, minwidth=90,
                                    anchor="w", stretch=col == "path")
         self.file_table.tag_configure("empty", foreground=self.MUTED)
-        self.file_table.tag_configure("row_even", background="#131D30")
+        self.file_table.tag_configure("row_even", background=_UI_THEME["panel_alt"])
         self.file_table.tag_configure("row_odd", background=self.PANEL)
         file_scroll = ttk.Scrollbar(file_wrap, orient="vertical",
                                     command=self.file_table.yview)
@@ -1196,7 +1196,7 @@ class FIMDashboard:
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
         # Risk ranglari saqlanadi; oxirgi tag faqat qator fonini belgilaydi.
-        self.table.tag_configure("row_even", background="#131D30")
+        self.table.tag_configure("row_even", background=_UI_THEME["panel_alt"])
         self.table.tag_configure("row_odd", background=self.PANEL)
         self.table.bind("<Double-1>", self._show_selected_event)
         self.table.bind("<Button-3>", self._show_event_context_menu)
@@ -1340,7 +1340,7 @@ class FIMDashboard:
             backup_history_box, columns=("time", "action", "path"),
             show="headings", height=6,
         )
-        self.backup_history_table.tag_configure("row_even", background="#131D30")
+        self.backup_history_table.tag_configure("row_even", background=_UI_THEME["panel_alt"])
         self.backup_history_table.tag_configure("row_odd", background=self.PANEL)
         for col, label, width in (
             ("time", _UI_SCREEN_BY_KEY["backup"]["panels"][1]["table"][0], 155),
@@ -1479,7 +1479,7 @@ class FIMDashboard:
             side="left", padx=8)
         self.autostart_status_label = tk.Label(
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
-            bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold"),
+            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold"),
             padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
@@ -1536,7 +1536,7 @@ class FIMDashboard:
         fit_wrapping_label(worker_log_info, worker_log_box)
         self.worker_log_summary = tk.Label(
             worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
-            bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold"),
+            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold"),
             justify="left", anchor="w", padx=11, pady=8,
         )
         self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
