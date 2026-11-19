@@ -1380,7 +1380,7 @@ class FIMDashboard:
             ("path", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][4], 430), ("hash", _UI_SCREEN_BY_KEY["events"]["panels"][0]["table"][5], 260),
         )
         for col, label, width in headings:
-            self.table.heading(col, text=label)
+            self.table.heading(col, text=label.upper())
             self.table.column(col, width=width, minwidth=80 if col != "event_id" else 45,
                               anchor="w", stretch=col == "path")
         event_scroll = ttk.Scrollbar(event_wrap, orient="vertical",
