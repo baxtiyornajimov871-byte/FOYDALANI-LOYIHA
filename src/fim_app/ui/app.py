@@ -776,8 +776,29 @@ class FIMDashboard:
         modules.pack(fill="x", padx=20, pady=(0, 20))
         module_tiles: list[tk.Frame] = []
         for label, detail in _UI_SCREEN_BY_KEY["dashboard"]["panels"][1]["cards"]:
-            tile = tk.Frame(modules, bg=_UI_THEME["panel_alt"], highlightbackground=_UI_THEME["border"],
-                            highlightthickness=1)
+            tile = tk.Frame(modules, bg=self.BG)
+            tile_background = tk.Canvas(
+                tile, bg=self.BG, highlightthickness=0, bd=0,
+            )
+            tile_background.place(x=0, y=0, relwidth=1, relheight=1)
+            tile_background.lower()
+
+            def draw_module_tile(event, canvas=tile_background) -> None:
+                width, height = max(2, event.width), max(2, event.height)
+                radius = min(12, width // 2, height // 2)
+                points = (
+                    radius, 1, width - radius, 1, width - 1, radius,
+                    width - 1, height - radius, width - radius, height - 1,
+                    radius, height - 1, 1, height - radius, 1, radius,
+                )
+                canvas.delete("module-background")
+                canvas.create_polygon(
+                    *points, fill=_UI_THEME["panel_alt"],
+                    outline=_UI_THEME["border"], smooth=True,
+                    splinesteps=14, width=1, tags="module-background",
+                )
+
+            tile.bind("<Configure>", draw_module_tile, add="+")
             module_tiles.append(tile)
             tk.Label(tile, text="⬡", bg=_UI_THEME["panel_alt"], fg="#91a5ff",
                      font=(self.FONT, 14)).pack(anchor="w", padx=13, pady=(12, 3))
