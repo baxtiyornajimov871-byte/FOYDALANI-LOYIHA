@@ -320,11 +320,11 @@ class FIMDashboard:
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
         tk.Label(mark, text="⬡", bg=self.BLUE, fg="#ffffff",
-                 font=(self.FONT, 22, "bold")).pack(expand=True)
+                 font=(self.FONT, 16, "bold")).pack(expand=True)
         brand_text = tk.Frame(brand, bg=_UI_THEME["sidebar_background"])
         brand_text.pack(side="left", anchor="center")
         tk.Label(brand_text, text="INTEGRIX", bg=_UI_THEME["sidebar_background"], fg=self.TEXT,
-                 font=(self.FONT, 15, "bold")).pack(anchor="w")
+                 font=(self.FONT, 12, "bold")).pack(anchor="w")
         tk.Label(
             brand_text, text="FAYL YAXLITLIGI NAZORATI", bg=_UI_THEME["sidebar_background"],
             fg=self.MUTED, font=(self.FONT, 7),
@@ -397,7 +397,7 @@ class FIMDashboard:
                     bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
-                    font=(self.FONT, 9 if self._sidebar_width >= 220 else 8), takefocus=True,
+                    font=(self.FONT, 8 if self._sidebar_width >= 220 else 7), takefocus=True,
                     highlightthickness=1, highlightbackground=_UI_THEME["sidebar_background"],
                     highlightcolor=self.BLUE,
                     wraplength=max(118, self._sidebar_width - 58),
@@ -544,7 +544,7 @@ class FIMDashboard:
             ).pack(side="left", padx=(8, 0))
             title_label = tk.Label(
                 copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                font=(self.FONT, 28, "bold"), anchor="w", justify="left",
+                font=(self.FONT, 20, "bold"), anchor="w", justify="left",
             )
             title_label.pack(anchor="w")
             description_label = tk.Label(
@@ -580,7 +580,7 @@ class FIMDashboard:
             head.pack(fill="x", padx=22, pady=(20, 15))
             panel_title_label = tk.Label(
                 head, text=title, bg=self.PANEL, fg=self.TEXT,
-                font=(self.FONT, 12, "bold"), justify="left", anchor="w",
+                font=(self.FONT, 10, "bold"), justify="left", anchor="w",
                 wraplength=1040,
             )
             panel_title_label.pack(anchor="w")
@@ -2732,7 +2732,7 @@ class FIMDashboard:
             wraplength=145,
         )
         title_label.pack(side="left", fill="x", expand=True, padx=(7, 0))
-        value_font_size = 18 if len(str(value)) > 11 else 22
+        value_font_size = 16 if len(str(value)) > 11 else 20
         label = tk.Label(
             content, text=value, bg=self.PANEL, fg=self.TEXT,
             font=(self.FONT, value_font_size, "bold"), anchor="w",
