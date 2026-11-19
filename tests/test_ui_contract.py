@@ -1063,3 +1063,11 @@ def test_main_content_margins_shrink_with_window_width():
     assert "topbar.pack_configure(padx=inset)" in desktop
     assert "page_view.pack_configure(padx=(inset, max(10, inset - 8)))" in desktop
     assert 'main.bind("<Configure>", adapt_main_padding, add="+")' in desktop
+
+
+def test_status_bar_wraps_long_paths_and_security_messages():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def fit_status_bar(event) -> None:" in desktop
+    assert "wraplength=max(260, event.width - 28)" in desktop
+    assert 'status_row.bind("<Configure>", fit_status_bar, add="+")' in desktop
