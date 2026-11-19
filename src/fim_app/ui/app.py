@@ -627,6 +627,7 @@ class FIMDashboard:
 
         stats = tk.Frame(dash, bg=self.BG)
         stats.pack(fill="x", pady=(0, 16))
+        self._metric_cards: list[tk.Frame] = []
         for col in range(5):
             stats.grid_columnconfigure(col, weight=1, uniform="stats")
         self.metric_files = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][0], "0",
@@ -642,6 +643,21 @@ class FIMDashboard:
         self.metric_risks = self._metric(
             stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][0], "0", _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][2], self.RED, 4,
         )
+
+        def arrange_dashboard_metrics(event) -> None:
+            columns = 5 if event.width >= 1250 else 3 if event.width >= 760 else 2
+            for column in range(5):
+                stats.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="stats" if column < columns else "",
+                )
+            for index, card in enumerate(self._metric_cards):
+                card.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="nsew",
+                )
+
+        stats.bind("<Configure>", arrange_dashboard_metrics, add="+")
 
         quick = panel(dash, "Tezkor amallar",
                       "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
@@ -2395,6 +2411,7 @@ class FIMDashboard:
             parent, bg=self.PANEL, highlightbackground=self.BORDER,
             highlightthickness=1, padx=0, pady=0,
         )
+        self._metric_cards.append(card)
         card.grid(
             row=0, column=column, sticky="nsew",
             padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
