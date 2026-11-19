@@ -325,8 +325,39 @@ class FIMDashboard:
         tk.Label(brand_text, text="FAYL YAXLITLIGI NAZORATI", bg="#0A0F1C",
                  fg=self.MUTED, font=(self.FONT, 7)).pack(anchor="w", pady=(3, 0))
 
-        nav_host = tk.Frame(sidebar, bg="#0A0F1C")
-        nav_host.pack(fill="both", expand=True, padx=12)
+        nav_view = tk.Frame(sidebar, bg="#0A0F1C")
+        nav_view.pack(fill="both", expand=True, padx=12)
+        nav_canvas = tk.Canvas(
+            nav_view, bg="#0A0F1C", highlightthickness=0, bd=0,
+            yscrollincrement=22,
+        )
+        nav_canvas.pack(fill="both", expand=True)
+        nav_host = tk.Frame(nav_canvas, bg="#0A0F1C")
+        nav_window = nav_canvas.create_window(
+            (0, 0), window=nav_host, anchor="nw",
+        )
+        nav_host.bind(
+            "<Configure>",
+            lambda _event: nav_canvas.configure(
+                scrollregion=nav_canvas.bbox("all")
+            ),
+        )
+        nav_canvas.bind(
+            "<Configure>",
+            lambda event: nav_canvas.itemconfigure(nav_window, width=event.width),
+        )
+
+        def scroll_navigation(event) -> str:
+            if event.delta:
+                direction = -1 if event.delta > 0 else 1
+                nav_canvas.yview_scroll(direction, "units")
+            return "break"
+
+        def bind_navigation_scroll(widget: tk.Widget) -> None:
+            widget.bind("<MouseWheel>", scroll_navigation, add="+")
+
+        bind_navigation_scroll(nav_canvas)
+        bind_navigation_scroll(nav_host)
         self._nav_buttons: dict[str, tk.Button] = {}
         self._nav_markers: dict[str, tk.Frame] = {}
         groups = tuple(
@@ -337,12 +368,16 @@ class FIMDashboard:
             for group in UI_CONTRACT["navigation"]
         )
         for group_title, items in groups:
-            tk.Label(nav_host, text=group_title, bg="#0A0F1C", fg="#65738f",
-                     font=(self.FONT, 8, "bold")).pack(anchor="w", padx=10,
-                                                         pady=(5, 9))
+            group_label = tk.Label(
+                nav_host, text=group_title, bg="#0A0F1C", fg="#65738f",
+                font=(self.FONT, 8, "bold"),
+            )
+            group_label.pack(anchor="w", padx=10, pady=(5, 9))
+            bind_navigation_scroll(group_label)
             for key, glyph, label in items:
                 nav_item = tk.Frame(nav_host, bg="#0A0F1C")
                 nav_item.pack(fill="x", pady=2)
+                bind_navigation_scroll(nav_item)
                 marker = tk.Frame(nav_item, bg="#0A0F1C", width=4)
                 marker.pack(side="left", fill="y")
                 marker.pack_propagate(False)
@@ -357,6 +392,7 @@ class FIMDashboard:
                     command=lambda page=key: self._show_page(page),
                 )
                 button.pack(side="left", fill="x", expand=True)
+                bind_navigation_scroll(button)
                 button.bind("<Enter>", lambda _event, page=key: self._set_nav_hover(page, True))
                 button.bind("<Leave>", lambda _event, page=key: self._set_nav_hover(page, False))
                 button.bind("<FocusIn>", lambda _event, page=key: self._set_nav_hover(page, True))
