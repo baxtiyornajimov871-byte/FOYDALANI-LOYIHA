@@ -123,6 +123,7 @@ class FIMDashboard:
     MUTED = _UI_THEME["muted"]
     ACCENT = _UI_THEME["accent"]
     BLUE = _UI_THEME["blue"]
+    CYAN = _UI_THEME["cyan"]
     PURPLE = _UI_THEME["purple"]
     RED = _UI_THEME["red"]
     YELLOW = _UI_THEME["yellow"]
@@ -788,7 +789,7 @@ class FIMDashboard:
                                              "#f5c66a", 2)
         self.metric_state = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][0],
                                          _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][1], _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][2],
-                                         _UI_THEME["purple"], 3)
+                                         self.CYAN, 3)
         self.metric_risks = self._metric(
             stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][0], "0", _UI_SCREEN_BY_KEY["dashboard"]["metrics"][4][2], self.RED, 4,
         )
