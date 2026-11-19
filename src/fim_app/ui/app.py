@@ -152,8 +152,8 @@ class FIMDashboard:
         # Kichik ekranlarda ham oyna ish maydonidan tashqariga chiqib ketmasin.
         # Shartnomadagi minimum o‘lcham katta monitorlar uchun mo‘ljallangan;
         # amaldagi ekran chegarasi undan ustun turadi.
-        available_width = max(900, screen_width - window_spec["screen_margin_width"])
-        available_height = max(560, screen_height - window_spec["screen_margin_height"])
+        available_width = max(640, screen_width - window_spec["screen_margin_width"])
+        available_height = max(480, screen_height - window_spec["screen_margin_height"])
         window_width = min(window_spec["max_width"], available_width)
         window_height = min(window_spec["max_height"], available_height)
         window_x = max(0, (screen_width - window_width) // 2)
