@@ -1332,3 +1332,10 @@ def test_desktop_sidebar_background_matches_web_shell_palette():
     css = (CONTRACT_PATH.parents[1] / "static" / "integrix.css").read_text(encoding="utf-8")
     assert contract["theme"]["sidebar_background"] == "#0A0F1C"
     assert "background:rgba(10,15,28,.96)" in css
+
+
+def test_web_shell_border_matches_shared_desktop_theme():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    css = (CONTRACT_PATH.parents[1] / "static" / "integrix.css").read_text(encoding="utf-8")
+    assert contract["theme"]["border"] == "#29354B"
+    assert "--line:#29354B" in css
