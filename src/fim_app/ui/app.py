@@ -1133,6 +1133,7 @@ class FIMDashboard:
             padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
+        fit_wrapping_label(self.autostart_status_label, startup_box)
         ttk.Button(
             startup_box,
             text=_ui_action_text("settings", "refresh_autostart", "Holatni yangilash"),
@@ -1189,6 +1190,7 @@ class FIMDashboard:
             justify="left", anchor="w", padx=11, pady=8,
         )
         self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
+        fit_wrapping_label(self.worker_log_summary, worker_log_box)
         log_actions = tk.Frame(worker_log_box, bg=self.PANEL)
         log_actions.pack(fill="x", padx=17, pady=(0, 15))
         ttk.Button(log_actions, text=_ui_action_text("settings", "worker_log", "Fon qaydlari faylini ochish"), command=self._open_worker_log).pack(side="left")
@@ -1240,6 +1242,7 @@ class FIMDashboard:
             bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 8), justify="left",
         )
         self.compatibility_summary.pack(anchor="w", padx=17, pady=(0, 10))
+        fit_wrapping_label(self.compatibility_summary, compatibility_box)
         ttk.Button(
             compatibility_box,
             text=_ui_action_text("about", "windows_compatibility", "Windows muhitini tekshirish"),
