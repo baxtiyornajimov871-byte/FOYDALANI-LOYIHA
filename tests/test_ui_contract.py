@@ -1354,3 +1354,12 @@ def test_desktop_typography_and_buttons_match_html_prototype_scale():
     assert 'font=(self.FONT, 13, "bold")' in desktop
     assert 'font=(self.FONT, 12), anchor="w", justify="left"' in desktop
     assert 'font=(self.FONT, 12, "bold"), padding=(10, 14)' in desktop
+
+
+def test_dashboard_metric_cards_match_html_stat_visual_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'card = tk.Frame(parent, bg="#17243B", padx=0, pady=0)' in desktop
+    assert 'content.pack(fill="both", expand=True, padx=17, pady=(15, 16))' in desktop
+    assert 'font=(self.FONT, 11, "bold"), anchor="w", justify="left"' in desktop
+    assert 'value_font_size = 19 if len(str(value)) > 11 else 27' in desktop
+    assert 'font=(self.FONT, 10), anchor="w", justify="left"' in desktop
