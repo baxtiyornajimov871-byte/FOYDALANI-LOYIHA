@@ -380,7 +380,7 @@ class FIMDashboard:
         )
         for group_title, items in groups:
             group_label = tk.Label(
-                nav_host, text=group_title, bg=_UI_THEME["sidebar_background"], fg="#65738f",
+                nav_host, text=group_title, bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_muted"],
                 font=(self.FONT, 8, "bold"),
             )
             group_label.pack(anchor="w", padx=10, pady=(5, 9))
