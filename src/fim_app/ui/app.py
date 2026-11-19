@@ -1668,7 +1668,7 @@ class FIMDashboard:
                               "Imzolangan istisnolar ro‘yxatini ko‘rish va boshqarish")
         self.exclusion_summary = tk.Label(
             exclusion_box, text="", bg=self.PANEL, fg=self.MUTED,
-            font=(self.FONT, 8), justify="left", anchor="w",
+            font=(self.FONT, 10), justify="left", anchor="w",
         )
         self.exclusion_summary.pack(fill="x", padx=17, pady=(0, 10))
         ttk.Button(exclusion_box, text=_ui_action_text("settings", "exclusions", "Istisnolarni boshqarish"),
@@ -1682,7 +1682,7 @@ class FIMDashboard:
             side="left", padx=8)
         self.autostart_status_label = tk.Label(
             startup_box, text="Oxirgi amal natijasi: hali tekshirilmagan",
-            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold"),
+            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 10, "bold"),
             padx=11, pady=8, anchor="w",
         )
         self.autostart_status_label.pack(anchor="w", padx=17, pady=(0, 8))
@@ -1816,7 +1816,7 @@ class FIMDashboard:
         for feature in ("SHA-256", "HMAC himoyasi", "AES-256-GCM", "Windows DPAPI"):
             chip = tk.Label(
                 about_features, text=feature, bg="#1A2B45", fg="#AFC5F5",
-                padx=10, pady=5, font=(self.FONT, 8, "bold"),
+                padx=10, pady=5, font=(self.FONT, 9, "bold"),
             )
             feature_chips.append(chip)
 
