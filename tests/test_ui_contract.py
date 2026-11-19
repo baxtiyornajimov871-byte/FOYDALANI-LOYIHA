@@ -991,3 +991,14 @@ def test_file_toolbar_and_pagination_reflow_on_narrow_screens():
     assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in desktop
     assert 'side="right" if event.width >= 760 else "bottom"' in desktop
     assert 'file_actions.bind("<Configure>", arrange_file_actions, add="+")' in desktop
+
+
+def test_event_filters_and_actions_reflow_for_compact_windows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def arrange_event_filters(event) -> None:" in desktop
+    assert "search.configure(width=27 if event.width >= 900 else 18 if event.width >= 560 else 12)" in desktop
+    assert "self.event_summary.pack_configure(" in desktop
+    assert "event_buttons = (" in desktop
+    assert "columns = 4 if event.width >= 1050 else 2 if event.width >= 620 else 1" in desktop
+    assert 'event_actions.bind("<Configure>", arrange_event_actions, add="+")' in desktop
