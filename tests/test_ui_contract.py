@@ -1501,3 +1501,16 @@ def test_dashboard_copy_matches_html_reference():
 
     assert '"Tizimingizdagi fayllar yaxlitligi va xavfsizlik holati."' in dashboard
     assert 'quick = panel(dash, "Tezkor amallar",\n                      "Windows ilovasidagi asosiy boshqaruvlar")' in dashboard
+
+
+def test_security_status_banner_matches_html_reference():
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    security_start = source.index("# Security")
+    backup_start = source.index("# Backups", security_start)
+    security = source[security_start:backup_start]
+
+    assert 'security_status_banner = tk.Frame(' in security
+    assert 'highlightbackground="#28534B"' in security
+    assert 'text="Himoya tekshiruvi agent ulangach bajariladi"' in security
+    assert 'text="AGENT KUTILMOQDA"' in security
+    assert "fit_wrapping_label(security_status_description, security_status_text, inset=10)" in security
