@@ -1203,6 +1203,14 @@ def test_cyan_reference_accent_is_shared_by_contract_and_dashboard():
     assert 'CYAN = _UI_THEME["cyan"]' in desktop
     assert "self.CYAN, 3)" in desktop
 
+def test_web_file_search_debounces_agent_refresh_requests():
+    root = CONTRACT_PATH.parents[1]
+    script = (root / "static" / "integrix.js").read_text(encoding="utf-8")
+    assert 'let fileSearchRefreshTimer=null;' in script
+    assert 'fileSearchRefreshTimer=setTimeout(()=>{fileSearchRefreshTimer=null;refresh()},320)' in script
+    assert '$("fileFilter")?.addEventListener("change",refresh)' in script
+
+
 def test_desktop_navigation_preserves_responsive_type_scale_when_active():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
