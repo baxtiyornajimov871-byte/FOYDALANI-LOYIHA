@@ -1082,11 +1082,12 @@ class FIMDashboard:
         security_actions.pack(fill="x", padx=17, pady=(0, 15))
         security_actions.grid_columnconfigure(0, weight=1, uniform="security-actions")
         security_actions.grid_columnconfigure(1, weight=1, uniform="security-actions")
-        ttk.Button(
+        security_verify_button = ttk.Button(
             security_actions,
             text=_ui_action_text("security", "verify_signatures", "✓  Etalon va jurnal imzolarini tekshirish"),
             style="Accent.TButton", command=self._verify_integrity,
-        ).grid(row=0, column=0, sticky="ew", padx=(0, 5))
+        )
+        security_verify_button.grid(row=0, column=0, sticky="ew", padx=(0, 5))
         security_full_scan = ttk.Button(
             security_actions,
             text=_ui_action_text("security", "full_scan", "⌕  Fayllarni etalon bilan to‘liq solishtirish"),
@@ -1094,6 +1095,23 @@ class FIMDashboard:
         )
         security_full_scan.grid(row=0, column=1, sticky="ew", padx=(5, 0))
         self.full_scan_buttons.append(security_full_scan)
+        security_buttons = (security_verify_button, security_full_scan)
+
+        def arrange_security_actions(event) -> None:
+            columns = 2 if event.width >= 760 else 1
+            for column in range(2):
+                security_actions.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="security-actions" if column < columns else "",
+                )
+            for index, button in enumerate(security_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 5) if index % columns == 0 else (5, 0),
+                    pady=(0, 7),
+                )
+
+        security_actions.bind("<Configure>", arrange_security_actions, add="+")
         modules_box = panel(security, "Himoya qatlamlari",
                             "Holatlar haqiqiy tekshiruv natijasiga ko‘ra yangilanadi")
         self.security_status_labels: dict[str, tk.Label] = {}
