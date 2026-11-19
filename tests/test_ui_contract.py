@@ -623,23 +623,23 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
     from pathlib import Path
 
     source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'accent_rule = tk.Frame(box, bg="#263E60", height=2)' in source
-    assert 'divider = tk.Frame(box, bg="#1D2B42", height=1)' in source
-    assert 'wraplength=980' in source
+    assert 'accent_rule = tk.Frame(box, bg="#26354B", height=1)' in source
+    assert 'divider = tk.Frame(box, bg="#29354B", height=1)' in source
+    assert 'wraplength=1040' in source
 
 def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     metric = source[source.index("    def _metric("):source.index("    def _choose_folder(", source.index("    def _metric("))]
-    assert 'font=("Segoe UI Semibold", 7)' in metric
-    assert 'font=("Segoe UI Semibold", 16)' in metric
-    assert 'wraplength=190' in metric
+    assert 'font=(self.FONT, 8)' in metric
+    assert 'font=(self.FONT, value_font_size, "bold")' in metric
+    assert 'wraplength=175' in metric
     assert 'indicator = tk.Frame(heading, bg=accent, width=7, height=7)' in metric
     assert 'padx=(0 if column == 0 else 6, 6 if column < 4 else 0)' in metric
 
 def test_desktop_tables_have_polished_rows_and_interactive_headers():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'rowheight=42' in source
-    assert 'padding=(13, 13)' in source
+    assert 'rowheight=46' in source
+    assert 'padding=(13, 12)' in source
     assert 'background=[("active", "#20314D")]' in source
     assert 'foreground=[("active", "#EAF0FF")]' in source
     assert 'background=[("selected", "#24476a")]' in source
@@ -649,7 +649,7 @@ def test_page_headings_use_shared_blue_eyebrow_accent():
     assert 'eyebrow_row = tk.Frame(copy, bg=self.BG)' in source
     assert 'tk.Frame(eyebrow_row, bg=self.BLUE, width=18, height=2)' in source
     assert 'text=screen_spec["eyebrow"]' in source
-    assert 'font=("Segoe UI Semibold", 26)' in source
+    assert 'font=(self.FONT, 28, "bold")' in source
 
 def test_file_and_dashboard_tables_use_subtle_alternating_rows():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
@@ -728,7 +728,7 @@ def test_about_page_uses_compact_security_feature_chips():
 
 def test_settings_status_summaries_use_distinct_inset_surfaces():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'bg="#0D1728", fg=self.MUTED, font=("Segoe UI Semibold", 8)' in source
+    assert 'bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold")' in source
     assert 'anchor="w", padx=11, pady=8' in source
 
 
