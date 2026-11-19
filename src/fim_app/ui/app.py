@@ -475,10 +475,41 @@ class FIMDashboard:
         right.pack(side="right", anchor="center")
         help_button = ttk.Button(right, text="?  Yordam", command=self._show_help)
         help_button.pack(side="left", padx=(0, 8))
-        notification_button = ttk.Button(
-            right, text="♧", width=3, command=self._show_notifications,
+        notification_button = tk.Canvas(
+            right, width=34, height=32, bg=self.BG,
+            highlightthickness=0, bd=0, cursor="hand2",
         )
         notification_button.pack(side="left", padx=(0, 8))
+        bell_color = self.MUTED
+        notification_button.create_line(
+            8, 21, 10, 18, 10, 12, 12, 7, 17, 5,
+            22, 7, 24, 12, 24, 18, 26, 21,
+            fill=bell_color, width=1.7, smooth=True,
+            capstyle="round", joinstyle="round", tags="bell",
+        )
+        notification_button.create_line(
+            8, 21, 26, 21, fill=bell_color, width=1.7,
+            capstyle="round", tags="bell",
+        )
+        notification_button.create_arc(
+            14, 20, 20, 26, start=180, extent=180,
+            style="arc", outline=bell_color, width=1.6, tags="bell",
+        )
+        notification_button.bind(
+            "<Button-1>", lambda _event: self._show_notifications(),
+        )
+        notification_button.bind(
+            "<Return>", lambda _event: self._show_notifications(),
+        )
+        notification_button.bind(
+            "<space>", lambda _event: self._show_notifications(),
+        )
+        notification_button.bind(
+            "<Enter>", lambda _event: notification_button.configure(bg="#172238"),
+        )
+        notification_button.bind(
+            "<Leave>", lambda _event: notification_button.configure(bg=self.BG),
+        )
         self.windows_badge = tk.Label(
             right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
             font=(self.FONT, 8, "bold"),
