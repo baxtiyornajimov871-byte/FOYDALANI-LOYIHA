@@ -454,12 +454,23 @@ class FIMDashboard:
         right.pack(side="right", anchor="center")
         help_button = ttk.Button(right, text="?  Yordam", command=self._show_help)
         help_button.pack(side="left", padx=(0, 10))
-        tk.Label(right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
-                 font=(self.FONT, 8, "bold")).pack(side="left", padx=8)
+        self.windows_badge = tk.Label(
+            right, text="●  WINDOWS 11", bg=self.BG, fg=self.ACCENT,
+            font=(self.FONT, 8, "bold"),
+        )
+        self.windows_badge.pack(side="left", padx=8)
         avatar = tk.Label(right, text="BN", bg="#28365a", fg="#e7edff",
                           width=4, pady=8,
                           font=(self.FONT, 9, "bold"))
         avatar.pack(side="left", padx=(10, 0))
+
+        def adapt_topbar(event) -> None:
+            self.windows_badge.configure(
+                text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"
+            )
+            avatar.configure(width=3 if event.width < 520 else 4)
+
+        topbar.bind("<Configure>", adapt_topbar, add="+")
 
         topbar_rule = tk.Frame(main, bg="#1B2940", height=1)
         topbar_rule.pack(fill="x", padx=30, pady=(0, 14))
