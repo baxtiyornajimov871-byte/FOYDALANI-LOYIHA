@@ -628,7 +628,9 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
 
     source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'head.pack(fill="x", padx=18, pady=(16, 12))' in source
+    assert 'font=(self.FONT, 10, "bold"), justify="left", anchor="w"' in source
     assert 'font=(self.FONT, 8), wraplength=1040' in source
+    assert 'font=(self.FONT, 20, "bold"), anchor="w", justify="left"' in source
     assert "accent_rule = tk.Frame(box" not in source
     assert "divider = tk.Frame(box" not in source
 
@@ -1082,3 +1084,10 @@ def test_topbar_system_badge_compacts_on_narrow_windows():
     assert 'text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"' in desktop
     assert "avatar.configure(width=3 if event.width < 520 else 4)" in desktop
     assert 'topbar.bind("<Configure>", adapt_topbar, add="+")' in desktop
+
+
+def test_brand_typography_matches_html_pixel_sizing():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'font=(self.FONT, 16, "bold")).pack(expand=True)' in desktop
+    assert 'font=(self.FONT, 12, "bold")).pack(anchor="w")' in desktop
