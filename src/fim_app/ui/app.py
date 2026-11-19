@@ -920,15 +920,25 @@ class FIMDashboard:
         self.file_summary.pack(side="right", padx=(8, 0))
         file_actions = tk.Frame(file_tools, bg=self.PANEL)
         file_actions.pack(fill="x", pady=(8, 0))
-        ttk.Button(file_actions, text=_ui_action_text("files", "refresh", "Ro‘yxatni yangilash"),
-                   command=self._refresh_files).pack(side="left", padx=(0, 8))
+        file_action_buttons = tk.Frame(file_actions, bg=self.PANEL)
+        file_action_buttons.pack(side="left", fill="x", expand=True)
+        file_refresh_button = ttk.Button(
+            file_action_buttons, text=_ui_action_text("files", "refresh", "Ro‘yxatni yangilash"),
+            command=self._refresh_files,
+        )
         self.file_verify_button = ttk.Button(
-            file_actions, text=_ui_action_text("files", "verify_selected", "Tanlangan faylni tekshirish"),
+            file_action_buttons, text=_ui_action_text("files", "verify_selected", "Tanlangan faylni tekshirish"),
             command=self._verify_selected_file,
         )
-        self.file_verify_button.pack(side="left", padx=(0, 8))
-        ttk.Button(file_actions, text=_ui_action_text("files", "rebuild", "Etalonni qayta yaratish"),
-                   style="Accent.TButton", command=self._scan_baseline).pack(side="left")
+        file_rebuild_button = ttk.Button(
+            file_action_buttons, text=_ui_action_text("files", "rebuild", "Etalonni qayta yaratish"),
+            style="Accent.TButton", command=self._scan_baseline,
+        )
+        file_action_widgets = (file_refresh_button, self.file_verify_button, file_rebuild_button)
+        for column in range(3):
+            file_action_buttons.grid_columnconfigure(column, weight=1, uniform="file-actions")
+        for index, button in enumerate(file_action_widgets):
+            button.grid(row=0, column=index, sticky="ew", padx=(0, 5), pady=(0, 7))
         page_controls = tk.Frame(file_actions, bg=self.PANEL)
         page_controls.pack(side="right")
         self.file_prev_button = ttk.Button(
@@ -944,6 +954,25 @@ class FIMDashboard:
             page_controls, text="›", width=3, command=self._next_file_page,
         )
         self.file_next_button.pack(side="left", padx=(5, 0))
+
+        def arrange_file_actions(event) -> None:
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
+            for column in range(3):
+                file_action_buttons.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="file-actions" if column < columns else "",
+                )
+            for index, button in enumerate(file_action_widgets):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 5), pady=(0, 7),
+                )
+            page_controls.pack_configure(
+                side="right" if event.width >= 760 else "bottom",
+                anchor="e", pady=(0, 0) if event.width >= 760 else (6, 0),
+            )
+
+        file_actions.bind("<Configure>", arrange_file_actions, add="+")
         file_wrap = tk.Frame(files_box, bg=self.PANEL)
         file_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         file_cols = ("path", "size", "sha")
