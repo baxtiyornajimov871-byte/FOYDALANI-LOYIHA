@@ -256,12 +256,12 @@ class FIMDashboard:
             background=[("active", "#20314D")],
             foreground=[("active", "#EAF0FF")],
         )
-        style.configure("TButton", padding=(11, 9), background=self.PANEL_ALT,
+        style.configure("TButton", padding=(13, 10), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
                         focuscolor=self.BLUE, font=("Inter", 9, "bold"))
         style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
-        style.configure("Accent.TButton", background=self.BLUE, foreground="#ffffff",
+        style.configure("Accent.TButton", background="#6D8CFF", foreground="#ffffff",
                         font=("Inter", 9, "bold"), padding=(13, 10))
         style.map("Accent.TButton", background=[("active", self.PURPLE)])
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
@@ -479,20 +479,20 @@ class FIMDashboard:
                 if active_screen_key != "about":
                     subtitle = panel_spec.get("description", subtitle)
             active_panel_index += 1
-            box = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
+            box = tk.Frame(parent, bg=self.PANEL, highlightbackground="#29354B",
                            highlightthickness=1)
             box.pack(fill="x", pady=(0, 16))
-            accent_rule = tk.Frame(box, bg="#263E60", height=2)
+            accent_rule = tk.Frame(box, bg="#26354B", height=1)
             accent_rule.pack(fill="x")
             head = tk.Frame(box, bg=self.PANEL)
-            head.pack(fill="x", padx=18, pady=(16, 13))
+            head.pack(fill="x", padx=20, pady=(18, 14))
             tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
                      font=("Inter", 10, "bold")).pack(anchor="w")
             if subtitle:
                 tk.Label(head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
                          font=("Inter", 8), wraplength=980,
                          justify="left").pack(anchor="w", pady=(4, 0))
-            divider = tk.Frame(box, bg="#1D2B42", height=1)
+            divider = tk.Frame(box, bg="#29354B", height=1)
             divider.pack(fill="x", padx=18)
             return box
 
@@ -594,9 +594,9 @@ class FIMDashboard:
         info = panel(dash, "Himoya imkoniyatlari",
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
         modules = tk.Frame(info, bg=self.PANEL)
-        modules.pack(fill="x", padx=17, pady=(0, 15))
+        modules.pack(fill="x", padx=18, pady=(0, 18))
         for label, detail in _UI_SCREEN_BY_KEY["dashboard"]["panels"][1]["cards"]:
-            tile = tk.Frame(modules, bg="#172238", highlightbackground=self.BORDER,
+            tile = tk.Frame(modules, bg="#131D30", highlightbackground="#29354B",
                             highlightthickness=1)
             tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
             tk.Label(tile, text="⬡", bg="#172238", fg="#91a5ff",
