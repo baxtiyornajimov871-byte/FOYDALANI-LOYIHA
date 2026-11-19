@@ -1098,8 +1098,12 @@ def test_topbar_system_badge_compacts_on_narrow_windows():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "def adapt_topbar(event) -> None:" in desktop
-    assert 'notification_button = ttk.Button(' in desktop
-    assert 'command=self._show_notifications' in desktop
+    assert 'notification_button = tk.Canvas(' in desktop
+    assert 'notification_button.create_line(' in desktop
+    assert 'notification_button.create_arc(' in desktop
+    assert 'text="♧"' not in desktop
+    assert 'notification_button.bind("<Button-1>"' in desktop
+    assert 'command=self._show_notifications' not in desktop
     assert 'text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"' in desktop
     assert "avatar.configure(width=3 if event.width < 520 else 4)" in desktop
     assert 'topbar.bind("<Configure>", adapt_topbar, add="+")' in desktop
