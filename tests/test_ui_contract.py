@@ -1458,7 +1458,7 @@ def test_event_table_headings_follow_html_uppercase_transform():
     assert "self.table.heading(col, text=label.upper())" in event_table
 
 def test_settings_and_about_typography_matches_html_reference():
-    source = _read("src/fim_app/ui/app.py")
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     settings_start = source.index("# Settings")
     about_start = source.index("# About", settings_start)
     settings = source[settings_start:about_start]
