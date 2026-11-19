@@ -561,6 +561,7 @@ class FIMDashboard:
             fg=self.MUTED, font=(self.FONT, 8), wraplength=720, justify="left",
         )
         self.dashboard_banner_message.pack(anchor="w", pady=(3, 0))
+        fit_wrapping_label(self.dashboard_banner_message, banner_text, inset=12)
         self.dashboard_banner_badge = tk.Label(
             banner, text="TEKSHIRILMOQDA", bg="#102B2B", fg=self.ACCENT,
             font=(self.FONT, 8, "bold"),
@@ -640,11 +641,19 @@ class FIMDashboard:
             tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
             tk.Label(tile, text="⬡", bg="#131D30", fg="#91a5ff",
                      font=(self.FONT, 14)).pack(anchor="w", padx=13, pady=(12, 3))
-            tk.Label(tile, text=label, bg="#131D30", fg=self.TEXT,
-                     font=(self.FONT, 8, "bold")).pack(anchor="w", padx=13)
-            tk.Label(tile, text=detail, bg="#131D30", fg=self.MUTED,
-                     font=(self.FONT, 7), wraplength=150,
-                     justify="left").pack(anchor="w", padx=13, pady=(4, 13))
+            tile_title = tk.Label(
+                tile, text=label, bg="#131D30", fg=self.TEXT,
+                font=(self.FONT, 8, "bold"), justify="left", anchor="w",
+            )
+            tile_title.pack(anchor="w", fill="x", padx=13)
+            fit_wrapping_label(tile_title, tile, inset=26)
+            tile_detail = tk.Label(
+                tile, text=detail, bg="#131D30", fg=self.MUTED,
+                font=(self.FONT, 7), wraplength=150,
+                justify="left", anchor="w",
+            )
+            tile_detail.pack(anchor="w", fill="x", padx=13, pady=(4, 13))
+            fit_wrapping_label(tile_detail, tile, inset=26)
 
         activity_box = panel(
             dash, "Monitoring faolligi",
