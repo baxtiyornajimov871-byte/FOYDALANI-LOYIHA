@@ -741,7 +741,7 @@ class FIMDashboard:
         banner = tk.Frame(dash, bg=self.BG)
         banner.pack(fill="x", pady=(0, 16))
         self.dashboard_banner = banner
-        self.dashboard_banner_fill = "#102B2B"
+        self.dashboard_banner_fill = "#142B35"
         self.dashboard_banner_border = "#28534B"
         self.dashboard_banner_background = tk.Canvas(
             banner, bg=self.BG, highlightthickness=0, bd=0,
@@ -774,23 +774,23 @@ class FIMDashboard:
             font=(self.FONT, 17, "bold"), width=3, pady=7,
         )
         self.dashboard_status_icon.pack(side="left", padx=12, pady=10)
-        banner_text = tk.Frame(banner, bg="#102B2B")
+        banner_text = tk.Frame(banner, bg="#142B35")
         self.dashboard_banner_text = banner_text
         banner_text.pack(side="left", fill="x", expand=True, pady=10)
         self.dashboard_banner_title = tk.Label(
             banner_text, text="INTEGRIX himoya holati",
-            bg="#102B2B", fg=self.TEXT, font=(self.FONT, 10, "bold"),
+            bg="#142B35", fg=self.TEXT, font=(self.FONT, 12, "bold"),
         )
         self.dashboard_banner_title.pack(anchor="w")
         self.dashboard_banner_message = tk.Label(
-            banner_text, textvariable=self.status, bg="#102B2B",
-            fg=self.MUTED, font=(self.FONT, 8), wraplength=720, justify="left",
+            banner_text, textvariable=self.status, bg="#142B35",
+            fg=self.MUTED, font=(self.FONT, 11), wraplength=720, justify="left",
         )
         self.dashboard_banner_message.pack(anchor="w", pady=(3, 0))
         fit_wrapping_label(self.dashboard_banner_message, banner_text, inset=12)
         self.dashboard_banner_badge = tk.Label(
-            banner, text="TEKSHIRILMOQDA", bg="#102B2B", fg=self.ACCENT,
-            font=(self.FONT, 8, "bold"),
+            banner, text="TEKSHIRILMOQDA", bg="#142B35", fg=self.ACCENT,
+            font=(self.FONT, 11, "bold"),
         )
         self.dashboard_banner_badge.pack(side="right", padx=18)
 
