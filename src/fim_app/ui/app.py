@@ -665,10 +665,37 @@ class FIMDashboard:
         dash = page("dashboard", "XAVFSIZLIK MONITORINGI",
                     _UI_SCREEN_TITLES["dashboard"],
                     "Etalon va nazorat jurnalining kriptografik holati, monitoring hamda xavfsizlik hodisalari.")
-        banner = tk.Frame(dash, bg="#102B2B", highlightbackground="#28534B",
-                          highlightthickness=1)
+        banner = tk.Frame(dash, bg=self.BG)
         banner.pack(fill="x", pady=(0, 16))
         self.dashboard_banner = banner
+        self.dashboard_banner_fill = "#102B2B"
+        self.dashboard_banner_border = "#28534B"
+        self.dashboard_banner_background = tk.Canvas(
+            banner, bg=self.BG, highlightthickness=0, bd=0,
+        )
+        self.dashboard_banner_background.place(
+            x=0, y=0, relwidth=1, relheight=1,
+        )
+        self.dashboard_banner_background.lower()
+
+        def draw_dashboard_banner() -> None:
+            width = max(2, banner.winfo_width())
+            height = max(2, banner.winfo_height())
+            radius = min(14, width // 2, height // 2)
+            points = (
+                radius, 1, width - radius, 1, width - 1, radius,
+                width - 1, height - radius, width - radius, height - 1,
+                radius, height - 1, 1, height - radius, 1, radius,
+            )
+            self.dashboard_banner_background.delete("banner-background")
+            self.dashboard_banner_background.create_polygon(
+                *points, fill=self.dashboard_banner_fill,
+                outline=self.dashboard_banner_border, smooth=True,
+                splinesteps=14, width=1, tags="banner-background",
+            )
+
+        self._draw_dashboard_banner = draw_dashboard_banner
+        banner.bind("<Configure>", lambda _event: draw_dashboard_banner(), add="+")
         self.dashboard_status_icon = tk.Label(
             banner, text="✓", bg="#183B36", fg=self.ACCENT,
             font=(self.FONT, 17, "bold"), width=3, pady=7,
@@ -4298,7 +4325,9 @@ class FIMDashboard:
                 banner_bg, banner_border = "#142b2b", "#28534b"
                 icon_bg, icon_fg, icon_text = "#1a3a35", self.ACCENT, "✓"
                 banner_title, badge_text, badge_fg = "Etalon va jurnal imzolari tasdiqlandi", "IMZOLAR TASDIQLANDI", self.ACCENT
-            self.dashboard_banner.config(bg=banner_bg, highlightbackground=banner_border)
+            self.dashboard_banner_fill = banner_bg
+            self.dashboard_banner_border = banner_border
+            self._draw_dashboard_banner()
             self.dashboard_banner_text.config(bg=banner_bg)
             self.dashboard_status_icon.config(text=icon_text, bg=icon_bg, fg=icon_fg)
             self.dashboard_banner_title.config(text=banner_title, bg=banner_bg)
