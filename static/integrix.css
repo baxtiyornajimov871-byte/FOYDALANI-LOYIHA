@@ -105,3 +105,12 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
 .modal-back{overscroll-behavior:contain;padding:18px}.modal{max-height:min(80vh,560px);overflow:auto}.modal:focus{outline:none}
 @media(max-width:720px){.sidebar{width:min(280px,86vw);left:min(-290px,-90vw)}.sidebar.open{left:0}.main{min-width:0;width:100%;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.stats,.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{min-width:0}.stat strong{overflow-wrap:anywhere}.top-actions .avatar{display:none}.page-head .actions .btn{min-width:0;padding:9px 10px}.modal{width:min(100%,460px)}}
 @media(max-width:380px){.stats,.dashboard-stats{grid-template-columns:1fr}.quick-actions{grid-template-columns:1fr}.top-actions{gap:4px}.icon-btn{width:34px;height:34px}}
+
+
+/* Mobile navigation backdrop */
+.sidebar-backdrop{display:none}
+@media(max-width:720px){
+ .sidebar-backdrop{position:fixed;inset:0;z-index:7;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(3,6,16,.68);backdrop-filter:blur(2px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
+ .sidebar-backdrop.show{opacity:1;visibility:visible;pointer-events:auto}
+ .sidebar{z-index:8}
+}
