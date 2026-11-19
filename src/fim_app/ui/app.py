@@ -627,7 +627,6 @@ class FIMDashboard:
 
         stats = tk.Frame(dash, bg=self.BG)
         stats.pack(fill="x", pady=(0, 16))
-        self._metric_cards: list[tk.Frame] = []
         for col in range(5):
             stats.grid_columnconfigure(col, weight=1, uniform="stats")
         self.metric_files = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][0][0], "0",
@@ -651,7 +650,7 @@ class FIMDashboard:
                     column, weight=1 if column < columns else 0,
                     uniform="stats" if column < columns else "",
                 )
-            for index, card in enumerate(self._metric_cards):
+            for index, card in enumerate(getattr(stats, "_metric_cards", [])):
                 card.grid_configure(
                     row=index // columns, column=index % columns,
                     sticky="nsew",
@@ -1255,6 +1254,21 @@ class FIMDashboard:
         self.report_metric_journal = self._metric(
             report_stats, _UI_SCREEN_BY_KEY["reports"]["metrics"][3][0], "—", _UI_SCREEN_BY_KEY["reports"]["metrics"][3][2], self.PURPLE, 3,
         )
+
+        def arrange_report_metrics(event) -> None:
+            columns = 4 if event.width >= 900 else 2 if event.width >= 620 else 1
+            for column in range(4):
+                report_stats.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="report-stats" if column < columns else "",
+                )
+            for index, card in enumerate(getattr(report_stats, "_metric_cards", [])):
+                card.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="nsew",
+                )
+
+        report_stats.bind("<Configure>", arrange_report_metrics, add="+")
         report_box = panel(reports, "Audit hisoboti",
                            "CSV, JSON va HTML hisobotlar HMAC tekshiruvidan o‘tgan haqiqiy jurnal yozuvlaridan tuziladi")
         report_actions = tk.Frame(report_box, bg=self.PANEL)
@@ -2506,7 +2520,11 @@ class FIMDashboard:
             parent, bg=self.PANEL, highlightbackground=self.BORDER,
             highlightthickness=1, padx=0, pady=0,
         )
-        self._metric_cards.append(card)
+        metric_cards = getattr(parent, "_metric_cards", None)
+        if metric_cards is None:
+            metric_cards = []
+            setattr(parent, "_metric_cards", metric_cards)
+        metric_cards.append(card)
         card.grid(
             row=0, column=column, sticky="nsew",
             padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
