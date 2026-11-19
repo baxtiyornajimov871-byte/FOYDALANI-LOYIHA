@@ -174,3 +174,45 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
  .row-action{min-width:40px;min-height:40px}
  .table-wrap{max-width:100%;border-radius:9px}
 }
+
+
+/* Yagona yakuniy vizual qatlam: boshqaruv elementlari, jadvallar va holat kartalari */
+:root{color-scheme:dark;--focus-ring:rgba(141,168,255,.22)}
+::selection{background:rgba(109,140,255,.32);color:#fff}
+button,.btn,.icon-btn,.link-btn,.row-action,.switch{ -webkit-tap-highlight-color:transparent }
+.btn,.icon-btn,.link-btn,.row-action,.nav button,.switch{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+.btn:active,.icon-btn:active,.row-action:active{transform:translateY(1px)}
+.btn:focus-visible,.icon-btn:focus-visible,.link-btn:focus-visible,.row-action:focus-visible,.nav button:focus-visible{outline:2px solid #9DB2FF;outline-offset:2px;box-shadow:0 0 0 4px var(--focus-ring)}
+.search,.select,.auth-card input{min-height:38px;transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.search::placeholder,.auth-card input::placeholder{color:#71809b;opacity:1}
+.search:focus,.select:focus{border-color:#8298ff;box-shadow:0 0 0 3px rgba(109,140,255,.13)}
+select option{background:#101625;color:#EEF3FF}
+.table-wrap{border:1px solid rgba(154,174,211,.09);border-radius:11px;background:rgba(8,13,23,.22)}
+.table-wrap table{min-width:560px}
+.table-wrap th{position:sticky;top:0;z-index:1;background:#151f33}
+.table-wrap tbody tr{transition:background-color .14s ease}
+.table-wrap tbody tr:last-child td{border-bottom:0}
+.empty{min-height:112px;display:grid;place-items:center;border:1px dashed rgba(154,174,211,.18);border-radius:12px;background:rgba(8,13,23,.16);line-height:1.7}
+.status-banner,.stat,.panel,.system-card{box-shadow:0 10px 28px rgba(0,0,0,.10)}
+.status-banner{border-color:rgba(67,214,160,.20)}
+.stat{transition:border-color .18s ease,transform .18s ease}
+.panel-head{min-height:30px}
+.panel-head h2{letter-spacing:.1px}
+.pill{white-space:nowrap}
+.toast{line-height:1.55;overflow-wrap:anywhere}
+.modal-back.show{animation:modal-fade .16s ease-out}
+@keyframes modal-fade{from{opacity:0}to{opacity:1}}
+@media(hover:hover) and (pointer:fine){
+ .panel:hover{border-color:rgba(154,174,211,.22)}
+ .stat:hover{transform:translateY(-2px);border-color:rgba(141,168,255,.25)}
+ .table-wrap tbody tr:hover{background:rgba(141,168,255,.055)}
+}
+@media(max-width:720px){
+ .table-wrap{border-radius:10px}
+ .table-wrap th{position:static}
+ .panel-head{gap:9px}
+ .btn{min-height:40px}
+ .modal-back{align-items:flex-end;padding:12px}
+ .modal{border-radius:18px 18px 14px 14px;padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.modal-back.show{animation:none}}
