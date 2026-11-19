@@ -797,11 +797,12 @@ class FileMonitor:
             # Yana overflow bo'lgan bo'lsa, navbat pasayishini kutib qayta urinadi.
 
     def _halt_for_exclusion_policy_mismatch(self, path: str) -> None:
-        """Etalon istisno siyosati o'zgarsa, eski qoidalar bilan kuzatuvni davom ettirmaydi."""
+        """Etalon istisno siyosati o'zgarsa, avval xavfsizlik hodisasini saqlab, so'ng to'xtaydi."""
         with self._lock:
             if self._closed:
                 return
-            self._closed = True
+            # Avval jurnalga yozamiz: monitorni oldindan yopish yoki parallel stop()
+            # hodisa qaydini yo'qotmasligi kerak. Cancel tokenlari yangi ishlarni cheklaydi.
             self._process_cancel.set()
             self._reconcile_cancel.set()
             timers, self._timers = list(self._timers.values()), {}
@@ -814,6 +815,8 @@ class FileMonitor:
             "SECURITY_ERROR", path, None,
             details="Etalon bilan bog'langan istisno siyosati o'zgargan. Eski kuzatuv xavfsizlik sababli to'xtatildi; yangi etalon yarating.",
         )
+        with self._lock:
+            self._closed = True
 
     def _halt_for_integrity_error(self, path: str) -> None:
         """Baseline buzilsa kuzatuvni to‘xtatadi; buzilgan etalondan foydalanmaydi."""
