@@ -165,7 +165,7 @@ class FIMDashboard:
         self.root.geometry(
             f"{window_width}x{window_height}+{window_x}+{window_y}"
         )
-        self.root.minsize(min(window_spec["min_width"] + 40, window_width), min(window_spec["min_height"], window_height))
+        self.root.minsize(min(window_spec["min_width"], window_width), min(window_spec["min_height"], window_height))
         self.root.configure(bg=self.BG)
         self._apply_window_icon()
         try:
