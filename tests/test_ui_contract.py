@@ -1514,3 +1514,15 @@ def test_security_status_banner_matches_html_reference():
     assert 'text="Himoya tekshiruvi agent ulangach bajariladi"' in security
     assert 'text="AGENT KUTILMOQDA"' in security
     assert "fit_wrapping_label(security_status_description, security_status_text, inset=10)" in security
+
+
+def test_backup_actions_are_placed_in_the_page_header_like_html():
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    backup_start = source.index("# Backups")
+    reports_start = source.index("# Reports", backup_start)
+    backup = source[backup_start:reports_start]
+
+    assert 'backup_header_actions = tk.Frame(self.page_host, bg=self.BG)' in backup
+    assert 'actions=backup_header_actions' in backup
+    assert 'backup_box = panel(backup, "Himoyalangan zaxira"' not in backup
+    assert 'backup_header_actions.bind("<Configure>", arrange_backup_actions, add="+")' in backup
