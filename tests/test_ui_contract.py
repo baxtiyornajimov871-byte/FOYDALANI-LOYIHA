@@ -811,3 +811,6 @@ def test_settings_and_about_long_descriptions_adapt_to_panel_width():
     assert "fit_wrapping_label(self.autostart_status_label, startup_box)" in desktop
     assert "fit_wrapping_label(self.worker_log_summary, worker_log_box)" in desktop
     assert "fit_wrapping_label(self.compatibility_summary, compatibility_box)" in desktop
+    assert "fit_wrapping_label(self.dashboard_banner_message, banner_text, inset=12)" in desktop
+    assert "fit_wrapping_label(tile_title, tile, inset=26)" in desktop
+    assert "fit_wrapping_label(tile_detail, tile, inset=26)" in desktop
