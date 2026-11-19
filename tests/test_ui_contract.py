@@ -640,6 +640,10 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     assert 'def fit_metric_text(event) -> None:' in metric
     assert 'available = max(90, event.width - 32)' in metric
     assert 'card.bind("<Configure>", fit_metric_text, add="+")' in metric
+    assert "self._metric_cards.append(card)" in metric
+    assert "columns = 5 if event.width >= 1250 else 3 if event.width >= 760 else 2" in source
+    assert 'stats.bind("<Configure>", arrange_dashboard_metrics, add="+")' in source
+    assert 'card.grid_configure(' in source
     assert 'indicator = tk.Frame(heading, bg=accent, width=7, height=7)' in metric
     assert 'padx=(0 if column == 0 else 6, 6 if column < 4 else 0)' in metric
 
