@@ -1043,3 +1043,12 @@ def test_desktop_panel_and_input_surfaces_use_shared_theme_tokens():
     assert '"#131D30"' not in desktop
     assert '"#29354B"' not in desktop
     assert '"#0C1422"' not in desktop
+
+
+def test_file_search_and_result_summary_reflow_on_small_windows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def arrange_file_search(event) -> None:" in desktop
+    assert "file_search_entry.configure(width=36 if event.width >= 900 else 24 if event.width >= 560 else 14)" in desktop
+    assert "self.file_summary.pack_configure(" in desktop
+    assert 'file_search_row.bind("<Configure>", arrange_file_search, add="+")' in desktop
