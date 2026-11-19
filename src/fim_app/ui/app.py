@@ -1159,21 +1159,45 @@ class FIMDashboard:
         backup_actions.pack(fill="x", padx=17, pady=(0, 15))
         for column in range(3):
             backup_actions.grid_columnconfigure(column, weight=1, uniform="backup-actions")
-        ttk.Button(
-            backup_actions,
-            text=_ui_action_text("backup", "create_backup", "＋  Himoyalangan zaxira yaratish"),
-            style="Accent.TButton", command=self._export_secure_backup,
-        ).grid(row=0, column=0, sticky="ew", padx=(0, 5))
-        ttk.Button(
-            backup_actions,
-            text=_ui_action_text("backup", "verify_backup", "✓  Zaxira arxivini tekshirish"),
-            command=self._verify_secure_backup,
-        ).grid(row=0, column=1, sticky="ew", padx=5)
-        ttk.Button(
-            backup_actions,
-            text=_ui_action_text("backup", "restore_backup", "↻  Zaxiradan to‘liq tiklash"),
-            style="Danger.TButton", command=self._restore_secure_backup,
-        ).grid(row=0, column=2, sticky="ew", padx=(5, 0))
+        backup_action_buttons = (
+            ttk.Button(
+                backup_actions,
+                text=_ui_action_text("backup", "create_backup", "＋  Himoyalangan zaxira yaratish"),
+                style="Accent.TButton", command=self._export_secure_backup,
+            ),
+            ttk.Button(
+                backup_actions,
+                text=_ui_action_text("backup", "verify_backup", "✓  Zaxira arxivini tekshirish"),
+                command=self._verify_secure_backup,
+            ),
+            ttk.Button(
+                backup_actions,
+                text=_ui_action_text("backup", "restore_backup", "↻  Zaxiradan to‘liq tiklash"),
+                style="Danger.TButton", command=self._restore_secure_backup,
+            ),
+        )
+        for index, button in enumerate(backup_action_buttons):
+            button.grid(
+                row=0, column=index, sticky="ew",
+                padx=(0, 5) if index == 0 else (5, 0) if index == 2 else 5,
+            )
+
+        def arrange_backup_actions(event) -> None:
+            columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1
+            for column in range(3):
+                backup_actions.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="backup-actions" if column < columns else "",
+                )
+            for index, button in enumerate(backup_action_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew",
+                    padx=(0, 5) if index % columns == 0 else (5, 0),
+                    pady=(0, 7),
+                )
+
+        backup_actions.bind("<Configure>", arrange_backup_actions, add="+")
         backup_history_box = panel(
             backup, "Zaxira amallari tarixi",
             "Jurnaldagi eng so‘nggi 30 ta zaxira yaratish, tekshirish va tiklash amali",
