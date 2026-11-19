@@ -1139,3 +1139,20 @@ def test_dashboard_status_banner_uses_live_rounded_surface():
     assert "dashboard_banner_background.create_polygon(" in desktop
     assert "self.dashboard_banner_fill = banner_bg" in desktop
     assert "self._draw_dashboard_banner()" in desktop
+
+
+def test_settings_panels_follow_shared_contract_order():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    start = desktop.index('settings = page("settings"')
+    end = desktop.index("# About", start)
+    section = desktop[start:end]
+    anchors = (
+        'panel(settings, "Kuzatuv istisnolari"',
+        'panel(settings, "Windows avtomatik ishga tushirish"',
+        'panel(\n            settings, "Fon kuzatuvi qaydlari"',
+        'panel(\n            settings, "Mahalliy ma’lumotlar joylashuvi"',
+        'panel(\n            settings, "Dastur qaydlari"',
+    )
+    positions = [section.index(anchor) for anchor in anchors]
+    assert positions == sorted(positions)
