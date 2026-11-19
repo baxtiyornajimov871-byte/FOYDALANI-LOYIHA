@@ -1346,3 +1346,11 @@ def test_web_brand_and_card_surfaces_match_desktop_tk_surfaces():
     assert ".brandmark{width:42px;height:42px;border-radius:14px;background:#6D8CFF" in css
     assert ".system-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:#151f33}" in css
     assert ".panel{border:1px solid var(--line);background:#101625" in css
+
+
+def test_desktop_typography_and_buttons_match_html_prototype_scale():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'font=(self.FONT, 27, "bold")' in desktop
+    assert 'font=(self.FONT, 13, "bold")' in desktop
+    assert 'font=(self.FONT, 12), anchor="w", justify="left"' in desktop
+    assert 'font=(self.FONT, 12, "bold"), padding=(10, 14)' in desktop
