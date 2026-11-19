@@ -786,7 +786,7 @@ class FIMDashboard:
             "Oxirgi 7 kun · nazorat jurnalidagi so‘nggi 500 ta yozuv asosida",
         )
         self.dashboard_activity_chart = tk.Canvas(
-            activity_box, height=156, bg=self.PANEL, highlightthickness=0, bd=0,
+            activity_box, height=180, bg=self.PANEL, highlightthickness=0, bd=0,
         )
         self.dashboard_activity_chart.pack(fill="x", padx=16, pady=(0, 16))
         self.dashboard_activity_events: list[dict[str, object]] = []
