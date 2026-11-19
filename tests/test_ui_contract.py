@@ -847,3 +847,11 @@ def test_exclusion_dialog_guidance_wraps_to_compact_window_width():
         assert f"{label}.bind(" in desktop
         assert f"{label}.configure(" in desktop
     assert "wraplength=max(240, event.width - 40)" in desktop
+
+
+def test_security_layer_descriptions_wrap_inside_status_rows():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "detail_label = tk.Label(" in desktop
+    assert 'text_block.bind(' in desktop
+    assert 'wraplength=max(180, event.width - 8)' in desktop
