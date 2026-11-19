@@ -479,6 +479,9 @@ def test_web_navigation_updates_accessibility_state_and_supports_alt_number_shor
     assert 'event.altKey' in script
     assert 'target.isContentEditable' in script
     assert 'aria-label="Asosiy bo‘limlar"' in template
+    assert 'id="updated" aria-live="polite"' in template
+    assert 'set("updated","Yangilandi: "+new Date().toLocaleTimeString("uz-UZ"))' in script
+    assert '$("refresh")?.addEventListener' not in script
     assert 'aria-current="page"' in template
 
 
