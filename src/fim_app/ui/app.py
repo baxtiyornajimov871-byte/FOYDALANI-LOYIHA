@@ -143,7 +143,7 @@ class FIMDashboard:
         screen_height = self.root.winfo_screenheight()
         window_spec = _UI_LAYOUT["window"]
         window_width = min(
-            min(window_spec["max_width"], screen_width - window_spec["screen_margin_width"]),
+            window_spec["max_width"],
             max(window_spec["min_width"], screen_width - window_spec["screen_margin_width"]),
         )
         window_height = min(
