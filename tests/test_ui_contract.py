@@ -1002,3 +1002,11 @@ def test_event_filters_and_actions_reflow_for_compact_windows():
     assert "event_buttons = (" in desktop
     assert "columns = 4 if event.width >= 1050 else 2 if event.width >= 620 else 1" in desktop
     assert 'event_actions.bind("<Configure>", arrange_event_actions, add="+")' in desktop
+
+
+def test_local_monitor_actions_reflow_for_narrow_content():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "local_action_buttons = (" in desktop
+    assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in desktop
+    assert 'local_actions.bind("<Configure>", arrange_local_actions, add="+")' in desktop
