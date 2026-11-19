@@ -1258,3 +1258,19 @@ def test_web_branding_is_uzbek_first_and_icon_controls_have_accessible_names():
     assert 'id="helpBtn" title="Yordam" aria-label="Yordamni ochish"' in html
     assert 'id="bellBtn" title="Bildirishnomalar" aria-label="Bildirishnomalarni ko‘rish"' in html
     assert 'type="submit" title="Chiqish" aria-label="Tizimdan chiqish"' in html
+
+
+def test_web_controls_have_comfortable_touch_targets_and_visible_table_scrolling():
+    root = CONTRACT_PATH.parents[1]
+    css = (root / "static" / "integrix.css").read_text(encoding="utf-8")
+    for rule in (
+        ".nav button{min-height:42px}",
+        ".icon-btn{min-width:38px;min-height:38px",
+        ".link-btn{min-height:36px",
+        ".row-action{min-width:36px;min-height:36px",
+        ".table-wrap{-webkit-overflow-scrolling:touch",
+        ".table-wrap::-webkit-scrollbar-thumb",
+        ".search:focus-visible,.select:focus-visible",
+        ".nav button{min-height:46px}",
+    ):
+        assert rule in css
