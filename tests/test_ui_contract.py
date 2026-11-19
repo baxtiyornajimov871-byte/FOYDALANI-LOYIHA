@@ -720,7 +720,7 @@ def test_security_actions_share_a_responsive_two_column_layout():
 
 def test_backup_actions_share_a_three_column_layout():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'backup_actions.grid_columnconfigure(column, weight=1, uniform="backup-actions")' in source
+    assert 'backup_header_actions.grid_columnconfigure(column, weight=1, uniform="backup-header-actions")' in source
     assert 'row=0, column=2, sticky="ew", padx=(5, 0)' in source
     assert 'style="Danger.TButton", command=self._restore_secure_backup' in source
 
@@ -954,7 +954,7 @@ def test_dashboard_quick_actions_reflow_without_clipping_button_labels():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "quick_action_widgets: list[ttk.Button] = []" in desktop
-    assert "columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1" in desktop
+    assert "columns = 3 if event.width >= 430 else 2 if event.width >= 280 else 1" in desktop
     assert "button.grid_configure(" in desktop
     assert 'quick_row.bind("<Configure>", arrange_quick_actions, add="+")' in desktop
 
@@ -995,7 +995,7 @@ def test_backup_actions_reflow_without_narrow_button_clipping():
     assert "backup_action_buttons = (" in desktop
     assert "columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1" in desktop
     assert "button.grid_configure(" in desktop
-    assert 'backup_actions.bind("<Configure>", arrange_backup_actions, add="+")' in desktop
+    assert 'backup_header_actions.bind("<Configure>", arrange_backup_actions, add="+")' in desktop
 
 
 def test_report_metrics_use_their_own_responsive_card_grid():
@@ -1444,7 +1444,7 @@ def test_backup_and_report_layouts_follow_html_responsive_breakpoints():
     backup_layout = desktop.split("def arrange_backup_actions", 1)[1].split("\n        def ", 1)[0]
     report_metrics = desktop.split("def arrange_report_metrics", 1)[1].split("\n        def ", 1)[0]
     report_actions = desktop.split("def arrange_report_actions", 1)[1].split("\n        def ", 1)[0]
-    assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in backup_layout
+    assert "columns = 3 if event.width >= 430 else 2 if event.width >= 280 else 1" in backup_layout
     assert "columns = 4 if event.width >= 1100 else 2 if event.width >= 720 else 1" in report_metrics
     assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in report_actions
 
