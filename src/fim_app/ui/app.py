@@ -727,10 +727,11 @@ class FIMDashboard:
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
         modules = tk.Frame(info, bg=self.PANEL)
         modules.pack(fill="x", padx=20, pady=(0, 20))
+        module_tiles: list[tk.Frame] = []
         for label, detail in _UI_SCREEN_BY_KEY["dashboard"]["panels"][1]["cards"]:
             tile = tk.Frame(modules, bg="#131D30", highlightbackground="#29354B",
                             highlightthickness=1)
-            tile.pack(side="left", fill="both", expand=True, padx=(0, 8))
+            module_tiles.append(tile)
             tk.Label(tile, text="⬡", bg="#131D30", fg="#91a5ff",
                      font=(self.FONT, 14)).pack(anchor="w", padx=13, pady=(12, 3))
             tile_title = tk.Label(
@@ -746,6 +747,21 @@ class FIMDashboard:
             )
             tile_detail.pack(anchor="w", fill="x", padx=13, pady=(4, 13))
             fit_wrapping_label(tile_detail, tile, inset=26)
+
+        def arrange_module_tiles(event) -> None:
+            columns = 4 if event.width >= 900 else 2 if event.width >= 420 else 1
+            for column in range(4):
+                modules.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="module-tiles" if column < columns else "",
+                )
+            for index, tile in enumerate(module_tiles):
+                tile.grid(
+                    row=index // columns, column=index % columns,
+                    sticky="nsew", padx=(0, 8), pady=(0, 8),
+                )
+
+        modules.bind("<Configure>", arrange_module_tiles, add="+")
 
         activity_box = panel(
             dash, "Monitoring faolligi",
