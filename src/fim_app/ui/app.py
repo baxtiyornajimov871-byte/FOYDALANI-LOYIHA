@@ -2248,15 +2248,17 @@ class FIMDashboard:
             heading, text=title, bg=self.PANEL, fg=self.MUTED,
             font=(self.FONT, 8, "bold"), anchor="w",
         ).pack(side="left", fill="x", expand=True, padx=(7, 0))
+        value_font_size = 18 if len(str(value)) > 11 else 22
         label = tk.Label(
             content, text=value, bg=self.PANEL, fg=self.TEXT,
-            font=(self.FONT, 22, "bold"), anchor="w",
+            font=(self.FONT, value_font_size, "bold"), anchor="w",
+            justify="left", wraplength=175,
         )
         label.pack(anchor="w", pady=(10, 3))
         tk.Label(
             content, text=subtitle, bg=self.PANEL, fg="#71839f",
             font=(self.FONT, 8), anchor="w", justify="left",
-            wraplength=220,
+            wraplength=175,
         ).pack(anchor="w")
         return label
 
