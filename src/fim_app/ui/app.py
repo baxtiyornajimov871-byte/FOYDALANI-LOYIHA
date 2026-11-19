@@ -462,9 +462,9 @@ class FIMDashboard:
                 fg="#9BB2FF", font=("Inter", 8, "bold"),
             ).pack(side="left", padx=(8, 0))
             tk.Label(copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
-                     font=("Inter", 28, "bold")).pack(anchor="w")
+                     font=("Inter", 30, "bold")).pack(anchor="w")
             tk.Label(copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
-                     font=("Inter", 9)).pack(anchor="w", pady=(5, 0))
+                     font=("Inter", 10)).pack(anchor="w", pady=(7, 0))
             if actions is not None:
                 actions.pack(in_=heading, side="right", anchor="e")
             return frame
@@ -481,19 +481,19 @@ class FIMDashboard:
             active_panel_index += 1
             box = tk.Frame(parent, bg=self.PANEL, highlightbackground="#29354B",
                            highlightthickness=1)
-            box.pack(fill="x", pady=(0, 16))
+            box.pack(fill="x", pady=(0, 18))
             accent_rule = tk.Frame(box, bg="#26354B", height=1)
             accent_rule.pack(fill="x")
             head = tk.Frame(box, bg=self.PANEL)
-            head.pack(fill="x", padx=20, pady=(18, 14))
+            head.pack(fill="x", padx=22, pady=(20, 15))
             tk.Label(head, text=title, bg=self.PANEL, fg=self.TEXT,
-                     font=("Inter", 10, "bold")).pack(anchor="w")
+                     font=("Inter", 11, "bold")).pack(anchor="w")
             if subtitle:
                 tk.Label(head, text=subtitle, bg=self.PANEL, fg=self.MUTED,
-                         font=("Inter", 8), wraplength=980,
+                         font=("Inter", 9), wraplength=1040,
                          justify="left").pack(anchor="w", pady=(4, 0))
             divider = tk.Frame(box, bg="#29354B", height=1)
-            divider.pack(fill="x", padx=18)
+            divider.pack(fill="x", padx=20)
             return box
 
         # Dashboard
@@ -549,7 +549,7 @@ class FIMDashboard:
         quick = panel(dash, "Tezkor amallar",
                       "Ko‘p ishlatiladigan xavfsizlik boshqaruvlari")
         quick_row = tk.Frame(quick, bg=self.PANEL)
-        quick_row.pack(fill="x", padx=17, pady=(0, 16))
+        quick_row.pack(fill="x", padx=20, pady=(0, 18))
         for column in range(3):
             quick_row.grid_columnconfigure(column, weight=1, uniform="quick-actions")
         dashboard_buttons = (
@@ -594,7 +594,7 @@ class FIMDashboard:
         info = panel(dash, "Himoya imkoniyatlari",
                      "INTEGRIX tarkibidagi asosiy himoya qatlamlari va texnologiyalar")
         modules = tk.Frame(info, bg=self.PANEL)
-        modules.pack(fill="x", padx=18, pady=(0, 18))
+        modules.pack(fill="x", padx=20, pady=(0, 20))
         for label, detail in _UI_SCREEN_BY_KEY["dashboard"]["panels"][1]["cards"]:
             tile = tk.Frame(modules, bg="#131D30", highlightbackground="#29354B",
                             highlightthickness=1)
@@ -614,7 +614,7 @@ class FIMDashboard:
         self.dashboard_activity_chart = tk.Canvas(
             activity_box, height=156, bg=self.PANEL, highlightthickness=0, bd=0,
         )
-        self.dashboard_activity_chart.pack(fill="x", padx=12, pady=(0, 12))
+        self.dashboard_activity_chart.pack(fill="x", padx=16, pady=(0, 16))
         self.dashboard_activity_events: list[dict[str, object]] = []
         self.dashboard_activity_error: str | None = None
         self.dashboard_activity_chart.bind(
