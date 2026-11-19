@@ -16,6 +16,7 @@ def _mock_windows(monkeypatch, calls):
 
     def fake_run(args, **kwargs):
         calls.append((args, kwargs))
+        assert kwargs.get("creationflags") == 0x08000000
         return SimpleNamespace(returncode=0, stderr="", stdout="")
 
     monkeypatch.setattr(scheduler.subprocess, "run", fake_run)
@@ -94,6 +95,7 @@ def test_failed_integrx_task_creation_keeps_legacy_tasks(monkeypatch, tmp_path):
     monkeypatch.setattr(scheduler.sys, "frozen", True, raising=False)
     def fake_run(args, **kwargs):
         calls.append(args)
+        assert kwargs.get("creationflags") == 0x08000000
         if args[1] == "/Create":
             return SimpleNamespace(returncode=1, stderr="create failed", stdout="")
         return SimpleNamespace(returncode=0, stderr="", stdout="")
@@ -110,6 +112,7 @@ def test_get_logon_task_status_detects_current_task(monkeypatch):
 
     def query(args, **kwargs):
         calls.append((args, kwargs))
+        assert kwargs.get("creationflags") == 0x08000000
         return SimpleNamespace(
             returncode=0, stderr="",
             stdout='"\\\\INTEGRIX Fon Kuzatuvi","Ready"\n',
@@ -156,6 +159,7 @@ def test_remove_logon_task_reports_partial_failure(monkeypatch):
 
     def partial(args, **kwargs):
         calls.append((args, kwargs))
+        assert kwargs.get("creationflags") == 0x08000000
         failed = args[args.index("/TN") + 1] == "FIM Fon Kuzatuvi"
         return SimpleNamespace(
             returncode=1 if failed else 0,
