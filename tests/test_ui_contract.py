@@ -1482,3 +1482,14 @@ def test_backup_status_banner_matches_html_reference():
     assert 'text="Himoyalangan zaxira"' in backup
     assert 'text="AES-256-GCM"' in backup
     assert "fit_wrapping_label(backup_status_description, backup_status_text, inset=10)" in backup
+
+
+def test_three_column_action_grids_configure_all_html_columns():
+    source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    security = source.split("def arrange_security_actions", 1)[1].split("\n        def ", 1)[0]
+    backup = source.split("def arrange_backup_actions", 1)[1].split("\n        def ", 1)[0]
+    reports = source.split("def arrange_report_actions", 1)[1].split("\n        # Settings", 1)[0]
+
+    assert "for column in range(3):" in security
+    assert "for column in range(3):" in backup
+    assert "for column in range(3):" in reports
