@@ -959,7 +959,7 @@ class FIMDashboard:
             "Oxirgi 7 kun · nazorat jurnalidagi so‘nggi 500 ta yozuv asosida",
         )
         self.dashboard_activity_chart = tk.Canvas(
-            activity_box, height=180, bg=self.PANEL, highlightthickness=0, bd=0,
+            activity_box, height=180, bg="#101625", highlightthickness=0, bd=0,
         )
         self.dashboard_activity_chart.pack(fill="x", padx=16, pady=(0, 16))
         self.dashboard_activity_events: list[dict[str, object]] = []
@@ -2143,7 +2143,7 @@ class FIMDashboard:
             canvas.create_text(
                 16, height // 2, anchor="w",
                 text="Jurnal ma’lumotlarini o‘qib bo‘lmadi: " + self.dashboard_activity_error[:110],
-                fill=self.RED, font=(self.FONT, 9),
+                fill=self.RED, font=(self.FONT, 10),
             )
             return
         today = datetime.now().astimezone().date()
@@ -2159,10 +2159,10 @@ class FIMDashboard:
         for step in range(5):
             value = scale_max * step / 4
             y = bottom - plot_height * step / 4
-            canvas.create_line(left, y, right, y, fill="#29354b", dash=(2, 4))
+            canvas.create_line(left, y, right, y, fill="#29354B", width=1, dash=(2, 4))
             canvas.create_text(
                 left - 8, y, text=str(int(value)), anchor="e",
-                fill=self.MUTED, font=(self.FONT, 7),
+                fill=self.MUTED, font=(self.FONT, 9),
             )
         slot = (right - left) / 7
         bar_width = max(8, slot * 0.46)
@@ -2175,22 +2175,22 @@ class FIMDashboard:
             if value:
                 canvas.create_rectangle(
                     x0, bottom - bar_height, x1, bottom,
-                    fill=self.BLUE, outline="", width=0,
+                    fill="#6D8CFF", outline="", width=0,
                 )
             canvas.create_text(
                 x_center, height - 12, text=day_labels[day.weekday()],
-                fill=self.MUTED, font=(self.FONT, 8),
+                fill=self.MUTED, font=(self.FONT, 9),
             )
             if value:
                 canvas.create_text(
                     x_center, max(top + 5, bottom - bar_height - 9),
-                    text=str(value), fill=self.TEXT, font=(self.FONT, 7, "bold"),
+                    text=str(value), fill=self.TEXT, font=(self.FONT, 9, "bold"),
                 )
         if max_value == 0:
             canvas.create_text(
                 (left + right) / 2, top + plot_height / 2,
                 text="Oxirgi 7 kunda qayd etilgan hodisa yo‘q",
-                fill=self.MUTED, font=(self.FONT, 9),
+                fill=self.MUTED, font=(self.FONT, 12),
             )
 
     def _schedule_file_refresh(self, _event=None) -> None:
