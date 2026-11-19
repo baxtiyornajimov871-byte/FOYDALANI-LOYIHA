@@ -1317,3 +1317,18 @@ def test_desktop_avatar_matches_round_html_profile_badge():
     assert 'width=34, height=34' in desktop
     assert 'create_oval(' in desktop
     assert 'tags="avatar-initials"' in desktop
+
+
+
+def test_desktop_window_minimum_matches_shared_html_layout_contract():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'self.root.minsize(min(window_spec["min_width"], window_width), min(window_spec["min_height"], window_height))' in desktop
+    assert 'window_spec["min_width"] + 40' not in desktop
+
+
+def test_desktop_sidebar_background_matches_web_shell_palette():
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    css = (CONTRACT_PATH.parents[1] / "static" / "integrix.css").read_text(encoding="utf-8")
+    assert contract["theme"]["sidebar_background"] == "#0A0F1C"
+    assert "background:rgba(10,15,28,.96)" in css
