@@ -790,6 +790,24 @@ class FIMDashboard:
             "Nazorat jurnalidagi eng yangi qaydlar",
         )
         recent_events_box.pack_configure(side="left", fill="both", expand=True, padx=(7, 0))
+
+        def arrange_recent_panels(event) -> None:
+            if event.width >= 900:
+                recent_files_box.pack_configure(
+                    side="left", fill="both", expand=True, padx=(0, 7),
+                )
+                recent_events_box.pack_configure(
+                    side="left", fill="both", expand=True, padx=(7, 0),
+                )
+            else:
+                recent_files_box.pack_configure(
+                    side="top", fill="x", expand=False, padx=0,
+                )
+                recent_events_box.pack_configure(
+                    side="top", fill="x", expand=False, padx=0,
+                )
+
+        bottom_grid.bind("<Configure>", arrange_recent_panels, add="+")
         self.dashboard_file_table = ttk.Treeview(
             recent_files_box, columns=("path", "hash"), show="headings", height=5,
         )
