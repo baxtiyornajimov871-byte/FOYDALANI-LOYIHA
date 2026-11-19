@@ -817,3 +817,13 @@ def test_settings_and_about_long_descriptions_adapt_to_panel_width():
     assert "fit_wrapping_label(self.dashboard_banner_message, banner_text, inset=12)" in desktop
     assert "fit_wrapping_label(tile_title, tile, inset=26)" in desktop
     assert "fit_wrapping_label(tile_detail, tile, inset=26)" in desktop
+
+
+def test_desktop_window_geometry_respects_available_screen_bounds():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "available_width = max(900, screen_width - window_spec[\"screen_margin_width\"])" in desktop
+    assert "available_height = max(560, screen_height - window_spec[\"screen_margin_height\"])" in desktop
+    assert "window_width = min(window_spec[\"max_width\"], available_width)" in desktop
+    assert "window_height = min(window_spec[\"max_height\"], available_height)" in desktop
+    assert "self.root.minsize(min(window_spec[\"min_width\"] + 40, window_width)" in desktop
