@@ -1409,6 +1409,34 @@ class FIMDashboard:
         security = page("security", "HIMOYA MARKAZI",
                         _UI_SCREEN_TITLES["security"],
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
+        security_status_banner = tk.Frame(
+            security, bg="#14243A", highlightthickness=1,
+            highlightbackground="#28534B",
+        )
+        security_status_banner.pack(fill="x", pady=(0, 16))
+        security_status_icon = tk.Label(
+            security_status_banner, text="⬡", bg="#183B36", fg=self.ACCENT,
+            font=(self.FONT, 16, "bold"), width=3, pady=7,
+        )
+        security_status_icon.pack(side="left", padx=(12, 10), pady=10)
+        security_status_text = tk.Frame(security_status_banner, bg="#14243A")
+        security_status_text.pack(side="left", fill="x", expand=True, pady=10)
+        tk.Label(
+            security_status_text, text="Himoya tekshiruvi agent ulangach bajariladi",
+            bg="#14243A", fg=self.TEXT, font=(self.FONT, 11, "bold"),
+        ).pack(anchor="w")
+        security_status_description = tk.Label(
+            security_status_text,
+            text="Himoya modullari holati Windows ilovasining haqiqiy tekshiruv natijalaridan olinadi.",
+            bg="#14243A", fg=self.MUTED, font=(self.FONT, 10),
+            justify="left", anchor="w", wraplength=760,
+        )
+        security_status_description.pack(anchor="w", pady=(2, 0))
+        fit_wrapping_label(security_status_description, security_status_text, inset=10)
+        tk.Label(
+            security_status_banner, text="AGENT KUTILMOQDA", bg="#14243A",
+            fg=self.ACCENT, font=(self.FONT, 10, "bold"),
+        ).pack(side="right", padx=17)
         integrity_box = panel(security, "Yaxlitlik nazorati",
                               "Etalon va jurnal imzolarini tekshiring yoki tanlangan jilddagi fayllarni to‘liq solishtiring")
         security_actions = tk.Frame(integrity_box, bg=self.PANEL)
