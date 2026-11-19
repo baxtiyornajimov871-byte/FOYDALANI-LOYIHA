@@ -946,3 +946,12 @@ def test_dashboard_recent_data_panels_stack_on_narrow_screens():
     assert "if event.width >= 900:" in desktop
     assert 'side="top", fill="x", expand=False, padx=0' in desktop
     assert 'bottom_grid.bind("<Configure>", arrange_recent_panels, add="+")' in desktop
+
+
+def test_security_actions_stack_when_two_long_buttons_do_not_fit():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "security_buttons = (security_verify_button, security_full_scan)" in desktop
+    assert "columns = 2 if event.width >= 760 else 1" in desktop
+    assert "button.grid_configure(" in desktop
+    assert 'security_actions.bind("<Configure>", arrange_security_actions, add="+")' in desktop
