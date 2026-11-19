@@ -1229,3 +1229,21 @@ def test_desktop_navigation_preserves_responsive_type_scale_when_active():
     nav_style = desktop[start:end]
     assert '8 if self._sidebar_width >= 220 else 7' in nav_style
     assert '"bold" if active or highlighted else "normal"' in nav_style
+
+
+def test_web_compact_layout_wraps_headers_status_and_filters_without_page_overflow():
+    root = CONTRACT_PATH.parents[1]
+    css = (root / "static" / "integrix.css").read_text(encoding="utf-8")
+    compact = css[css.index("@media(max-width:520px)"):]
+    for rule in (
+        ".topbar>div:first-child{min-width:0;flex:1}",
+        ".crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+        ".status-banner{align-items:flex-start;flex-wrap:wrap}",
+        ".status-banner .right{margin-left:47px;white-space:normal;max-width:100%}",
+        ".panel-head{align-items:flex-start;flex-wrap:wrap}",
+        ".table-tools .search{flex:1;min-width:0;width:auto}",
+        ".toast-wrap{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}",
+    ):
+        assert rule in compact
+    assert "@media(max-width:360px)" in compact
+    assert ".donut{width:96px;height:96px}" in compact
