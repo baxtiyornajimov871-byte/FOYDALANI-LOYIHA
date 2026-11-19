@@ -579,9 +579,30 @@ class FIMDashboard:
                 if active_screen_key != "about":
                     subtitle = panel_spec.get("description", subtitle)
             active_panel_index += 1
-            box = tk.Frame(parent, bg=self.PANEL, highlightbackground=_UI_THEME["border"],
-                           highlightthickness=1)
+            box = tk.Frame(parent, bg=self.BG)
             box.pack(fill="x", pady=(0, 16))
+            panel_background = tk.Canvas(
+                box, bg=self.BG, highlightthickness=0, bd=0,
+            )
+            panel_background.place(x=0, y=0, relwidth=1, relheight=1)
+            panel_background.lower()
+
+            def draw_rounded_panel(event) -> None:
+                width, height = max(2, event.width), max(2, event.height)
+                radius = min(17, width // 2, height // 2)
+                points = (
+                    radius, 1, width - radius, 1, width - 1, radius,
+                    width - 1, height - radius, width - radius, height - 1,
+                    radius, height - 1, 1, height - radius, 1, radius,
+                )
+                panel_background.delete("panel-background")
+                panel_background.create_polygon(
+                    *points, fill=self.PANEL, outline=self.BORDER,
+                    smooth=True, splinesteps=16, width=1,
+                    tags="panel-background",
+                )
+
+            box.bind("<Configure>", draw_rounded_panel, add="+")
             head = tk.Frame(box, bg=self.PANEL)
             head.pack(fill="x", padx=18, pady=(16, 12))
             panel_title_label = tk.Label(
