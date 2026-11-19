@@ -249,12 +249,12 @@ class FIMDashboard:
         style.configure(".", font=(self.FONT, 10), background=self.BG, foreground=self.TEXT)
         style.configure(
             "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-            foreground=self.TEXT, rowheight=46, borderwidth=0, relief="flat",
-            font=(self.FONT, 9), padding=(7, 4),
+            foreground="#C5D0E4", rowheight=42, borderwidth=0, relief="flat",
+            font=(self.FONT, 11), padding=(9, 6),
         )
         style.configure(
-            "Treeview.Heading", background=self.PANEL_ALT, foreground="#8FA1BD",
-            font=(self.FONT, 8, "bold"), relief="flat", padding=(13, 12),
+            "Treeview.Heading", background=self.PANEL_ALT, foreground="#71809B",
+            font=(self.FONT, 9, "bold"), relief="flat", padding=(10, 9),
         )
         style.map(
             "Treeview",
