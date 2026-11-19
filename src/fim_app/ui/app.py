@@ -889,18 +889,60 @@ class FIMDashboard:
         bg_actions.pack(fill="x", padx=17, pady=(0, 15))
         bg_monitor_row = tk.Frame(bg_actions, bg=self.PANEL)
         bg_monitor_row.pack(fill="x")
-        ttk.Button(bg_monitor_row, text=_ui_action_text("monitor", "start_background", "Fon kuzatuvini boshlash"),
-                   style="Accent.TButton", command=self._start_background).pack(side="left", padx=(0, 8))
-        ttk.Button(bg_monitor_row, text=_ui_action_text("monitor", "stop_background", "Fon kuzatuvini to‘xtatish"),
-                   style="Danger.TButton", command=self._stop_background).pack(side="left")
+        bg_monitor_buttons = (
+            ttk.Button(bg_monitor_row, text=_ui_action_text("monitor", "start_background", "Fon kuzatuvini boshlash"),
+                       style="Accent.TButton", command=self._start_background),
+            ttk.Button(bg_monitor_row, text=_ui_action_text("monitor", "stop_background", "Fon kuzatuvini to‘xtatish"),
+                       style="Danger.TButton", command=self._stop_background),
+        )
+        for column in range(2):
+            bg_monitor_row.grid_columnconfigure(column, weight=1, uniform="background-monitor")
+        for index, button in enumerate(bg_monitor_buttons):
+            button.grid(row=0, column=index, sticky="ew", padx=(0, 8), pady=(0, 7))
+
+        def arrange_background_monitor(event) -> None:
+            columns = 2 if event.width >= 560 else 1
+            for column in range(2):
+                bg_monitor_row.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="background-monitor" if column < columns else "",
+                )
+            for index, button in enumerate(bg_monitor_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 8), pady=(0, 7),
+                )
+
+        bg_monitor_row.bind("<Configure>", arrange_background_monitor, add="+")
         bg_startup_row = tk.Frame(bg_actions, bg=self.PANEL)
         bg_startup_row.pack(fill="x", pady=(8, 0))
-        ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "enable_autostart", "Avto-ishga tushirishni yoqish"),
-                   command=self._install_autostart).pack(side="left", padx=(0, 8))
-        ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "disable_autostart", "Avto-ishga tushirishni o‘chirish"),
-                   command=self._remove_autostart).pack(side="left")
-        ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "worker_log", "Fon qaydlari"),
-                   command=self._open_worker_log).pack(side="right")
+        bg_startup_buttons = (
+            ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "enable_autostart", "Avto-ishga tushirishni yoqish"),
+                       command=self._install_autostart),
+            ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "disable_autostart", "Avto-ishga tushirishni o‘chirish"),
+                       command=self._remove_autostart),
+            ttk.Button(bg_startup_row, text=_ui_action_text("monitor", "worker_log", "Fon qaydlari"),
+                       command=self._open_worker_log),
+        )
+        for column in range(3):
+            bg_startup_row.grid_columnconfigure(column, weight=1, uniform="background-startup")
+        for index, button in enumerate(bg_startup_buttons):
+            button.grid(row=0, column=index, sticky="ew", padx=(0, 8), pady=(0, 7))
+
+        def arrange_background_startup(event) -> None:
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
+            for column in range(3):
+                bg_startup_row.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="background-startup" if column < columns else "",
+                )
+            for index, button in enumerate(bg_startup_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 8), pady=(0, 7),
+                )
+
+        bg_startup_row.bind("<Configure>", arrange_background_startup, add="+")
 
         # Files
         files = page("files", "SHA-256 YAXLITLIK NAZORATI",
