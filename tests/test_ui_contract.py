@@ -643,6 +643,10 @@ def test_dashboard_metric_cards_use_compact_hierarchical_layout():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     metric = source[source.index("    def _metric("):source.index("    def _choose_folder(", source.index("    def _metric("))]
     assert 'font=(self.FONT, 8)' in metric
+    assert "card_background = tk.Canvas(" in metric
+    assert "def draw_metric_card(event) -> None:" in metric
+    assert "card_background.create_polygon(" in metric
+    assert "stripe = tk.Frame(card" not in metric
     assert 'font=(self.FONT, value_font_size, "bold")' in metric
     assert 'wraplength=175' in metric
     assert 'def fit_metric_text(event) -> None:' in metric
