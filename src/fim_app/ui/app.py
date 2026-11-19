@@ -266,17 +266,17 @@ class FIMDashboard:
             background=[("active", "#20314D")],
             foreground=[("active", "#EAF0FF")],
         )
-        style.configure("TButton", padding=(10, 14), background=self.PANEL_ALT,
+        style.configure("TButton", padding=(10, 14), background="#172137",
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
                         focuscolor=self.BLUE, font=(self.FONT, 12, "bold"))
-        style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
+        style.map("TButton", background=[("active", "#1C2A46"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
-        style.configure("Accent.TButton", background="#6D8CFF", foreground="#ffffff",
+        style.configure("Accent.TButton", background="#6685FF", foreground="#ffffff",
                         font=(self.FONT, 12, "bold"), padding=(10, 14))
-        style.map("Accent.TButton", background=[("active", self.PURPLE)])
-        style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
+        style.map("Accent.TButton", background=[("active", "#8068E9")])
+        style.configure("Danger.TButton", background="#2B1D2C", foreground="#FF9AAA",
                         font=(self.FONT, 12, "bold"), padding=(10, 14))
-        style.map("Danger.TButton", background=[("active", "#5a2b3e")])
+        style.map("Danger.TButton", background=[("active", "#3A2636")])
         style.configure("TEntry", fieldbackground=_UI_THEME["entry_background"], foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
         style.map("TEntry", bordercolor=[("focus", self.BLUE)])
