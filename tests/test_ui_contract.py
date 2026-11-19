@@ -790,7 +790,7 @@ def test_desktop_uses_installed_inter_font_with_windows_fallback():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "tkfont.families(self.root)" in desktop
-    assert 'self.FONT = "Inter" if "Inter" in installed_fonts else "Segoe UI"' in desktop
+    assert 'self.FONT = next((name for name in ("Inter", "Segoe UI Variable", "Segoe UI") if name in installed_fonts), "Segoe UI")' in desktop
     assert 'font=("Inter"' not in desktop
     assert "font=(self.FONT" in desktop
 
