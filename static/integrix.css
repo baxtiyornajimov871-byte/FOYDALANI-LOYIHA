@@ -115,4 +115,4 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
  .sidebar{z-index:8}
 }
 
-@media(max-width:720px){body.menu-open{overflow:hidden;touch-action:none}}
+@media(max-width:720px){body.menu-open{overflow:hidden}}
