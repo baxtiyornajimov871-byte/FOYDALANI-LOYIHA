@@ -721,7 +721,7 @@ def test_security_actions_share_a_responsive_two_column_layout():
 def test_backup_actions_share_a_three_column_layout():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'backup_header_actions.grid_columnconfigure(column, weight=1, uniform="backup-header-actions")' in source
-    assert 'row=0, column=2, sticky="ew", padx=(5, 0)' in source
+    assert 'row=0, column=index, sticky="ew", padx=(0, 5) if index == 0 else (5, 0) if index == 2 else 5' in source
     assert 'style="Danger.TButton", command=self._restore_secure_backup' in source
 
 
@@ -993,7 +993,7 @@ def test_backup_actions_reflow_without_narrow_button_clipping():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert "backup_action_buttons = (" in desktop
-    assert "columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1" in desktop
+    assert "columns = 3 if event.width >= 430 else 2 if event.width >= 280 else 1" in desktop
     assert "button.grid_configure(" in desktop
     assert 'backup_header_actions.bind("<Configure>", arrange_backup_actions, add="+")' in desktop
 
