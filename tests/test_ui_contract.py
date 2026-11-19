@@ -628,7 +628,7 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
 
     source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert 'accent_rule = tk.Frame(box, bg="#26354B", height=1)' in source
-    assert 'divider = tk.Frame(box, bg="#29354B", height=1)' in source
+    assert 'divider = tk.Frame(box, bg=_UI_THEME["border"], height=1)' in source
     assert 'wraplength=1040' in source
 
 def test_dashboard_metric_cards_use_compact_hierarchical_layout():
@@ -741,7 +741,7 @@ def test_about_page_uses_compact_security_feature_chips():
 
 def test_settings_status_summaries_use_distinct_inset_surfaces():
     source = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
-    assert 'bg="#0C1422", fg=self.MUTED, font=(self.FONT, 8, "bold")' in source
+    assert 'bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold")' in source
     assert 'anchor="w", padx=11, pady=8' in source
 
 
@@ -1032,3 +1032,14 @@ def test_desktop_sidebar_and_accent_colors_use_shared_theme_tokens():
     assert '"#0A0F1C"' not in desktop
     assert '"#5B8DEF"' not in desktop
     assert '"#8B7CFF"' not in desktop
+
+
+def test_desktop_panel_and_input_surfaces_use_shared_theme_tokens():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert '_UI_THEME["panel_alt"]' in desktop
+    assert '_UI_THEME["border"]' in desktop
+    assert '_UI_THEME["entry_background"]' in desktop
+    assert '"#131D30"' not in desktop
+    assert '"#29354B"' not in desktop
+    assert '"#0C1422"' not in desktop
