@@ -1153,6 +1153,19 @@ def test_settings_panels_follow_shared_contract_order():
         'panel(\n            settings, "Fon kuzatuvi qaydlari"',
         'panel(\n            settings, "Mahalliy ma’lumotlar joylashuvi"',
         'panel(\n            settings, "Dastur qaydlari"',
+        'panel(\n            settings, "Kengaytirilgan himoya sozlamalari"',
     )
     positions = [section.index(anchor) for anchor in anchors]
     assert positions == sorted(positions)
+
+
+def test_advanced_settings_show_mandatory_security_controls_and_open_security_center():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "advanced_settings = (" in desktop
+    for value in ("SHA-256", "HMAC-SHA256", "AES-256-GCM", "Windows DPAPI"):
+        assert value in desktop
+    assert "def arrange_advanced_settings(event) -> None:" in desktop
+    assert 'advanced_grid.bind("<Configure>", arrange_advanced_settings, add="+")' in desktop
+    assert 'command=lambda: self._show_page("security")' in desktop
+    assert '_ui_action_text("settings", "open_security_center"' in desktop
