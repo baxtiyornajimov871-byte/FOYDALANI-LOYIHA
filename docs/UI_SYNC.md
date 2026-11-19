@@ -55,3 +55,22 @@ Windows ilovasida asosiy dizayn o‘lchamlari static/ui_contract.json dan olinad
 - Asosiy panellar, ko‘rsatkich kartalari, himoya kartalari, yon menyudagi holat kartasi va boshqaruv banneri Canvas orqali yumaloq burchakli sirt bilan chiziladi.
 
 Bu moslashuvlar Tkinter oynasining foydalanish qulayligini oshiradi, ammo HTML/CSS va Tkinter vidjetlarining chizilish farqini yo‘qotmaydi. Yakuniy vizual tasdiq uchun Windows ilovasini mahalliy yig‘ib, HTML maket bilan bir xil ekran o‘lchamida yonma-yon solishtirish shart.
+
+
+## 13 ta ko‘rinishning 9 asosiy sahifaga joylashuvi
+
+DOCX dagi ko‘rinishlar alohida navigatsiya tugmalari sifatida ko‘paytirilmaydi; ular HTML maketdagi 9 asosiy bo‘lim ichida tegishli ish holatlari sifatida jamlanadi:
+
+1. Boshqaruv paneli — umumiy holat va tezkor amallar.
+2. Monitoring holati va tafsilotlari — Monitoring sahifasidagi kuzatuv holati.
+3. Haqiqiy vaqtdagi monitoring — Monitoring sahifasidagi faol kuzatuv boshqaruvi.
+4. Jild va fayl tanlash — Monitoring sahifasidagi manba tanlash amallari.
+5. Fayllar ro‘yxati — Fayllar sahifasi.
+6. Hodisalar jurnali — Hodisalar sahifasi.
+7. Hodisalar jadvalining boshqa holati — shu sahifadagi qidiruv, xavf filtri va sahifalash.
+8. Xavfsizlik markazi — Xavfsizlik sahifasi.
+9. Zaxira nusxalari — Zaxira sahifasi.
+10. Hisobotlar — Hisobotlar sahifasi.
+11. Sozlamalar — Sozlamalar sahifasining asosiy boshqaruvlari.
+12. Kengaytirilgan sozlamalar — Sozlamalar sahifasidagi kengaytirilgan himoya paneli.
+13. Dastur haqida — Dastur haqida sahifasi.
