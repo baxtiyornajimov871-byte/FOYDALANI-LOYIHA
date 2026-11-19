@@ -1363,3 +1363,11 @@ def test_dashboard_metric_cards_match_html_stat_visual_scale():
     assert 'font=(self.FONT, 11, "bold"), anchor="w", justify="left"' in desktop
     assert 'value_font_size = 19 if len(str(value)) > 11 else 27' in desktop
     assert 'font=(self.FONT, 10), anchor="w", justify="left"' in desktop
+
+
+def test_dashboard_status_banner_matches_html_typography_and_palette():
+    desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'self.dashboard_banner_fill = "#142B35"' in desktop
+    assert 'font=(self.FONT, 12, "bold")' in desktop
+    assert 'fg=self.MUTED, font=(self.FONT, 11)' in desktop
+    assert 'font=(self.FONT, 11, "bold")' in desktop
