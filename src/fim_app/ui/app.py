@@ -143,7 +143,7 @@ class FIMDashboard:
             installed_fonts = set(tkfont.families(self.root))
         except tk.TclError:
             installed_fonts = set()
-        self.FONT = self.FONT if self.FONT in installed_fonts else "Segoe UI"
+        self.FONT = "Inter" if "Inter" in installed_fonts else "Segoe UI"
         self.root.title(f"{APP_NAME}  ·  v{APP_VERSION}")
         self.root.update_idletasks()
         screen_width = self.root.winfo_screenwidth()
