@@ -466,6 +466,18 @@ class FIMDashboard:
 
         page_view = tk.Frame(main, bg=self.BG)
         page_view.pack(fill="both", expand=True, padx=(32, 24), pady=(0, 22))
+
+        def adapt_main_padding(event) -> None:
+            if event.width >= 900:
+                inset = 32
+            elif event.width >= 640:
+                inset = 18
+            else:
+                inset = 10
+            topbar.pack_configure(padx=inset)
+            page_view.pack_configure(padx=(inset, max(10, inset - 8)))
+
+        main.bind("<Configure>", adapt_main_padding, add="+")
         self.page_canvas = tk.Canvas(
             page_view, bg=self.BG, highlightthickness=0, bd=0,
             yscrollincrement=24,
