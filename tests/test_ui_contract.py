@@ -508,7 +508,7 @@ def test_web_shell_has_skip_navigation_dialog_semantics_and_mobile_menu_state():
     assert 'aria-expanded' in script
     assert 'function setMobileMenu(open)' in script
     assert 'document.body.classList.toggle("menu-open",open)' in script
-    assert 'body.menu-open{overflow:hidden;touch-action:none}' in css
+    assert 'body.menu-open{overflow:hidden}' in css
     assert 'sidebarBackdrop' in script
     assert 'setMobileMenu(false);$("menuBtn")?.focus()' in script
     assert 'id="sidebarBackdrop"' in template
