@@ -666,8 +666,8 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
     assert 'box.pack(fill="x", pady=(0, 16))' in source
     assert 'head.pack(fill="x", padx=18, pady=(16, 12))' in source
     assert 'justify="left", anchor="w"' in source
-    assert 'font=(self.FONT, 11, "bold")' in source
-    assert 'font=(self.FONT, 8), wraplength=1040' in source
+    assert 'font=(self.FONT, 13, "bold")' in source
+    assert 'font=(self.FONT, 10), wraplength=1040' in source
     assert 'font=(self.FONT, 20, "bold"), anchor="w", justify="left"' in source
     assert "accent_rule = tk.Frame(box" not in source
     assert "divider = tk.Frame(box" not in source
@@ -902,7 +902,7 @@ def test_sidebar_navigation_scrolls_on_short_windows_displays():
     assert 'bind_navigation_scroll(group_label)' in desktop
     assert 'bind_navigation_scroll(button)' in desktop
     assert 'wraplength=max(118, self._sidebar_width - 58)' in desktop
-    assert 'font=(self.FONT, 8 if self._sidebar_width >= 220 else 7)' in desktop
+    assert 'font=(self.FONT, 9), takefocus=True' in desktop
     assert 'wraplength=max(96, self._sidebar_width - 84)' in desktop
     assert 'wraplength=max(110, self._sidebar_width - 48)' in desktop
 
