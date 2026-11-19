@@ -937,3 +937,12 @@ def test_dashboard_protection_tiles_reflow_to_fit_narrow_content():
     assert "columns = 4 if event.width >= 900 else 2 if event.width >= 420 else 1" in desktop
     assert "tile.grid(" in desktop
     assert 'modules.bind("<Configure>", arrange_module_tiles, add="+")' in desktop
+
+
+def test_dashboard_recent_data_panels_stack_on_narrow_screens():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "def arrange_recent_panels(event) -> None:" in desktop
+    assert "if event.width >= 900:" in desktop
+    assert 'side="top", fill="x", expand=False, padx=0' in desktop
+    assert 'bottom_grid.bind("<Configure>", arrange_recent_panels, add="+")' in desktop
