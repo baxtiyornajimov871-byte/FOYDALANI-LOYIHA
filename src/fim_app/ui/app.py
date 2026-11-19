@@ -850,12 +850,33 @@ class FIMDashboard:
         self.local_monitor_status_label.pack(anchor="w", padx=17, pady=(0, 10))
         local_actions = tk.Frame(folder_panel, bg=self.PANEL)
         local_actions.pack(fill="x", padx=17, pady=(0, 15))
-        ttk.Button(local_actions, text=_ui_action_text("monitor", "create_baseline", "①  Etalon yaratish"),
-                   style="Accent.TButton", command=self._scan_baseline).pack(side="left", padx=(0, 8))
-        ttk.Button(local_actions, text=_ui_action_text("monitor", "start_monitor", "▶  Monitoringni boshlash"),
-                   command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(local_actions, text=_ui_action_text("monitor", "stop_monitor", "■  Monitoringni to‘xtatish"),
-                   style="Danger.TButton", command=self._stop_monitor).pack(side="left", padx=4)
+        local_action_buttons = (
+            ttk.Button(local_actions, text=_ui_action_text("monitor", "create_baseline", "①  Etalon yaratish"),
+                       style="Accent.TButton", command=self._scan_baseline),
+            ttk.Button(local_actions, text=_ui_action_text("monitor", "start_monitor", "▶  Monitoringni boshlash"),
+                       command=self._start_monitor),
+            ttk.Button(local_actions, text=_ui_action_text("monitor", "stop_monitor", "■  Monitoringni to‘xtatish"),
+                       style="Danger.TButton", command=self._stop_monitor),
+        )
+        for column in range(3):
+            local_actions.grid_columnconfigure(column, weight=1, uniform="local-actions")
+        for index, button in enumerate(local_action_buttons):
+            button.grid(row=0, column=index, sticky="ew", padx=(0, 5), pady=(0, 7))
+
+        def arrange_local_actions(event) -> None:
+            columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1
+            for column in range(3):
+                local_actions.grid_columnconfigure(
+                    column, weight=1 if column < columns else 0,
+                    uniform="local-actions" if column < columns else "",
+                )
+            for index, button in enumerate(local_action_buttons):
+                button.grid_configure(
+                    row=index // columns, column=index % columns,
+                    sticky="ew", padx=(0, 5), pady=(0, 7),
+                )
+
+        local_actions.bind("<Configure>", arrange_local_actions, add="+")
 
         background = panel(monitor, "Fon monitoringi va avtomatlashtirish",
                            "Windows tizimiga kirishda avtomatik ishga tushirish")
