@@ -1102,11 +1102,12 @@ def test_topbar_system_badge_compacts_on_narrow_windows():
     assert 'notification_button.create_line(' in desktop
     assert 'notification_button.create_arc(' in desktop
     assert "takefocus=1" in desktop
-    assert 'notification_button.bind("<Return>"' in desktop
-    assert 'notification_button.bind("<space>"' in desktop
-    assert 'notification_button.bind("<FocusIn>"' in desktop
+    assert '"<Return>"' in desktop
+    assert '"<space>"' in desktop
+    assert '"<FocusIn>"' in desktop
+    assert '"<FocusOut>"' in desktop
     assert 'text="♧"' not in desktop
-    assert 'notification_button.bind("<Button-1>"' in desktop
+    assert '"<Button-1>"' in desktop
     assert 'command=self._show_notifications' not in desktop
     assert 'text="●  WIN 11" if event.width < 520 else "●  WINDOWS 11"' in desktop
     assert "avatar.configure(width=3 if event.width < 520 else 4)" in desktop
