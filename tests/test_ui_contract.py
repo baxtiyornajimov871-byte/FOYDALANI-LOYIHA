@@ -982,3 +982,12 @@ def test_report_export_actions_stack_on_narrow_screens():
     assert "def arrange_report_actions(event) -> None:" in desktop
     assert "columns = 2 if event.width >= 760 else 1" in desktop
     assert 'report_actions.bind("<Configure>", arrange_report_actions, add="+")' in desktop
+
+
+def test_file_toolbar_and_pagination_reflow_on_narrow_screens():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "file_action_widgets = (file_refresh_button, self.file_verify_button, file_rebuild_button)" in desktop
+    assert "columns = 3 if event.width >= 900 else 2 if event.width >= 560 else 1" in desktop
+    assert 'side="right" if event.width >= 760 else "bottom"' in desktop
+    assert 'file_actions.bind("<Configure>", arrange_file_actions, add="+")' in desktop
