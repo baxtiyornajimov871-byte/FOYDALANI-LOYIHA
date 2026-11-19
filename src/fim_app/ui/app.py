@@ -307,7 +307,7 @@ class FIMDashboard:
 
         brand = tk.Frame(sidebar, bg="#0A0F1C")
         brand.pack(fill="x", padx=16, pady=(24, 26))
-        mark = tk.Frame(brand, bg="#243653", width=42, height=42)
+        mark = tk.Frame(brand, bg=self.BLUE, width=42, height=42)
         mark.pack(side="left", padx=(0, 11))
         mark.pack_propagate(False)
         tk.Label(mark, text="⬡", bg="#243653", fg="#ffffff",
@@ -1286,18 +1286,18 @@ class FIMDashboard:
         active = getattr(self, "current_page", "dashboard") == key
         focused = self.root.focus_get() is button
         highlighted = active or hovered or focused
-        background = "#1C2D4A" if active else "#17243A" if highlighted else "#0A0F1C"
+        background = "#202B49" if active else "#172137" if highlighted else _UI_THEME["sidebar_background"]
         foreground = "#FFFFFF" if active or highlighted else _UI_THEME["sidebar_text"]
         button.configure(
             bg=background,
             fg=foreground,
-            activebackground="#243653",
+            activebackground="#263653",
             activeforeground="#FFFFFF",
             font=("Segoe UI Semibold" if active or highlighted else "Segoe UI", 9),
         )
         marker = self._nav_markers.get(key)
         if marker is not None:
-            marker.configure(bg=self.BLUE if active else "#43D6A0" if highlighted else "#0A0F1C")
+            marker.configure(bg=self.BLUE if active else self.ACCENT if highlighted else _UI_THEME["sidebar_background"])
 
     def _on_page_mousewheel(self, event) -> str | None:
         """Sahifa bo‘sh joyida g‘ildirak bilan aylantiradi; jadval va maydonlarga xalaqit bermaydi."""
@@ -2239,17 +2239,17 @@ class FIMDashboard:
         indicator.pack_propagate(False)
         tk.Label(
             heading, text=title, bg=self.PANEL, fg=self.MUTED,
-            font=("Segoe UI Semibold", 7), anchor="w",
+            font=("Segoe UI Semibold", 8), anchor="w",
         ).pack(side="left", fill="x", expand=True, padx=(7, 0))
         label = tk.Label(
             content, text=value, bg=self.PANEL, fg=self.TEXT,
-            font=("Segoe UI Semibold", 16), anchor="w",
+            font=("Segoe UI Semibold", 20), anchor="w",
         )
         label.pack(anchor="w", pady=(8, 1))
         tk.Label(
             content, text=subtitle, bg=self.PANEL, fg="#71839f",
-            font=("Segoe UI", 7), anchor="w", justify="left",
-            wraplength=190,
+            font=("Segoe UI", 8), anchor="w", justify="left",
+            wraplength=200,
         ).pack(anchor="w")
         return label
 
