@@ -143,7 +143,7 @@ class FIMDashboard:
         screen_height = self.root.winfo_screenheight()
         window_spec = _UI_LAYOUT["window"]
         window_width = min(
-            window_spec["max_width"],
+            min(window_spec["max_width"], screen_width - window_spec["screen_margin_width"]),
             max(window_spec["min_width"], screen_width - window_spec["screen_margin_width"]),
         )
         window_height = min(
@@ -236,15 +236,15 @@ class FIMDashboard:
     def _build_styles(self) -> None:
         style = ttk.Style(self.root)
         style.theme_use("clam")
-        style.configure(".", font=("Segoe UI", 10), background=self.BG, foreground=self.TEXT)
+        style.configure(".", font=("Inter", 10), background=self.BG, foreground=self.TEXT)
         style.configure(
             "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
             foreground=self.TEXT, rowheight=42, borderwidth=0, relief="flat",
-            font=("Segoe UI", 9), padding=(3, 2),
+            font=("Inter", 9), padding=(3, 2),
         )
         style.configure(
             "Treeview.Heading", background=self.PANEL_ALT, foreground="#8FA1BD",
-            font=("Segoe UI Semibold", 8), relief="flat", padding=(13, 13),
+            font=("Inter", 8, "bold"), relief="flat", padding=(11, 10),
         )
         style.map(
             "Treeview",
@@ -256,25 +256,25 @@ class FIMDashboard:
             background=[("active", "#20314D")],
             foreground=[("active", "#EAF0FF")],
         )
-        style.configure("TButton", padding=(14, 10), background=self.PANEL_ALT,
+        style.configure("TButton", padding=(11, 9), background=self.PANEL_ALT,
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
-                        focuscolor=self.BLUE, font=("Segoe UI Semibold", 9))
+                        focuscolor=self.BLUE, font=("Inter", 9, "bold"))
         style.map("TButton", background=[("active", "#2A4165"), ("disabled", "#172235")],
                   foreground=[("disabled", "#64748b")])
         style.configure("Accent.TButton", background=self.BLUE, foreground="#ffffff",
-                        font=("Segoe UI Semibold", 9), padding=(16, 10))
+                        font=("Inter", 9, "bold"), padding=(13, 10))
         style.map("Accent.TButton", background=[("active", self.PURPLE)])
         style.configure("Danger.TButton", background="#422333", foreground="#ff9aaa",
-                        font=("Segoe UI Semibold", 9), padding=(14, 10))
+                        font=("Inter", 9, "bold"), padding=(11, 9))
         style.map("Danger.TButton", background=[("active", "#5a2b3e")])
-        style.configure("TEntry", fieldbackground="#0D1628", foreground=self.TEXT,
+        style.configure("TEntry", fieldbackground=_UI_THEME["entry_background"], foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
         style.map("TEntry", bordercolor=[("focus", self.BLUE)])
-        style.configure("TCombobox", fieldbackground="#0D1628", background=self.PANEL_ALT,
+        style.configure("TCombobox", fieldbackground=_UI_THEME["entry_background"], background=self.PANEL_ALT,
                         foreground=self.TEXT, arrowcolor=self.MUTED, padding=9,
                         borderwidth=0, relief="flat")
         style.map("TCombobox",
-                  fieldbackground=[("readonly", "#0D1628"), ("focus", "#0D1628")],
+                  fieldbackground=[("readonly", _UI_THEME["entry_background"]), ("focus", _UI_THEME["entry_background"])],
                   foreground=[("readonly", self.TEXT)],
                   selectbackground=[("readonly", "#2A4165")],
                   selectforeground=[("readonly", self.TEXT)],
