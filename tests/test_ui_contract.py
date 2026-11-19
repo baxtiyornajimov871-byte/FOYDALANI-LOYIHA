@@ -847,6 +847,8 @@ def test_sidebar_navigation_scrolls_on_short_windows_displays():
     assert 'nav_canvas.yview_scroll(direction, "units")' in desktop
     assert 'bind_navigation_scroll(group_label)' in desktop
     assert 'bind_navigation_scroll(button)' in desktop
+    assert 'wraplength=max(118, self._sidebar_width - 58)' in desktop
+    assert 'font=(self.FONT, 9 if self._sidebar_width >= 220 else 8)' in desktop
 
 
 def test_exclusion_dialog_guidance_wraps_to_compact_window_width():
