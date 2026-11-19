@@ -955,3 +955,12 @@ def test_security_actions_stack_when_two_long_buttons_do_not_fit():
     assert "columns = 2 if event.width >= 760 else 1" in desktop
     assert "button.grid_configure(" in desktop
     assert 'security_actions.bind("<Configure>", arrange_security_actions, add="+")' in desktop
+
+
+def test_backup_actions_reflow_without_narrow_button_clipping():
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert "backup_action_buttons = (" in desktop
+    assert "columns = 3 if event.width >= 760 else 2 if event.width >= 420 else 1" in desktop
+    assert "button.grid_configure(" in desktop
+    assert 'backup_actions.bind("<Configure>", arrange_backup_actions, add="+")' in desktop
