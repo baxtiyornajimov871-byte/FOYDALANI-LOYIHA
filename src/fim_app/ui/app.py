@@ -1701,13 +1701,13 @@ class FIMDashboard:
             worker_log_box,
             text="Fon kuzatuvi alohida jarayonda ishlaydi. Qaydlar ushbu kompyuterda saqlanadi; ularni ochish uchun tashqi server talab qilinmaydi.",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=(self.FONT, 8),
+            font=(self.FONT, 11),
         )
         worker_log_info.pack(anchor="w", padx=17, pady=(0, 8))
         fit_wrapping_label(worker_log_info, worker_log_box)
         self.worker_log_summary = tk.Label(
             worker_log_box, text="Qayd fayli holati tekshirilmoqda…",
-            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 8, "bold"),
+            bg=_UI_THEME["entry_background"], fg=self.MUTED, font=(self.FONT, 9, "bold"),
             justify="left", anchor="w", padx=11, pady=8,
         )
         self.worker_log_summary.pack(anchor="w", padx=17, pady=(0, 10))
@@ -1724,14 +1724,14 @@ class FIMDashboard:
         data_path_label = tk.Label(
             data_box, text=f"Saqlash jildi: {APP_DATA_DIR}",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=(self.FONT, 8),
+            font=(self.FONT, 9),
         )
         data_path_label.pack(anchor="w", padx=17, pady=(0, 5))
         fit_wrapping_label(data_path_label, data_box)
         data_files_label = tk.Label(
             data_box, text=f"Ma’lumotlar bazasi: {DATABASE_PATH.name}  ·  Dastur qaydlari: {LOG_PATH.name}",
             bg=self.PANEL, fg=self.MUTED, wraplength=760, justify="left",
-            font=(self.FONT, 8),
+            font=(self.FONT, 9),
         )
         data_files_label.pack(anchor="w", padx=17, pady=(0, 10))
         fit_wrapping_label(data_files_label, data_box)
@@ -1756,7 +1756,7 @@ class FIMDashboard:
         advanced_note = tk.Label(
             advanced_box,
             text="Bu himoya mexanizmlari xavfsizlik uchun majburiy. Ularni o‘chirish yoki zaiflashtirish mumkin emas; amaldagi holatni Xavfsizlik markazida tekshirishingiz mumkin.",
-            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 8),
+            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 9),
             justify="left", anchor="w", wraplength=760,
         )
         advanced_note.pack(fill="x", padx=17, pady=(0, 10))
@@ -1777,11 +1777,11 @@ class FIMDashboard:
             advanced_cards.append(item)
             tk.Label(
                 item, text=setting_title, bg=_UI_THEME["panel_alt"],
-                fg=self.MUTED, font=(self.FONT, 8), anchor="w",
+                fg=self.MUTED, font=(self.FONT, 9), anchor="w",
             ).pack(anchor="w", padx=12, pady=(9, 2))
             tk.Label(
                 item, text=setting_value, bg=_UI_THEME["panel_alt"],
-                fg=self.ACCENT, font=(self.FONT, 9, "bold"), anchor="w",
+                fg=self.ACCENT, font=(self.FONT, 10, "bold"), anchor="w",
             ).pack(anchor="w", padx=12, pady=(0, 9))
 
         def arrange_advanced_settings(event) -> None:
@@ -1848,7 +1848,7 @@ class FIMDashboard:
             about_box,
             text="Mustaqil va bepul dastur. Litsenziya, akkaunt, obuna, internet yoki server talab qilinmaydi. Ma’lumotlar faqat ushbu kompyuterda saqlanadi.",
             bg=self.PANEL, fg=self.ACCENT, wraplength=760, justify="left",
-            font=(self.FONT, 9, "bold"),
+            font=(self.FONT, 10, "bold"),
         )
         about_license.pack(anchor="w", padx=17, pady=(0, 16))
         fit_wrapping_label(about_license, about_box)
@@ -1862,7 +1862,7 @@ class FIMDashboard:
         )
         self.compatibility_summary = tk.Label(
             compatibility_box, text="Muhit holati hali tekshirilmagan",
-            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 8), justify="left",
+            bg=self.PANEL, fg=self.MUTED, font=(self.FONT, 9), justify="left",
         )
         self.compatibility_summary.pack(anchor="w", padx=17, pady=(0, 10))
         fit_wrapping_label(self.compatibility_summary, compatibility_box)
