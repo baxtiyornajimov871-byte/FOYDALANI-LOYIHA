@@ -49,5 +49,7 @@ Windows ilovasida asosiy dizayn o‘lchamlari static/ui_contract.json dan olinad
 - Uzun sarlavha, izoh, xavfsizlik xabari va holat matnlari o‘z konteyneri kengligiga mos ravishda satrlarga bo‘linadi.
 - Yordam va istisnolar oynalari mavjud ekran chegarasiga mos o‘lchamda ochiladi.
 - Asosiy panel, yon menyu, matn, chegara va maydon ranglari umumiy shartnoma tokenlariga bog‘langan; brauzer CSS palitrasi ham shu ranglar bilan uyg‘unlashtirilgan.
+- HTML maketdagi piksel o‘lchamlari Tkinter shriftining punkt o‘lchamiga moslashtirildi: sahifa sarlavhasi, panel sarlavhasi, logotip va ko‘rsatkichlar alohida ierarxiyada sozlandi.
+- Panel sarlavhalaridagi ortiqcha chiziqlar olib tashlandi; ichki chetlar va panellar orasidagi masofa HTML maketga yaqinlashtirildi.
 
 Bu moslashuvlar Tkinter oynasining foydalanish qulayligini oshiradi, ammo HTML/CSS va Tkinter vidjetlarining chizilish farqini yo‘qotmaydi. Yakuniy vizual tasdiq uchun Windows ilovasini mahalliy yig‘ib, HTML maket bilan bir xil ekran o‘lchamida yonma-yon solishtirish shart.
