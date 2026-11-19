@@ -627,6 +627,10 @@ def test_desktop_panels_have_consistent_visual_hierarchy():
     from pathlib import Path
 
     source = (Path(__file__).resolve().parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert 'box = tk.Frame(parent, bg=self.BG)' in source
+    assert "panel_background = tk.Canvas(" in source
+    assert "def draw_rounded_panel(event) -> None:" in source
+    assert "panel_background.create_polygon(" in source
     assert 'box.pack(fill="x", pady=(0, 16))' in source
     assert 'head.pack(fill="x", padx=18, pady=(16, 12))' in source
     assert 'font=(self.FONT, 10, "bold"), justify="left", anchor="w"' in source
