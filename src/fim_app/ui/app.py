@@ -642,7 +642,7 @@ class FIMDashboard:
             )
             tk.Label(
                 eyebrow_row, text=screen_spec["eyebrow"], bg=self.BG,
-                fg="#9BB2FF", font=(self.FONT, 8, "bold"),
+                fg="#8297FF", font=(self.FONT, 10, "bold"),
             ).pack(side="left", padx=(8, 0))
             title_label = tk.Label(
                 copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
@@ -653,7 +653,7 @@ class FIMDashboard:
                 copy, text=screen_spec["description"], bg=self.BG, fg=self.MUTED,
                 font=(self.FONT, 12), anchor="w", justify="left",
             )
-            description_label.pack(anchor="w", pady=(7, 0))
+            description_label.pack(anchor="w", pady=(5, 0))
             def fit_heading_text(event) -> None:
                 available = max(180, event.width - (actions.winfo_reqwidth() + 24 if actions is not None else 0))
                 title_label.configure(wraplength=available)
