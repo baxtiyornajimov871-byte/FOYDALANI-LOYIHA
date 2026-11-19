@@ -37,3 +37,17 @@ W/W sahifasi Supabase agent so‘rovlarini bajarmaydi va kompyuterdagi haqiqiy f
 ## Hisobotlar va klaviatura navigatsiyasi
 
 Hisobotlar ekranida CSV, JSON, HTML va mustaqil PDF eksport tugmalari mavjud. PDF ReportLab yordamida ilovaning o‘zida yaratiladi; HTML hisobot esa brauzerda qidiruv, xavf darajasi va sana filtrlari hamda chop etish orqali PDF saqlash imkonini beradi. Windows ilovasida `Ctrl+1` dan `Ctrl+9` gacha mos ravishda to‘qqizta asosiy ekranga o‘tadi; matn kiritish maydonlarida bu yorliqlar ishlamaydi.
+
+
+## Windows oynasining moslashuvchan joylashuvi
+
+Windows ilovasida asosiy dizayn o‘lchamlari static/ui_contract.json dan olinadi. Kichik ekranlarda quyidagi moslashuvlar qo‘llanadi:
+
+- Yon menyu kengligi asosiy oyna kengligiga qarab qisqaradi; menyu ichida alohida aylantirish paneli va sichqoncha g‘ildiragi ishlaydi.
+- Boshqaruv panelidagi beshta ko‘rsatkich, tezkor amallar, himoya kartalari va so‘nggi ma’lumotlar oynaning mavjud kengligiga qarab qayta joylashadi.
+- Monitoring, xavfsizlik, zaxira, hisobot, fayl va hodisalar amallari tor joyda bir yoki ikki ustunga o‘tadi; sahifalash tugmalari alohida qatorga tushadi.
+- Uzun sarlavha, izoh, xavfsizlik xabari va holat matnlari o‘z konteyneri kengligiga mos ravishda satrlarga bo‘linadi.
+- Yordam va istisnolar oynalari mavjud ekran chegarasiga mos o‘lchamda ochiladi.
+- Asosiy panel, yon menyu, matn, chegara va maydon ranglari umumiy shartnoma tokenlariga bog‘langan; brauzer CSS palitrasi ham shu ranglar bilan uyg‘unlashtirilgan.
+
+Bu moslashuvlar Tkinter oynasining foydalanish qulayligini oshiradi, ammo HTML/CSS va Tkinter vidjetlarining chizilish farqini yo‘qotmaydi. Yakuniy vizual tasdiq uchun Windows ilovasini mahalliy yig‘ib, HTML maket bilan bir xil ekran o‘lchamida yonma-yon solishtirish shart.
