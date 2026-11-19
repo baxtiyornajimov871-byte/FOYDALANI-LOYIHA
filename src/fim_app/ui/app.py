@@ -2937,7 +2937,7 @@ class FIMDashboard:
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
         """Dashboard KPI kartasi: ixcham sarlavha, yirik qiymat va rangli holat belgisi."""
-        card = tk.Frame(parent, bg=self.BG, padx=0, pady=0)
+        card = tk.Frame(parent, bg="#17243B", padx=0, pady=0)
         card_background = tk.Canvas(
             card, bg=self.BG, highlightthickness=0, bd=0,
         )
@@ -2954,7 +2954,7 @@ class FIMDashboard:
             )
             card_background.delete("metric-background")
             card_background.create_polygon(
-                *points, fill=self.PANEL, outline=self.BORDER,
+                *points, fill="#17243B", outline=self.BORDER,
                 smooth=True, splinesteps=16, width=1,
                 tags="metric-background",
             )
@@ -2970,29 +2970,29 @@ class FIMDashboard:
             padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
             pady=(0, 8),
         )
-        content = tk.Frame(card, bg=self.PANEL)
-        content.pack(fill="both", expand=True, padx=15, pady=(13, 14))
-        heading = tk.Frame(content, bg=self.PANEL)
+        content = tk.Frame(card, bg="#17243B")
+        content.pack(fill="both", expand=True, padx=17, pady=(15, 16))
+        heading = tk.Frame(content, bg="#17243B")
         heading.pack(fill="x")
         indicator = tk.Frame(heading, bg=accent, width=7, height=7)
         indicator.pack(side="left", pady=2)
         indicator.pack_propagate(False)
         title_label = tk.Label(
-            heading, text=title, bg=self.PANEL, fg=self.MUTED,
-            font=(self.FONT, 8, "bold"), anchor="w", justify="left",
+            heading, text=title, bg="#17243B", fg=self.MUTED,
+            font=(self.FONT, 11, "bold"), anchor="w", justify="left",
             wraplength=145,
         )
         title_label.pack(side="left", fill="x", expand=True, padx=(7, 0))
-        value_font_size = 16 if len(str(value)) > 11 else 20
+        value_font_size = 19 if len(str(value)) > 11 else 27
         label = tk.Label(
-            content, text=value, bg=self.PANEL, fg=self.TEXT,
+            content, text=value, bg="#17243B", fg=self.TEXT,
             font=(self.FONT, value_font_size, "bold"), anchor="w",
             justify="left", wraplength=175,
         )
         label.pack(anchor="w", pady=(10, 3))
         subtitle_label = tk.Label(
-            content, text=subtitle, bg=self.PANEL, fg="#71839f",
-            font=(self.FONT, 8), anchor="w", justify="left",
+            content, text=subtitle, bg="#17243B", fg="#75849f",
+            font=(self.FONT, 10), anchor="w", justify="left",
             wraplength=175,
         )
         subtitle_label.pack(anchor="w")
