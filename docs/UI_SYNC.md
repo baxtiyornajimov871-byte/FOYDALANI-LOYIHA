@@ -44,6 +44,7 @@ Hisobotlar ekranida CSV, JSON, HTML va mustaqil PDF eksport tugmalari mavjud. PD
 Windows ilovasida asosiy dizayn o‘lchamlari static/ui_contract.json dan olinadi. Kichik ekranlarda quyidagi moslashuvlar qo‘llanadi:
 
 - Yon menyu kengligi asosiy oyna kengligiga qarab qisqaradi; menyu ichida alohida aylantirish paneli va sichqoncha g‘ildiragi ishlaydi.
+- Sozlamalar sahifasida alohida kengaytirilgan himoya bo‘limi mavjud: SHA-256, HMAC-SHA256, AES-256-GCM, Windows DPAPI va etalon-jild bog‘lanishi holatlari ko‘rsatiladi.
 - Boshqaruv panelidagi beshta ko‘rsatkich, tezkor amallar, himoya kartalari va so‘nggi ma’lumotlar oynaning mavjud kengligiga qarab qayta joylashadi.
 - Monitoring, xavfsizlik, zaxira, hisobot, fayl va hodisalar amallari tor joyda bir yoki ikki ustunga o‘tadi; sahifalash tugmalari alohida qatorga tushadi.
 - Uzun sarlavha, izoh, xavfsizlik xabari va holat matnlari o‘z konteyneri kengligiga mos ravishda satrlarga bo‘linadi.
