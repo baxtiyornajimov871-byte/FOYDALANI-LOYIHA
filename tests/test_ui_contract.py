@@ -1456,3 +1456,17 @@ def test_event_table_headings_follow_html_uppercase_transform():
     desktop = (CONTRACT_PATH.parents[1] / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     event_table = desktop.split('columns = ("event_id", "time", "type", "risk", "path", "hash")', 1)[1]
     assert "self.table.heading(col, text=label.upper())" in event_table
+
+def test_settings_and_about_typography_matches_html_reference():
+    source = _read("src/fim_app/ui/app.py")
+    settings_start = source.index("# Settings")
+    about_start = source.index("# About", settings_start)
+    settings = source[settings_start:about_start]
+    about = source[about_start:]
+
+    assert 'font=(self.FONT, 9),' in settings
+    assert 'font=(self.FONT, 10, "bold")' in settings
+    assert 'font=(self.FONT, 11),' in about
+    assert 'font=(self.FONT, 10, "bold")' in about
+    assert "fit_wrapping_label(about_description, about_box)" in about
+    assert "fit_wrapping_label(about_license, about_box)" in about
