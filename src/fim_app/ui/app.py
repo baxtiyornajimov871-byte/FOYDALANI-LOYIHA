@@ -1517,8 +1517,12 @@ class FIMDashboard:
         backup_heading = backup.winfo_children()[0]
         backup_header_actions = tk.Frame(backup_heading, bg=self.BG)
         backup_header_actions.pack(side="right", anchor="e")
+        backup_status_panel = panel(
+            backup, "Himoyalangan zaxira",
+            "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi",
+        )
         backup_status = tk.Frame(
-            backup, bg="#14243A", highlightthickness=1,
+            backup_status_panel, bg="#14243A", highlightthickness=1,
             highlightbackground="#28534B",
         )
         backup_status.pack(fill="x", pady=(0, 16))
@@ -1530,12 +1534,12 @@ class FIMDashboard:
         backup_status_text = tk.Frame(backup_status, bg="#14243A")
         backup_status_text.pack(side="left", fill="x", expand=True, pady=10)
         tk.Label(
-            backup_status_text, text="Himoyalangan zaxira",
+            backup_status_text, text="Shifrlash va tiklash holati",
             bg="#14243A", fg=self.TEXT, font=(self.FONT, 11, "bold"),
         ).pack(anchor="w")
         backup_status_description = tk.Label(
             backup_status_text,
-            text="Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi. Masofaviy boshqaruv agent ulangach faollashadi.",
+            text="Arxiv AES-256-GCM bilan shifrlanadi, himoya kaliti Windows DPAPI orqali saqlanadi.",
             bg="#14243A", fg=self.MUTED, font=(self.FONT, 10),
             justify="left", anchor="w", wraplength=760,
         )
@@ -2210,7 +2214,7 @@ class FIMDashboard:
         for step in range(5):
             value = scale_max * step / 4
             y = bottom - plot_height * step / 4
-            canvas.create_line(left, y, right, y, fill="#29354B", width=1, dash=(2, 4))
+            canvas.create_line(left, y, right, y, fill=self.BORDER, width=1, dash=(2, 4))
             canvas.create_text(
                 left - 8, y, text=str(int(value)), anchor="e",
                 fill=self.MUTED, font=(self.FONT, 9),
