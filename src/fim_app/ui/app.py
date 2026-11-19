@@ -415,10 +415,31 @@ class FIMDashboard:
 
         bottom = tk.Frame(sidebar, bg=_UI_THEME["sidebar_background"])
         bottom.pack(side="bottom", fill="x", padx=14, pady=16)
-        system_card = tk.Frame(bottom, bg="#151f33",
-                               highlightbackground=self.BORDER,
-                               highlightthickness=1)
+        system_card = tk.Frame(bottom, bg=_UI_THEME["sidebar_background"])
         system_card.pack(fill="x")
+        system_card_background = tk.Canvas(
+            system_card, bg=_UI_THEME["sidebar_background"],
+            highlightthickness=0, bd=0,
+        )
+        system_card_background.place(x=0, y=0, relwidth=1, relheight=1)
+        system_card_background.lower()
+
+        def draw_system_card(event) -> None:
+            width, height = max(2, event.width), max(2, event.height)
+            radius = min(14, width // 2, height // 2)
+            points = (
+                radius, 1, width - radius, 1, width - 1, radius,
+                width - 1, height - radius, width - radius, height - 1,
+                radius, height - 1, 1, height - radius, 1, radius,
+            )
+            system_card_background.delete("system-card-background")
+            system_card_background.create_polygon(
+                *points, fill="#151f33", outline=self.BORDER,
+                smooth=True, splinesteps=14, width=1,
+                tags="system-card-background",
+            )
+
+        system_card.bind("<Configure>", draw_system_card, add="+")
         tk.Label(system_card, text="TIZIM HOLATI", bg="#151f33", fg=self.MUTED,
                  font=(self.FONT, 8, "bold")).pack(anchor="w", padx=12, pady=(11, 4))
         self.sidebar_state = tk.Label(
