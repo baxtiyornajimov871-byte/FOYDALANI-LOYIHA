@@ -2138,12 +2138,27 @@ class FIMDashboard:
         tk.Label(hero, text="INTEGRIX  /  FOYDALANISH QO‘LLANMASI",
                  bg="#123b38", fg=self.ACCENT,
                  font=(self.FONT, 10, "bold")).pack(anchor="w")
-        tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
-                 bg="#123b38", fg="#ffffff",
-                 font=(self.FONT, 20, "bold")).pack(anchor="w", pady=(6, 4))
-        tk.Label(hero, text="Bosqichma-bosqich yo‘riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
-                 bg="#123b38", fg="#c3d9d5",
-                 font=(self.FONT, 9), wraplength=930, justify="left").pack(anchor="w")
+        help_hero_title = tk.Label(
+            hero, text="Fayllaringiz yaxlitligini nazorat qiling",
+            bg="#123b38", fg="#ffffff", font=(self.FONT, 20, "bold"),
+            justify="left", anchor="w",
+        )
+        help_hero_title.pack(anchor="w", pady=(6, 4))
+        help_hero_description = tk.Label(
+            hero,
+            text="Bosqichma-bosqich yo‘riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
+            bg="#123b38", fg="#c3d9d5", font=(self.FONT, 9),
+            wraplength=930, justify="left", anchor="w",
+        )
+        help_hero_description.pack(anchor="w")
+        hero.bind(
+            "<Configure>",
+            lambda event: (
+                help_hero_title.configure(wraplength=max(220, event.width - 48)),
+                help_hero_description.configure(wraplength=max(220, event.width - 48)),
+            ),
+            add="+",
+        )
 
         body = tk.Frame(window, bg=self.BG)
         body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
