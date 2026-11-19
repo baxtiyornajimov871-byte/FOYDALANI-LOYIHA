@@ -1274,3 +1274,21 @@ def test_web_controls_have_comfortable_touch_targets_and_visible_table_scrolling
         ".nav button{min-height:46px}",
     ):
         assert rule in css
+
+
+
+def test_web_visual_finish_has_consistent_controls_tables_and_empty_states():
+    root = CONTRACT_PATH.parents[1]
+    css = (root / "static" / "integrix.css").read_text(encoding="utf-8")
+    for rule in (
+        ":root{color-scheme:dark;--focus-ring:",
+        ".btn:focus-visible,.icon-btn:focus-visible,.link-btn:focus-visible",
+        ".search::placeholder,.auth-card input::placeholder",
+        ".table-wrap table{min-width:560px}",
+        ".table-wrap th{position:sticky;top:0;z-index:1",
+        ".table-wrap tbody tr:last-child td{border-bottom:0}",
+        ".empty{min-height:112px;display:grid;place-items:center",
+        "@media(hover:hover) and (pointer:fine)",
+        "@media(prefers-reduced-motion:reduce){.modal-back.show{animation:none}}",
+    ):
+        assert rule in css
