@@ -1037,7 +1037,7 @@ class FIMDashboard:
                    command=self._manage_exclusions).pack(side="left", padx=(8, 0))
         self.local_monitor_status_label = tk.Label(
             folder_panel, text="Mahalliy kuzatuv: O‘CHIQ", bg=self.PANEL,
-            fg=self.MUTED, font=(self.FONT, 8, "bold"),
+            fg=self.MUTED, font=(self.FONT, 10, "bold"),
         )
         self.local_monitor_status_label.pack(anchor="w", padx=17, pady=(0, 10))
         local_actions = tk.Frame(folder_panel, bg=self.PANEL)
@@ -1170,7 +1170,7 @@ class FIMDashboard:
         ).pack(side="left", padx=(0, 8))
         self.file_summary = tk.Label(
             file_search_row, text="Tayyor", bg=self.PANEL,
-            fg=self.MUTED, font=(self.FONT, 8),
+            fg=self.MUTED, font=(self.FONT, 10),
         )
         self.file_summary.pack(side="right", padx=(8, 0))
 
@@ -1302,7 +1302,7 @@ class FIMDashboard:
                          lambda _event: self._reset_event_page_and_refresh())
         self.event_summary = tk.Label(
             tools, text="Jurnal yuklanadi…", bg=self.PANEL,
-            fg=self.MUTED, font=(self.FONT, 8), justify="left",
+            fg=self.MUTED, font=(self.FONT, 10), justify="left",
         )
         self.event_summary.pack(side="right", padx=(8, 0))
 
