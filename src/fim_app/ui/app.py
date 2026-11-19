@@ -412,7 +412,7 @@ class FIMDashboard:
                     bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
-                    font=(self.FONT, 8 if self._sidebar_width >= 220 else 7), takefocus=True,
+                    font=(self.FONT, 8), takefocus=True,
                     highlightthickness=1, highlightbackground=_UI_THEME["sidebar_background"],
                     highlightcolor=self.BLUE,
                     wraplength=max(118, self._sidebar_width - 58),
@@ -1963,7 +1963,7 @@ class FIMDashboard:
             fg=foreground,
             activebackground="#263653",
             activeforeground="#FFFFFF",
-            font=(self.FONT, 8 if self._sidebar_width >= 220 else 7, "bold" if active or highlighted else "normal"),
+            font=(self.FONT, 8, "bold" if active or highlighted else "normal"),
         )
         marker = self._nav_markers.get(key)
         if marker is not None:
