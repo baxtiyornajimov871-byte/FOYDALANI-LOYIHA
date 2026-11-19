@@ -2415,6 +2415,7 @@ class FIMDashboard:
         card.grid(
             row=0, column=column, sticky="nsew",
             padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
+            pady=(0, 8),
         )
         stripe = tk.Frame(card, bg=accent, height=3)
         stripe.pack(fill="x")
