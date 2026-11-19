@@ -830,6 +830,9 @@ def test_desktop_window_geometry_respects_available_screen_bounds():
     assert "available_height = max(480, screen_height - window_spec[\"screen_margin_height\"])" in desktop
     assert "window_width = min(window_spec[\"max_width\"], available_width)" in desktop
     assert "window_height = min(window_spec[\"max_height\"], available_height)" in desktop
+    assert "self._sidebar_width = min(" in desktop
+    assert '_UI_LAYOUT["sidebar_width"], max(180, window_width // 4)' in desktop
+    assert "width=self._sidebar_width" in desktop
     assert "self.root.minsize(min(window_spec[\"min_width\"] + 40, window_width)" in desktop
 
 
