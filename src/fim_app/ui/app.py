@@ -437,7 +437,7 @@ class FIMDashboard:
             highlightthickness=0, bd=0,
         )
         system_card_background.place(x=0, y=0, relwidth=1, relheight=1)
-        system_card_background.lower()
+        # Canvas.tag_lower() expects a canvas item tag, not a widget.
 
         def draw_system_card(event) -> None:
             width, height = max(2, event.width), max(2, event.height)
@@ -679,7 +679,7 @@ class FIMDashboard:
                 box, bg=self.BG, highlightthickness=0, bd=0,
             )
             panel_background.place(x=0, y=0, relwidth=1, relheight=1)
-            panel_background.lower()
+            # Canvas.tag_lower() expects a canvas item tag, not a widget.
 
             def draw_rounded_panel(event) -> None:
                 width, height = max(2, event.width), max(2, event.height)
@@ -749,7 +749,7 @@ class FIMDashboard:
         self.dashboard_banner_background.place(
             x=0, y=0, relwidth=1, relheight=1,
         )
-        self.dashboard_banner_background.lower()
+        # Canvas.tag_lower() expects a canvas item tag, not a widget.
 
         def draw_dashboard_banner() -> None:
             width = max(2, banner.winfo_width())
@@ -904,7 +904,7 @@ class FIMDashboard:
                 tile, bg=self.BG, highlightthickness=0, bd=0,
             )
             tile_background.place(x=0, y=0, relwidth=1, relheight=1)
-            tile_background.lower()
+            # Canvas.tag_lower() expects a canvas item tag, not a widget.
 
             def draw_module_tile(event, canvas=tile_background) -> None:
                 width, height = max(2, event.width), max(2, event.height)
@@ -2997,7 +2997,7 @@ class FIMDashboard:
             card, bg=self.BG, highlightthickness=0, bd=0,
         )
         card_background.place(x=0, y=0, relwidth=1, relheight=1)
-        card_background.lower()
+        # Canvas.tag_lower() expects a canvas item tag, not a widget.
 
         def draw_metric_card(event) -> None:
             width, height = max(2, event.width), max(2, event.height)
