@@ -30,7 +30,7 @@
     if (crumb) crumb.textContent = target.dataset.title || "INTEGRIX";
     if (updateHash && history.replaceState) history.replaceState(null, "", "#" + key);
     document.getElementById("mainContent")?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   nav.forEach((button) => button.addEventListener("click", () => showScreen(button.dataset.screen)));
