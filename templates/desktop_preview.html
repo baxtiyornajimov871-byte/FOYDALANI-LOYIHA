@@ -261,7 +261,7 @@
     {% for group in ui_contract.navigation %}
       <div class="nav-group">{{ group.label }}</div>
       <nav class="nav" aria-label="{{ group.label }}">
-        {% for item in group.items %}
+        {% for item in group["items"] %}
           <button type="button" data-screen="{{ item.key }}" aria-current="{{ 'page' if item.key == 'dashboard' else 'false' }}">
             <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.label }}</span>
           </button>
