@@ -1546,3 +1546,12 @@ def test_backup_actions_are_placed_in_the_page_header_like_html():
     assert 'backup_header_actions.pack(side="right", anchor="e")' in backup
     assert 'backup_box = panel(backup, "Himoyalangan zaxira"' not in backup
     assert 'backup_header_actions.bind("<Configure>", arrange_backup_actions, add="+")' in backup
+
+def test_canvas_background_widgets_do_not_call_canvas_tag_lower_without_a_tag():
+    """Canvas.lower() is tag_lower(), not the widget stacking-order method."""
+    root = CONTRACT_PATH.parents[1]
+    desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
+    assert not re.search(
+        r"(?:\\w+_background|self\\.dashboard_banner_background)\\.lower\\s*\\(\\s*\\)",
+        desktop,
+    )
