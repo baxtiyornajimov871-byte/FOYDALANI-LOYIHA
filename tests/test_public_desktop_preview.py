@@ -60,6 +60,8 @@ def test_live_admin_dashboard_remains_protected_at_admin_route():
 def test_preview_template_renders_all_nine_contract_screens_and_shared_navigation():
     template = (ROOT / "templates" / "desktop_preview.html").read_text(encoding="utf-8")
     assert "{% for group in ui_contract.navigation %}" in template
+    assert '{% for item in group["items"] %}' in template
+    assert "{% for item in group.items %}" not in template
     assert "{% for screen in ui_contract.screens %}" in template
     assert 'data-screen="{{ item.key }}"' in template
     assert 'id="screen-{{ screen.key }}"' in template
