@@ -1552,6 +1552,6 @@ def test_canvas_background_widgets_do_not_call_canvas_tag_lower_without_a_tag():
     root = CONTRACT_PATH.parents[1]
     desktop = (root / "src" / "fim_app" / "ui" / "app.py").read_text(encoding="utf-8")
     assert not re.search(
-        r"(?:\\w+_background|self\\.dashboard_banner_background)\\.lower\\s*\\(\\s*\\)",
+        r"(?:\w+_background|self\.dashboard_banner_background)\.lower\s*\(\s*\)",
         desktop,
     )
