@@ -308,11 +308,22 @@ def logout():
 
 
 @app.get("/")
+def desktop_preview():
+    """Public, read-only browser rendering of the current Windows app design."""
+    return render_template(
+        "desktop_preview.html",
+        version=UI_CONTRACT["app"]["version"],
+        ui_contract=UI_CONTRACT,
+    )
+
+
+@app.get("/admin")
 @_login_required
 def dashboard():
+    """Protected live web console; Windows-agent data remains behind admin auth."""
     return render_template(
         "index.html",
-        version="0.7.0",
+        version=UI_CONTRACT["app"]["version"],
         user_email=session.get("email", ""),
         csrf_token=_csrf_token(),
     )
