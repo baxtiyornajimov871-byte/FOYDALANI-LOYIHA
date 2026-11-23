@@ -19,7 +19,7 @@
 <div class="side-brand">INTEGRIX · WINDOWS ILOVASI</div>
 {% for group in ui_contract.navigation %}
 <div class="navgroup">{{ group.label }}</div>
-{% for item in group.items %}
+{% for item in group['items'] %}
 <button class="navbtn{% if item.key == 'dashboard' %} active{% endif %}" data-screen="{{ item.key }}"><span class="ico">{{ item.icon }}</span>{{ item.label }}</button>
 {% endfor %}
 {% endfor %}
