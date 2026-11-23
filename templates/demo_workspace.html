@@ -10,22 +10,57 @@
 .d-tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;margin:10px 0}.d-tab{flex:0 0 auto;border:1px solid var(--line);background:#121e32;color:#aebdd4;border-radius:9px;padding:10px 12px;font-size:10px;cursor:pointer}.d-tab.active{background:#243a60;color:#fff;border-color:#5b8def}.d-panel{display:none;border:1px solid var(--line);background:#0f1a2d;border-radius:13px;padding:16px;margin:10px 0 18px}.d-panel.active{display:block}.d-panel h2{font-size:18px;margin:5px 0}.d-panel .tracker{margin-top:12px}.d-panel .milestone{background:#142139}.mstatus.done{background:#43d6a018;color:var(--green)}.mstatus.part{background:#5b8def20;color:#a9c0f4}.mstatus.wait{background:#f5c66a18;color:var(--yellow)}
 
 .demo-modal-backdrop{position:fixed;inset:0;background:#050a14d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.demo-modal-backdrop.open{display:flex}.demo-modal{width:min(560px,100%);max-height:82vh;overflow:auto;background:#111a2e;border:1px solid #385071;border-radius:15px;padding:20px;box-shadow:0 25px 80px #000b}.demo-modal h2{font-size:17px;margin:0 0 12px}.demo-modal p,.demo-modal li{font-size:11px;line-height:1.7;color:#c0cce0}.demo-modal .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.demo-modal pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1424;border:1px solid #263650;border-radius:9px;padding:12px;color:#c7d5ed;font-size:10px}.file-row-new{background:#1b2d49}.mini-tag{font-size:9px;color:#91a0b8;margin-left:6px}
-.preview-input{display:inline-block;min-width:220px;padding:10px 12px;margin:8px 8px 8px 0;background:#0D1628;border:1px solid var(--line);border-radius:9px;color:var(--muted);font:inherit}.five{grid-template-columns:repeat(5,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.listitem{display:flex;justify-content:space-between;align-items:center;gap:14px}.listitem p{margin:4px 0 0}@media(max-width:900px){.five,.four{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body><main class="wrap">
+.preview-input{display:inline-block;min-width:220px;padding:10px 12px;margin:8px 8px 8px 0;background:#0D1628;border:1px solid var(--line);border-radius:9px;color:var(--muted);font:inherit}.five{grid-template-columns:repeat(5,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.listitem{display:flex;justify-content:space-between;align-items:center;gap:14px}.listitem p{margin:4px 0 0}@media(max-width:900px){.five,.four{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>
+/* W/W: desktop oynasining haqiqiy Tkinter joylashuviga moslashtirilgan qatlam */
+.shell{grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 160px);background:var(--bg)}
+.sidebar{background:#0A0F1C;padding:22px 12px 14px;display:flex;flex-direction:column;min-height:100%;border-right:1px solid var(--line)}
+.desktop-brand{display:flex;align-items:center;gap:11px;padding:2px 5px 24px}
+.desktop-brandmark{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:#6D8CFF;color:#fff;font-size:21px}
+.desktop-brand b{display:block;color:var(--txt);font-size:13px;letter-spacing:1.5px}
+.desktop-brand small{display:block;color:#8D9BB5;font-size:8px;letter-spacing:.7px;margin-top:4px}
+.navgroup{margin:10px 10px 8px;color:#65738F;font-size:9px;letter-spacing:1.5px;font-weight:700}
+.navbtn{min-height:42px;padding:10px 11px;margin:2px 0;border-radius:10px;color:#A9B5CB;font-size:10px;transition:background .16s,border-color .16s}
+.navbtn.active{background:linear-gradient(100deg,#657fff2b,#8d75ff14);color:#fff;border-left:2px solid #8296ff;padding-left:9px}
+.navbtn .ico{font-size:15px;color:#91A5FF}
+.sidebar-system{margin-top:auto;padding:13px 12px;border:1px solid #29354B;border-radius:13px;background:linear-gradient(145deg,#17243B,#111A2E)}
+.sidebar-system small{display:block;color:#8D9BB5;font-size:8px;letter-spacing:1px;font-weight:700}
+.sidebar-system strong{display:block;color:#43D6A0;font-size:10px;margin-top:7px}
+.sidebar-system p{margin:6px 0 0;color:#71809B;font-size:9px;line-height:1.5}
+.sidebar-version{padding:10px 4px 0;color:#596783;font-size:9px}
+.content{padding:18px 30px 30px;min-width:0;max-width:1700px;width:100%;margin:0 auto}
+.desktop-topbar{height:48px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 17px}
+.desktop-crumb{font-size:10px;color:#8D9BB5;min-width:0}
+.desktop-crumb b{color:#EEF3FF;font-weight:700}
+.desktop-top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.desktop-updated{color:#71809A;font-size:8px;white-space:nowrap}
+.desktop-top-actions .btnx{padding:8px 11px;font-size:10px}
+.desktop-notify{width:34px;height:32px;display:grid;place-items:center;padding:0;font-size:15px}
+.screen h1{font-size:27px;letter-spacing:-.6px;margin:6px 0 5px}
+.screen .eyebrow{color:#8297FF;letter-spacing:1.8px;font-size:9px}
+.screen .desc{font-size:11px;line-height:1.65;margin-bottom:18px}
+.card{border-radius:15px;background:linear-gradient(145deg,#17243B,#111A2E);border-color:#29354B;padding:16px;box-shadow:0 10px 28px #00000012}
+.metric{font-size:25px;letter-spacing:-.5px}
+table{min-width:560px}
+.status{font-weight:700}
+@media(max-width:900px){.shell{grid-template-columns:205px minmax(0,1fr)}.content{padding:16px}.desktop-updated{display:none}}
+@media(max-width:650px){.shell{grid-template-columns:1fr}.sidebar{display:block;padding:9px;border-right:0;border-bottom:1px solid var(--line)}.desktop-brand{display:none}.sidebar-system,.sidebar-version{display:none}.navgroup{display:none}.navbtn{width:auto;white-space:nowrap;display:inline-flex;padding:10px}.content{padding:14px}.desktop-topbar{height:auto;align-items:flex-start}.desktop-top-actions{gap:5px}.desktop-top-actions .btnx{padding:7px 8px}.screen h1{font-size:23px}}
+</style></head><body><main class="wrap">
 <header class="head"><div class="brand"><div class="mark">⬡</div><div><b>INTEGRIX</b><small>HIMOYALANGAN FAYL YAXLITLIGI PLATFORMASI</small></div></div><div class="head-actions"><span class="tag">{{ 'W · WINDOWS ILOVASINING JORIY HOLATI' if mode == 'w' else 'D · TO‘LIQ ORIGINAL MAKET' }}</span><a class="btnx primary" href="{{ '/demo/d' if mode == 'w' else '/demo/w' }}">{{ 'To‘liq loyiha maketi' if mode == 'w' else 'Windows ilovasining joriy holati' }}</a><a class="btnx" href="/demo-login">Profilni almashtirish</a><form method="post" action="/demo-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btnx" type="submit">Chiqish</button></form></div></header>
 <section class="window"><div class="windowbar"><span>● INTEGRIX — {{ 'Windows ilovasining ayni paytdagi ko‘rinishi' if mode == 'w' else 'To‘liq original mahsulot maketi' }}</span><div class="lights"><i></i><i></i><i></i></div></div>
 {% if mode == 'w' %}
 <div class="shell">
 <aside class="sidebar">
-<div class="side-brand">INTEGRIX · WINDOWS ILOVASI</div>
+<div class="desktop-brand"><div class="desktop-brandmark">⬡</div><div><b>INTEGRIX</b><small>FAYL YAXLITLIGI NAZORATI</small></div></div>
 {% for group in ui_contract.navigation %}
 <div class="navgroup">{{ group.label }}</div>
 {% for item in group['items'] %}
 <button class="navbtn{% if item.key == 'dashboard' %} active{% endif %}" data-screen="{{ item.key }}"><span class="ico">{{ item.icon }}</span>{{ item.label }}</button>
 {% endfor %}
 {% endfor %}
-<div class="side-foot">● KODDAGI JORIY HOLAT<br>Manba: src/fim_app/ui/app.py<br>9 ta asosiy ekran yaratilgan. Har bir funksiyaning ishlashi alohida sinov bilan tasdiqlanadi.</div>
+<div class="sidebar-system"><small>TIZIM HOLATI</small><strong>● Brauzer ko‘rinishi</strong><p>Mahalliy fayllar va haqiqiy monitoring Windows ilovasida boshqariladi.</p></div><div class="sidebar-version">INTEGRIX · v{{ ui_contract.app.version }}</div>
 </aside>
 <div class="content">
+<div class="desktop-topbar"><div class="desktop-crumb">INTEGRIX <span style="color:#4e5d78"> / </span><b id="desktopPageCrumb">Boshqaruv paneli</b></div><div class="desktop-top-actions"><span class="desktop-updated" id="desktopUpdated">Ko‘rinish · {{ ui_contract.app.version }}</span><button class="btnx" type="button" data-window="help">? Yordam</button><button class="btnx desktop-notify" type="button" id="desktopNotify" aria-label="Bildirishnomalar">♧</button></div></div>
 <div class="card" style="margin-bottom:18px;border-color:#38527a;background:linear-gradient(120deg,#14243d,#111a2e)">
 <div class="row"><div><div class="eyebrow">W / HAQIQIY WINDOWS ILOVASINING QURILISHI</div><h2 style="font-size:18px;margin:7px 0">Hozir kodda nimalar qurilgan?</h2><p class="desc" style="margin:0">Bu ko‘rinish Windows ilovasi bilan umumiy dizayn manbasidan foydalanadi. To‘qqiz ekran, panel tarkibi, ko‘rsatkichlar, amallar va jadval ustunlari yagona fayldan olinadi; W/W dizayn ko‘rinishi, Windows ilovasi esa haqiqiy mahalliy ish muhiti hisoblanadi.</p></div><span class="status">Manba kodi o‘qildi</span></div>
 <div class="grid three" style="margin-top:14px">
@@ -202,8 +237,9 @@ const windowPreviews={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-window]');if(!b)return;const item=windowPreviews[b.dataset.window];if(!item)return;const old=document.getElementById('demoModalBackdrop');if(old)old.remove();const back=document.createElement('div');back.id='demoModalBackdrop';back.className='demo-modal-backdrop open';back.innerHTML='<section class="demo-modal" role="dialog" aria-modal="true"><h2></h2><div class="modal-body"></div><div class="modal-actions"><button class="btnx primary" type="button">Yopish</button></div></section>';back.querySelector('h2').textContent=item[0];back.querySelector('.modal-body').textContent=item[1]+'\n\nBu W/W brauzer ko‘rinishidagi tavsifiy namuna. Haqiqiy Windows oynasi faqat desktop ilovada ochiladi.';back.querySelector('button').onclick=()=>back.remove();back.addEventListener('click',ev=>{if(ev.target===back)back.remove()});document.body.appendChild(back)});
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-preview-action]');if(!b)return;notify('“'+b.textContent.trim()+'” — bu W/W ko‘rinish namunasi. Haqiqiy amal mahalliy Windows ilovasida bajariladi.');});
-document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-screen]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='screen-'+btn.dataset.screen))}));
+const notifyButton=document.getElementById('desktopNotify');if(notifyButton)notifyButton.addEventListener('click',()=>modal('Bildirishnomalar','<p>Bu brauzer ko‘rinishi Windows ilovasining bildirishnomalar oqimiga ulanmagan.</p><p class="muted">Haqiqiy xavfsizlik ogohlantirishlari va hodisalar mahalliy Windows ilovasida ko‘rsatiladi.</p>'));
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-preview-action]');if(!b)return;notify('“'+b.textContent.trim()+'” — bu W/W ko‘rinish namunasi. Haqiqiy amal mahalliy Windows ilovasida bajariladi.');});
+document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-screen]').forEach(x=>{x.classList.toggle('active',x===btn);if(x===btn)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='screen-'+btn.dataset.screen));const heading=document.querySelector('#screen-'+btn.dataset.screen+' h1');const crumb=document.getElementById('desktopPageCrumb');if(heading&&crumb)crumb.textContent=heading.textContent;const updated=document.getElementById('desktopUpdated');if(updated)updated.textContent='Ko‘rinish yangilandi · '+new Date().toLocaleTimeString('uz-UZ')}));
 const picker=document.getElementById('demoFilePicker');
 if(picker)picker.addEventListener('change',async()=>{for(const file of Array.from(picker.files||[])){try{const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest('SHA-256',bytes);const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');const row=document.createElement('tr');row.className='file-row-new';[file.name,file.webkitRelativePath||'Brauzer tanlagan fayl',hash,'<span class="status">Brauzerda xeshlangan</span>','<button class="btnx" data-action="details">Batafsil</button>'].forEach((v,i)=>{const td=document.createElement('td');if(i>=3)td.innerHTML=v;else td.textContent=v;row.appendChild(td)});row.dataset.hash=hash;document.querySelector('#fileTable tbody').prepend(row);addEvent('DEMO_FILE_HASHED',file.name,'safe','Brauzer demo');}catch(e){notify('Fayl xeshlanmadi: brauzer kriptografiya funksiyasi mavjud emas.')}}picker.value='';notify('Tanlangan fayllar brauzer ichida SHA-256 bilan hisoblandi. Hech qayerga yuklanmadi.')});
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const action=btn.dataset.action;
