@@ -249,34 +249,34 @@ class FIMDashboard:
         style.configure(".", font=(self.FONT, 10), background=self.BG, foreground=self.TEXT)
         style.configure(
             "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-            foreground="#C5D0E4", rowheight=42, borderwidth=0, relief="flat",
+            foreground="#34445C", rowheight=40, borderwidth=0, relief="flat",
             font=(self.FONT, 11), padding=(9, 6),
         )
         style.configure(
-            "Treeview.Heading", background=self.PANEL_ALT, foreground="#71809B",
+            "Treeview.Heading", background=self.PANEL_ALT, foreground="#64748B",
             font=(self.FONT, 9, "bold"), relief="flat", padding=(10, 9),
         )
         style.map(
             "Treeview",
-            background=[("selected", "#24476a")],
+            background=[("selected", "#DCE8FF")],
             foreground=[("selected", "#ffffff")],
         )
         style.map(
             "Treeview.Heading",
-            background=[("active", "#20314D")],
-            foreground=[("active", "#EAF0FF")],
+            background=[("active", "#E7EDF5")],
+            foreground=[("active", "#172338")],
         )
-        style.configure("TButton", padding=(10, 14), background="#172137",
+        style.configure("TButton", padding=(12, 12), background="#EAF0F7",
                         foreground=self.TEXT, borderwidth=0, focusthickness=2,
                         focuscolor=self.BLUE, font=(self.FONT, 12, "bold"))
-        style.map("TButton", background=[("active", "#1C2A46"), ("disabled", "#172235")],
-                  foreground=[("disabled", "#64748b")])
-        style.configure("Accent.TButton", background="#6685FF", foreground="#ffffff",
+        style.map("TButton", background=[("active", "#DCE8FF"), ("disabled", "#E8EDF4")],
+                  foreground=[("disabled", "#64748B")])
+        style.configure("Accent.TButton", background="#4263EB", foreground="#ffffff",
+                        font=(self.FONT, 12, "bold"), padding=(12, 12))
+        style.map("Accent.TButton", background=[("active", "#3453C8")])
+        style.configure("Danger.TButton", background="#FCECEF", foreground="#C83E55",
                         font=(self.FONT, 12, "bold"), padding=(10, 14))
-        style.map("Accent.TButton", background=[("active", "#8068E9")])
-        style.configure("Danger.TButton", background="#2B1D2C", foreground="#FF9AAA",
-                        font=(self.FONT, 12, "bold"), padding=(10, 14))
-        style.map("Danger.TButton", background=[("active", "#3A2636")])
+        style.map("Danger.TButton", background=[("active", "#F7DDE2")])
         style.configure("TEntry", fieldbackground=_UI_THEME["entry_background"], foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=10, borderwidth=0)
         style.map("TEntry", bordercolor=[("focus", self.BLUE)])
@@ -286,9 +286,9 @@ class FIMDashboard:
         style.map("TCombobox",
                   fieldbackground=[("readonly", _UI_THEME["entry_background"]), ("focus", _UI_THEME["entry_background"])],
                   foreground=[("readonly", self.TEXT)],
-                  selectbackground=[("readonly", "#2A4165")],
+                  selectbackground=[("readonly", "#DCE8FF")],
                   selectforeground=[("readonly", self.TEXT)],
-                  background=[("active", "#2A4165")])
+                  background=[("active", "#DCE8FF")])
         style.configure("Vertical.TScrollbar", background=self.PANEL_ALT,
                         troughcolor=self.PANEL, bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT,
@@ -302,7 +302,7 @@ class FIMDashboard:
         style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
                         padding=(15, 10), font=(self.FONT, 9, "bold"))
         style.map("TNotebook.Tab",
-                  background=[("selected", self.PANEL), ("active", "#243653")],
+                  background=[("selected", self.PANEL), ("active", "#E7EDF5")],
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
 
     def _build_layout(self) -> None:
@@ -409,7 +409,7 @@ class FIMDashboard:
                 marker.pack_propagate(False)
                 button = tk.Button(
                     nav_item, text=f"  {glyph}     {label}", anchor="w",
-                    bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#1b2942",
+                    bg=_UI_THEME["sidebar_background"], fg=_UI_THEME["sidebar_text"], activebackground="#243653",
                     activeforeground=self.TEXT, relief="flat", bd=0,
                     padx=12, pady=11, cursor="hand2",
                     font=(self.FONT, 9), takefocus=True,
@@ -441,7 +441,7 @@ class FIMDashboard:
 
         def draw_system_card(event) -> None:
             width, height = max(2, event.width), max(2, event.height)
-            radius = min(14, width // 2, height // 2)
+            radius = min(12, width // 2, height // 2)
             points = (
                 radius, 1, width - radius, 1, width - 1, radius,
                 width - 1, height - radius, width - radius, height - 1,
@@ -449,26 +449,26 @@ class FIMDashboard:
             )
             system_card_background.delete("system-card-background")
             system_card_background.create_polygon(
-                *points, fill="#151f33", outline=self.BORDER,
+                *points, fill="#17243A", outline=self.BORDER,
                 smooth=True, splinesteps=14, width=1,
                 tags="system-card-background",
             )
 
         system_card.bind("<Configure>", draw_system_card, add="+")
-        tk.Label(system_card, text="TIZIM HOLATI", bg="#151f33", fg=self.MUTED,
+        tk.Label(system_card, text="TIZIM HOLATI", bg="#17243A", fg=self.MUTED,
                  font=(self.FONT, 8, "bold")).pack(anchor="w", padx=12, pady=(11, 4))
         self.sidebar_state = tk.Label(
-            system_card, text="●  Tekshirilmoqda", bg="#151f33",
+            system_card, text="●  Tekshirilmoqda", bg="#17243A",
             fg=self.ACCENT, font=(self.FONT, 9, "bold"),
         )
         self.sidebar_state.pack(anchor="w", padx=12)
         tk.Label(
             system_card, text="Ma’lumotlar shu kompyuterda saqlanadi",
-            bg="#151f33", fg="#71809a", font=(self.FONT, 7),
+            bg="#17243A", fg="#64748B", font=(self.FONT, 7),
             wraplength=max(110, self._sidebar_width - 48), justify="left",
         ).pack(anchor="w", padx=12, pady=(4, 11))
         tk.Label(bottom, text=f"INTEGRIX  v{APP_VERSION}",
-                 bg=_UI_THEME["sidebar_background"], fg="#596783",
+                 bg=_UI_THEME["sidebar_background"], fg="#94A3B8",
                  font=(self.FONT, 8)).pack(anchor="w", padx=4, pady=(10, 0))
 
         main = tk.Frame(shell, bg=self.BG)
@@ -480,7 +480,7 @@ class FIMDashboard:
         crumb.pack(side="left", anchor="center")
         tk.Label(crumb, text="INTEGRIX", bg=self.BG, fg=self.MUTED,
                  font=(self.FONT, 9)).pack(side="left")
-        tk.Label(crumb, text="  /  ", bg=self.BG, fg="#4e5d78",
+        tk.Label(crumb, text="  /  ", bg=self.BG, fg="#94A3B8",
                  font=(self.FONT, 9)).pack(side="left")
         self.page_crumb = tk.Label(crumb, text="Boshqaruv paneli",
                                    bg=self.BG, fg=self.TEXT,
@@ -490,7 +490,7 @@ class FIMDashboard:
         right.pack(side="right", anchor="center")
         self.topbar_updated_label = tk.Label(
             right, text="Ma’lumotlar yangilanmoqda", bg=self.BG,
-            fg="#71809A", font=(self.FONT, 8),
+            fg="#64748B", font=(self.FONT, 8),
         )
         self.topbar_updated_label.pack(side="left", padx=(0, 12))
         help_button = ttk.Button(right, text="?  Yordam", command=self._show_help)
@@ -526,7 +526,7 @@ class FIMDashboard:
             "<space>", lambda _event: self._show_notifications(),
         )
         notification_button.bind(
-            "<Enter>", lambda _event: notification_button.configure(bg="#172238"),
+            "<Enter>", lambda _event: notification_button.configure(bg="#E7EDF5"),
         )
         notification_button.bind(
             "<Leave>", lambda _event: notification_button.configure(bg=self.BG),
@@ -549,12 +549,12 @@ class FIMDashboard:
             highlightthickness=0, bd=0,
         )
         avatar.create_oval(
-            1, 1, 33, 33, fill="#28365a", outline="#394A70", width=1,
+            1, 1, 33, 33, fill="#DCE8FF", outline="#B8C9E8", width=1,
             tags="avatar-background",
         )
         avatar_initials = (getpass.getuser().strip()[:2] or "IN").upper()
         avatar.create_text(
-            17, 17, text=avatar_initials, fill="#E7EDFF",
+            17, 17, text=avatar_initials, fill="#243653",
             font=(self.FONT, 9, "bold"), tags="avatar-initials",
         )
         avatar.pack(side="left", padx=(8, 0))
@@ -574,7 +574,7 @@ class FIMDashboard:
 
         topbar.bind("<Configure>", adapt_topbar, add="+")
 
-        topbar_rule = tk.Frame(main, bg="#1B2940", height=1)
+        topbar_rule = tk.Frame(main, bg="#DCE4EE", height=1)
         topbar_rule.pack(fill="x", padx=30, pady=(0, 14))
 
         page_view = tk.Frame(main, bg=self.BG)
@@ -642,7 +642,7 @@ class FIMDashboard:
             )
             tk.Label(
                 eyebrow_row, text=screen_spec["eyebrow"], bg=self.BG,
-                fg="#8297FF", font=(self.FONT, 10, "bold"),
+                fg="#4263EB", font=(self.FONT, 10, "bold"),
             ).pack(side="left", padx=(8, 0))
             title_label = tk.Label(
                 copy, text=screen_spec["title"], bg=self.BG, fg=self.TEXT,
@@ -683,7 +683,7 @@ class FIMDashboard:
 
             def draw_rounded_panel(event) -> None:
                 width, height = max(2, event.width), max(2, event.height)
-                radius = min(17, width // 2, height // 2)
+                radius = min(12, width // 2, height // 2)
                 points = (
                     radius, 1, width - radius, 1, width - 1, radius,
                     width - 1, height - radius, width - radius, height - 1,
@@ -741,8 +741,8 @@ class FIMDashboard:
         banner = tk.Frame(dash, bg=self.BG)
         banner.pack(fill="x", pady=(0, 16))
         self.dashboard_banner = banner
-        self.dashboard_banner_fill = "#142B35"
-        self.dashboard_banner_border = "#28534B"
+        self.dashboard_banner_fill = "#E8F6F0"
+        self.dashboard_banner_border = "#B7E5D1"
         self.dashboard_banner_background = tk.Canvas(
             banner, bg=self.BG, highlightthickness=0, bd=0,
         )
@@ -770,26 +770,26 @@ class FIMDashboard:
         self._draw_dashboard_banner = draw_dashboard_banner
         banner.bind("<Configure>", lambda _event: draw_dashboard_banner(), add="+")
         self.dashboard_status_icon = tk.Label(
-            banner, text="✓", bg="#183B36", fg=self.ACCENT,
+            banner, text="✓", bg="#D5F2E5", fg=self.ACCENT,
             font=(self.FONT, 17, "bold"), width=3, pady=7,
         )
         self.dashboard_status_icon.pack(side="left", padx=12, pady=10)
-        banner_text = tk.Frame(banner, bg="#142B35")
+        banner_text = tk.Frame(banner, bg="#E8F6F0")
         self.dashboard_banner_text = banner_text
         banner_text.pack(side="left", fill="x", expand=True, pady=10)
         self.dashboard_banner_title = tk.Label(
             banner_text, text="INTEGRIX himoya holati",
-            bg="#142B35", fg=self.TEXT, font=(self.FONT, 12, "bold"),
+            bg="#E8F6F0", fg=self.TEXT, font=(self.FONT, 12, "bold"),
         )
         self.dashboard_banner_title.pack(anchor="w")
         self.dashboard_banner_message = tk.Label(
-            banner_text, textvariable=self.status, bg="#142B35",
+            banner_text, textvariable=self.status, bg="#E8F6F0",
             fg=self.MUTED, font=(self.FONT, 11), wraplength=720, justify="left",
         )
         self.dashboard_banner_message.pack(anchor="w", pady=(3, 0))
         fit_wrapping_label(self.dashboard_banner_message, banner_text, inset=12)
         self.dashboard_banner_badge = tk.Label(
-            banner, text="TEKSHIRILMOQDA", bg="#142B35", fg=self.ACCENT,
+            banner, text="TEKSHIRILMOQDA", bg="#E8F6F0", fg=self.ACCENT,
             font=(self.FONT, 11, "bold"),
         )
         self.dashboard_banner_badge.pack(side="right", padx=18)
@@ -804,7 +804,7 @@ class FIMDashboard:
                                           _UI_SCREEN_BY_KEY["dashboard"]["metrics"][1][2], self.ACCENT, 1)
         self.metric_integrity = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][0],
                                              _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][1], _UI_SCREEN_BY_KEY["dashboard"]["metrics"][2][2],
-                                             "#f5c66a", 2)
+                                             "#C58A22", 2)
         self.metric_state = self._metric(stats, _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][0],
                                          _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][1], _UI_SCREEN_BY_KEY["dashboard"]["metrics"][3][2],
                                          self.CYAN, 3)
@@ -923,7 +923,7 @@ class FIMDashboard:
 
             tile.bind("<Configure>", draw_module_tile, add="+")
             module_tiles.append(tile)
-            tk.Label(tile, text="⬡", bg=_UI_THEME["panel_alt"], fg="#91a5ff",
+            tk.Label(tile, text="⬡", bg=_UI_THEME["panel_alt"], fg="#4263EB",
                      font=(self.FONT, 14)).pack(anchor="w", padx=13, pady=(12, 3))
             tile_title = tk.Label(
                 tile, text=label, bg=_UI_THEME["panel_alt"], fg=self.TEXT,
@@ -959,7 +959,7 @@ class FIMDashboard:
             "Oxirgi 7 kun · nazorat jurnalidagi so‘nggi 500 ta yozuv asosida",
         )
         self.dashboard_activity_chart = tk.Canvas(
-            activity_box, height=180, bg="#101625", highlightthickness=0, bd=0,
+            activity_box, height=180, bg="#FFFFFF", highlightthickness=0, bd=0,
         )
         self.dashboard_activity_chart.pack(fill="x", padx=16, pady=(0, 16))
         self.dashboard_activity_events: list[dict[str, object]] = []
@@ -1393,9 +1393,9 @@ class FIMDashboard:
         event_scroll_x.pack(side="bottom", fill="x")
         self.table.pack(side="left", fill="both", expand=True)
         event_scroll.pack(side="right", fill="y")
-        self.table.tag_configure("critical", foreground="#ff7188")
-        self.table.tag_configure("high", foreground="#ff9b72")
-        self.table.tag_configure("medium", foreground="#f5c66a")
+        self.table.tag_configure("critical", foreground="#D9485F")
+        self.table.tag_configure("high", foreground="#C65C32")
+        self.table.tag_configure("medium", foreground="#C58A22")
         self.table.tag_configure("low", foreground=self.ACCENT)
         self.table.tag_configure("unknown", foreground=self.MUTED)
         # Risk ranglari saqlanadi; oxirgi tag faqat qator fonini belgilaydi.
@@ -1410,31 +1410,31 @@ class FIMDashboard:
                         _UI_SCREEN_TITLES["security"],
                         "Etalon, audit jurnali va himoya sozlamalarining yaxlitligini tekshiring.")
         security_status_banner = tk.Frame(
-            security, bg="#14243A", highlightthickness=1,
-            highlightbackground="#28534B",
+            security, bg="#FFFFFF", highlightthickness=1,
+            highlightbackground="#B7E5D1",
         )
         security_status_banner.pack(fill="x", pady=(0, 16))
         security_status_icon = tk.Label(
-            security_status_banner, text="⬡", bg="#183B36", fg=self.ACCENT,
+            security_status_banner, text="⬡", bg="#D5F2E5", fg=self.ACCENT,
             font=(self.FONT, 16, "bold"), width=3, pady=7,
         )
         security_status_icon.pack(side="left", padx=(12, 10), pady=10)
-        security_status_text = tk.Frame(security_status_banner, bg="#14243A")
+        security_status_text = tk.Frame(security_status_banner, bg="#FFFFFF")
         security_status_text.pack(side="left", fill="x", expand=True, pady=10)
         tk.Label(
             security_status_text, text="Himoya tekshiruvi agent ulangach bajariladi",
-            bg="#14243A", fg=self.TEXT, font=(self.FONT, 11, "bold"),
+            bg="#FFFFFF", fg=self.TEXT, font=(self.FONT, 11, "bold"),
         ).pack(anchor="w")
         security_status_description = tk.Label(
             security_status_text,
             text="Himoya modullari holati Windows ilovasining haqiqiy tekshiruv natijalaridan olinadi.",
-            bg="#14243A", fg=self.MUTED, font=(self.FONT, 10),
+            bg="#FFFFFF", fg=self.MUTED, font=(self.FONT, 10),
             justify="left", anchor="w", wraplength=760,
         )
         security_status_description.pack(anchor="w", pady=(2, 0))
         fit_wrapping_label(security_status_description, security_status_text, inset=10)
         tk.Label(
-            security_status_banner, text="AGENT KUTILMOQDA", bg="#14243A",
+            security_status_banner, text="AGENT KUTILMOQDA", bg="#FFFFFF",
             fg=self.ACCENT, font=(self.FONT, 10, "bold"),
         ).pack(side="right", padx=17)
         integrity_box = panel(security, "Yaxlitlik nazorati",
@@ -1522,31 +1522,31 @@ class FIMDashboard:
             "Baza, DPAPI kaliti, jurnal himoyasi va istisnolar birgalikda saqlanadi",
         )
         backup_status = tk.Frame(
-            backup_status_panel, bg="#14243A", highlightthickness=1,
-            highlightbackground="#28534B",
+            backup_status_panel, bg="#FFFFFF", highlightthickness=1,
+            highlightbackground="#B7E5D1",
         )
         backup_status.pack(fill="x", pady=(0, 16))
         backup_status_icon = tk.Label(
-            backup_status, text="▣", bg="#183B36", fg=self.ACCENT,
+            backup_status, text="▣", bg="#D5F2E5", fg=self.ACCENT,
             font=(self.FONT, 16, "bold"), width=3, pady=7,
         )
         backup_status_icon.pack(side="left", padx=(12, 10), pady=10)
-        backup_status_text = tk.Frame(backup_status, bg="#14243A")
+        backup_status_text = tk.Frame(backup_status, bg="#FFFFFF")
         backup_status_text.pack(side="left", fill="x", expand=True, pady=10)
         tk.Label(
             backup_status_text, text="Shifrlash va tiklash holati",
-            bg="#14243A", fg=self.TEXT, font=(self.FONT, 11, "bold"),
+            bg="#FFFFFF", fg=self.TEXT, font=(self.FONT, 11, "bold"),
         ).pack(anchor="w")
         backup_status_description = tk.Label(
             backup_status_text,
             text="Arxiv AES-256-GCM bilan shifrlanadi, himoya kaliti Windows DPAPI orqali saqlanadi.",
-            bg="#14243A", fg=self.MUTED, font=(self.FONT, 10),
+            bg="#FFFFFF", fg=self.MUTED, font=(self.FONT, 10),
             justify="left", anchor="w", wraplength=760,
         )
         backup_status_description.pack(anchor="w", pady=(2, 0))
         fit_wrapping_label(backup_status_description, backup_status_text, inset=10)
         tk.Label(
-            backup_status, text="AES-256-GCM", bg="#14243A", fg="#72E5B7",
+            backup_status, text="AES-256-GCM", bg="#FFFFFF", fg="#0F9F75",
             font=(self.FONT, 10, "bold"),
         ).pack(side="right", padx=17)
         for column in range(3):
@@ -1870,7 +1870,7 @@ class FIMDashboard:
         feature_chips: list[tk.Label] = []
         for feature in ("SHA-256", "HMAC himoyasi", "AES-256-GCM", "Windows DPAPI"):
             chip = tk.Label(
-                about_features, text=feature, bg="#1A2B45", fg="#AFC5F5",
+                about_features, text=feature, bg="#EAF0F7", fg="#4263EB",
                 padx=10, pady=5, font=(self.FONT, 9, "bold"),
             )
             feature_chips.append(chip)
@@ -1889,7 +1889,7 @@ class FIMDashboard:
 
         about_features.bind("<Configure>", arrange_feature_chips, add="+")
         tk.Label(about_box, text="SHA-256  ·  Haqiqiy vaqtdagi kuzatuv  ·  AES-256-GCM",
-                 bg=self.PANEL, fg="#aebcff",
+                 bg=self.PANEL, fg="#4263EB",
                  font=(self.FONT, 10, "bold")).pack(anchor="w", padx=17, pady=(0, 10))
         about_description = tk.Label(
             about_box,
@@ -1939,10 +1939,10 @@ class FIMDashboard:
             command=self._check_selected_folder_access,
         ).pack(anchor="w", padx=17, pady=(0, 15))
 
-        status_row = tk.Frame(main, bg="#0d1421")
+        status_row = tk.Frame(main, bg="#F3F6FA")
         status_row.pack(side="bottom", fill="x")
         self.status_bar = tk.Label(status_row, textvariable=self.status, anchor="w",
-                                   bg="#0d1421", fg=self.MUTED,
+                                   bg="#F3F6FA", fg=self.MUTED,
                                    padx=14, pady=8, font=(self.FONT, 8))
         self.status_bar.pack(side="left", fill="x", expand=True)
 
@@ -2033,12 +2033,12 @@ class FIMDashboard:
         active = getattr(self, "current_page", "dashboard") == key
         focused = self.root.focus_get() is button
         highlighted = active or hovered or focused
-        background = "#202B49" if active else "#172137" if highlighted else _UI_THEME["sidebar_background"]
+        background = "#E7EDF5" if active else "#EAF0F7" if highlighted else _UI_THEME["sidebar_background"]
         foreground = "#FFFFFF" if active or highlighted else _UI_THEME["sidebar_text"]
         button.configure(
             bg=background,
             fg=foreground,
-            activebackground="#263653",
+            activebackground="#DCE8FF",
             activeforeground="#FFFFFF",
             font=(self.FONT, 8, "bold" if active or highlighted else "normal"),
         )
@@ -2230,7 +2230,7 @@ class FIMDashboard:
             if value:
                 canvas.create_rectangle(
                     x0, bottom - bar_height, x1, bottom,
-                    fill="#6D8CFF", outline="", width=0,
+                    fill="#4263EB", outline="", width=0,
                 )
             canvas.create_text(
                 x_center, height - 12, text=day_labels[day.weekday()],
@@ -2755,21 +2755,21 @@ class FIMDashboard:
         window.title("Foydalanish qo‘llanmasi — INTEGRIX")
         self._prepare_auxiliary_window(window, width=1000, height=680, min_width=820, min_height=560)
 
-        hero = tk.Frame(window, bg="#123b38", padx=24, pady=19)
+        hero = tk.Frame(window, bg="#E8F6F0", padx=24, pady=19)
         hero.pack(fill="x", padx=18, pady=(18, 12))
         tk.Label(hero, text="INTEGRIX  /  FOYDALANISH QO‘LLANMASI",
-                 bg="#123b38", fg=self.ACCENT,
+                 bg="#E8F6F0", fg=self.ACCENT,
                  font=(self.FONT, 10, "bold")).pack(anchor="w")
         help_hero_title = tk.Label(
             hero, text="Fayllaringiz yaxlitligini nazorat qiling",
-            bg="#123b38", fg="#ffffff", font=(self.FONT, 20, "bold"),
+            bg="#E8F6F0", fg="#ffffff", font=(self.FONT, 20, "bold"),
             justify="left", anchor="w",
         )
         help_hero_title.pack(anchor="w", pady=(6, 4))
         help_hero_description = tk.Label(
             hero,
             text="Bosqichma-bosqich yo‘riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
-            bg="#123b38", fg="#c3d9d5", font=(self.FONT, 9),
+            bg="#E8F6F0", fg="#64748B", font=(self.FONT, 9),
             wraplength=930, justify="left", anchor="w",
         )
         help_hero_description.pack(anchor="w")
@@ -2970,7 +2970,7 @@ class FIMDashboard:
                 insertbackground=self.TEXT, relief="flat", bd=0,
                 padx=18, pady=15, spacing1=3, spacing3=8,
                 font=(self.FONT, 10), cursor="arrow",
-                selectbackground="#24476a", selectforeground="#ffffff",
+                selectbackground="#DCE8FF", selectforeground="#ffffff",
             )
             scroll = ttk.Scrollbar(text_frame, orient="vertical", command=content.yview)
             content.configure(yscrollcommand=scroll.set)
@@ -2992,7 +2992,7 @@ class FIMDashboard:
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
         """Dashboard KPI kartasi: ixcham sarlavha, yirik qiymat va rangli holat belgisi."""
-        card = tk.Frame(parent, bg="#17243B", padx=0, pady=0)
+        card = tk.Frame(parent, bg="#F7F9FC", padx=0, pady=0)
         card_background = tk.Canvas(
             card, bg=self.BG, highlightthickness=0, bd=0,
         )
@@ -3009,7 +3009,7 @@ class FIMDashboard:
             )
             card_background.delete("metric-background")
             card_background.create_polygon(
-                *points, fill="#17243B", outline=self.BORDER,
+                *points, fill="#F7F9FC", outline=self.BORDER,
                 smooth=True, splinesteps=16, width=1,
                 tags="metric-background",
             )
@@ -3025,28 +3025,28 @@ class FIMDashboard:
             padx=(0 if column == 0 else 6, 6 if column < 4 else 0),
             pady=(0, 8),
         )
-        content = tk.Frame(card, bg="#17243B")
+        content = tk.Frame(card, bg="#F7F9FC")
         content.pack(fill="both", expand=True, padx=17, pady=(15, 16))
-        heading = tk.Frame(content, bg="#17243B")
+        heading = tk.Frame(content, bg="#F7F9FC")
         heading.pack(fill="x")
         indicator = tk.Frame(heading, bg=accent, width=7, height=7)
         indicator.pack(side="left", pady=2)
         indicator.pack_propagate(False)
         title_label = tk.Label(
-            heading, text=title, bg="#17243B", fg=self.MUTED,
+            heading, text=title, bg="#F7F9FC", fg=self.MUTED,
             font=(self.FONT, 11, "bold"), anchor="w", justify="left",
             wraplength=145,
         )
         title_label.pack(side="left", fill="x", expand=True, padx=(7, 0))
         value_font_size = 19 if len(str(value)) > 11 else 27
         label = tk.Label(
-            content, text=value, bg="#17243B", fg=self.TEXT,
+            content, text=value, bg="#F7F9FC", fg=self.TEXT,
             font=(self.FONT, value_font_size, "bold"), anchor="w",
             justify="left", wraplength=175,
         )
         label.pack(anchor="w", pady=(10, 3))
         subtitle_label = tk.Label(
-            content, text=subtitle, bg="#17243B", fg="#75849f",
+            content, text=subtitle, bg="#F7F9FC", fg="#64748B",
             font=(self.FONT, 10), anchor="w", justify="left",
             wraplength=175,
         )
@@ -3776,10 +3776,10 @@ class FIMDashboard:
             except tk.TclError:
                 pass
         palette = {
-            "KRITIK": ("#3b1e2b", "#ff7188"),
-            "YUQORI": ("#39271e", "#ffad78"),
+            "KRITIK": ("#FCECEF", "#D9485F"),
+            "YUQORI": ("#FFF3E8", "#C65C32"),
         }
-        background, accent = palette.get(severity, ("#1d2d43", self.ACCENT))
+        background, accent = palette.get(severity, ("#EAF0F7", self.ACCENT))
         popup = tk.Toplevel(self.root)
         self._active_alert = popup
         popup.title("Xavfsizlik ogohlantirishi")
@@ -4008,7 +4008,7 @@ class FIMDashboard:
             return
         self.table.selection_set(row)
         menu = tk.Menu(self.root, tearoff=False, bg=self.PANEL_ALT, fg=self.TEXT,
-                       activebackground="#24476a", activeforeground="#ffffff")
+                       activebackground="#DCE8FF", activeforeground="#ffffff")
         menu.add_command(label="Fayl manzilidan nusxa olish", command=self._copy_selected_path)
         menu.add_command(label="SHA-256 xeshidan nusxa olish", command=self._copy_selected_hash)
         menu.add_separator()
@@ -4299,7 +4299,7 @@ class FIMDashboard:
                 self._background_stop_requested = False
         except Exception as exc:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
-            self.background_status_label.config(fg="#e8bd62")
+            self.background_status_label.config(fg="#C58A22")
             self.status.set(f"Fon holatini tekshirishda xato: {exc}")
         self._update_monitor_state_metric()
         try:
@@ -4499,20 +4499,20 @@ class FIMDashboard:
         self._update_monitor_state_metric()
         if hasattr(self, "dashboard_banner"):
             if not journal_valid or baseline_valid is False:
-                banner_bg, banner_border = "#2a1824", "#633147"
-                icon_bg, icon_fg, icon_text = "#452033", self.RED, "!"
+                banner_bg, banner_border = "#FCECEF", "#E9B9C3"
+                icon_bg, icon_fg, icon_text = "#F7DDE2", self.RED, "!"
                 banner_title, badge_text, badge_fg = "Xavfsizlik tekshiruvida xato", "XAVFSIZLIK XATOSI", self.RED
             elif baseline_matches_selected is False:
-                banner_bg, banner_border = "#2a271c", "#5b4a28"
-                icon_bg, icon_fg, icon_text = "#3b321e", self.YELLOW, "!"
+                banner_bg, banner_border = "#FFF6DF", "#E9D6A3"
+                icon_bg, icon_fg, icon_text = "#7A5B1B", self.YELLOW, "!"
                 banner_title, badge_text, badge_fg = "Tanlangan jild etalon bilan mos emas", "JILDNI TEKSHIRING", self.YELLOW
             elif baseline_valid is None:
-                banner_bg, banner_border = "#2a271c", "#5b4a28"
-                icon_bg, icon_fg, icon_text = "#3b321e", self.YELLOW, "!"
+                banner_bg, banner_border = "#FFF6DF", "#E9D6A3"
+                icon_bg, icon_fg, icon_text = "#7A5B1B", self.YELLOW, "!"
                 banner_title, badge_text, badge_fg = "Etalon yaratish kutilmoqda", "ETALON KUTILMOQDA", self.YELLOW
             else:
-                banner_bg, banner_border = "#142b2b", "#28534b"
-                icon_bg, icon_fg, icon_text = "#1a3a35", self.ACCENT, "✓"
+                banner_bg, banner_border = "#E8F6F0", "#B7E5D1"
+                icon_bg, icon_fg, icon_text = "#D5F2E5", self.ACCENT, "✓"
                 banner_title, badge_text, badge_fg = "Etalon va jurnal imzolari tasdiqlandi", "IMZOLAR TASDIQLANDI", self.ACCENT
             self.dashboard_banner_fill = banner_bg
             self.dashboard_banner_border = banner_border
