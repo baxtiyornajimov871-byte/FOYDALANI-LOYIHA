@@ -179,36 +179,6 @@ def security_headers(response):
     return response
 
 
-@app.before_request
-def show_empty_website():
-    """Hide all browser pages while preserving health and agent/API endpoints."""
-    if request.path == "/health" or request.path.startswith("/api/"):
-        return None
-    if request.path.startswith("/static/"):
-        return ("", 404)
-    return (
-        """<!doctype html>
-<html lang="uz">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080B14">
-<title> </title>
-<style>
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0}
-body{display:grid;place-items:center;background:#080B14;color:#8D9BB5;
-font-family:Inter,"Segoe UI",Arial,sans-serif}
-main{font-size:15px;font-weight:500;letter-spacing:.02em}
-</style>
-</head>
-<body><main>Sayt bo‘sh</main></body>
-</html>""",
-        200,
-        {"Content-Type": "text/html; charset=utf-8"},
-    )
-
-
 @app.get("/health")
 def health():
     return jsonify({
@@ -349,9 +319,9 @@ def logout():
 
 @app.get("/")
 def desktop_preview():
-    """Public, read-only browser rendering of the current Windows app design."""
+    """Show the browser layout derived from the real Windows dashboard design."""
     return render_template(
-        "desktop_preview.html",
+        "native_workspace.html",
         version=UI_CONTRACT["app"]["version"],
         ui_contract=UI_CONTRACT,
     )
