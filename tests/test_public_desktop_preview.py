@@ -82,3 +82,12 @@ def test_admin_login_still_redirects_to_protected_dashboard_endpoint():
     source = (ROOT / "app.py").read_text(encoding="utf-8")
     assert 'return redirect(url_for("dashboard"))' in source
     assert '@app.get("/admin")' in source
+
+
+def test_preview_uses_current_windows_shell_geometry_and_navigation_style():
+    template = (ROOT / "templates" / "desktop_preview.html").read_text(encoding="utf-8")
+    assert "height: 64px; margin: 18px 8px 8px" in template
+    assert "border-radius: 0; background: var(--blue); box-shadow: none" in template
+    assert "background: #1b2942; box-shadow: none" in template
+    assert "font-size: 27px" in template
+    assert "padding: 0 24px 22px" in template
