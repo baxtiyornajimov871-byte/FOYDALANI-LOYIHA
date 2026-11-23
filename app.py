@@ -291,6 +291,16 @@ def demo_workspace(mode: str):
     )
 
 
+@app.get("/demo/n")
+def native_workspace():
+    """Read-only browser replica of the actual INTEGRIX Windows desktop UI."""
+    return render_template(
+        "native_workspace.html",
+        version=UI_CONTRACT["app"]["version"],
+        ui_contract=UI_CONTRACT,
+    )
+
+
 @app.post("/demo-logout")
 def demo_logout():
     if session.get("demo_mode") and _csrf_valid():
