@@ -43,14 +43,14 @@ def round_rect(canvas, x1, y1, x2, y2, radius, **kwargs):
 class RoundedButton(tk.Canvas):
     """Klaviatura fokusini va hover holatini qo'llaydigan yumaloq tugma."""
     VARIANTS = {
-        "primary": ("#3ddcae", "#63ecc4", "#2aa886", "#05140f", "#16453c", "#4d8c7c"),
-        "secondary": ("#14223a", "#1b2e4b", "#243a5c", "#e8eff9", "#0f1a2c", "#566a87"),
-        "danger": ("#3a1f2d", "#4f2a3d", "#6a3045", "#ff9aaa", "#26161f", "#7a4a58"),
-        "ghost": ("#0e1829", "#14223a", "#1b2e4b", "#8ea2bf", "#0e1829", "#566a87"),
+        "primary": ("#3ddcae", "#63ecc4", "#2aa886", "#071711", "#174A40", "#568F81"),
+        "secondary": ("#17263D", "#20334F", "#243a5c", "#e8eff9", "#0f1a2c", "#617795"),
+        "danger": ("#3B202F", "#512D40", "#6a3045", "#ff9aaa", "#2A1923", "#895765"),
+        "ghost": ("#101C30", "#17263D", "#20334F", "#8ea2bf", "#101C30", "#617795"),
     }
 
     def __init__(self, parent, text, command=None, variant="secondary",
-                 radius=10, padx=16, height=40, font=("Segoe UI Semibold", 9)):
+                 radius=12, padx=18, height=42, font=("Segoe UI Semibold", 9)):
         self._text = text
         self._command = command
         self._radius = radius
@@ -131,7 +131,7 @@ class RoundedEntry(tk.Frame):
         self._canvas.bind("<Configure>", self._draw)
         self.entry = tk.Entry(
             self._canvas, textvariable=textvariable, width=width or 24,
-            bg="#14223a", fg="#e8eff9", insertbackground="#e8eff9",
+            bg="#17263D", fg="#e8eff9", insertbackground="#e8eff9",
             relief="flat", bd=0, highlightthickness=0,
             font=font or ("Segoe UI", 10),
         )
@@ -144,7 +144,7 @@ class RoundedEntry(tk.Frame):
         w = max(1, self._canvas.winfo_width())
         h = max(1, self._canvas.winfo_height())
         round_rect(self._canvas, 1, 1, w - 1, h - 1, 10,
-                   fill="#14223a", outline="#2e4668", width=1,
+                   fill="#17263D", outline="#354D6D", width=1,
                    tags="entry-bg")
         self._canvas.tag_lower("entry-bg")
         self._resize_entry()
@@ -184,8 +184,8 @@ class RoundedEntry(tk.Frame):
 
 class RoundedCard(tk.Canvas):
     """Ichki Tkinter vidjetlarini yumaloq karta ichida joylashtiradi."""
-    def __init__(self, parent, bg_card="#0e1829", border="#1f2f48",
-                 radius=14, pad=16, inset=None):
+    def __init__(self, parent, bg_card="#101C30", border="#1f2f48",
+                 radius=16, pad=18, inset=None):
         super().__init__(parent, bg=parent.cget("bg"), highlightthickness=0, bd=0)
         self._card_color = bg_card
         self._border_color = border
@@ -257,9 +257,9 @@ class Tooltip:
             self.window = tk.Toplevel(self.widget)
             self.window.wm_overrideredirect(True)
             self.window.wm_geometry(f"+{x}+{y}")
-            tk.Label(self.window, text=self.text, bg="#1b2e4b", fg="#e8eff9",
+            tk.Label(self.window, text=self.text, bg="#20334F", fg="#e8eff9",
                      font=("Segoe UI", 9), padx=12, pady=8,
-                     highlightbackground="#2e4668", highlightthickness=1).pack()
+                     highlightbackground="#354D6D", highlightthickness=1).pack()
         except tk.TclError:
             self.window = None
 
@@ -274,44 +274,44 @@ class Tooltip:
 
 class FIMDashboard:
     # Yagona dizayn tizimi — rang, shrift va masofalar shu yerdan boshqariladi.
-    BG = "#080e1b"
-    PANEL = "#101b2e"
-    PANEL_ALT = "#172640"
-    PANEL_HI = "#203451"
-    BORDER = "#263852"
-    BORDER_HI = "#385473"
-    TEXT = "#edf3fc"
-    MUTED = "#9aacc5"
-    FAINT = "#647994"
-    ACCENT = "#48dfb4"
-    ACCENT_HI = "#76f0cb"
-    ACCENT_LO = "#173f3b"
-    BLUE = "#78b4ff"
-    AMBER = "#f0c36a"
-    VIOLET = "#b79cff"
-    RED = "#ff6b81"
-    RED_LO = "#3a1f2d"
-    ORANGE = "#ff9d76"
+    BG = "#0A1020"
+    PANEL = "#111D31"
+    PANEL_ALT = "#192941"
+    PANEL_HI = "#223651"
+    BORDER = "#2A3D59"
+    BORDER_HI = "#405B7D"
+    TEXT = "#F2F6FC"
+    MUTED = "#A5B5CA"
+    FAINT = "#7186A3"
+    ACCENT = "#45DDB5"
+    ACCENT_HI = "#75F0D0"
+    ACCENT_LO = "#153F3A"
+    BLUE = "#82B9FF"
+    AMBER = "#F2C66D"
+    VIOLET = "#BBA6FF"
+    RED = "#FF7188"
+    RED_LO = "#3B202F"
+    ORANGE = "#FFA27E"
     WHITE = "#ffffff"
-    SELECTED = "#1f4a63"
-    PRIMARY_TEXT = "#05140f"
-    RED_HI = "#4f2a3d"
-    CRITICAL_BG = "#281b2a"
-    INFO_TEXT = "#c3d9d5"
-    WARNING_BG = "#39271e"
-    SHADOW_BG = "#1d2d43"
-    PULSE_MID = "#32b88f"
-    PULSE_LOW = "#27957a"
-    CRITICAL_FG = "#3b1e2b"
-    HIGH_FG = "#ffad78"
+    SELECTED = "#24536B"
+    PRIMARY_TEXT = "#071711"
+    RED_HI = "#512D40"
+    CRITICAL_BG = "#2C202F"
+    INFO_TEXT = "#C9E2DC"
+    WARNING_BG = "#3B2B20"
+    SHADOW_BG = "#24364E"
+    PULSE_MID = "#36B995"
+    PULSE_LOW = "#278F76"
+    CRITICAL_FG = "#3D2230"
+    HIGH_FG = "#FFB184"
 
-    S1, S2, S3, S4, S5, S6 = 4, 9, 13, 18, 26, 34
-    R_SM, R_MD, R_LG = 10, 14, 18
+    S1, S2, S3, S4, S5, S6 = 4, 8, 12, 16, 24, 32
+    R_SM, R_MD, R_LG = 10, 16, 20
     FONT = "Segoe UI"
     FONT_SEMI = "Segoe UI Semibold"
     FONT_MONO = "Cascadia Mono"
-    T_DISPLAY = (FONT_SEMI, 22)
-    T_TITLE = (FONT_SEMI, 16)
+    T_DISPLAY = (FONT_SEMI, 24)
+    T_TITLE = (FONT_SEMI, 17)
     T_H2 = (FONT_SEMI, 11)
     T_BODY = (FONT, 10)
     T_SMALL = (FONT, 9)
@@ -324,8 +324,8 @@ class FIMDashboard:
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.title("FIM | Fayl yaxlitligi nazorati")
-        self.root.geometry("1480x980")
-        self.root.minsize(1180, 820)
+        self.root.geometry("1500x980")
+        self.root.minsize(1200, 820)
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun jild tanlang")
