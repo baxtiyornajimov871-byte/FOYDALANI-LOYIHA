@@ -1076,7 +1076,7 @@ class FIMDashboard:
             self._event_rows[event_id] = event
             display_digest = f"{digest[:18]}…" if len(str(digest)) > 18 else digest
             self.table.insert("", "end", values=(
-                event_id, created_at, event_type_label, risk_label, path, display_digest
+                event_id, created_at, event_type_label, f"●  {risk_label}", path, display_digest
             ), tags=(risk_tag, "odd" if visible_count % 2 else "even"))
             visible_count += 1
         if visible_count == 0:
@@ -1177,14 +1177,16 @@ class FIMDashboard:
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
             return
-        labels = ("Hodisa raqami", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "Yangi SHA-256 xeshi")
-        details = "\n\n".join(
-            f"{label}:\n{value}" for label, value in zip(labels, values)
-        )
         try:
             event = self._event_rows.get(int(values[0]), {})
         except (TypeError, ValueError):
             event = {}
+        detail_values = list(values)
+        detail_values[5] = event.get("new_sha256") or values[5]
+        labels = ("Hodisa raqami", "Vaqt", "Hodisa turi", "Xavf darajasi", "Fayl manzili", "Yangi SHA-256 xeshi")
+        details = "\n\n".join(
+            f"{label}:\n{value}" for label, value in zip(labels, detail_values)
+        )
         extra = (
             ("Oldingi SHA-256 xeshi", event.get("old_sha256") or "—"),
             ("Jurnal yaxlitligi", event.get("integrity_status") or "Aniqlanmagan"),
