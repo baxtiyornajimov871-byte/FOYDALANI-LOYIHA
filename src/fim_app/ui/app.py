@@ -8,6 +8,7 @@ import threading
 import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from tkinter import font as tkfont
 from pathlib import Path
 
 from fim_app.core.monitor import FileMonitor
@@ -24,6 +25,123 @@ from fim_app.background import (
     background_worker_status, WORKER_LOG,
 )
 from fim_app.security.scheduler import install_logon_task, remove_logon_task
+
+
+
+def round_rect(canvas, x1, y1, x2, y2, radius, **kwargs):
+    """Canvas ustida silliq yumaloq to'rtburchak chizadi."""
+    radius = max(0, min(radius, (x2 - x1) / 2, (y2 - y1) / 2))
+    points = [
+        x1 + radius, y1, x2 - radius, y1, x2, y1,
+        x2, y1 + radius, x2, y2 - radius, x2, y2,
+        x2 - radius, y2, x1 + radius, y2, x1, y2,
+        x1, y2 - radius, x1, y1 + radius, x1, y1,
+    ]
+    return canvas.create_polygon(points, smooth=True, **kwargs)
+
+
+class RoundedButton(tk.Canvas):
+    """Klaviatura fokusini va hover holatini qo'llaydigan yumaloq tugma."""
+    VARIANTS = {
+        "primary": ("#3ddcae", "#63ecc4", "#2aa886", "#05140f", "#16453c", "#4d8c7c"),
+        "secondary": ("#14223a", "#1b2e4b", "#243a5c", "#e8eff9", "#0f1a2c", "#566a87"),
+        "danger": ("#3a1f2d", "#4f2a3d", "#6a3045", "#ff9aaa", "#26161f", "#7a4a58"),
+        "ghost": ("#0e1829", "#14223a", "#1b2e4b", "#8ea2bf", "#0e1829", "#566a87"),
+    }
+
+    def __init__(self, parent, text, command=None, variant="secondary",
+                 radius=10, padx=18, height=40, font=("Segoe UI Semibold", 9)):
+        self._text = text
+        self._command = command
+        self._radius = radius
+        self._colors = self.VARIANTS[variant]
+        self._font = tkfont.Font(root=parent, font=font)
+        self._state = "normal"
+        self._fill = self._colors[0]
+        width = self._font.measure(text) + padx * 2
+        super().__init__(
+            parent, width=width, height=height, bg=parent.cget("bg"),
+            highlightthickness=0, bd=0, cursor="hand2", takefocus=True,
+        )
+        self._draw()
+        self.bind("<Enter>", lambda _event: self._set(self._colors[1]))
+        self.bind("<Leave>", lambda _event: self._set(self._colors[0]))
+        self.bind("<ButtonPress-1>", lambda _event: self._set(self._colors[2]))
+        self.bind("<ButtonRelease-1>", self._release)
+        self.bind("<Return>", lambda _event: self._invoke())
+        self.bind("<space>", lambda _event: self._invoke())
+        self.bind("<FocusIn>", lambda _event: self._draw(focus=True))
+        self.bind("<FocusOut>", lambda _event: self._draw())
+
+    def _draw(self, focus=False):
+        self.delete("all")
+        width, height = int(self["width"]), int(self["height"])
+        if self._state == "disabled":
+            fill, foreground = self._colors[4], self._colors[5]
+        else:
+            fill, foreground = self._fill, self._colors[3]
+        if focus:
+            round_rect(self, 0, 0, width, height, self._radius + 2,
+                       fill="", outline="#3ddcae", width=2)
+        round_rect(self, 2, 2, width - 2, height - 2, self._radius,
+                   fill=fill, outline="")
+        self.create_text(width / 2, height / 2, text=self._text,
+                         fill=foreground, font=self._font)
+
+    def _set(self, color):
+        if self._state == "normal":
+            self._fill = color
+            self._draw()
+
+    def _release(self, event):
+        if self._state != "normal":
+            return
+        self._set(self._colors[1])
+        if 0 <= event.x <= self.winfo_width() and 0 <= event.y <= self.winfo_height():
+            self._invoke()
+
+    def _invoke(self):
+        if self._state == "normal" and self._command:
+            self._command()
+
+    def configure_state(self, state):
+        self._state = state
+        self._fill = self._colors[0]
+        self.configure(cursor="hand2" if state == "normal" else "arrow")
+        self._draw()
+
+
+class RoundedCard(tk.Canvas):
+    """Ichki Tkinter vidjetlarini yumaloq karta ichida joylashtiradi."""
+    def __init__(self, parent, bg_card="#0e1829", border="#1f2f48",
+                 radius=14, pad=16):
+        super().__init__(parent, bg=parent.cget("bg"), highlightthickness=0, bd=0)
+        self._card_color = bg_card
+        self._border_color = border
+        self._radius = radius
+        self._pad = pad
+        self.inner = tk.Frame(self, bg=bg_card)
+        self._window = self.create_window(pad, pad, window=self.inner, anchor="nw")
+        self.bind("<Configure>", self._redraw)
+        self.inner.bind("<Configure>", self._fit)
+
+    def _fit(self, _event=None):
+        self.configure(height=self.inner.winfo_reqheight() + self._pad * 2)
+
+    def _redraw(self, event):
+        self.delete("card-background")
+        round_rect(
+            self, 1, 1, event.width - 1, event.height - 1, self._radius,
+            fill=self._card_color, outline=self._border_color, width=1,
+            tags="card-background",
+        )
+        self.tag_lower("card-background")
+        self.itemconfigure(self._window, width=max(1, event.width - self._pad * 2))
+
+    def set_border(self, color):
+        self._border_color = color
+        self.itemconfigure("card-background", outline=color)
+
 
 
 class FIMDashboard:
@@ -250,12 +368,12 @@ class FIMDashboard:
 
         actions = tk.Frame(controls, bg=self.PANEL)
         actions.pack(fill="x", padx=18, pady=(0, 14))
-        ttk.Button(actions, text="①  Etalon yaratish", style="Accent.TButton",
-                   command=self._scan_baseline).pack(side="left", padx=(0, 8))
-        ttk.Button(actions, text="▶  Kuzatuvni boshlash",
-                   command=self._start_monitor).pack(side="left", padx=4)
-        ttk.Button(actions, text="■  Kuzatuvni to'xtatish", style="Danger.TButton",
-                   command=self._stop_monitor).pack(side="left", padx=4)
+        RoundedButton(actions, "Etalon yaratish", self._scan_baseline,
+                      variant="primary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
+        RoundedButton(actions, "▶  Kuzatuvni boshlash", self._start_monitor,
+                      variant="secondary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
+        RoundedButton(actions, "■  Kuzatuvni to'xtatish", self._stop_monitor,
+                      variant="danger", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         ttk.Separator(controls, orient="horizontal").pack(fill="x", padx=18, pady=(0, 12))
         background_head = tk.Frame(controls, bg=self.PANEL)
         background_head.pack(fill="x", padx=18, pady=(0, 8))
@@ -314,9 +432,20 @@ class FIMDashboard:
         search = ttk.Entry(tools, textvariable=self.event_search, width=25)
         self.search_entry = search
         search.pack(side="left", padx=(0, 8))
-        search.insert(0, "Hodisani izlash...")
-        search.bind("<FocusIn>", lambda _event: search.delete(0, "end")
-                    if search.get() == "Hodisani izlash..." else None)
+        self._search_placeholder = "Hodisani izlash..."
+        search.insert(0, self._search_placeholder)
+        search.configure(foreground=self.FAINT)
+        def _search_focus_in(_event=None):
+            if search.get() == self._search_placeholder:
+                search.delete(0, "end")
+                search.configure(foreground=self.TEXT)
+        def _search_focus_out(_event=None):
+            if not search.get().strip():
+                search.insert(0, self._search_placeholder)
+                search.configure(foreground=self.FAINT)
+                self._refresh_events()
+        search.bind("<FocusIn>", _search_focus_in)
+        search.bind("<FocusOut>", _search_focus_out)
         search.bind("<KeyRelease>", lambda _event: self._refresh_events())
         risk_select = ttk.Combobox(
             tools, textvariable=self.risk_filter, state="readonly", width=14,
@@ -350,7 +479,14 @@ class FIMDashboard:
         x_scroll.grid(row=1, column=0, sticky="ew")
         table_wrap.grid_rowconfigure(0, weight=1)
         table_wrap.grid_columnconfigure(0, weight=1)
-        self.table.tag_configure("critical", foreground=self.RED, background=self.CRITICAL_BG)
+        self.empty_events = tk.Label(
+            table_wrap, text="Hozircha hodisa yo'q. Jild tanlang va kuzatuvni boshlang.",
+            bg=self.PANEL, fg=self.MUTED, font=self.T_BODY, justify="center",
+        )
+        self.empty_events.place(relx=0.5, rely=0.5, anchor="center")
+        self.table.tag_configure("even", background=self.PANEL)
+        self.table.tag_configure("odd", background=self.SHADOW_BG)
+        self.table.tag_configure("critical", foreground=self.RED)
         self.table.tag_configure("high", foreground=self.ORANGE)
         self.table.tag_configure("medium", foreground=self.AMBER)
         self.table.tag_configure("low", foreground=self.ACCENT)
@@ -660,23 +796,26 @@ class FIMDashboard:
 
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
-        card = tk.Frame(parent, bg=self.PANEL, highlightbackground=self.BORDER,
-                        highlightthickness=1, bd=0)
+        card = RoundedCard(parent, bg_card=self.PANEL, border=self.BORDER,
+                           radius=self.R_MD, pad=self.S4)
         card.grid(row=0, column=column, sticky="nsew",
                   padx=(0 if column == 0 else self.S2, self.S2 if column < 3 else 0))
-        top = tk.Frame(card, bg=self.PANEL)
-        top.pack(fill="x", padx=self.S4, pady=(self.S4, self.S2))
+        inner = card.inner
+        top = tk.Frame(inner, bg=self.PANEL)
+        top.pack(fill="x")
         dot = tk.Canvas(top, width=10, height=10, bg=self.PANEL, highlightthickness=0)
         dot.create_oval(1, 1, 9, 9, fill=accent, outline="")
         dot.pack(side="left", padx=(0, self.S2))
         tk.Label(top, text=title, bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
-        label = tk.Label(card, text=value, bg=self.PANEL, fg=self.TEXT,
+        label = tk.Label(inner, text=value, bg=self.PANEL, fg=self.TEXT,
                          font=self.T_DISPLAY, anchor="w")
-        label.pack(fill="x", padx=self.S4, pady=(self.S2, 0))
-        tk.Label(card, text=subtitle, bg=self.PANEL, fg=self.FAINT,
-                 font=self.T_SMALL, anchor="w").pack(fill="x", padx=self.S4,
-                                                     pady=(self.S1, self.S4))
+        label.pack(fill="x", pady=(self.S3, self.S1))
+        tk.Label(inner, text=subtitle, bg=self.PANEL, fg=self.FAINT,
+                 font=self.T_SMALL, anchor="w").pack(fill="x")
+        for widget in (card, inner, *inner.winfo_children()):
+            widget.bind("<Enter>", lambda _event, target=card: target.set_border(accent), add="+")
+            widget.bind("<Leave>", lambda _event, target=card: target.set_border(self.BORDER), add="+")
         return label
 
     def _choose_folder(self) -> None:
@@ -896,7 +1035,8 @@ class FIMDashboard:
         try:
             events = self.database.get_events(150)
         except Exception as exc:
-            self.table.insert("", "end", values=(0, "—", "JURNAL XATOSI", "JIDDIY", "Jurnalni o'qib bo'lmadi: " + str(exc), "—"), tags=("critical",))
+            self.empty_events.configure(text="Nazorat jurnalini o'qib bo'lmadi.")
+            self.empty_events.place(relx=0.5, rely=0.5, anchor="center")
             return
         self._event_rows = {}
         query = self.event_search.get().strip().lower() if hasattr(self, "event_search") else ""
@@ -934,15 +1074,19 @@ class FIMDashboard:
             }.get(risk, "unknown")
             event_id = int(event.get("id") or 0)
             self._event_rows[event_id] = event
+            display_digest = f"{digest[:18]}…" if len(str(digest)) > 18 else digest
             self.table.insert("", "end", values=(
-                event_id, created_at, event_type_label, risk_label, path, digest
-            ), tags=(risk_tag,))
+                event_id, created_at, event_type_label, risk_label, path, display_digest
+            ), tags=(risk_tag, "odd" if visible_count % 2 else "even"))
             visible_count += 1
         if visible_count == 0:
-            self.table.insert("", "end", values=(
-                0, "—", "HODISA TOPILMADI", "—",
-                "Izlash yoki xavf darajasi bo'yicha natija topilmadi", "—"
-            ), tags=("unknown",))
+            self.empty_events.configure(
+                text="Hozircha hodisa yo'q. Jild tanlang va kuzatuvni boshlang."
+                if not events else "Izlash yoki xavf darajasi bo'yicha natija topilmadi."
+            )
+            self.empty_events.place(relx=0.5, rely=0.5, anchor="center")
+        else:
+            self.empty_events.place_forget()
 
     def _select_all_search(self, event):
         if event.widget is self.search_entry:
@@ -977,12 +1121,17 @@ class FIMDashboard:
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
             return
-        value = str(values[5] or "")
+        try:
+            event_id = int(values[0])
+        except (TypeError, ValueError):
+            return
+        event = self._event_rows.get(event_id, {})
+        value = str(event.get("new_sha256") or values[5] or "")
         if not value or value == "—":
             return
         self.root.clipboard_clear()
         self.root.clipboard_append(value)
-        self.status.set("SHA-256 xeshi buferga nusxalandi")
+        self.status.set("To'liq SHA-256 xeshi buferga nusxalandi")
 
     def _show_event_context_menu(self, event) -> None:
         row = self.table.identify_row(event.y)
