@@ -50,7 +50,7 @@ class RoundedButton(tk.Canvas):
     }
 
     def __init__(self, parent, text, command=None, variant="secondary",
-                 radius=10, padx=18, height=40, font=("Segoe UI Semibold", 9)):
+                 radius=10, padx=self.S4, height=40, font=("Segoe UI Semibold", 9)):
         self._text = text
         self._command = command
         self._radius = radius
@@ -170,7 +170,7 @@ class Tooltip:
             self.window.wm_overrideredirect(True)
             self.window.wm_geometry(f"+{x}+{y}")
             tk.Label(self.window, text=self.text, bg="#1b2e4b", fg="#e8eff9",
-                     font=("Segoe UI", 9), padx=10, pady=6,
+                     font=("Segoe UI", 9), padx=self.S3, pady=self.S2,
                      highlightbackground="#2e4668", highlightthickness=1).pack()
         except tk.TclError:
             self.window = None
@@ -329,6 +329,24 @@ class FIMDashboard:
         style.map("TNotebook.Tab", background=[("selected", self.PANEL), ("active", self.PANEL_HI)],
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
 
+    def _style_status(self, *_args) -> None:
+        message = self.status.get().lower()
+        if any(word in message for word in ("xato", "buzildi", "ishonchsiz", "to'xtadi")):
+            color = self.RED
+        elif any(word in message for word in ("tasdiqlandi", "muvaffaqiyatli", "saqlandi", "bajarildi")):
+            color = self.ACCENT
+        else:
+            color = self.MUTED
+        try:
+            self.status_label.configure(fg=color)
+            self.root.after(
+                3000,
+                lambda: self.status_label.configure(fg=self.MUTED)
+                if self.status_label.winfo_exists() and self.status.get().lower() == message else None,
+            )
+        except tk.TclError:
+            return
+
     def _themed_dialog(self, title: str, message: str, kind: str = "info",
                        buttons: tuple[str, ...] = ("Tushunarli",)) -> str | None:
         dialog = tk.Toplevel(self.root)
@@ -411,7 +429,7 @@ class FIMDashboard:
         tk.Label(name_block, text="Fayl yaxlitligi nazorati", bg=self.BG, fg=self.TEXT,
                  font=self.T_TITLE).pack(anchor="w")
         tk.Label(name_block, text="Fayllar yaxlitligini kuzatish  /  SHA-256",
-                 bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(anchor="w", pady=(3, 0))
+                 bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(anchor="w", pady=(self.S1, 0))
         top_right = tk.Frame(header, bg=self.BG)
         top_right.pack(side="right", anchor="center")
         rounded_badge(top_right, "WINDOWS 11", self.ACCENT, self.ACCENT_LO, self.BG).pack(side="right", padx=(self.S2, 0))
@@ -436,7 +454,7 @@ class FIMDashboard:
         help_circle.bind("<Enter>", lambda _event: help_circle.itemconfigure(help_shape, fill=self.PANEL_HI))
         help_circle.bind("<Leave>", lambda _event: help_circle.itemconfigure(help_shape, fill=self.PANEL_ALT))
         tk.Label(help_area, text="Yordam  ·  F1", bg=self.BG, fg=self.MUTED,
-                 font=self.T_CAPTION).pack(side="left", padx=(5, 0))
+                 font=self.T_CAPTION).pack(side="left", padx=(self.S2, 0))
 
         # Metric cards
         cards = tk.Frame(shell, bg=self.BG)
@@ -455,44 +473,44 @@ class FIMDashboard:
                             highlightthickness=1)
         controls.pack(fill="x", pady=(0, self.S4))
         control_head = tk.Frame(controls, bg=self.PANEL)
-        control_head.pack(fill="x", padx=18, pady=(16, 10))
+        control_head.pack(fill="x", padx=self.S4, pady=(16, 10))
         tk.Label(control_head, text="KUZATUVNI BOSHQARISH", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(side="left")
         tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOSHLANG",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="right")
         path_row = tk.Frame(controls, bg=self.PANEL)
-        path_row.pack(fill="x", padx=18, pady=(0, 12))
+        path_row.pack(fill="x", padx=self.S4, pady=(0, 12))
         tk.Label(path_row, text="JILD MANZILI", bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left", padx=(0, 12))
         ttk.Entry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
-        ttk.Button(path_row, text="Jildni tanlash  ↗", command=self._choose_folder).pack(side="left", padx=(9, 0))
+        ttk.Button(path_row, text="Jildni tanlash  ↗", command=self._choose_folder).pack(side="left", padx=(self.S3, 0))
 
         actions = tk.Frame(controls, bg=self.PANEL)
-        actions.pack(fill="x", padx=18, pady=(0, 14))
+        actions.pack(fill="x", padx=self.S4, pady=(0, 14))
         RoundedButton(actions, "Etalon yaratish", self._scan_baseline,
                       variant="primary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
         RoundedButton(actions, "▶  Kuzatuvni boshlash", self._start_monitor,
                       variant="secondary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         RoundedButton(actions, "■  Kuzatuvni to'xtatish", self._stop_monitor,
                       variant="danger", font=self.T_CAPTION).pack(side="left", padx=self.S1)
-        ttk.Separator(controls, orient="horizontal").pack(fill="x", padx=18, pady=(0, 12))
+        ttk.Separator(controls, orient="horizontal").pack(fill="x", padx=self.S4, pady=(0, 12))
         background_head = tk.Frame(controls, bg=self.PANEL)
-        background_head.pack(fill="x", padx=18, pady=(0, 8))
+        background_head.pack(fill="x", padx=self.S4, pady=(0, 8))
         tk.Label(background_head, text="FONDA KUZATISH VA AVTOMATLASHTIRISH",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
         background_line = tk.Frame(controls, bg=self.PANEL)
-        background_line.pack(fill="x", padx=18, pady=(0, 16))
+        background_line.pack(fill="x", padx=self.S4, pady=(0, 16))
         ttk.Button(background_line, text="Fon kuzatuvini boshlash",
-                   command=self._start_background).pack(side="left", padx=(0, 7))
+                   command=self._start_background).pack(side="left", padx=(0, self.S2))
         ttk.Button(background_line, text="Fon kuzatuvini to'xtatish",
-                   style="Danger.TButton", command=self._stop_background).pack(side="left", padx=7)
+                   style="Danger.TButton", command=self._stop_background).pack(side="left", padx=self.S2)
         self.autostart_button = ttk.Button(
             background_line, text="Avtomatik ishga tushirish: O'chiq",
             command=self._toggle_autostart,
         )
-        self.autostart_button.pack(side="left", padx=7)
+        self.autostart_button.pack(side="left", padx=self.S2)
         self._tooltips = [Tooltip(
             self.autostart_button,
             "Windows tizimiga kirilganda fon kuzatuvini avtomatik boshlaydi.",
@@ -502,7 +520,7 @@ class FIMDashboard:
                    command=self._open_worker_log).pack(side="right")
 
         backup_line = tk.Frame(controls, bg=self.PANEL)
-        backup_line.pack(fill="x", padx=18, pady=(0, 14))
+        backup_line.pack(fill="x", padx=self.S4, pady=(0, 14))
         ttk.Button(
             backup_line, text="Himoyalangan baza nusxasini saqlash",
             command=self._export_secure_backup,
@@ -530,13 +548,13 @@ class FIMDashboard:
                            highlightthickness=1)
         section.pack(fill="both", expand=True)
         log_header = tk.Frame(section, bg=self.PANEL)
-        log_header.pack(fill="x", padx=17, pady=(15, 12))
+        log_header.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
         title_group = tk.Frame(log_header, bg=self.PANEL)
         title_group.pack(side="left")
         tk.Label(title_group, text="XAVFSIZLIK HODISALARI", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(title_group, text="Tizimda aniqlangan so'nggi o'zgarishlar",
-                 bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION).pack(anchor="w", pady=(3, 0))
+                 bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION).pack(anchor="w", pady=(self.S1, 0))
         tools = tk.Frame(log_header, bg=self.PANEL)
         tools.pack(side="right")
         self.event_search = tk.StringVar(value="")
@@ -563,14 +581,14 @@ class FIMDashboard:
             tools, textvariable=self.risk_filter, state="readonly", width=14,
             values=("Barcha darajalar", "JIDDIY", "YUQORI", "O'RTA", "PAST", "ANIQLANMAGAN")
         )
-        risk_select.pack(side="left", padx=(0, 7))
+        risk_select.pack(side="left", padx=(0, self.S2))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
-        ttk.Button(tools, text="Qayta yuklash", command=self._refresh_events).pack(side="left", padx=(0, 7))
-        ttk.Button(tools, text="Tanlangan faylni tiklash", command=self._restore_selected_event).pack(side="left", padx=(0, 7))
+        ttk.Button(tools, text="Qayta yuklash", command=self._refresh_events).pack(side="left", padx=(0, self.S2))
+        ttk.Button(tools, text="Tanlangan faylni tiklash", command=self._restore_selected_event).pack(side="left", padx=(0, self.S2))
         ttk.Button(tools, text="Jadval hisobotini saqlash", command=self._export).pack(side="left")
 
         table_wrap = tk.Frame(section, bg=self.PANEL)
-        table_wrap.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        table_wrap.pack(fill="both", expand=True, padx=self.S3, pady=(0, 12))
         columns = ("event_id", "time", "type", "risk", "path", "hash")
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
                                   selectmode="browse")
@@ -627,12 +645,16 @@ class FIMDashboard:
 
         # Bottom status strip
         footer = tk.Frame(shell, bg=self.BG)
-        footer.pack(fill="x", pady=(12, 0))
+        footer.pack(fill="x", pady=(self.S3, 0))
         self.status_dot = tk.Label(footer, text="●", bg=self.BG, fg=self.ACCENT,
                                    font=self.T_SMALL)
-        self.status_dot.pack(side="left", padx=(1, 7))
-        tk.Label(footer, textvariable=self.status, bg=self.BG, fg=self.MUTED,
-                 font=self.T_SMALL).pack(side="left")
+        self.status_dot.pack(side="left", padx=(self.S1, self.S2))
+        self.status_label = tk.Label(
+            footer, textvariable=self.status, bg=self.BG, fg=self.MUTED,
+            font=self.T_SMALL,
+        )
+        self.status_label.pack(side="left")
+        self.status.trace_add("write", self._style_status)
         self.background_status_label = tk.Label(
             footer, textvariable=self.background_status, bg=self.BG,
             fg=self.MUTED, font=self.T_CAPTION,
@@ -722,20 +744,20 @@ class FIMDashboard:
         window.lift()
         window.focus_set()
 
-        hero = tk.Frame(window, bg=self.ACCENT_LO, padx=24, pady=19)
-        hero.pack(fill="x", padx=18, pady=(18, 12))
+        hero = tk.Frame(window, bg=self.ACCENT_LO, padx=self.S5, pady=self.S4)
+        hero.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
         tk.Label(hero, text="FIM  /  FOYDALANISh QO'LLANMASI",
                  bg=self.ACCENT_LO, fg=self.ACCENT,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
                  bg=self.ACCENT_LO, fg="#ffffff",
-                 font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(6, 4))
+                 font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(self.S2, self.S1))
         tk.Label(hero, text="Bosqichma-bosqich yo'riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
                  bg=self.ACCENT_LO, fg=self.INFO_TEXT,
                  font=self.T_SMALL, wraplength=930, justify="left").pack(anchor="w")
 
         body = tk.Frame(window, bg=self.BG)
-        body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
+        body.pack(fill="both", expand=True, padx=self.S4, pady=(0, 12))
         notebook = ttk.Notebook(body)
         notebook.pack(fill="both", expand=True)
 
@@ -882,11 +904,11 @@ class FIMDashboard:
             page = tk.Frame(notebook, bg=self.PANEL)
             notebook.add(page, text=page_title)
             text_frame = tk.Frame(page, bg=self.PANEL)
-            text_frame.pack(fill="both", expand=True, padx=12, pady=12)
+            text_frame.pack(fill="both", expand=True, padx=self.S3, pady=self.S3)
             content = tk.Text(
                 text_frame, wrap="word", bg=self.PANEL, fg=self.TEXT,
                 insertbackground=self.TEXT, relief="flat", bd=0,
-                padx=18, pady=15, spacing1=3, spacing3=8,
+                padx=self.S4, pady=self.S4, spacing1=3, spacing3=8,
                 font=("Segoe UI", 10), cursor="arrow",
                 selectbackground=self.BORDER_HI, selectforeground="#ffffff",
             )
@@ -902,7 +924,7 @@ class FIMDashboard:
             content.configure(state="disabled")
 
         footer = tk.Frame(window, bg=self.BG)
-        footer.pack(fill="x", padx=18, pady=(0, 16))
+        footer.pack(fill="x", padx=self.S4, pady=(0, 16))
         tk.Label(footer, text="Qo'llanmani istalgan vaqtda F1 tugmasi orqali ochishingiz mumkin.",
                  bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(side="left")
         ttk.Button(footer, text="Yopish", command=window.destroy).pack(side="right")
@@ -1143,15 +1165,15 @@ class FIMDashboard:
         popup.resizable(False, False)
         popup.transient(self.root)
         popup.attributes("-topmost", True)
-        frame = tk.Frame(popup, bg=background, padx=20, pady=16)
+        frame = tk.Frame(popup, bg=background, padx=self.S4, pady=self.S4)
         frame.pack(fill="both", expand=True)
         tk.Label(frame, text=f"{self._risk_label(severity)} XAVF", bg=background, fg=accent,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(frame, text=title, bg=background, fg=self.TEXT,
-                 font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(5, 7))
+                 font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(self.S2, self.S2))
         tk.Label(frame, text=message, bg=background, fg=self.MUTED,
                  font=self.T_SMALL, justify="left", wraplength=420).pack(anchor="w")
-        ttk.Button(frame, text="Yopish", command=popup.destroy).pack(anchor="e", pady=(12, 0))
+        ttk.Button(frame, text="Yopish", command=popup.destroy).pack(anchor="e", pady=(self.S3, 0))
         popup.update_idletasks()
         width, height = popup.winfo_width(), popup.winfo_height()
         x = self.root.winfo_rootx() + max(20, self.root.winfo_width() - width - 28)
