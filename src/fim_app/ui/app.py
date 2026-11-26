@@ -1052,7 +1052,7 @@ class FIMDashboard:
         footer.pack(fill="x", padx=self.S4, pady=(0, 16))
         tk.Label(footer, text="Qo'llanmani istalgan vaqtda F1 tugmasi orqali ochishingiz mumkin.",
                  bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(side="left")
-        ttk.Button(footer, text="Yopish", command=window.destroy).pack(side="right")
+        RoundedButton(footer, "Yopish", window.destroy, variant="secondary", height=36).pack(side="right")
 
     def _reflow_metrics(self, event, parent) -> None:
         columns = 2 if event.width < 1200 else 4
@@ -1297,7 +1297,7 @@ class FIMDashboard:
                  font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(self.S2, self.S2))
         tk.Label(frame, text=message, bg=background, fg=self.MUTED,
                  font=self.T_SMALL, justify="left", wraplength=420).pack(anchor="w")
-        ttk.Button(frame, text="Yopish", command=popup.destroy).pack(anchor="e", pady=(self.S3, 0))
+        RoundedButton(frame, "Yopish", popup.destroy, variant="secondary", height=36).pack(anchor="e", pady=(self.S3, 0))
         popup.update_idletasks()
         width, height = popup.winfo_width(), popup.winfo_height()
         x = self.root.winfo_rootx() + max(20, self.root.winfo_width() - width - 28)
