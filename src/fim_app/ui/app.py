@@ -114,14 +114,18 @@ class RoundedButton(tk.Canvas):
 class RoundedCard(tk.Canvas):
     """Ichki Tkinter vidjetlarini yumaloq karta ichida joylashtiradi."""
     def __init__(self, parent, bg_card="#0e1829", border="#1f2f48",
-                 radius=14, pad=16):
+                 radius=14, pad=16, inset=None):
         super().__init__(parent, bg=parent.cget("bg"), highlightthickness=0, bd=0)
         self._card_color = bg_card
         self._border_color = border
         self._radius = radius
-        self._pad = pad
+        # Ichki to'rtburchak panel yumaloq tashqi burchaklarni yopib qo'ymasligi uchun
+        # kontent oynasini kartaning chetidan alohida masofada ushlab turamiz.
+        self._inset = max(0, int(pad if inset is None else inset))
         self.inner = tk.Frame(self, bg=bg_card)
-        self._window = self.create_window(pad, pad, window=self.inner, anchor="nw")
+        self._window = self.create_window(
+            self._inset, self._inset, window=self.inner, anchor="nw"
+        )
         self.bind("<Configure>", self._redraw)
         self.inner.bind("<Configure>", self._fit)
 
@@ -132,7 +136,7 @@ class RoundedCard(tk.Canvas):
                 return
         except tk.TclError:
             return
-        target_height = self.inner.winfo_reqheight() + self._pad * 2
+        target_height = self.inner.winfo_reqheight() + self._inset * 2
         if int(float(self.cget("height"))) != target_height:
             self.configure(height=target_height)
 
@@ -146,8 +150,10 @@ class RoundedCard(tk.Canvas):
         self.tag_lower("card-background")
         self.itemconfigure(
             self._window,
-            width=max(1, event.width - self._pad * 2),
-            height=max(1, event.height - self._pad * 2),
+            x=self._inset,
+            y=self._inset,
+            width=max(1, event.width - self._inset * 2),
+            height=max(1, event.height - self._inset * 2),
         )
 
     def set_border(self, color):
@@ -502,7 +508,7 @@ class FIMDashboard:
         # Folder and action panel
         controls = RoundedCard(
             shell, bg_card=self.PANEL, border=self.BORDER,
-            radius=self.R_LG, pad=0,
+            radius=self.R_LG, pad=0, inset=self.S2,
         )
         controls.pack(fill="x", pady=(0, self.S4))
         control_content = controls.inner
@@ -583,7 +589,7 @@ class FIMDashboard:
         # Audit log panel
         section = RoundedCard(
             shell, bg_card=self.PANEL, border=self.BORDER,
-            radius=self.R_LG, pad=0,
+            radius=self.R_LG, pad=0, inset=self.S2,
         )
         section.pack(fill="both", expand=True)
         section_content = section.inner
@@ -597,11 +603,15 @@ class FIMDashboard:
                  bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION).pack(anchor="w", pady=(self.S1, 0))
         tools = tk.Frame(section_content, bg=self.PANEL)
         tools.pack(fill="x", padx=self.S4, pady=(0, self.S3))
+        filter_row = tk.Frame(tools, bg=self.PANEL)
+        filter_row.pack(fill="x", pady=(0, self.S2))
+        action_row = tk.Frame(tools, bg=self.PANEL)
+        action_row.pack(fill="x")
         self.event_search = tk.StringVar(value="")
         self.risk_filter = tk.StringVar(value="Barcha darajalar")
-        search = ttk.Entry(tools, textvariable=self.event_search, width=25)
+        search = ttk.Entry(filter_row, textvariable=self.event_search, width=25)
         self.search_entry = search
-        search.pack(side="left", padx=(0, 8))
+        search.pack(side="left", padx=(0, self.S2))
         self._search_placeholder = "Hodisani izlash..."
         search.insert(0, self._search_placeholder)
         search.configure(foreground=self.FAINT)
@@ -618,16 +628,16 @@ class FIMDashboard:
         search.bind("<FocusOut>", _search_focus_out)
         search.bind("<KeyRelease>", lambda _event: self._refresh_events())
         risk_select = ttk.Combobox(
-            tools, textvariable=self.risk_filter, state="readonly", width=14,
+            filter_row, textvariable=self.risk_filter, state="readonly", width=14,
             values=("Barcha darajalar", "JIDDIY", "YUQORI", "O'RTA", "PAST", "ANIQLANMAGAN")
         )
         risk_select.pack(side="left", padx=(0, self.S2))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
-        ttk.Button(tools, text="Qayta yuklash", command=self._refresh_events,
+        ttk.Button(action_row, text="Qayta yuklash", command=self._refresh_events,
                    style="Tool.TButton").pack(side="left", padx=(0, self.S2))
-        ttk.Button(tools, text="Tanlangan faylni tiklash", command=self._restore_selected_event,
+        ttk.Button(action_row, text="Tanlangan faylni tiklash", command=self._restore_selected_event,
                    style="Tool.TButton").pack(side="left", padx=(0, self.S2))
-        ttk.Button(tools, text="Jadval hisobotini saqlash", command=self._export,
+        ttk.Button(action_row, text="Jadval hisobotini saqlash", command=self._export,
                    style="Tool.TButton").pack(side="left")
 
         table_wrap = tk.Frame(section_content, bg=self.PANEL)
