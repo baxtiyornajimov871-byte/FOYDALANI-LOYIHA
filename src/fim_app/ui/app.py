@@ -274,19 +274,19 @@ class Tooltip:
 
 class FIMDashboard:
     # Yagona dizayn tizimi — rang, shrift va masofalar shu yerdan boshqariladi.
-    BG = "#070d19"
-    PANEL = "#0e1829"
-    PANEL_ALT = "#14223a"
-    PANEL_HI = "#1b2e4b"
-    BORDER = "#1f2f48"
-    BORDER_HI = "#2e4668"
-    TEXT = "#e8eff9"
-    MUTED = "#8ea2bf"
-    FAINT = "#566a87"
-    ACCENT = "#3ddcae"
-    ACCENT_HI = "#63ecc4"
-    ACCENT_LO = "#16453c"
-    BLUE = "#6ea8ff"
+    BG = "#080e1b"
+    PANEL = "#101b2e"
+    PANEL_ALT = "#172640"
+    PANEL_HI = "#203451"
+    BORDER = "#263852"
+    BORDER_HI = "#385473"
+    TEXT = "#edf3fc"
+    MUTED = "#9aacc5"
+    FAINT = "#647994"
+    ACCENT = "#48dfb4"
+    ACCENT_HI = "#76f0cb"
+    ACCENT_LO = "#173f3b"
+    BLUE = "#78b4ff"
     AMBER = "#f0c36a"
     VIOLET = "#b79cff"
     RED = "#ff6b81"
@@ -305,8 +305,8 @@ class FIMDashboard:
     CRITICAL_FG = "#3b1e2b"
     HIGH_FG = "#ffad78"
 
-    S1, S2, S3, S4, S5, S6 = 4, 8, 12, 16, 24, 32
-    R_SM, R_MD, R_LG = 8, 10, 14
+    S1, S2, S3, S4, S5, S6 = 4, 9, 13, 18, 26, 34
+    R_SM, R_MD, R_LG = 10, 14, 18
     FONT = "Segoe UI"
     FONT_SEMI = "Segoe UI Semibold"
     FONT_MONO = "Cascadia Mono"
@@ -324,8 +324,8 @@ class FIMDashboard:
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.title("FIM | Fayl yaxlitligi nazorati")
-        self.root.geometry("1400x940")
-        self.root.minsize(1080, 760)
+        self.root.geometry("1480x980")
+        self.root.minsize(1180, 820)
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun jild tanlang")
@@ -521,7 +521,7 @@ class FIMDashboard:
     def _build_layout(self) -> None:
         # Main shell
         shell = tk.Frame(self.root, bg=self.BG)
-        shell.pack(fill="both", expand=True, padx=self.S6, pady=self.S5)
+        shell.pack(fill="both", expand=True, padx=self.S6, pady=self.S4)
 
         # Brand / top bar
         header = tk.Frame(shell, bg=self.BG)
@@ -584,9 +584,9 @@ class FIMDashboard:
         # Folder and action panel
         controls = RoundedCard(
             shell, bg_card=self.PANEL, border=self.BORDER,
-            radius=self.R_LG, pad=0, inset=self.S2,
+            radius=20, pad=0, inset=self.S3,
         )
-        controls.pack(fill="x", pady=(0, self.S4))
+        controls.pack(fill="x", pady=(0, self.S5))
         control_content = controls.inner
         control_head = tk.Frame(control_content, bg=self.PANEL)
         control_head.pack(fill="x", padx=self.S4, pady=(16, 10))
@@ -662,7 +662,7 @@ class FIMDashboard:
             shell, bg_card=self.PANEL, border=self.BORDER,
             radius=self.R_LG, pad=0, inset=self.S2,
         )
-        section.pack(fill="both", expand=True)
+        section.pack(fill="both", expand=True, pady=(0, self.S1))
         section_content = section.inner
         log_header = tk.Frame(section_content, bg=self.PANEL)
         log_header.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
@@ -1072,24 +1072,29 @@ class FIMDashboard:
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
         card = RoundedCard(parent, bg_card=self.PANEL, border=self.BORDER,
-                           radius=self.R_MD, pad=self.S4)
+                           radius=18, pad=0, inset=self.S4)
         card.grid(row=0, column=column, sticky="nsew",
-                  padx=(0 if column == 0 else self.S2, self.S2 if column < 3 else 0))
+                  padx=(0 if column == 0 else self.S3, self.S3 if column < 3 else 0),
+                  pady=(2, 2))
         self._metric_cards.append(card)
         inner = card.inner
-        top = tk.Frame(inner, bg=self.PANEL)
+        accent_rail = tk.Frame(inner, bg=accent, width=3)
+        accent_rail.pack(side="left", fill="y", padx=(0, self.S3))
+        content = tk.Frame(inner, bg=self.PANEL)
+        content.pack(side="left", fill="both", expand=True, pady=self.S1)
+        top = tk.Frame(content, bg=self.PANEL)
         top.pack(fill="x")
-        dot = tk.Canvas(top, width=10, height=10, bg=self.PANEL, highlightthickness=0)
-        dot.create_oval(1, 1, 9, 9, fill=accent, outline="")
+        dot = tk.Canvas(top, width=9, height=9, bg=self.PANEL, highlightthickness=0)
+        dot.create_oval(1, 1, 8, 8, fill=accent, outline="")
         dot.pack(side="left", padx=(0, self.S2))
         tk.Label(top, text=title, bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
-        label = tk.Label(inner, text=value, bg=self.PANEL, fg=self.TEXT,
-                         font=self.T_DISPLAY, anchor="w")
-        label.pack(fill="x", pady=(self.S3, self.S1))
-        tk.Label(inner, text=subtitle, bg=self.PANEL, fg=self.FAINT,
-                 font=self.T_SMALL, anchor="w").pack(fill="x")
-        for widget in (card, inner, *inner.winfo_children()):
+        label = tk.Label(content, text=value, bg=self.PANEL, fg=self.TEXT,
+                         font=(self.FONT_SEMI, 25), anchor="w")
+        label.pack(fill="x", pady=(self.S2, 0))
+        tk.Label(content, text=subtitle, bg=self.PANEL, fg=self.FAINT,
+                 font=self.T_SMALL, anchor="w").pack(fill="x", pady=(0, self.S1))
+        for widget in (card, inner, content, top, accent_rail, *content.winfo_children()):
             widget.bind("<Enter>", lambda _event, target=card: target.set_border(accent), add="+")
             widget.bind("<Leave>", lambda _event, target=card: target.set_border(self.BORDER), add="+")
         return label
