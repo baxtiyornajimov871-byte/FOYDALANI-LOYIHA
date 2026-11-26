@@ -324,8 +324,8 @@ class FIMDashboard:
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.title("FIM | Fayl yaxlitligi nazorati")
-        self.root.geometry("1500x980")
-        self.root.minsize(1200, 820)
+        self.root.geometry("1360x860")
+        self.root.minsize(1040, 680)
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun jild tanlang")
@@ -388,7 +388,7 @@ class FIMDashboard:
         style.theme_use("clam")
         style.configure(".", font=self.T_BODY, background=self.BG, foreground=self.TEXT)
         style.configure("Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-                        foreground=self.TEXT, rowheight=46, borderwidth=0, font=self.T_MONO)
+                        foreground=self.TEXT, rowheight=40, borderwidth=0, font=self.T_MONO)
         style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground=self.MUTED,
                         font=self.T_CAPTION, relief="flat", padding=(self.S4, self.S3))
         style.map("Treeview", background=[("selected", self.SELECTED)],
@@ -521,11 +521,11 @@ class FIMDashboard:
     def _build_layout(self) -> None:
         # Main shell
         shell = tk.Frame(self.root, bg=self.BG)
-        shell.pack(fill="both", expand=True, padx=self.S6, pady=self.S4)
+        shell.pack(fill="both", expand=True, padx=self.S5, pady=self.S3)
 
         # Brand / top bar
         header = tk.Frame(shell, bg=self.BG)
-        header.pack(fill="x", pady=(0, self.S5))
+        header.pack(fill="x", pady=(0, self.S4))
         brand = tk.Frame(header, bg=self.BG)
         brand.pack(side="left", fill="y")
         mark = tk.Canvas(brand, width=48, height=48, bg=self.BG, highlightthickness=0)
@@ -571,7 +571,7 @@ class FIMDashboard:
 
         # Metric cards
         cards = tk.Frame(shell, bg=self.BG)
-        cards.pack(fill="x", pady=(0, self.S4))
+        cards.pack(fill="x", pady=(0, self.S3))
         self._metric_cards = []
         for column in range(4):
             cards.grid_columnconfigure(column, weight=1, uniform="metric")
@@ -586,7 +586,7 @@ class FIMDashboard:
             shell, bg_card=self.PANEL, border=self.BORDER,
             radius=20, pad=0, inset=self.S3,
         )
-        controls.pack(fill="x", pady=(0, self.S5))
+        controls.pack(fill="x", pady=(0, self.S4))
         control_content = controls.inner
         control_head = tk.Frame(control_content, bg=self.PANEL)
         control_head.pack(fill="x", padx=self.S4, pady=(16, 10))
@@ -1054,7 +1054,7 @@ class FIMDashboard:
         RoundedButton(footer, "Yopish", window.destroy, variant="secondary", height=36).pack(side="right")
 
     def _reflow_metrics(self, event, parent) -> None:
-        columns = 2 if event.width < 1200 else 4
+        columns = 2 if event.width < 1120 else 4
         for column in range(4):
             parent.grid_columnconfigure(
                 column, weight=1 if column < columns else 0,
@@ -1090,7 +1090,7 @@ class FIMDashboard:
         tk.Label(top, text=title, bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
         label = tk.Label(content, text=value, bg=self.PANEL, fg=self.TEXT,
-                         font=(self.FONT_SEMI, 25), anchor="w")
+                         font=(self.FONT_SEMI, 23), anchor="w")
         label.pack(fill="x", pady=(self.S2, 0))
         tk.Label(content, text=subtitle, bg=self.PANEL, fg=self.FAINT,
                  font=self.T_SMALL, anchor="w").pack(fill="x", pady=(0, self.S1))
