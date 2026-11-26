@@ -274,49 +274,49 @@ class Tooltip:
 
 class FIMDashboard:
     # Yagona dizayn tizimi — rang, shrift va masofalar shu yerdan boshqariladi.
-    BG = "#0A1020"
-    PANEL = "#111D31"
-    PANEL_ALT = "#192941"
-    PANEL_HI = "#223651"
-    BORDER = "#2A3D59"
-    BORDER_HI = "#405B7D"
-    TEXT = "#F2F6FC"
-    MUTED = "#A5B5CA"
-    FAINT = "#7186A3"
-    ACCENT = "#45DDB5"
-    ACCENT_HI = "#75F0D0"
-    ACCENT_LO = "#153F3A"
-    BLUE = "#82B9FF"
-    AMBER = "#F2C66D"
-    VIOLET = "#BBA6FF"
-    RED = "#FF7188"
-    RED_LO = "#3B202F"
-    ORANGE = "#FFA27E"
+    BG = "#0a0f1a"
+    PANEL = "#121b2e"
+    PANEL_ALT = "#17233a"
+    PANEL_HI = "#20304b"
+    BORDER = "#22314d"
+    BORDER_HI = "#304563"
+    TEXT = "#e8eef9"
+    MUTED = "#9aabc6"
+    FAINT = "#71819b"
+    ACCENT = "#3fd0b0"
+    ACCENT_HI = "#58dfc1"
+    ACCENT_LO = "#153c38"
+    BLUE = "#6aa4ff"
+    AMBER = "#f2c14e"
+    VIOLET = "#a99bff"
+    RED = "#ff5d73"
+    RED_LO = "#351c28"
+    ORANGE = "#ff9a4d"
     WHITE = "#ffffff"
-    SELECTED = "#24536B"
-    PRIMARY_TEXT = "#071711"
-    RED_HI = "#512D40"
-    CRITICAL_BG = "#2C202F"
-    INFO_TEXT = "#C9E2DC"
-    WARNING_BG = "#3B2B20"
-    SHADOW_BG = "#24364E"
-    PULSE_MID = "#36B995"
-    PULSE_LOW = "#278F76"
-    CRITICAL_FG = "#3D2230"
-    HIGH_FG = "#FFB184"
+    SELECTED = "#17233a"
+    PRIMARY_TEXT = "#04201b"
+    RED_HI = "#492330"
+    CRITICAL_BG = "#2c1822"
+    INFO_TEXT = "#c8f4e9"
+    WARNING_BG = "#332719"
+    SHADOW_BG = "#0e1727"
+    PULSE_MID = "#2eb89c"
+    PULSE_LOW = "#238f79"
+    CRITICAL_FG = "#ff5d73"
+    HIGH_FG = "#ff9a4d"
 
-    S1, S2, S3, S4, S5, S6 = 4, 8, 12, 16, 24, 32
-    R_SM, R_MD, R_LG = 10, 16, 20
+    S1, S2, S3, S4, S5, S6 = 4, 8, 14, 16, 24, 32
+    R_SM, R_MD, R_LG = 10, 12, 14
     FONT = "Segoe UI"
     FONT_SEMI = "Segoe UI Semibold"
-    FONT_MONO = "Cascadia Mono"
+    FONT_MONO = "Consolas"
     T_DISPLAY = (FONT_SEMI, 24)
-    T_TITLE = (FONT_SEMI, 17)
-    T_H2 = (FONT_SEMI, 11)
+    T_TITLE = (FONT_SEMI, 16)
+    T_H2 = (FONT_SEMI, 12)
     T_BODY = (FONT, 10)
     T_SMALL = (FONT, 9)
-    T_CAPTION = (FONT_SEMI, 8)
-    T_MONO = (FONT_MONO, 9)
+    T_CAPTION = (FONT_SEMI, 9)
+    T_MONO = (FONT_MONO, 10)
 
     def __init__(self, database: Database) -> None:
         self.database = database
@@ -387,49 +387,101 @@ class FIMDashboard:
         style = ttk.Style(self.root)
         style.theme_use("clam")
         style.configure(".", font=self.T_BODY, background=self.BG, foreground=self.TEXT)
-        style.configure("Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-                        foreground=self.TEXT, rowheight=40, borderwidth=0, font=self.T_MONO)
-        style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground=self.MUTED,
-                        font=self.T_CAPTION, relief="flat", padding=(self.S4, self.S3))
-        style.map("Treeview", background=[("selected", self.SELECTED)],
-                  foreground=[("selected", self.WHITE)])
-        style.configure("TButton", padding=(self.S3, self.S2), background=self.PANEL_ALT,
-                        foreground=self.TEXT, borderwidth=0, focusthickness=1,
-                        focuscolor=self.ACCENT, font=self.T_CAPTION)
-        style.configure("Tool.TButton", padding=(self.S3, self.S2),
-                        background=self.PANEL_ALT, foreground=self.TEXT,
-                        borderwidth=0, focusthickness=1, focuscolor=self.ACCENT,
-                        font=self.T_CAPTION)
-        style.map("Tool.TButton", background=[("active", self.PANEL_HI)],
-                  foreground=[("disabled", self.FAINT)])
-        style.map("TButton", background=[("active", self.PANEL_HI), ("disabled", self.PANEL_ALT)],
-                  foreground=[("disabled", self.FAINT)])
-        style.configure("Accent.TButton", background=self.ACCENT, foreground=self.PRIMARY_TEXT,
-                        font=self.T_CAPTION, padding=(self.S4, self.S3))
-        style.map("Accent.TButton", background=[("active", self.ACCENT_HI)])
-        style.configure("Danger.TButton", background=self.RED_LO, foreground=self.RED,
-                        font=self.T_CAPTION, padding=(self.S4, self.S3))
-        style.map("Danger.TButton", background=[("active", self.RED_HI)])
-        style.configure("TEntry", fieldbackground=self.PANEL_ALT, foreground=self.TEXT,
-                        insertcolor=self.TEXT, padding=self.S3, borderwidth=0)
+
+        style.configure(
+            "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
+            foreground=self.TEXT, rowheight=36, borderwidth=0,
+            font=self.T_MONO, relief="flat",
+        )
+        style.configure(
+            "Treeview.Heading", background=self.PANEL, foreground=self.MUTED,
+            font=self.T_CAPTION, relief="flat", padding=(self.S3, self.S3),
+        )
+        style.map(
+            "Treeview",
+            background=[("selected", self.SELECTED)],
+            foreground=[("selected", self.TEXT)],
+        )
+
+        style.configure(
+            "TButton", padding=(self.S3, self.S2), background=self.PANEL_ALT,
+            foreground=self.TEXT, borderwidth=1, relief="solid",
+            focusthickness=1, focuscolor=self.ACCENT, font=self.T_CAPTION,
+        )
+        style.map(
+            "TButton",
+            background=[("pressed", self.BORDER), ("active", self.PANEL_HI),
+                        ("disabled", self.BG)],
+            foreground=[("disabled", self.FAINT)],
+        )
+        style.configure(
+            "Tool.TButton", padding=(self.S3, self.S2), background=self.PANEL_ALT,
+            foreground=self.TEXT, borderwidth=1, relief="solid",
+            focusthickness=1, focuscolor=self.ACCENT, font=self.T_CAPTION,
+        )
+        style.map(
+            "Tool.TButton",
+            background=[("pressed", self.BORDER), ("active", self.PANEL_HI),
+                        ("disabled", self.BG)],
+            foreground=[("disabled", self.FAINT)],
+        )
+        style.configure(
+            "Accent.TButton", background=self.ACCENT, foreground=self.PRIMARY_TEXT,
+            font=self.T_CAPTION, padding=(self.S4, self.S3), borderwidth=0,
+        )
+        style.map(
+            "Accent.TButton",
+            background=[("pressed", self.PULSE_LOW), ("active", self.ACCENT_HI),
+                        ("disabled", self.PANEL_ALT)],
+            foreground=[("disabled", self.FAINT)],
+        )
+        style.configure(
+            "Danger.TButton", background=self.RED_LO, foreground=self.RED,
+            font=self.T_CAPTION, padding=(self.S4, self.S3), borderwidth=1,
+            relief="solid",
+        )
+        style.map(
+            "Danger.TButton",
+            background=[("pressed", self.CRITICAL_BG), ("active", self.RED_HI),
+                        ("disabled", self.BG)],
+            foreground=[("disabled", self.FAINT)],
+        )
+
+        style.configure(
+            "TEntry", fieldbackground=self.PANEL_ALT, foreground=self.TEXT,
+            insertcolor=self.TEXT, padding=self.S3, borderwidth=1,
+        )
         style.map("TEntry", fieldbackground=[("focus", self.PANEL_ALT)])
-        style.configure("TCombobox", fieldbackground=self.PANEL_ALT,
-                        background=self.PANEL_ALT, foreground=self.TEXT,
-                        arrowcolor=self.MUTED, padding=self.S2)
-        style.map("TCombobox",
-                  fieldbackground=[("readonly", self.PANEL_ALT), ("focus", self.PANEL_ALT)],
-                  foreground=[("readonly", self.TEXT)],
-                  selectbackground=[("readonly", self.PANEL_ALT)],
-                  selectforeground=[("readonly", self.TEXT)])
-        style.configure("Vertical.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
-                        bordercolor=self.PANEL, arrowcolor=self.MUTED)
-        style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
-                        bordercolor=self.PANEL, arrowcolor=self.MUTED)
+        style.configure(
+            "TCombobox", fieldbackground=self.PANEL_ALT,
+            background=self.PANEL_ALT, foreground=self.TEXT,
+            arrowcolor=self.MUTED, padding=self.S2,
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", self.PANEL_ALT), ("focus", self.PANEL_ALT)],
+            foreground=[("readonly", self.TEXT)],
+            selectbackground=[("readonly", self.PANEL_ALT)],
+            selectforeground=[("readonly", self.TEXT)],
+        )
+        style.configure(
+            "Vertical.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
+            bordercolor=self.PANEL, arrowcolor=self.MUTED,
+        )
+        style.configure(
+            "Horizontal.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
+            bordercolor=self.PANEL, arrowcolor=self.MUTED,
+        )
         style.configure("TNotebook", background=self.BG, borderwidth=0)
-        style.configure("TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
-                        padding=(self.S3, self.S2), font=self.T_CAPTION)
-        style.map("TNotebook.Tab", background=[("selected", self.PANEL), ("active", self.PANEL_HI)],
-                  foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
+        style.configure(
+            "TNotebook.Tab", background=self.PANEL_ALT, foreground=self.MUTED,
+            padding=(self.S3, self.S2), font=self.T_CAPTION,
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", self.PANEL), ("active", self.PANEL_HI)],
+            foreground=[("selected", self.ACCENT), ("active", self.TEXT)],
+        )
 
     def _style_status(self, *_args) -> None:
         message = self.status.get().lower()
