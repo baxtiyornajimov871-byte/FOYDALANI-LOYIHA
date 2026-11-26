@@ -337,6 +337,14 @@ class FIMDashboard:
         style.configure("TEntry", fieldbackground=self.PANEL_ALT, foreground=self.TEXT,
                         insertcolor=self.TEXT, padding=self.S3, borderwidth=0)
         style.map("TEntry", fieldbackground=[("focus", self.PANEL_ALT)])
+        style.configure("TCombobox", fieldbackground=self.PANEL_ALT,
+                        background=self.PANEL_ALT, foreground=self.TEXT,
+                        arrowcolor=self.MUTED, padding=self.S2)
+        style.map("TCombobox",
+                  fieldbackground=[("readonly", self.PANEL_ALT), ("focus", self.PANEL_ALT)],
+                  foreground=[("readonly", self.TEXT)],
+                  selectbackground=[("readonly", self.PANEL_ALT)],
+                  selectforeground=[("readonly", self.TEXT)])
         style.configure("Vertical.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
                         bordercolor=self.PANEL, arrowcolor=self.MUTED)
         style.configure("Horizontal.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
@@ -510,7 +518,8 @@ class FIMDashboard:
         tk.Label(path_row, text="JILD MANZILI", bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left", padx=(0, 12))
         ttk.Entry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
-        ttk.Button(path_row, text="Jildni tanlash  ↗", command=self._choose_folder).pack(side="left", padx=(self.S3, 0))
+        ttk.Button(path_row, text="Jildni tanlash  ↗", command=self._choose_folder,
+                   style="Tool.TButton").pack(side="left", padx=(self.S3, 0))
 
         actions = tk.Frame(control_content, bg=self.PANEL)
         actions.pack(fill="x", padx=self.S4, pady=(0, 14))
@@ -529,7 +538,8 @@ class FIMDashboard:
         background_line = tk.Frame(control_content, bg=self.PANEL)
         background_line.pack(fill="x", padx=self.S4, pady=(0, 16))
         ttk.Button(background_line, text="Fon kuzatuvini boshlash",
-                   command=self._start_background).pack(side="left", padx=(0, self.S2))
+                   command=self._start_background,
+                   style="Tool.TButton").pack(side="left", padx=(0, self.S2))
         ttk.Button(background_line, text="Fon kuzatuvini to'xtatish",
                    style="Danger.TButton", command=self._stop_background).pack(side="left", padx=self.S2)
         self.autostart_button = ttk.Button(
@@ -543,21 +553,22 @@ class FIMDashboard:
         )]
         self._refresh_autostart_button()
         ttk.Button(background_line, text="Fon qaydlarini ochish ↗",
-                   command=self._open_worker_log).pack(side="right")
+                   command=self._open_worker_log,
+                   style="Tool.TButton").pack(side="right")
 
         backup_line = tk.Frame(control_content, bg=self.PANEL)
         backup_line.pack(fill="x", padx=self.S4, pady=(0, 14))
         ttk.Button(
             backup_line, text="Himoyalangan baza nusxasini saqlash",
-            command=self._export_secure_backup,
+            command=self._export_secure_backup, style="Tool.TButton",
         ).pack(side="left")
         ttk.Button(
             backup_line, text="Yaxlitlikni tekshirish",
-            command=self._verify_integrity,
+            command=self._verify_integrity, style="Tool.TButton",
         ).pack(side="right")
         ttk.Button(
             backup_line, text="Zaxira arxivini tekshirish",
-            command=self._verify_secure_backup,
+            command=self._verify_secure_backup, style="Tool.TButton",
         ).pack(side="right", padx=(0, 8))
         backup_note = tk.Label(
             backup_line, text="Himoyalangan zaxira tarkibi",
@@ -612,9 +623,12 @@ class FIMDashboard:
         )
         risk_select.pack(side="left", padx=(0, self.S2))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
-        ttk.Button(tools, text="Qayta yuklash", command=self._refresh_events).pack(side="left", padx=(0, self.S2))
-        ttk.Button(tools, text="Tanlangan faylni tiklash", command=self._restore_selected_event).pack(side="left", padx=(0, self.S2))
-        ttk.Button(tools, text="Jadval hisobotini saqlash", command=self._export).pack(side="left")
+        ttk.Button(tools, text="Qayta yuklash", command=self._refresh_events,
+                   style="Tool.TButton").pack(side="left", padx=(0, self.S2))
+        ttk.Button(tools, text="Tanlangan faylni tiklash", command=self._restore_selected_event,
+                   style="Tool.TButton").pack(side="left", padx=(0, self.S2))
+        ttk.Button(tools, text="Jadval hisobotini saqlash", command=self._export,
+                   style="Tool.TButton").pack(side="left")
 
         table_wrap = tk.Frame(section_content, bg=self.PANEL)
         table_wrap.pack(fill="both", expand=True, padx=self.S4, pady=(0, self.S4))
