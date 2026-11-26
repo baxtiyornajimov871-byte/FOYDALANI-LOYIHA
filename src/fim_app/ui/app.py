@@ -24,7 +24,7 @@ from fim_app.background import (
     start_background_worker, stop_background_worker,
     background_worker_status, WORKER_LOG,
 )
-from fim_app.security.scheduler import install_logon_task, remove_logon_task
+from fim_app.security.scheduler import install_logon_task, remove_logon_task, is_logon_task_installed
 
 
 
@@ -386,10 +386,12 @@ class FIMDashboard:
                    command=self._start_background).pack(side="left", padx=(0, 7))
         ttk.Button(background_line, text="Fon kuzatuvini to'xtatish",
                    style="Danger.TButton", command=self._stop_background).pack(side="left", padx=7)
-        ttk.Button(background_line, text="Windows bilan avtomatik boshlash +",
-                   command=self._install_autostart).pack(side="left", padx=7)
-        ttk.Button(background_line, text="Avtomatik boshlashni o'chirish",
-                   command=self._remove_autostart).pack(side="left", padx=7)
+        self.autostart_button = ttk.Button(
+            background_line, text="Avtomatik ishga tushirish: O'chiq",
+            command=self._toggle_autostart,
+        )
+        self.autostart_button.pack(side="left", padx=7)
+        self._refresh_autostart_button()
         ttk.Button(background_line, text="Fon qaydlarini ochish ↗",
                    command=self._open_worker_log).pack(side="right")
 
@@ -1490,6 +1492,21 @@ class FIMDashboard:
         self.status.set(message)
         messagebox.showinfo("Fon kuzatuvi", message)
 
+    def _refresh_autostart_button(self) -> None:
+        enabled = is_logon_task_installed()
+        if hasattr(self, "autostart_button"):
+            self.autostart_button.configure(
+                text=f"Avtomatik ishga tushirish: {'Yoqiq' if enabled else 'O\'chiq'}",
+                style="Accent.TButton" if enabled else "TButton",
+            )
+
+    def _toggle_autostart(self) -> None:
+        if is_logon_task_installed():
+            self._remove_autostart()
+        else:
+            self._install_autostart()
+        self._refresh_autostart_button()
+
     def _install_autostart(self) -> None:
         folder = self.folder.get().strip()
         if not folder:
@@ -1503,6 +1520,7 @@ class FIMDashboard:
             self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
+        self._refresh_autostart_button()
 
     def _remove_autostart(self) -> None:
         ok, message = remove_logon_task()
@@ -1510,6 +1528,7 @@ class FIMDashboard:
             self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
         self.status.set(message)
         (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
+        self._refresh_autostart_button()
 
     def _open_worker_log(self) -> None:
         if not WORKER_LOG.is_file():
