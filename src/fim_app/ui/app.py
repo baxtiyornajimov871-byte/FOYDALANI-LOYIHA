@@ -104,11 +104,83 @@ class RoundedButton(tk.Canvas):
         if self._state == "normal" and self._command:
             self._command()
 
+    def set_text(self, text):
+        self._text = text
+        self._draw()
+
+    def set_variant(self, variant):
+        self._colors = self.VARIANTS[variant]
+        self._fill = self._colors[0]
+        self._draw()
+
     def configure_state(self, state):
         self._state = state
         self._fill = self._colors[0]
         self.configure(cursor="hand2" if state == "normal" else "arrow")
         self._draw()
+
+
+class RoundedEntry(tk.Frame):
+    """Qorong'i interfeys uchun chetlari yumaloq, haqiqiy matn maydoni."""
+    def __init__(self, parent, textvariable=None, width=None, font=None):
+        super().__init__(parent, bg=parent.cget("bg"), height=42)
+        self.pack_propagate(False)
+        self._canvas = tk.Canvas(self, height=42, bg=parent.cget("bg"),
+                                 highlightthickness=0, bd=0)
+        self._canvas.pack(fill="both", expand=True)
+        self._canvas.bind("<Configure>", self._draw)
+        self.entry = tk.Entry(
+            self._canvas, textvariable=textvariable, width=width or 24,
+            bg="#14223a", fg="#e8eff9", insertbackground="#e8eff9",
+            relief="flat", bd=0, highlightthickness=0,
+            font=font or ("Segoe UI", 10),
+        )
+        self._window = self._canvas.create_window(
+            14, 21, window=self.entry, anchor="w", height=26, width=180
+        )
+        self._canvas.bind("<Configure>", self._resize_entry)
+
+    def _draw(self, event=None):
+        self._canvas.delete("entry-bg")
+        w = max(1, self._canvas.winfo_width())
+        h = max(1, self._canvas.winfo_height())
+        round_rect(self._canvas, 1, 1, w - 1, h - 1, 10,
+                   fill="#14223a", outline="#2e4668", width=1,
+                   tags="entry-bg")
+        self._canvas.tag_lower("entry-bg")
+        self._resize_entry()
+
+    def _resize_entry(self, _event=None):
+        width = max(30, self._canvas.winfo_width() - 28)
+        self._canvas.coords(self._window, 14, self._canvas.winfo_height() / 2)
+        self._canvas.itemconfigure(self._window, width=width)
+
+    def get(self):
+        return self.entry.get()
+
+    def insert(self, index, value):
+        return self.entry.insert(index, value)
+
+    def delete(self, first, last=None):
+        return self.entry.delete(first, last)
+
+    def configure(self, cnf=None, **kwargs):
+        if "foreground" in kwargs:
+            self.entry.configure(fg=kwargs.pop("foreground"))
+        if "fg" in kwargs:
+            self.entry.configure(fg=kwargs.pop("fg"))
+        if kwargs:
+            self.entry.configure(**kwargs)
+        return super().configure(cnf) if cnf else None
+
+    config = configure
+
+    def bind(self, sequence=None, func=None, add=None):
+        return self.entry.bind(sequence, func, add)
+
+    def focus_set(self):
+        self.entry.focus_set()
+
 
 
 class RoundedCard(tk.Canvas):
@@ -317,9 +389,9 @@ class FIMDashboard:
         style.theme_use("clam")
         style.configure(".", font=self.T_BODY, background=self.BG, foreground=self.TEXT)
         style.configure("Treeview", background=self.PANEL, fieldbackground=self.PANEL,
-                        foreground=self.TEXT, rowheight=42, borderwidth=0, font=self.T_MONO)
+                        foreground=self.TEXT, rowheight=46, borderwidth=0, font=self.T_MONO)
         style.configure("Treeview.Heading", background=self.PANEL_ALT, foreground=self.MUTED,
-                        font=self.T_CAPTION, relief="flat", padding=(self.S3, self.S3))
+                        font=self.T_CAPTION, relief="flat", padding=(self.S4, self.S3))
         style.map("Treeview", background=[("selected", self.SELECTED)],
                   foreground=[("selected", self.WHITE)])
         style.configure("TButton", padding=(self.S3, self.S2), background=self.PANEL_ALT,
@@ -528,9 +600,9 @@ class FIMDashboard:
         path_row.pack(fill="x", padx=self.S4, pady=(0, 12))
         tk.Label(path_row, text="JILD MANZILI", bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left", padx=(0, 12))
-        ttk.Entry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
-        ttk.Button(path_row, text="Jildni tanlash  ↗", command=self._choose_folder,
-                   style="Tool.TButton").pack(side="left", padx=(self.S3, 0))
+        RoundedEntry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
+        RoundedButton(path_row, "Jildni tanlash  ↗", self._choose_folder,
+                       variant="secondary", height=42).pack(side="left", padx=(self.S3, 0))
 
         actions = tk.Frame(control_content, bg=self.PANEL)
         actions.pack(fill="x", padx=self.S4, pady=(0, 14))
@@ -548,14 +620,13 @@ class FIMDashboard:
                  font=self.T_CAPTION).pack(side="left")
         background_line = tk.Frame(control_content, bg=self.PANEL)
         background_line.pack(fill="x", padx=self.S4, pady=(0, 16))
-        ttk.Button(background_line, text="Fon kuzatuvini boshlash",
-                   command=self._start_background,
-                   style="Tool.TButton").pack(side="left", padx=(0, self.S2))
-        ttk.Button(background_line, text="Fon kuzatuvini to'xtatish",
-                   style="Danger.TButton", command=self._stop_background).pack(side="left", padx=self.S2)
-        self.autostart_button = ttk.Button(
-            background_line, text="Avtomatik ishga tushirish: O'chiq",
-            command=self._toggle_autostart,
+        RoundedButton(background_line, "Fon kuzatuvini boshlash", self._start_background,
+                       variant="secondary", height=38).pack(side="left", padx=(0, self.S2))
+        RoundedButton(background_line, "Fon kuzatuvini to'xtatish", self._stop_background,
+                       variant="danger", height=38).pack(side="left", padx=self.S2)
+        self.autostart_button = RoundedButton(
+            background_line, "Avtomatik ishga tushirish: O'chiq",
+            self._toggle_autostart, variant="secondary", height=38,
         )
         self.autostart_button.pack(side="left", padx=self.S2)
         self._tooltips = [Tooltip(
@@ -563,24 +634,20 @@ class FIMDashboard:
             "Windows tizimiga kirilganda fon kuzatuvini avtomatik boshlaydi.",
         )]
         self._refresh_autostart_button()
-        ttk.Button(background_line, text="Fon qaydlarini ochish ↗",
-                   command=self._open_worker_log,
-                   style="Tool.TButton").pack(side="right")
+        RoundedButton(background_line, "Fon qaydlarini ochish ↗", self._open_worker_log,
+                       variant="ghost", height=38).pack(side="right")
 
         backup_line = tk.Frame(control_content, bg=self.PANEL)
         backup_line.pack(fill="x", padx=self.S4, pady=(0, 14))
-        ttk.Button(
-            backup_line, text="Himoyalangan baza nusxasini saqlash",
-            command=self._export_secure_backup, style="Tool.TButton",
-        ).pack(side="left")
-        ttk.Button(
-            backup_line, text="Yaxlitlikni tekshirish",
-            command=self._verify_integrity, style="Tool.TButton",
-        ).pack(side="right")
-        ttk.Button(
-            backup_line, text="Zaxira arxivini tekshirish",
-            command=self._verify_secure_backup, style="Tool.TButton",
-        ).pack(side="right", padx=(0, 8))
+        RoundedButton(backup_line, "Himoyalangan baza nusxasini saqlash",
+                       self._export_secure_backup, variant="secondary",
+                       height=38).pack(side="left")
+        RoundedButton(backup_line, "Yaxlitlikni tekshirish",
+                       self._verify_integrity, variant="secondary",
+                       height=38).pack(side="right")
+        RoundedButton(backup_line, "Zaxira arxivini tekshirish",
+                       self._verify_secure_backup, variant="secondary",
+                       height=38).pack(side="right", padx=(0, 8))
         backup_note = tk.Label(
             backup_line, text="Himoyalangan zaxira tarkibi",
             bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION,
@@ -614,7 +681,7 @@ class FIMDashboard:
         action_row.pack(fill="x")
         self.event_search = tk.StringVar(value="")
         self.risk_filter = tk.StringVar(value="Barcha darajalar")
-        search = ttk.Entry(filter_row, textvariable=self.event_search, width=25)
+        search = RoundedEntry(filter_row, textvariable=self.event_search, width=25)
         self.search_entry = search
         search.pack(side="left", padx=(0, self.S2))
         self._search_placeholder = "Hodisani izlash..."
@@ -638,12 +705,12 @@ class FIMDashboard:
         )
         risk_select.pack(side="left", padx=(0, self.S2))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
-        ttk.Button(action_row, text="Qayta yuklash", command=self._refresh_events,
-                   style="Tool.TButton").pack(side="left", padx=(0, self.S2))
-        ttk.Button(action_row, text="Tanlangan faylni tiklash", command=self._restore_selected_event,
-                   style="Tool.TButton").pack(side="left", padx=(0, self.S2))
-        ttk.Button(action_row, text="Jadval hisobotini saqlash", command=self._export,
-                   style="Tool.TButton").pack(side="left")
+        RoundedButton(action_row, "Qayta yuklash", self._refresh_events,
+                       variant="secondary", height=38).pack(side="left", padx=(0, self.S2))
+        RoundedButton(action_row, "Tanlangan faylni tiklash", self._restore_selected_event,
+                       variant="primary", height=38).pack(side="left", padx=(0, self.S2))
+        RoundedButton(action_row, "Jadval hisobotini saqlash", self._export,
+                       variant="ghost", height=38).pack(side="left")
 
         table_wrap = tk.Frame(section_content, bg=self.PANEL)
         table_wrap.pack(fill="both", expand=True, padx=self.S4, pady=(0, self.S4))
@@ -1709,10 +1776,8 @@ class FIMDashboard:
         enabled = is_logon_task_installed()
         if hasattr(self, "autostart_button"):
             state_label = "Yoqiq" if enabled else "O'chiq"
-            self.autostart_button.configure(
-                text=f"Avtomatik ishga tushirish: {state_label}",
-                style="Accent.TButton" if enabled else "TButton",
-            )
+            self.autostart_button.set_text(f"Avtomatik ishga tushirish: {state_label}")
+            self.autostart_button.set_variant("primary" if enabled else "secondary")
 
     def _toggle_autostart(self) -> None:
         if is_logon_task_installed():
