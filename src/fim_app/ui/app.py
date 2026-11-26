@@ -408,7 +408,7 @@ class FIMDashboard:
         mark.create_text(24, 24, text="F", fill=self.ACCENT, font=self.T_DISPLAY)
         name_block = tk.Frame(brand, bg=self.BG)
         name_block.pack(side="left", anchor="w")
-        tk.Label(name_block, text="FAYL YAXLITLIGI NAZORATI", bg=self.BG, fg=self.TEXT,
+        tk.Label(name_block, text="Fayl yaxlitligi nazorati", bg=self.BG, fg=self.TEXT,
                  font=self.T_TITLE).pack(anchor="w")
         tk.Label(name_block, text="Fayllar yaxlitligini kuzatish  /  SHA-256",
                  bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(anchor="w", pady=(3, 0))
@@ -441,8 +441,10 @@ class FIMDashboard:
         # Metric cards
         cards = tk.Frame(shell, bg=self.BG)
         cards.pack(fill="x", pady=(0, self.S4))
+        self._metric_cards = []
         for column in range(4):
             cards.grid_columnconfigure(column, weight=1, uniform="metric")
+        cards.bind("<Configure>", lambda event: self._reflow_metrics(event, cards))
         self.metric_files = self._metric(cards, "ETALON FAYLLAR", "0", "ETALON", self.ACCENT, 0)
         self.metric_events = self._metric(cards, "JAMI HODISALAR", "0", "NAZORAT JURNALI", self.BLUE, 1)
         self.metric_integrity = self._metric(cards, "BAZA YAXLITLIGI", "Tekshirilmagan", "HMAC-SHA256", self.AMBER, 2)
@@ -454,9 +456,9 @@ class FIMDashboard:
         controls.pack(fill="x", pady=(0, self.S4))
         control_head = tk.Frame(controls, bg=self.PANEL)
         control_head.pack(fill="x", padx=18, pady=(16, 10))
-        tk.Label(control_head, text="KUZATUVNI BOShQARISh", bg=self.PANEL, fg=self.TEXT,
+        tk.Label(control_head, text="KUZATUVNI BOSHQARISH", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(side="left")
-        tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOShLANG",
+        tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOSHLANG",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="right")
         path_row = tk.Frame(controls, bg=self.PANEL)
@@ -477,7 +479,7 @@ class FIMDashboard:
         ttk.Separator(controls, orient="horizontal").pack(fill="x", padx=18, pady=(0, 12))
         background_head = tk.Frame(controls, bg=self.PANEL)
         background_head.pack(fill="x", padx=18, pady=(0, 8))
-        tk.Label(background_head, text="FONDA KUZATISh VA AVTOMATLAShTIRISh",
+        tk.Label(background_head, text="FONDA KUZATISH VA AVTOMATLASHTIRISH",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
         background_line = tk.Frame(controls, bg=self.PANEL)
@@ -575,7 +577,7 @@ class FIMDashboard:
         headings = [
             ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 150), ("type", "HODISA TURI", 145),
             ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
-            ("hash", "SHA-256", 260)
+            ("hash", "SHA-256", 160)
         ]
         for column, title, width in headings:
             self.table.heading(column, text=title)
@@ -905,12 +907,29 @@ class FIMDashboard:
                  bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(side="left")
         ttk.Button(footer, text="Yopish", command=window.destroy).pack(side="right")
 
+    def _reflow_metrics(self, event, parent) -> None:
+        columns = 2 if event.width < 1200 else 4
+        for column in range(4):
+            parent.grid_columnconfigure(
+                column, weight=1 if column < columns else 0,
+                uniform="metric" if column < columns else "",
+            )
+        for index, card in enumerate(self._metric_cards):
+            row, column = divmod(index, columns)
+            card.grid_configure(
+                row=row, column=column, sticky="nsew",
+                padx=(0 if column == 0 else self.S2,
+                      self.S2 if column < columns - 1 else 0),
+                pady=(0, self.S2),
+            )
+
     def _metric(self, parent: tk.Widget, title: str, value: str, subtitle: str,
                 accent: str, column: int) -> tk.Label:
         card = RoundedCard(parent, bg_card=self.PANEL, border=self.BORDER,
                            radius=self.R_MD, pad=self.S4)
         card.grid(row=0, column=column, sticky="nsew",
                   padx=(0 if column == 0 else self.S2, self.S2 if column < 3 else 0))
+        self._metric_cards.append(card)
         inner = card.inner
         top = tk.Frame(inner, bg=self.PANEL)
         top.pack(fill="x")
@@ -1470,6 +1489,8 @@ class FIMDashboard:
         valid = baseline_valid and journal_valid
         self.metric_integrity.config(text="Ishonchli" if valid else "XATO",
                                      fg=self.ACCENT if valid else self.RED)
+        monitor_active = self.monitor is not None or self._background_was_active
+        self.metric_state.config(fg=self.ACCENT if monitor_active else self.MUTED)
 
     def _verify_integrity(self) -> None:
         try:
