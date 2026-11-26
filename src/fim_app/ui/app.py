@@ -1495,8 +1495,9 @@ class FIMDashboard:
     def _refresh_autostart_button(self) -> None:
         enabled = is_logon_task_installed()
         if hasattr(self, "autostart_button"):
+            state_label = "Yoqiq" if enabled else "O'chiq"
             self.autostart_button.configure(
-                text=f"Avtomatik ishga tushirish: {'Yoqiq' if enabled else 'O\'chiq'}",
+                text=f"Avtomatik ishga tushirish: {state_label}",
                 style="Accent.TButton" if enabled else "TButton",
             )
 
