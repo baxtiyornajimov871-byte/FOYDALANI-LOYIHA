@@ -7,7 +7,7 @@ import socket
 import threading
 import time
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
 from tkinter import font as tkfont
 from pathlib import Path
 
@@ -142,6 +142,46 @@ class RoundedCard(tk.Canvas):
         self._border_color = color
         self.itemconfigure("card-background", outline=color)
 
+
+
+
+def rounded_badge(parent, text, foreground, background, parent_background):
+    badge_font = tkfont.Font(root=parent, font=("Segoe UI Semibold", 8))
+    width, height = badge_font.measure(text) + 24, 26
+    canvas = tk.Canvas(parent, width=width, height=height, bg=parent_background, highlightthickness=0)
+    round_rect(canvas, 0, 0, width, height, 13, fill=background, outline="")
+    canvas.create_text(width / 2, height / 2, text=text, fill=foreground, font=badge_font)
+    return canvas
+
+
+class Tooltip:
+    def __init__(self, widget, text):
+        self.widget, self.text, self.window = widget, text, None
+        widget.bind("<Enter>", self._show, add="+")
+        widget.bind("<Leave>", self._hide, add="+")
+
+    def _show(self, _event=None):
+        if self.window is not None:
+            return
+        try:
+            x = self.widget.winfo_rootx() + 8
+            y = self.widget.winfo_rooty() + self.widget.winfo_height() + 6
+            self.window = tk.Toplevel(self.widget)
+            self.window.wm_overrideredirect(True)
+            self.window.wm_geometry(f"+{x}+{y}")
+            tk.Label(self.window, text=self.text, bg="#1b2e4b", fg="#e8eff9",
+                     font=("Segoe UI", 9), padx=10, pady=6,
+                     highlightbackground="#2e4668", highlightthickness=1).pack()
+        except tk.TclError:
+            self.window = None
+
+    def _hide(self, _event=None):
+        if self.window is not None:
+            try:
+                self.window.destroy()
+            except tk.TclError:
+                pass
+            self.window = None
 
 
 class FIMDashboard:
@@ -289,6 +329,68 @@ class FIMDashboard:
         style.map("TNotebook.Tab", background=[("selected", self.PANEL), ("active", self.PANEL_HI)],
                   foreground=[("selected", self.ACCENT), ("active", self.TEXT)])
 
+    def _themed_dialog(self, title: str, message: str, kind: str = "info",
+                       buttons: tuple[str, ...] = ("Tushunarli",)) -> str | None:
+        dialog = tk.Toplevel(self.root)
+        dialog.title(title)
+        dialog.configure(bg=self.BG)
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.geometry("560x240")
+        accent = {"info": self.BLUE, "warn": self.AMBER,
+                  "error": self.RED, "danger": self.RED}.get(kind, self.BLUE)
+        card = RoundedCard(dialog, self.PANEL, self.BORDER, self.R_LG, self.S5)
+        card.pack(fill="both", expand=True, padx=self.S4, pady=self.S4)
+        tk.Label(card.inner, text=title, bg=self.PANEL, fg=accent,
+                 font=self.T_H2).pack(anchor="w")
+        tk.Label(card.inner, text=message, bg=self.PANEL, fg=self.TEXT,
+                 font=self.T_BODY, wraplength=450, justify="left").pack(
+                     anchor="w", pady=(self.S2, self.S5))
+        result = {"value": None}
+        row = tk.Frame(card.inner, bg=self.PANEL)
+        row.pack(anchor="e")
+        controls = []
+        def finish(value):
+            result["value"] = value
+            dialog.destroy()
+        for index, label in enumerate(buttons):
+            variant = "danger" if kind == "danger" and index == 0 else (
+                "primary" if index == 0 else "ghost")
+            control = RoundedButton(row, label, lambda choice=label: finish(choice),
+                                    variant=variant, font=self.T_CAPTION)
+            control.pack(side="left", padx=(self.S2, 0))
+            controls.append(control)
+        cancel_value = buttons[-1] if buttons else None
+        dialog.protocol("WM_DELETE_WINDOW", lambda: finish(cancel_value))
+        dialog.bind("<Escape>", lambda _event: finish(cancel_value))
+        dialog.update_idletasks()
+        width, height = dialog.winfo_width(), dialog.winfo_height()
+        x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - width) // 2)
+        y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - height) // 2)
+        dialog.geometry(f"+{x}+{y}")
+        dialog.grab_set()
+        if kind == "danger" and len(controls) > 1:
+            controls[-1].focus_set()
+        elif controls:
+            controls[0].focus_set()
+        dialog.wait_window()
+        return result["value"]
+
+    def _show_info(self, title, message, **_kwargs):
+        return self._themed_dialog(title, str(message), "info")
+
+    def _show_warning(self, title, message, **_kwargs):
+        return self._themed_dialog(title, str(message), "warn")
+
+    def _show_error_dialog(self, title, message, **_kwargs):
+        return self._themed_dialog(title, str(message), "error")
+
+    def _ask_yesno(self, title, message, **_kwargs) -> bool:
+        return self._themed_dialog(
+            title, str(message), "danger",
+            buttons=("Davom etish", "Bekor qilish"),
+        ) == "Davom etish"
+
     def _build_layout(self) -> None:
         # Main shell
         shell = tk.Frame(self.root, bg=self.BG)
@@ -299,11 +401,10 @@ class FIMDashboard:
         header.pack(fill="x", pady=(0, self.S5))
         brand = tk.Frame(header, bg=self.BG)
         brand.pack(side="left", fill="y")
-        mark = tk.Frame(brand, bg=self.ACCENT_LO, width=48, height=48)
-        mark.pack(side="left", padx=(0, 13))
-        mark.pack_propagate(False)
-        tk.Label(mark, text="F", bg=self.ACCENT_LO, fg=self.ACCENT,
-                 font=self.T_DISPLAY).pack(expand=True)
+        mark = tk.Canvas(brand, width=48, height=48, bg=self.BG, highlightthickness=0)
+        mark.pack(side="left", padx=(0, self.S3))
+        round_rect(mark, 1, 1, 47, 47, 12, fill=self.ACCENT_LO, outline="")
+        mark.create_text(24, 24, text="F", fill=self.ACCENT, font=self.T_DISPLAY)
         name_block = tk.Frame(brand, bg=self.BG)
         name_block.pack(side="left", anchor="w")
         tk.Label(name_block, text="FAYL YAXLITLIGI NAZORATI", bg=self.BG, fg=self.TEXT,
@@ -312,10 +413,8 @@ class FIMDashboard:
                  bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(anchor="w", pady=(3, 0))
         top_right = tk.Frame(header, bg=self.BG)
         top_right.pack(side="right", anchor="center")
-        tk.Label(top_right, text="●  WINDOWS 11 MUHITI", bg=self.BG, fg=self.ACCENT,
-                 font=self.T_CAPTION).pack(side="right", padx=(12, 0))
-        tk.Label(top_right, text="MAHALLIY HIMOYA", bg=self.PANEL_ALT, fg=self.MUTED,
-                 padx=12, pady=7, font=self.T_CAPTION).pack(side="right")
+        rounded_badge(top_right, "WINDOWS 11", self.ACCENT, self.ACCENT_LO, self.BG).pack(side="right", padx=(self.S2, 0))
+        rounded_badge(top_right, "MAHALLIY HIMOYA", self.MUTED, self.PANEL_ALT, self.BG).pack(side="right", padx=(self.S2, 0))
         help_area = tk.Frame(top_right, bg=self.BG)
         help_area.pack(side="right", padx=(0, 10))
         help_circle = tk.Canvas(
@@ -391,6 +490,10 @@ class FIMDashboard:
             command=self._toggle_autostart,
         )
         self.autostart_button.pack(side="left", padx=7)
+        self._tooltips = [Tooltip(
+            self.autostart_button,
+            "Windows tizimiga kirilganda fon kuzatuvini avtomatik boshlaydi.",
+        )]
         self._refresh_autostart_button()
         ttk.Button(background_line, text="Fon qaydlarini ochish ↗",
                    command=self._open_worker_log).pack(side="right")
@@ -409,11 +512,15 @@ class FIMDashboard:
             backup_line, text="Zaxira arxivini tekshirish",
             command=self._verify_secure_backup,
         ).pack(side="right", padx=(0, 8))
-        tk.Label(
-            backup_line,
-            text="Ma'lumotlar bazasi + DPAPI kaliti + jurnal himoya belgisi",
+        backup_note = tk.Label(
+            backup_line, text="Himoyalangan zaxira tarkibi",
             bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION,
-        ).pack(side="left", padx=(12, 0))
+        )
+        backup_note.pack(side="left", padx=(self.S3, 0))
+        self._tooltips.append(Tooltip(
+            backup_note,
+            "Zaxira tarkibi: ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi.",
+        ))
 
         # Audit log panel
         section = tk.Frame(shell, bg=self.PANEL, highlightbackground=self.BORDER,
@@ -527,8 +634,9 @@ class FIMDashboard:
             footer, textvariable=self.background_status, bg=self.BG,
             fg=self.MUTED, font=self.T_CAPTION,
         )
-        self.background_status_label.pack(side="left", padx=(18, 0))
-        tk.Label(footer, text="FOYDALANISh LOYIHA  •  FIM",
+        self.background_status_label.pack(side="left", padx=(self.S4, 0))
+        ttk.Separator(footer, orient="vertical").pack(side="left", fill="y", padx=self.S3)
+        tk.Label(footer, text="FOYDALANISH LOYIHA  •  FIM  ·  v1.0",
                  bg=self.BG, fg=self.FAINT, font=self.T_CAPTION).pack(side="right")
         self._update_metrics()
 
@@ -590,7 +698,7 @@ class FIMDashboard:
             self._update_metrics()
         except Exception as exc:
             self.status.set(f"Amal bajarildi, ammo nazorat jurnaliga yozilmadi: {exc}")
-            messagebox.showwarning(
+            self._show_warning(
                 "Nazorat jurnaliga yozilmadi",
                 f"Amal bajarildi, lekin uning qaydi saqlanmadi. Jurnal yaxlitligini tekshiring.\n\n{exc}",
                 parent=self.root,
@@ -827,7 +935,7 @@ class FIMDashboard:
         current = self.folder.get().strip()
         if current and os.path.normcase(os.path.abspath(current)) != os.path.normcase(os.path.abspath(selected)):
             if self.monitor is not None:
-                if not messagebox.askyesno(
+                if not self._ask_yesno(
                     "Kuzatuvni almashtirish",
                     "Jildni almashtirsangiz, hozirgi oyna ichidagi kuzatuv to'xtaydi. Davom etasizmi?",
                     parent=self.root,
@@ -841,7 +949,7 @@ class FIMDashboard:
             except Exception:
                 background_active = False
             if background_active:
-                messagebox.showinfo(
+                self._show_info(
                     "Fon kuzatuvi haqida",
                     "Alohida fon jarayoni avvalgi jildni kuzatishda davom etadi. Yangi jild uchun uni to'xtatib, qayta ishga tushiring.",
                     parent=self.root,
@@ -851,18 +959,18 @@ class FIMDashboard:
     def _scan_baseline(self) -> None:
         folder = self.folder.get().strip()
         if not folder:
-            messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            self._show_info("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
         warning = protected_path_warning(folder)
         if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning)
+            self._show_warning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
         if not accessible:
-            messagebox.showwarning("Jildga kirish imkoni yo'q", access_error or "Jildni o'qib bo'lmadi.")
+            self._show_warning("Jildga kirish imkoni yo'q", access_error or "Jildni o'qib bo'lmadi.")
             return
         if not self.database.verify_event_integrity():
-            messagebox.showerror("Nazorat jurnali ishonchsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
+            self._show_error_dialog("Nazorat jurnali ishonchsiz", "Nazorat jurnali yaxlitligi tasdiqlanmadi. Avval jurnal muammosini hal qiling.")
             return
         try:
             existing_count = self.database.count_baseline()
@@ -870,7 +978,7 @@ class FIMDashboard:
         except Exception as exc:
             self._show_error(f"Etalon holatini tekshirib bo'lmadi: {exc}")
             return
-        if (existing_count or has_existing_root) and not messagebox.askyesno(
+        if (existing_count or has_existing_root) and not self._ask_yesno(
             "Etalonni yangilashni tasdiqlang",
             f"Yangi etalon avvalgi ishonchli holatni almashtiradi.\n\nJild: {folder}\nMavjud etalon fayllari: {existing_count}\n\nJilddagi joriy fayllar ishonchli ekanini tekshirdingizmi?",
             parent=self.root,
@@ -925,13 +1033,13 @@ class FIMDashboard:
         self._update_metrics()
         self._refresh_events()
         if audit_warning:
-            messagebox.showwarning(
+            self._show_warning(
                 "Etalon yaratildi, ammo jurnal qaydi saqlanmadi",
                 f"Etalon yaratildi, lekin nazorat jurnaliga yozilmadi.\n\n{audit_warning}",
                 parent=self.root,
             )
         else:
-            messagebox.showinfo(
+            self._show_info(
                 "Tekshiruv yakunlandi",
                 f"{count} ta fayl etalon va tekshirilgan zaxira nusxalariga saqlandi. Xatolar: 0.",
                 parent=self.root,
@@ -940,15 +1048,15 @@ class FIMDashboard:
     def _start_monitor(self) -> None:
         folder = self.folder.get().strip()
         if not folder:
-            messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            self._show_info("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
         warning = protected_path_warning(folder)
         if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning)
+            self._show_warning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
         if not accessible:
-            messagebox.showwarning("Jildga kirish imkoni yo'q", access_error or "Jildni o'qib bo'lmadi.")
+            self._show_warning("Jildga kirish imkoni yo'q", access_error or "Jildni o'qib bo'lmadi.")
             return
         try:
             if self.monitor:
@@ -1197,12 +1305,12 @@ class FIMDashboard:
         details += "\n\n" + "\n\n".join(
             f"{label}:\n{value}" for label, value in extra
         )
-        messagebox.showinfo("Hodisa tafsilotlari", details, parent=self.root)
+        self._show_info("Hodisa tafsilotlari", details, parent=self.root)
 
     def _restore_selected_event(self) -> None:
         selection = self.table.selection()
         if not selection:
-            messagebox.showinfo("Hodisa tanlanmagan", "Tiklash uchun nazorat jadvalidan hodisani tanlang.")
+            self._show_info("Hodisa tanlanmagan", "Tiklash uchun nazorat jadvalidan hodisani tanlang.")
             return
         values = self.table.item(selection[0], "values")
         if not values or values[2] == "HODISA TOPILMADI":
@@ -1213,11 +1321,11 @@ class FIMDashboard:
             return
         event = self._event_rows.get(event_id)
         if not event:
-            messagebox.showwarning("Hodisa topilmadi", "Jadvalni qayta yuklang va hodisani yana tanlang.")
+            self._show_warning("Hodisa topilmadi", "Jadvalni qayta yuklang va hodisani yana tanlang.")
             return
         event_type = str(event.get("event_type") or "")
         if event_type not in {"MODIFIED", "DELETED", "MOVED"}:
-            messagebox.showwarning(
+            self._show_warning(
                 "Tiklash mumkin emas",
                 "Faqat o'zgartirilgan, o'chirilgan yoki ko'chirilgan faylni tiklash mumkin."
             )
@@ -1231,18 +1339,18 @@ class FIMDashboard:
         old_digest = str((baseline or {}).get("sha256") or "")
         folder = self.folder.get().strip()
         if not path or not old_digest or not folder:
-            messagebox.showwarning("Etalon ma'lumoti yetarli emas", "Oldingi xesh yoki kuzatiladigan jild aniqlanmadi.")
+            self._show_warning("Etalon ma'lumoti yetarli emas", "Oldingi xesh yoki kuzatiladigan jild aniqlanmadi.")
             return
         if not self.database.verify_baseline_root(folder):
-            messagebox.showwarning("Jild mos emas", "Tanlangan jild ushbu etalon bilan mos emas.")
+            self._show_warning("Jild mos emas", "Tanlangan jild ushbu etalon bilan mos emas.")
             return
         if not self.database.verify_event_integrity():
-            messagebox.showerror("Nazorat jurnali ishonchsiz", "Tiklash taqiqlandi: avval nazorat jurnalining HMAC yaxlitligini tekshirish zarur.")
+            self._show_error_dialog("Nazorat jurnali ishonchsiz", "Tiklash taqiqlandi: avval nazorat jurnalining HMAC yaxlitligini tekshirish zarur.")
             return
         if not self.backup_store.has_snapshot(old_digest):
-            messagebox.showerror("Zaxira nusxasi topilmadi", "Ushbu etalon uchun tekshirilgan zaxira nusxasi mavjud emas.")
+            self._show_error_dialog("Zaxira nusxasi topilmadi", "Ushbu etalon uchun tekshirilgan zaxira nusxasi mavjud emas.")
             return
-        confirmed = messagebox.askyesno(
+        confirmed = self._ask_yesno(
             "Faylni tiklashga rozilik bering",
             f"Quyidagi fayl etalonda saqlangan avvalgi holatiga qaytariladi:\n\n{path}\n\n"
             "Faylning hozirgi mazmuni zaxira nusxasi bilan almashtiriladi. Davom etishga rozimisiz?",
@@ -1260,7 +1368,7 @@ class FIMDashboard:
                     details=f"Foydalanuvchi roziligi bilan etalon nusxasi tiklandi; dastlabki hodisa raqami={event_id}; {self._operator_context()}",
                 )
             except Exception as audit_error:
-                messagebox.showwarning(
+                self._show_warning(
                     "Fayl tiklandi, ammo nazorat jurnaliga yozishda xato yuz berdi",
                     f"Fayl tiklandi: {restored}\nNazorat jurnaliga yozishda xato: {audit_error}",
                     parent=self.root,
@@ -1269,7 +1377,7 @@ class FIMDashboard:
                 return
             self._refresh_events()
             self._update_metrics()
-            messagebox.showinfo("Tiklash yakunlandi", f"Fayl etalondagi holatiga qaytarildi:\n{restored}", parent=self.root)
+            self._show_info("Tiklash yakunlandi", f"Fayl etalondagi holatiga qaytarildi:\n{restored}", parent=self.root)
         except Exception as exc:
             self._show_error(f"Faylni tiklab bo'lmadi: {exc}")
 
@@ -1290,7 +1398,7 @@ class FIMDashboard:
                         self._update_metrics()
                     except Exception:
                         pass
-                    messagebox.showwarning("Fayl kuzatuvi to'xtadi", details, parent=self.root)
+                    self._show_warning("Fayl kuzatuvi to'xtadi", details, parent=self.root)
         try:
             active, pid = background_worker_status()
             if active:
@@ -1315,7 +1423,7 @@ class FIMDashboard:
                             self._update_metrics()
                         except Exception:
                             pass
-                        messagebox.showwarning("Fon kuzatuvi to'xtadi", details, parent=self.root)
+                        self._show_warning("Fon kuzatuvi to'xtadi", details, parent=self.root)
                 if (
                     self._background_start_requested_at is not None
                     and not self._background_stop_requested
@@ -1331,7 +1439,7 @@ class FIMDashboard:
                         self._update_metrics()
                     except Exception:
                         pass
-                    messagebox.showwarning("Fon kuzatuvi ishga tushmadi", details, parent=self.root)
+                    self._show_warning("Fon kuzatuvi ishga tushmadi", details, parent=self.root)
                 self._background_stop_requested = False
         except Exception as exc:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
@@ -1383,14 +1491,14 @@ class FIMDashboard:
         )
         if baseline_valid and journal_valid:
             self.status.set("Etalon va nazorat jurnali yaxlitligi tasdiqlandi")
-            messagebox.showinfo(
+            self._show_info(
                 "Yaxlitlik tasdiqlandi",
                 "Etalon HMAC imzosi, nazorat jurnalining HMAC zanjiri va alohida himoya belgisi to'g'ri.",
                 parent=self.root,
             )
         else:
             self.status.set("Yaxlitlik tekshiruvida xato aniqlandi")
-            messagebox.showerror(
+            self._show_error_dialog(
                 "Yaxlitlik tasdiqlanmadi",
                 "Etalon yoki nazorat jurnalining himoyasi tekshiruvdan o'tmadi. Yangi etalon yaratish yoki kuzatuvni davom ettirishdan oldin muammoni tekshiring.",
                 parent=self.root,
@@ -1412,7 +1520,7 @@ class FIMDashboard:
             created_at = str(payload.get("created_at") or "Noma'lum")
             original_path = str(payload.get("original_database_path") or "Manzil ko'rsatilmagan")
             file_count = len(payload.get("files", {}))
-            messagebox.showinfo(
+            self._show_info(
                 "Zaxira arxivi ishonchli",
                 f"Arxivning barcha tekshiruvlari muvaffaqiyatli o'tdi.\n\n"
                 f"Yaratilgan vaqt: {created_at}\n"
@@ -1438,7 +1546,7 @@ class FIMDashboard:
                 "BACKUP_EXPORTED", str(archive),
                 "Ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi alohida arxivga saqlandi",
             )
-            messagebox.showinfo(
+            self._show_info(
                 "Himoyalangan zaxira tayyor",
                 f"Zaxira arxivi saqlandi:\n{archive}\n\nArxivni faqat shu Windows foydalanuvchisi ochishi mumkin.",
                 parent=self.root,
@@ -1453,26 +1561,26 @@ class FIMDashboard:
         if destination:
             try:
                 ReportExporter(self.database).export_csv(destination)
-                messagebox.showinfo("Hisobot tayyor", f"Hisobot saqlandi:\n{destination}")
+                self._show_info("Hisobot tayyor", f"Hisobot saqlandi:\n{destination}")
             except Exception as exc:
                 self._show_error(str(exc))
 
     def _show_error(self, error: str) -> None:
         self.status.set("Xatolik yuz berdi")
-        messagebox.showerror("Dastur xatoligi", error)
+        self._show_error_dialog("Dastur xatoligi", error)
 
     def _start_background(self) -> None:
         folder = self.folder.get().strip()
         if not folder:
-            messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            self._show_info("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
         warning = protected_path_warning(folder)
         if warning:
-            messagebox.showwarning("Administrator ruxsati kerak", warning)
+            self._show_warning("Administrator ruxsati kerak", warning)
             return
         accessible, access_error = check_directory_access(folder)
         if not accessible:
-            messagebox.showwarning("Jildga kirish imkoni yo'q", access_error or "Jildni o'qib bo'lmadi.")
+            self._show_warning("Jildga kirish imkoni yo'q", access_error or "Jildni o'qib bo'lmadi.")
             return
         ok, message = start_background_worker(folder)
         if ok:
@@ -1481,7 +1589,7 @@ class FIMDashboard:
             self._background_start_requested_at = time.monotonic()
             self._record_ui_action("BACKGROUND_START_REQUESTED", folder, "Alohida fon kuzatuvini ishga tushirish buyrug'i yuborildi")
         self.status.set(message)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Fon kuzatuvi", message)
+        (self._show_info if ok else self._show_warning)("Fon kuzatuvi", message)
 
     def _stop_background(self) -> None:
         ok, message = stop_background_worker()
@@ -1490,7 +1598,7 @@ class FIMDashboard:
             self._background_start_requested_at = None
             self._record_ui_action("BACKGROUND_STOP_REQUESTED", self.folder.get().strip() or "FIM", "Fon kuzatuviga to'xtash buyrug'i yuborildi")
         self.status.set(message)
-        messagebox.showinfo("Fon kuzatuvi", message)
+        self._show_info("Fon kuzatuvi", message)
 
     def _refresh_autostart_button(self) -> None:
         enabled = is_logon_task_installed()
@@ -1511,16 +1619,16 @@ class FIMDashboard:
     def _install_autostart(self) -> None:
         folder = self.folder.get().strip()
         if not folder:
-            messagebox.showinfo("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
+            self._show_info("Jild tanlanmagan", "Avval kuzatiladigan jildni tanlang.")
             return
         if not self.database.verify_baseline_integrity() or not self.database.verify_baseline_root(folder):
-            messagebox.showwarning("Etalon mos emas", "Avval aynan shu jild uchun to'liq etalon yarating.")
+            self._show_warning("Etalon mos emas", "Avval aynan shu jild uchun to'liq etalon yarating.")
             return
         ok, message = install_logon_task(folder)
         if ok:
             self._record_ui_action("AUTOSTART_ENABLED", folder, "Windows tizimiga kirishda avtomatik boshlash vazifasi yaratildi")
         self.status.set(message)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
+        (self._show_info if ok else self._show_warning)("Avtomatik boshlash", message)
         self._refresh_autostart_button()
 
     def _remove_autostart(self) -> None:
@@ -1528,12 +1636,12 @@ class FIMDashboard:
         if ok:
             self._record_ui_action("AUTOSTART_DISABLED", self.folder.get().strip() or "FIM", "Avtomatik boshlash vazifasi olib tashlandi")
         self.status.set(message)
-        (messagebox.showinfo if ok else messagebox.showwarning)("Avtomatik boshlash", message)
+        (self._show_info if ok else self._show_warning)("Avtomatik boshlash", message)
         self._refresh_autostart_button()
 
     def _open_worker_log(self) -> None:
         if not WORKER_LOG.is_file():
-            messagebox.showinfo("Fon qaydlari", "Hozircha fon kuzatuvi qaydlar fayli yaratilmagan.")
+            self._show_info("Fon qaydlari", "Hozircha fon kuzatuvi qaydlar fayli yaratilmagan.")
             return
         try:
             os.startfile(str(WORKER_LOG))
