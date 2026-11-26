@@ -43,10 +43,10 @@ def round_rect(canvas, x1, y1, x2, y2, radius, **kwargs):
 class RoundedButton(tk.Canvas):
     """Klaviatura fokusini va hover holatini qo'llaydigan yumaloq tugma."""
     VARIANTS = {
-        "primary": (FIMDashboard.ACCENT, FIMDashboard.ACCENT_HI, FIMDashboard.PULSE_MID, FIMDashboard.PRIMARY_TEXT, FIMDashboard.ACCENT_LO, FIMDashboard.MUTED),
-        "secondary": (FIMDashboard.PANEL, FIMDashboard.PANEL_HI, FIMDashboard.BORDER, FIMDashboard.TEXT, FIMDashboard.BG, FIMDashboard.FAINT),
-        "danger": (FIMDashboard.RED_LO, FIMDashboard.RED_HI, FIMDashboard.CRITICAL_BG, FIMDashboard.RED, FIMDashboard.BG, FIMDashboard.MUTED),
-        "ghost": (FIMDashboard.PANEL, FIMDashboard.PANEL_ALT, FIMDashboard.PANEL_HI, FIMDashboard.MUTED, FIMDashboard.BG, FIMDashboard.FAINT),
+        "primary": ("#3fd0b0", "#58dfc1", "#2eb89c", "#04201b", "#153c38", "#9aabc6"),
+        "secondary": ("#121b2e", "#20304b", "#22314d", "#e8eef9", "#0a0f1a", "#71819b"),
+        "danger": ("#351c28", "#492330", "#2c1822", "#ff5d73", "#0a0f1a", "#9aabc6"),
+        "ghost": ("#121b2e", "#17233a", "#20304b", "#9aabc6", "#0a0f1a", "#71819b"),
     }
 
     def __init__(self, parent, text, command=None, variant="secondary",
