@@ -646,9 +646,9 @@ class FIMDashboard:
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
                                   selectmode="browse")
         headings = [
-            ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 150), ("type", "HODISA TURI", 145),
-            ("risk", "XAVF DARAJASI", 115), ("path", "FAYL MANZILI", 480),
-            ("hash", "SHA-256", 160)
+            ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 140), ("type", "HODISA TURI", 125),
+            ("risk", "XAVF DARAJASI", 105), ("path", "FAYL MANZILI", 360),
+            ("hash", "SHA-256", 150)
         ]
         for column, title, width in headings:
             self.table.heading(column, text=title)
@@ -799,7 +799,7 @@ class FIMDashboard:
 
         hero = tk.Frame(window, bg=self.ACCENT_LO, padx=self.S5, pady=self.S4)
         hero.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
-        tk.Label(hero, text="FIM  /  FOYDALANISh QO'LLANMASI",
+        tk.Label(hero, text="FIM  /  FOYDALANISH QO'LLANMASI",
                  bg=self.ACCENT_LO, fg=self.ACCENT,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
