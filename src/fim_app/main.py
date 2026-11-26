@@ -8,3 +8,7 @@ def main() -> None:
     database = Database(DATABASE_PATH)
     database.initialize()
     FIMDashboard(database).run()
+
+
+if __name__ == "__main__":
+    main()
