@@ -385,9 +385,10 @@ class FIMDashboard:
     def _show_error_dialog(self, title, message, **_kwargs):
         return self._themed_dialog(title, str(message), "error")
 
-    def _ask_yesno(self, title, message, **_kwargs) -> bool:
+    def _ask_yesno(self, title, message, danger=False, **_kwargs) -> bool:
+        kind = "danger" if danger else "warn"
         return self._themed_dialog(
-            title, str(message), "danger",
+            title, str(message), kind,
             buttons=("Davom etish", "Bekor qilish"),
         ) == "Davom etish"
 
@@ -1354,7 +1355,7 @@ class FIMDashboard:
             "Faylni tiklashga rozilik bering",
             f"Quyidagi fayl etalonda saqlangan avvalgi holatiga qaytariladi:\n\n{path}\n\n"
             "Faylning hozirgi mazmuni zaxira nusxasi bilan almashtiriladi. Davom etishga rozimisiz?",
-            parent=self.root,
+            danger=True, parent=self.root,
         )
         if not confirmed:
             return
