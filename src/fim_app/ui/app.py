@@ -413,7 +413,13 @@ class FIMDashboard:
         dialog.protocol("WM_DELETE_WINDOW", lambda: finish(cancel_value))
         dialog.bind("<Escape>", lambda _event: finish(cancel_value))
         dialog.update_idletasks()
-        width, height = dialog.winfo_width(), dialog.winfo_height()
+        # Uzun xabarlar ham kesilmasligi uchun dialog balandligini mazmunga moslaymiz.
+        requested_height = card.inner.winfo_reqheight() + self.S5 * 2 + self.S4 * 2
+        height = max(220, min(520, requested_height))
+        dialog.geometry(f"560x{height}")
+        dialog.update_idletasks()
+        width = dialog.winfo_width()
+        height = dialog.winfo_height()
         x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - width) // 2)
         y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - height) // 2)
         dialog.geometry(f"+{x}+{y}")
