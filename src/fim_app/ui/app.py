@@ -148,10 +148,9 @@ class RoundedCard(tk.Canvas):
             tags="card-background",
         )
         self.tag_lower("card-background")
+        self.coords(self._window, self._inset, self._inset)
         self.itemconfigure(
             self._window,
-            x=self._inset,
-            y=self._inset,
             width=max(1, event.width - self._inset * 2),
             height=max(1, event.height - self._inset * 2),
         )
