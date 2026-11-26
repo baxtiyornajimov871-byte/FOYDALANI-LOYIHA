@@ -138,7 +138,6 @@ class RoundedEntry(tk.Frame):
         self._window = self._canvas.create_window(
             14, 21, window=self.entry, anchor="w", height=26, width=180
         )
-        self._canvas.bind("<Configure>", self._resize_entry)
 
     def _draw(self, event=None):
         self._canvas.delete("entry-bg")
