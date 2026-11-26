@@ -43,14 +43,14 @@ def round_rect(canvas, x1, y1, x2, y2, radius, **kwargs):
 class RoundedButton(tk.Canvas):
     """Klaviatura fokusini va hover holatini qo'llaydigan yumaloq tugma."""
     VARIANTS = {
-        "primary": ("#3ddcae", "#63ecc4", "#2aa886", "#071711", "#174A40", "#568F81"),
-        "secondary": ("#17263D", "#20334F", "#243a5c", "#e8eff9", "#0f1a2c", "#617795"),
-        "danger": ("#3B202F", "#512D40", "#6a3045", "#ff9aaa", "#2A1923", "#895765"),
-        "ghost": ("#101C30", "#17263D", "#20334F", "#8ea2bf", "#101C30", "#617795"),
+        "primary": (FIMDashboard.ACCENT, FIMDashboard.ACCENT_HI, FIMDashboard.PULSE_MID, FIMDashboard.PRIMARY_TEXT, FIMDashboard.ACCENT_LO, FIMDashboard.MUTED),
+        "secondary": (FIMDashboard.PANEL, FIMDashboard.PANEL_HI, FIMDashboard.BORDER, FIMDashboard.TEXT, FIMDashboard.BG, FIMDashboard.FAINT),
+        "danger": (FIMDashboard.RED_LO, FIMDashboard.RED_HI, FIMDashboard.CRITICAL_BG, FIMDashboard.RED, FIMDashboard.BG, FIMDashboard.MUTED),
+        "ghost": (FIMDashboard.PANEL, FIMDashboard.PANEL_ALT, FIMDashboard.PANEL_HI, FIMDashboard.MUTED, FIMDashboard.BG, FIMDashboard.FAINT),
     }
 
     def __init__(self, parent, text, command=None, variant="secondary",
-                 radius=12, padx=18, height=42, font=("Segoe UI Semibold", 9)):
+                 radius=FIMDashboard.R_SM, padx=18, height=42, font=FIMDashboard.T_CAPTION):
         self._text = text
         self._command = command
         self._radius = radius
@@ -82,7 +82,7 @@ class RoundedButton(tk.Canvas):
             fill, foreground = self._fill, self._colors[3]
         if focus:
             round_rect(self, 0, 0, width, height, self._radius + 2,
-                       fill="", outline="#3ddcae", width=2)
+                       fill="", outline=FIMDashboard.ACCENT, width=2)
         round_rect(self, 2, 2, width - 2, height - 2, self._radius,
                    fill=fill, outline="")
         self.create_text(width / 2, height / 2, text=self._text,
@@ -131,9 +131,9 @@ class RoundedEntry(tk.Frame):
         self._canvas.bind("<Configure>", self._draw)
         self.entry = tk.Entry(
             self._canvas, textvariable=textvariable, width=width or 24,
-            bg="#17263D", fg="#e8eff9", insertbackground="#e8eff9",
+            bg=FIMDashboard.PANEL, fg=FIMDashboard.TEXT, insertbackground=FIMDashboard.TEXT,
             relief="flat", bd=0, highlightthickness=0,
-            font=font or ("Segoe UI", 10),
+            font=font or FIMDashboard.T_BODY,
         )
         self._window = self._canvas.create_window(
             14, 21, window=self.entry, anchor="w", height=26, width=180
@@ -144,7 +144,7 @@ class RoundedEntry(tk.Frame):
         w = max(1, self._canvas.winfo_width())
         h = max(1, self._canvas.winfo_height())
         round_rect(self._canvas, 1, 1, w - 1, h - 1, 10,
-                   fill="#17263D", outline="#354D6D", width=1,
+                   fill=FIMDashboard.PANEL, outline=FIMDashboard.BORDER, width=1,
                    tags="entry-bg")
         self._canvas.tag_lower("entry-bg")
         self._resize_entry()
@@ -184,9 +184,11 @@ class RoundedEntry(tk.Frame):
 
 class RoundedCard(tk.Canvas):
     """Ichki Tkinter vidjetlarini yumaloq karta ichida joylashtiradi."""
-    def __init__(self, parent, bg_card="#101C30", border="#1f2f48",
-                 radius=16, pad=18, inset=None):
+    def __init__(self, parent, bg_card=None, border=None,
+                 radius=FIMDashboard.R_LG, pad=18, inset=None):
         super().__init__(parent, bg=parent.cget("bg"), highlightthickness=0, bd=0)
+        bg_card = bg_card or FIMDashboard.PANEL
+        border = border or FIMDashboard.BORDER
         self._card_color = bg_card
         self._border_color = border
         self._radius = radius
@@ -257,9 +259,9 @@ class Tooltip:
             self.window = tk.Toplevel(self.widget)
             self.window.wm_overrideredirect(True)
             self.window.wm_geometry(f"+{x}+{y}")
-            tk.Label(self.window, text=self.text, bg="#20334F", fg="#e8eff9",
+            tk.Label(self.window, text=self.text, bg=FIMDashboard.PANEL_HI, fg=FIMDashboard.TEXT,
                      font=("Segoe UI", 9), padx=12, pady=8,
-                     highlightbackground="#354D6D", highlightthickness=1).pack()
+                     highlightbackground=FIMDashboard.BORDER, highlightthickness=1).pack()
         except tk.TclError:
             self.window = None
 
@@ -636,7 +638,7 @@ class FIMDashboard:
         # Folder and action panel
         controls = RoundedCard(
             shell, bg_card=self.PANEL, border=self.BORDER,
-            radius=20, pad=0, inset=self.S3,
+            radius=self.R_LG, pad=0, inset=self.S3,
         )
         controls.pack(fill="x", pady=(0, self.S4))
         control_content = controls.inner
@@ -1142,7 +1144,7 @@ class FIMDashboard:
         tk.Label(top, text=title, bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
         label = tk.Label(content, text=value, bg=self.PANEL, fg=self.TEXT,
-                         font=(self.FONT_SEMI, 23), anchor="w")
+                         font=self.T_DISPLAY, anchor="w")
         label.pack(fill="x", pady=(self.S2, 0))
         tk.Label(content, text=subtitle, bg=self.PANEL, fg=self.FAINT,
                  font=self.T_SMALL, anchor="w").pack(fill="x", pady=(0, self.S1))
