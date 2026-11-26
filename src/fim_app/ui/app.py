@@ -985,7 +985,7 @@ class FIMDashboard:
                     return
                 self.monitor.stop()
                 self.monitor = None
-                self.metric_state.config(text="O'chiq", fg=self.TEXT)
+                self.metric_state.config(text="O'chiq", fg=self.MUTED)
             try:
                 background_active, _pid = background_worker_status()
             except Exception:
@@ -1452,7 +1452,7 @@ class FIMDashboard:
                 self._background_stop_requested = False
                 self._background_failure_reported = False
             else:
-                self.background_status.set("Fon kuzatuvi: O'ChIQ")
+                self.background_status.set("Fon kuzatuvi: O'CHIQ")
                 self.background_status_label.config(fg=self.MUTED)
                 if self._background_was_active:
                     self._background_was_active = False
@@ -1483,6 +1483,10 @@ class FIMDashboard:
                         pass
                     self._show_warning("Fon kuzatuvi ishga tushmadi", details, parent=self.root)
                 self._background_stop_requested = False
+            if active or self.monitor is not None:
+                self.metric_state.config(text="Faol", fg=self.ACCENT)
+            elif self.metric_state.cget("text") not in {"XATO", "TO'XTAGAN"}:
+                self.metric_state.config(text="O'chiq", fg=self.MUTED)
         except Exception as exc:
             self.background_status.set("Fon kuzatuvi: HOLAT ANIQLANMADI")
             self.background_status_label.config(fg=self.AMBER)
