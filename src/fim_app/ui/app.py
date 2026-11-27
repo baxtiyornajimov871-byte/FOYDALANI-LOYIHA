@@ -383,7 +383,7 @@ class FIMDashboard:
         screen_width = self.root.winfo_screenwidth()
         screen_height = self.root.winfo_screenheight()
         window_width = min(1360, screen_width - 80)
-        window_height = min(960, screen_height - 90)
+        window_height = min(1000, screen_height - 80)
         window_x = max(0, (screen_width - window_width) // 2)
         window_y = max(0, (screen_height - window_height) // 2)
         self.root.geometry(f"{window_width}x{window_height}+{window_x}+{window_y}")
@@ -684,9 +684,15 @@ class FIMDashboard:
             (0, 0), window=content, anchor="nw",
         )
         def _sync_content_region(_event=None):
+            content_height = content.winfo_reqheight()
+            viewport_height = content_canvas.winfo_height()
+            if content_height > viewport_height:
+                content_scroll.grid()
+            else:
+                content_scroll.grid_remove()
             content_canvas.itemconfigure(
                 content_window, width=content_canvas.winfo_width(),
-                height=max(content_canvas.winfo_height(), content.winfo_reqheight()),
+                height=max(viewport_height, content_height),
             )
             content_canvas.configure(scrollregion=content_canvas.bbox("all"))
         def _fit_content_width(event):
@@ -728,7 +734,7 @@ class FIMDashboard:
         self.root.bind_all("<Button-4>", _route_mousewheel, add="+")
         self.root.bind_all("<Button-5>", _route_mousewheel, add="+")
         shell = tk.Frame(content, bg=self.BG)
-        shell.pack(fill="both", expand=True, padx=self.S5, pady=self.S3)
+        shell.pack(fill="both", expand=True, padx=self.S5, pady=self.S1)
         shell.grid_columnconfigure(0, weight=1)
         shell.grid_rowconfigure(0, weight=0)
         shell.grid_rowconfigure(1, weight=0)
@@ -738,7 +744,7 @@ class FIMDashboard:
 
         # Brand / top bar
         header = tk.Frame(shell, bg=self.BG)
-        header.grid(row=0, column=0, sticky="ew", pady=(0, self.S4))
+        header.grid(row=0, column=0, sticky="ew", pady=(0, self.S1))
         brand = tk.Frame(header, bg=self.BG)
         brand.pack(side="left", fill="y")
         mark = tk.Canvas(brand, width=48, height=48, bg=self.BG, highlightthickness=0)
@@ -784,7 +790,7 @@ class FIMDashboard:
 
         # Metric cards
         cards = tk.Frame(shell, bg=self.BG)
-        cards.grid(row=1, column=0, sticky="ew", pady=(0, self.S3))
+        cards.grid(row=1, column=0, sticky="ew", pady=(0, self.S1))
         self._metric_cards = []
         for column in range(4):
             cards.grid_columnconfigure(column, weight=1, uniform="metric")
@@ -797,19 +803,19 @@ class FIMDashboard:
         # Folder and action panel
         controls = RoundedCard(
             shell, bg_card=self.PANEL, border=self.BORDER,
-            radius=self.R_LG, pad=0, inset=self.S3,
+            radius=self.R_LG, pad=0, inset=12,
         )
-        controls.grid(row=2, column=0, sticky="ew", pady=(0, self.S4))
+        controls.grid(row=2, column=0, sticky="ew", pady=(0, self.S1))
         control_content = controls.inner
         control_head = tk.Frame(control_content, bg=self.PANEL)
-        control_head.pack(fill="x", padx=self.S4, pady=(12, 8))
+        control_head.pack(fill="x", padx=12, pady=(4, 4))
         tk.Label(control_head, text="Kuzatuvni boshqarish", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(side="left")
-        tk.Label(control_head, text="1. Jild tanlang   2. Etalon yarating   3. Kuzatuvni boshlang",
+        path_row = tk.Frame(control_content, bg=self.PANEL)
+        path_row.pack(fill="x", padx=12, pady=(0, 6))
+        tk.Label(path_row, text="1. Jild tanlang   2. Etalon yarating   3. Kuzatuvni boshlang",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="right")
-        path_row = tk.Frame(control_content, bg=self.PANEL)
-        path_row.pack(fill="x", padx=self.S4, pady=(0, 8))
         tk.Label(path_row, text="Jild manzili", bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left", padx=(0, 12))
         RoundedEntry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
@@ -817,21 +823,21 @@ class FIMDashboard:
                        variant="secondary", height=42).pack(side="left", padx=(self.S3, 0))
 
         actions = tk.Frame(control_content, bg=self.PANEL)
-        actions.pack(fill="x", padx=self.S4, pady=(0, 10))
+        actions.pack(fill="x", padx=12, pady=(0, 6))
         RoundedButton(actions, "Etalon yaratish", self._scan_baseline,
                       variant="secondary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
         RoundedButton(actions, "▶  Kuzatuvni boshlash", self._start_monitor,
                       variant="primary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         RoundedButton(actions, "■  Kuzatuvni to'xtatish", self._stop_monitor,
                       variant="danger", font=self.T_CAPTION).pack(side="left", padx=self.S1)
-        ttk.Separator(control_content, orient="horizontal").pack(fill="x", padx=self.S4, pady=(0, 12))
-        background_head = tk.Frame(control_content, bg=self.PANEL)
-        background_head.pack(fill="x", padx=self.S4, pady=(0, 6))
+        ttk.Separator(control_content, orient="horizontal").pack(fill="x", padx=12, pady=(0, 6))
+        background_line = tk.Frame(control_content, bg=self.PANEL)
+        background_line.pack(fill="x", padx=12, pady=(0, 6))
+        background_head = tk.Frame(background_line, bg=self.PANEL)
+        background_head.pack(side="left", padx=(0, self.S3))
         tk.Label(background_head, text="Fonda kuzatish va avtomatlashtirish",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
-        background_line = tk.Frame(control_content, bg=self.PANEL)
-        background_line.pack(fill="x", padx=self.S4, pady=(0, 10))
         RoundedButton(background_line, "Fon kuzatuvini boshlash", self._start_background,
                        variant="secondary", height=38).pack(side="left", padx=(0, self.S2))
         RoundedButton(background_line, "Fon kuzatuvini to'xtatish", self._stop_background,
@@ -850,7 +856,7 @@ class FIMDashboard:
                        variant="ghost", height=38).pack(side="right")
 
         backup_line = tk.Frame(control_content, bg=self.PANEL)
-        backup_line.pack(fill="x", padx=self.S4, pady=(0, 10))
+        backup_line.pack(fill="x", padx=12, pady=(0, 0))
         RoundedButton(backup_line, "Himoyalangan baza nusxasini saqlash",
                        self._export_secure_backup, variant="secondary",
                        height=38).pack(side="left")
@@ -878,22 +884,21 @@ class FIMDashboard:
         section.grid(row=3, column=0, sticky="nsew", pady=(0, self.S1))
         section_content = section.inner
         log_header = tk.Frame(section_content, bg=self.PANEL)
-        log_header.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
+        log_header.pack(fill="x", padx=self.S4, pady=(self.S2, self.S1))
         title_group = tk.Frame(log_header, bg=self.PANEL)
         title_group.pack(side="left")
         tk.Label(title_group, text="Xavfsizlik hodisalari", bg=self.PANEL, fg=self.TEXT,
-                 font=self.T_H2).pack(anchor="w")
+                 font=self.T_H2).pack(side="left")
         tk.Label(title_group, text="Tizimda aniqlangan so'nggi o'zgarishlar",
-                 bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION).pack(anchor="w", pady=(self.S1, 0))
+                 bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION).pack(side="left", padx=(self.S2, 0))
         tools = tk.Frame(section_content, bg=self.PANEL)
-        tools.pack(fill="x", padx=self.S4, pady=(0, self.S3))
+        tools.pack(fill="x", padx=self.S4, pady=(0, self.S1))
         filter_row = tk.Frame(
             tools, bg=self.PANEL,
             highlightthickness=0, highlightbackground=self.BORDER,
         )
-        filter_row.pack(fill="x", pady=(0, self.S2))
-        action_row = tk.Frame(tools, bg=self.PANEL)
-        action_row.pack(fill="x")
+        filter_row.pack(fill="x")
+        action_row = filter_row
         self.event_search = tk.StringVar(value="")
         self.risk_filter = tk.StringVar(value="Barcha darajalar")
         search = RoundedEntry(filter_row, textvariable=self.event_search, width=25)
@@ -932,9 +937,10 @@ class FIMDashboard:
                        variant="ghost", height=38).pack(side="left")
 
         table_wrap = tk.Frame(
-            section_content, bg=self.PANEL, height=340,
+            section_content, bg=self.PANEL,
             highlightthickness=0, highlightbackground=self.BORDER,
         )
+        table_wrap.configure(height=300)
         table_wrap.pack_propagate(False)
         table_wrap.pack(fill="both", expand=True, padx=self.S4, pady=(0, self.S4))
         columns = ("event_id", "time", "type", "risk", "path", "hash")
@@ -1002,9 +1008,9 @@ class FIMDashboard:
         self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
         # Bottom status strip
-        footer = tk.Frame(shell, bg=self.PANEL, height=33, highlightthickness=1,
+        footer = tk.Frame(shell, bg=self.PANEL, height=32, highlightthickness=1,
                            highlightbackground=self.BORDER_HI)
-        footer.grid(row=4, column=0, sticky="ew", pady=(self.S3, 0))
+        footer.grid(row=4, column=0, sticky="ew", pady=(self.S1, 0))
         footer.pack_propagate(False)
         self.status_dot = tk.Label(footer, text="●", bg=self.PANEL, fg=self.ACCENT,
                                    font=self.T_SMALL)
