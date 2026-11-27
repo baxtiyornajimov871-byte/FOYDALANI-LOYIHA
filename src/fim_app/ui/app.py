@@ -859,8 +859,8 @@ class FIMDashboard:
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
                                   selectmode="browse")
         headings = [
-            ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 140), ("type", "HODISA TURI", 125),
-            ("risk", "XAVF DARAJASI", 105), ("path", "FAYL MANZILI", 360),
+            ("event_id", "Raqam", 0), ("time", "Sana va vaqt", 140), ("type", "Hodisa turi", 125),
+            ("risk", "Xavf darajasi", 105), ("path", "Fayl manzili", 360),
             ("hash", "SHA-256", 300)
         ]
         for column, title, width in headings:
