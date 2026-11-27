@@ -580,8 +580,7 @@ class FIMDashboard:
             result["value"] = value
             dialog.destroy()
         for index, label in enumerate(buttons):
-            variant = "danger" if kind == "danger" and index == 0 else (
-                "primary" if index == 0 else "ghost")
+            variant = "primary" if index == 0 else "secondary"
             control = RoundedButton(row, label, lambda choice=label: finish(choice),
                                     variant=variant, font=self.T_CAPTION)
             control.pack(side="left", padx=(self.S2, 0))
@@ -712,7 +711,7 @@ class FIMDashboard:
         actions = tk.Frame(control_content, bg=self.PANEL)
         actions.pack(fill="x", padx=self.S4, pady=(0, 14))
         RoundedButton(actions, "Etalon yaratish", self._scan_baseline,
-                      variant="primary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
+                      variant="secondary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
         RoundedButton(actions, "▶  Kuzatuvni boshlash", self._start_monitor,
                       variant="primary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         RoundedButton(actions, "■  Kuzatuvni to'xtatish", self._stop_monitor,
@@ -817,7 +816,7 @@ class FIMDashboard:
         RoundedButton(action_row, "Qayta yuklash", self._refresh_events,
                        variant="secondary", height=38).pack(side="left", padx=(0, self.S2))
         RoundedButton(action_row, "Tanlangan faylni tiklash", self._restore_selected_event,
-                       variant="primary", height=38).pack(side="left", padx=(0, self.S2))
+                       variant="danger", height=38).pack(side="left", padx=(0, self.S2))
         RoundedButton(action_row, "Jadval hisobotini saqlash", self._export,
                        variant="ghost", height=38).pack(side="left")
 
@@ -1895,7 +1894,7 @@ class FIMDashboard:
         if hasattr(self, "autostart_button"):
             state_label = "Yoqiq" if enabled else "O'chiq"
             self.autostart_button.set_text(f"Avtomatik ishga tushirish: {state_label}")
-            self.autostart_button.set_variant("primary" if enabled else "secondary")
+            self.autostart_button.set_variant("secondary")
 
     def _toggle_autostart(self) -> None:
         if is_logon_task_installed():
