@@ -787,7 +787,7 @@ class FIMDashboard:
         self.risk_filter = tk.StringVar(value="Barcha darajalar")
         search = RoundedEntry(filter_row, textvariable=self.event_search, width=25)
         self.search_entry = search
-        search.configure(height=36)
+        tk.Frame.configure(search, height=36)
         search._canvas.configure(height=36)
         search.entry.configure(font=(self.FONT, 10))
         search.pack(side="left", padx=(0, self.S2))
