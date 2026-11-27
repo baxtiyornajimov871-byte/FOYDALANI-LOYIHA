@@ -304,6 +304,7 @@ class Tooltip:
             x = self.widget.winfo_rootx() + 8
             y = self.widget.winfo_rooty() + self.widget.winfo_height() + 6
             self.window = tk.Toplevel(self.widget)
+            self.window.configure(bg=BG)
             self.window.wm_overrideredirect(True)
             self.window.wm_geometry(f"+{x}+{y}")
             tk.Label(self.window, text=self.text, bg=PANEL_HI, fg=FIMDashboard.TEXT,
@@ -440,7 +441,10 @@ class FIMDashboard:
 
     def _build_styles(self) -> None:
         style = ttk.Style(self.root)
-        style.theme_use("clam")
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
         style.configure(".", font=self.T_BODY, background=self.BG, foreground=self.TEXT)
 
         style.configure(
@@ -454,8 +458,12 @@ class FIMDashboard:
         )
         style.map(
             "Treeview",
-            background=[("selected", self.SELECTED)],
+            background=[("selected", self.PANEL_ALT)],
             foreground=[("selected", self.TEXT)],
+        )
+        style.map(
+            "Treeview.Heading",
+            background=[("active", self.PANEL_HI)],
         )
 
         style.configure(
@@ -515,20 +523,41 @@ class FIMDashboard:
             background=self.PANEL_ALT, foreground=self.TEXT,
             arrowcolor=self.MUTED, padding=(10, 8), font=self.T_BODY,
         )
+        style.configure(
+            "TCombobox", bordercolor=self.BORDER,
+            lightcolor=self.BORDER, darkcolor=self.BORDER,
+        )
         style.map(
             "TCombobox",
-            fieldbackground=[("readonly", self.PANEL_ALT), ("focus", self.PANEL_ALT)],
-            foreground=[("readonly", self.TEXT)],
-            selectbackground=[("readonly", self.PANEL_ALT)],
-            selectforeground=[("readonly", self.TEXT)],
+            fieldbackground=[
+                ("disabled", self.BG), ("readonly", self.PANEL_ALT),
+                ("focus", self.PANEL_ALT), ("active", self.PANEL_ALT),
+            ],
+            background=[
+                ("disabled", self.BG), ("readonly", self.PANEL_ALT),
+                ("focus", self.PANEL_ALT), ("active", self.PANEL_ALT),
+            ],
+            foreground=[("disabled", self.MUTED), ("readonly", self.TEXT)],
+            bordercolor=[("focus", self.ACCENT)],
+            lightcolor=[("focus", self.ACCENT)],
+            darkcolor=[("focus", self.ACCENT)],
         )
         style.configure(
-            "Vertical.TScrollbar", background=self.PANEL, troughcolor=self.PANEL,
-            bordercolor=self.PANEL, arrowcolor=self.MUTED, width=11,
+            "TScrollbar", background=self.BORDER, troughcolor=self.PANEL,
+            bordercolor=self.BORDER, arrowcolor=self.MUTED,
+        )
+        style.map(
+            "TScrollbar",
+            background=[("active", self.MUTED)],
+            arrowcolor=[("active", self.TEXT), ("disabled", self.FAINT)],
         )
         style.configure(
-            "Horizontal.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
-            bordercolor=self.PANEL, arrowcolor=self.MUTED,
+            "Vertical.TScrollbar", background=self.BORDER, troughcolor=self.PANEL,
+            bordercolor=self.BORDER, arrowcolor=self.MUTED, width=11,
+        )
+        style.configure(
+            "Horizontal.TScrollbar", background=self.BORDER, troughcolor=self.PANEL,
+            bordercolor=self.BORDER, arrowcolor=self.MUTED,
         )
         style.configure("TNotebook", background=self.BG, borderwidth=0)
         style.configure(
@@ -832,12 +861,19 @@ class FIMDashboard:
         headings = [
             ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 140), ("type", "HODISA TURI", 125),
             ("risk", "XAVF DARAJASI", 105), ("path", "FAYL MANZILI", 360),
-            ("hash", "SHA-256", 150)
+            ("hash", "SHA-256", 520)
         ]
         for column, title, width in headings:
             self.table.heading(column, text=title)
-            self.table.column(column, width=width, minwidth=0 if column == "event_id" else (85 if column != "path" else 180),
-                              anchor="w", stretch=column == "path")
+            min_width = (
+                0 if column == "event_id" else
+                520 if column == "hash" else
+                240 if column == "path" else 85
+            )
+            self.table.column(
+                column, width=width, minwidth=min_width,
+                anchor="w", stretch=column in {"path", "hash"},
+            )
         y_scroll = ttk.Scrollbar(table_wrap, orient="vertical", command=self.table.yview)
         x_scroll = ttk.Scrollbar(table_wrap, orient="horizontal", command=self.table.xview)
         self.table.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
@@ -1406,7 +1442,7 @@ class FIMDashboard:
         popup = tk.Toplevel(self.root)
         self._active_alert = popup
         popup.title("Xavfsizlik ogohlantirishi")
-        popup.configure(bg=self.PANEL)
+        popup.configure(bg=self.BG)
         popup.resizable(False, False)
         popup.transient(self.root)
         popup.attributes("-topmost", True)
