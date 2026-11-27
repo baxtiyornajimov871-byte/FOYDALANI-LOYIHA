@@ -1140,7 +1140,7 @@ class FIMDashboard:
                 insertbackground=self.TEXT, relief="flat", bd=0,
                 padx=self.S4, pady=self.S4, spacing1=3, spacing3=8,
                 font=("Segoe UI", 10), cursor="arrow",
-                selectbackground=self.BORDER_HI, selectforeground="#ffffff",
+                selectbackground=self.BORDER_HI, selectforeground=TEXT,
             )
             scroll = ttk.Scrollbar(text_frame, orient="vertical", command=content.yview)
             content.configure(yscrollcommand=scroll.set)
