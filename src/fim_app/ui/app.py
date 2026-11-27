@@ -380,8 +380,14 @@ class FIMDashboard:
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.title("FIM | Fayl yaxlitligi nazorati")
-        self.root.geometry("1360x1020")
-        self.root.minsize(1100, 900)
+        screen_width = self.root.winfo_screenwidth()
+        screen_height = self.root.winfo_screenheight()
+        window_width = min(1360, screen_width - 80)
+        window_height = min(960, screen_height - 90)
+        window_x = max(0, (screen_width - window_width) // 2)
+        window_y = max(0, (screen_height - window_height) // 2)
+        self.root.geometry(f"{window_width}x{window_height}+{window_x}+{window_y}")
+        self.root.minsize(1100, 700)
         self.root.configure(bg=self.BG)
         self.folder = tk.StringVar(value="")
         self.status = tk.StringVar(value="Tayyor — kuzatish uchun jild tanlang")
@@ -590,7 +596,8 @@ class FIMDashboard:
             return
 
     def _themed_dialog(self, title: str, message: str, kind: str = "info",
-                       buttons: tuple[str, ...] = ("Tushunarli",)) -> str | None:
+                       buttons: tuple[str, ...] = ("Tushunarli",),
+                       danger: bool = False) -> str | None:
         dialog = tk.Toplevel(self.root)
         dialog.title(title)
         dialog.configure(bg=self.BG)
@@ -614,7 +621,7 @@ class FIMDashboard:
             result["value"] = value
             dialog.destroy()
         for index, label in enumerate(buttons):
-            variant = ("danger" if kind == "danger" else "primary") if index == 0 else "secondary"
+            variant = ("danger" if danger or kind == "danger" else "primary") if index == 0 else "secondary"
             control = RoundedButton(row, label, lambda choice=label: finish(choice),
                                     variant=variant, font=self.T_CAPTION)
             control.pack(side="left", padx=(self.S2, 0))
@@ -654,17 +661,79 @@ class FIMDashboard:
         kind = "danger" if danger else "warn"
         return self._themed_dialog(
             title, str(message), kind,
-            buttons=("Davom etish", "Bekor qilish"),
+            buttons=("Davom etish", "Bekor qilish"), danger=danger,
         ) == "Davom etish"
 
     def _build_layout(self) -> None:
-        # Main shell
-        shell = tk.Frame(self.root, bg=self.BG)
+        # Asosiy tarkib: kichik ekranlarda vertikal aylantiriladi.
+        viewport = tk.Frame(self.root, bg=self.BG)
+        viewport.pack(fill="both", expand=True)
+        content_canvas = tk.Canvas(
+            viewport, bg=self.BG, highlightthickness=0, bd=0,
+        )
+        content_scroll = ttk.Scrollbar(
+            viewport, orient="vertical", command=content_canvas.yview,
+        )
+        content_canvas.configure(yscrollcommand=content_scroll.set)
+        content_canvas.grid(row=0, column=0, sticky="nsew")
+        content_scroll.grid(row=0, column=1, sticky="ns")
+        viewport.grid_rowconfigure(0, weight=1)
+        viewport.grid_columnconfigure(0, weight=1)
+        content = tk.Frame(content_canvas, bg=self.BG)
+        content_window = content_canvas.create_window(
+            (0, 0), window=content, anchor="nw",
+        )
+        def _sync_content_region(_event=None):
+            content_canvas.itemconfigure(
+                content_window, width=content_canvas.winfo_width(),
+                height=max(content_canvas.winfo_height(), content.winfo_reqheight()),
+            )
+            content_canvas.configure(scrollregion=content_canvas.bbox("all"))
+        def _fit_content_width(event):
+            content_canvas.itemconfigure(content_window, width=event.width)
+            _sync_content_region()
+        content.bind("<Configure>", _sync_content_region)
+        content_canvas.bind("<Configure>", _fit_content_width)
+        def _route_mousewheel(event):
+            widget = event.widget
+            over_table = False
+            while widget is not None:
+                if hasattr(self, "table") and widget is self.table:
+                    over_table = True
+                    break
+                widget = getattr(widget, "master", None)
+            if over_table:
+                if getattr(event, "num", None) == 4:
+                    delta = -1
+                elif getattr(event, "num", None) == 5:
+                    delta = 1
+                else:
+                    delta = -1 if getattr(event, "delta", 0) > 0 else 1
+                self.table.yview_scroll(delta, "units")
+            else:
+                delta = getattr(event, "delta", 0)
+                if delta:
+                    content_canvas.yview_scroll(int(-delta / 120), "units")
+                elif getattr(event, "num", None) == 4:
+                    content_canvas.yview_scroll(-1, "units")
+                elif getattr(event, "num", None) == 5:
+                    content_canvas.yview_scroll(1, "units")
+            return "break"
+        self.root.bind_all("<MouseWheel>", _route_mousewheel, add="+")
+        self.root.bind_all("<Button-4>", _route_mousewheel, add="+")
+        self.root.bind_all("<Button-5>", _route_mousewheel, add="+")
+        shell = tk.Frame(content, bg=self.BG)
         shell.pack(fill="both", expand=True, padx=self.S5, pady=self.S3)
+        shell.grid_columnconfigure(0, weight=1)
+        shell.grid_rowconfigure(0, weight=0)
+        shell.grid_rowconfigure(1, weight=0)
+        shell.grid_rowconfigure(2, weight=0)
+        shell.grid_rowconfigure(3, weight=1, minsize=300)
+        shell.grid_rowconfigure(4, weight=0)
 
         # Brand / top bar
         header = tk.Frame(shell, bg=self.BG)
-        header.pack(fill="x", pady=(0, self.S4))
+        header.grid(row=0, column=0, sticky="ew", pady=(0, self.S4))
         brand = tk.Frame(header, bg=self.BG)
         brand.pack(side="left", fill="y")
         mark = tk.Canvas(brand, width=48, height=48, bg=self.BG, highlightthickness=0)
@@ -710,7 +779,7 @@ class FIMDashboard:
 
         # Metric cards
         cards = tk.Frame(shell, bg=self.BG)
-        cards.pack(fill="x", pady=(0, self.S3))
+        cards.grid(row=1, column=0, sticky="ew", pady=(0, self.S3))
         self._metric_cards = []
         for column in range(4):
             cards.grid_columnconfigure(column, weight=1, uniform="metric")
@@ -725,7 +794,7 @@ class FIMDashboard:
             shell, bg_card=self.PANEL, border=self.BORDER,
             radius=self.R_LG, pad=0, inset=self.S3,
         )
-        controls.pack(fill="x", pady=(0, self.S4))
+        controls.grid(row=2, column=0, sticky="ew", pady=(0, self.S4))
         control_content = controls.inner
         control_head = tk.Frame(control_content, bg=self.PANEL)
         control_head.pack(fill="x", padx=self.S4, pady=(12, 8))
@@ -745,11 +814,11 @@ class FIMDashboard:
         actions = tk.Frame(control_content, bg=self.PANEL)
         actions.pack(fill="x", padx=self.S4, pady=(0, 10))
         RoundedButton(actions, "Etalon yaratish", self._scan_baseline,
-                      variant="primary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
+                      variant="secondary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
         RoundedButton(actions, "▶  Kuzatuvni boshlash", self._start_monitor,
-                      variant="secondary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
+                      variant="primary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         RoundedButton(actions, "■  Kuzatuvni to'xtatish", self._stop_monitor,
-                      variant="secondary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
+                      variant="danger", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         ttk.Separator(control_content, orient="horizontal").pack(fill="x", padx=self.S4, pady=(0, 12))
         background_head = tk.Frame(control_content, bg=self.PANEL)
         background_head.pack(fill="x", padx=self.S4, pady=(0, 6))
@@ -801,7 +870,7 @@ class FIMDashboard:
             shell, bg_card=self.PANEL, border=self.BORDER,
             radius=self.R_LG, pad=0, inset=self.S2,
         )
-        section.pack(fill="both", expand=True, pady=(0, self.S1))
+        section.grid(row=3, column=0, sticky="nsew", pady=(0, self.S1))
         section_content = section.inner
         log_header = tk.Frame(section_content, bg=self.PANEL)
         log_header.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
@@ -853,7 +922,7 @@ class FIMDashboard:
         RoundedButton(action_row, "Qayta yuklash", self._refresh_events,
                        variant="secondary", height=38).pack(side="left", padx=(0, self.S2))
         RoundedButton(action_row, "Tanlangan faylni tiklash", self._restore_selected_event,
-                       variant="primary", height=38).pack(side="left", padx=(0, self.S2))
+                       variant="danger", height=38).pack(side="left", padx=(0, self.S2))
         RoundedButton(action_row, "Jadval hisobotini saqlash", self._export,
                        variant="ghost", height=38).pack(side="left")
 
@@ -929,7 +998,7 @@ class FIMDashboard:
         # Bottom status strip
         footer = tk.Frame(shell, bg=self.PANEL, height=33, highlightthickness=1,
                            highlightbackground=self.BORDER_HI)
-        footer.pack(fill="x", pady=(self.S3, 0))
+        footer.grid(row=4, column=0, sticky="ew", pady=(self.S3, 0))
         footer.pack_propagate(False)
         self.status_dot = tk.Label(footer, text="●", bg=self.PANEL, fg=self.ACCENT,
                                    font=self.T_SMALL)
