@@ -30,12 +30,12 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
         project_root = Path(__file__).resolve().parents[2]
         entry = project_root / "run.py"
         if getattr(sys, "frozen", False):
-            action = f'"{sys.executable}" --worker "{target}"'
+            action = f'"{sys.executable}" --fon-kuzatuvi "{target}"'
         else:
             python = Path(sys.executable)
             pythonw = python.with_name("pythonw.exe")
             executable = pythonw if pythonw.exists() else python
-            action = f'"{executable}" "{entry}" --worker "{target}"'
+            action = f'"{executable}" "{entry}" --fon-kuzatuvi "{target}"'
         # Avvalgi inglizcha nomdagi vazifa qolib ketmasligi uchun uni yangisini
         # yaratishdan oldin imkon qadar olib tashlaymiz.
         subprocess.run(
