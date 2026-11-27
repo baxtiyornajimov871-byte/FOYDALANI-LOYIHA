@@ -28,6 +28,52 @@ from fim_app.security.scheduler import install_logon_task, remove_logon_task, is
 
 
 
+# Yagona dizayn tizimi — modul darajasida, vidjet sinflaridan oldin.
+BG = "#0a0f1a"
+PANEL = "#121b2e"
+PANEL_ALT = "#17233a"
+PANEL_HI = "#20304b"
+BORDER = "#22314d"
+BORDER_HI = "#304563"
+TEXT = "#e8eef9"
+MUTED = "#9aabc6"
+FAINT = "#71819b"
+ACCENT = "#3fd0b0"
+ACCENT_HI = "#58dfc1"
+ACCENT_LO = "#153c38"
+BLUE = "#6aa4ff"
+AMBER = "#f2c14e"
+VIOLET = "#a99bff"
+RED = "#ff5d73"
+RED_LO = "#351c28"
+ORANGE = "#ff9a4d"
+WHITE = TEXT
+SELECTED = PANEL_ALT
+PRIMARY_TEXT = "#04201b"
+RED_HI = "#492330"
+CRITICAL_BG = "#2c1822"
+INFO_TEXT = "#c8f4e9"
+WARNING_BG = "#332719"
+SHADOW_BG = "#0e1727"
+PULSE_MID = "#2eb89c"
+PULSE_LOW = "#238f79"
+CRITICAL_FG = RED
+HIGH_FG = ORANGE
+
+S1, S2, S3, S4, S5, S6 = 4, 8, 14, 16, 24, 32
+R_SM, R_MD, R_LG = 10, 12, 14
+FONT = "Segoe UI"
+FONT_SEMI = "Segoe UI Semibold"
+FONT_MONO = "Consolas"
+T_DISPLAY = (FONT_SEMI, 24)
+T_TITLE = (FONT_SEMI, 16)
+T_H2 = (FONT_SEMI, 12)
+T_BODY = (FONT, 10)
+T_SMALL = (FONT, 9)
+T_CAPTION = (FONT_SEMI, 9)
+T_MONO = (FONT_MONO, 10)
+
+
 def round_rect(canvas, x1, y1, x2, y2, radius, **kwargs):
     """Canvas ustida silliq yumaloq to'rtburchak chizadi."""
     radius = max(0, min(radius, (x2 - x1) / 2, (y2 - y1) / 2))
@@ -43,14 +89,14 @@ def round_rect(canvas, x1, y1, x2, y2, radius, **kwargs):
 class RoundedButton(tk.Canvas):
     """Klaviatura fokusini va hover holatini qo'llaydigan yumaloq tugma."""
     VARIANTS = {
-        "primary": ("#3fd0b0", "#58dfc1", "#2eb89c", "#04201b", "#153c38", "#9aabc6"),
-        "secondary": ("#121b2e", "#20304b", "#22314d", "#e8eef9", "#0a0f1a", "#71819b"),
-        "danger": ("#351c28", "#492330", "#2c1822", "#ff5d73", "#0a0f1a", "#9aabc6"),
-        "ghost": ("#121b2e", "#17233a", "#20304b", "#9aabc6", "#0a0f1a", "#71819b"),
+        "primary": (ACCENT, ACCENT_HI, PULSE_MID, PRIMARY_TEXT, ACCENT_LO, MUTED),
+        "secondary": (PANEL, PANEL_HI, BORDER, TEXT, BG, FAINT),
+        "danger": (RED_LO, RED_HI, CRITICAL_BG, RED, BG, MUTED),
+        "ghost": (PANEL, PANEL_ALT, PANEL_HI, MUTED, BG, FAINT),
     }
 
     def __init__(self, parent, text, command=None, variant="secondary",
-                 radius=FIMDashboard.R_SM, padx=18, height=42, font=FIMDashboard.T_CAPTION):
+                 radius=R_SM, padx=18, height=42, font=T_CAPTION):
         self._text = text
         self._command = command
         self._radius = radius
@@ -82,7 +128,7 @@ class RoundedButton(tk.Canvas):
             fill, foreground = self._fill, self._colors[3]
         if focus:
             round_rect(self, 0, 0, width, height, self._radius + 2,
-                       fill="", outline=FIMDashboard.ACCENT, width=2)
+                       fill="", outline=ACCENT, width=2)
         round_rect(self, 2, 2, width - 2, height - 2, self._radius,
                    fill=fill, outline="")
         self.create_text(width / 2, height / 2, text=self._text,
@@ -131,9 +177,9 @@ class RoundedEntry(tk.Frame):
         self._canvas.bind("<Configure>", self._draw)
         self.entry = tk.Entry(
             self._canvas, textvariable=textvariable, width=width or 24,
-            bg=FIMDashboard.PANEL, fg=FIMDashboard.TEXT, insertbackground=FIMDashboard.TEXT,
+            bg=PANEL, fg=TEXT, insertbackground=FIMDashboard.TEXT,
             relief="flat", bd=0, highlightthickness=0,
-            font=font or FIMDashboard.T_BODY,
+            font=font or T_BODY,
         )
         self._window = self._canvas.create_window(
             14, 21, window=self.entry, anchor="w", height=26, width=180
@@ -144,7 +190,7 @@ class RoundedEntry(tk.Frame):
         w = max(1, self._canvas.winfo_width())
         h = max(1, self._canvas.winfo_height())
         round_rect(self._canvas, 1, 1, w - 1, h - 1, 10,
-                   fill=FIMDashboard.PANEL, outline=FIMDashboard.BORDER, width=1,
+                   fill=FIMDashboard.PANEL, outline=BORDER, width=1,
                    tags="entry-bg")
         self._canvas.tag_lower("entry-bg")
         self._resize_entry()
@@ -185,7 +231,7 @@ class RoundedEntry(tk.Frame):
 class RoundedCard(tk.Canvas):
     """Ichki Tkinter vidjetlarini yumaloq karta ichida joylashtiradi."""
     def __init__(self, parent, bg_card=None, border=None,
-                 radius=FIMDashboard.R_LG, pad=18, inset=None):
+                 radius=R_LG, pad=18, inset=None):
         super().__init__(parent, bg=parent.cget("bg"), highlightthickness=0, bd=0)
         bg_card = bg_card or FIMDashboard.PANEL
         border = border or FIMDashboard.BORDER
@@ -259,7 +305,7 @@ class Tooltip:
             self.window = tk.Toplevel(self.widget)
             self.window.wm_overrideredirect(True)
             self.window.wm_geometry(f"+{x}+{y}")
-            tk.Label(self.window, text=self.text, bg=FIMDashboard.PANEL_HI, fg=FIMDashboard.TEXT,
+            tk.Label(self.window, text=self.text, bg=PANEL_HI, fg=FIMDashboard.TEXT,
                      font=("Segoe UI", 9), padx=12, pady=8,
                      highlightbackground=FIMDashboard.BORDER, highlightthickness=1).pack()
         except tk.TclError:
@@ -275,50 +321,56 @@ class Tooltip:
 
 
 class FIMDashboard:
-    # Yagona dizayn tizimi — rang, shrift va masofalar shu yerdan boshqariladi.
-    BG = "#0a0f1a"
-    PANEL = "#121b2e"
-    PANEL_ALT = "#17233a"
-    PANEL_HI = "#20304b"
-    BORDER = "#22314d"
-    BORDER_HI = "#304563"
-    TEXT = "#e8eef9"
-    MUTED = "#9aabc6"
-    FAINT = "#71819b"
-    ACCENT = "#3fd0b0"
-    ACCENT_HI = "#58dfc1"
-    ACCENT_LO = "#153c38"
-    BLUE = "#6aa4ff"
-    AMBER = "#f2c14e"
-    VIOLET = "#a99bff"
-    RED = "#ff5d73"
-    RED_LO = "#351c28"
-    ORANGE = "#ff9a4d"
-    WHITE = "#ffffff"
-    SELECTED = "#17233a"
-    PRIMARY_TEXT = "#04201b"
-    RED_HI = "#492330"
-    CRITICAL_BG = "#2c1822"
-    INFO_TEXT = "#c8f4e9"
-    WARNING_BG = "#332719"
-    SHADOW_BG = "#0e1727"
-    PULSE_MID = "#2eb89c"
-    PULSE_LOW = "#238f79"
-    CRITICAL_FG = "#ff5d73"
-    HIGH_FG = "#ff9a4d"
-
-    S1, S2, S3, S4, S5, S6 = 4, 8, 14, 16, 24, 32
-    R_SM, R_MD, R_LG = 10, 12, 14
-    FONT = "Segoe UI"
-    FONT_SEMI = "Segoe UI Semibold"
-    FONT_MONO = "Consolas"
-    T_DISPLAY = (FONT_SEMI, 24)
-    T_TITLE = (FONT_SEMI, 16)
-    T_H2 = (FONT_SEMI, 12)
-    T_BODY = (FONT, 10)
-    T_SMALL = (FONT, 9)
-    T_CAPTION = (FONT_SEMI, 9)
-    T_MONO = (FONT_MONO, 10)
+    # Eski nomlar saqlanadi — boshqa kodning murojaatlari o'zgarmaydi.
+    BG = BG
+    PANEL = PANEL
+    PANEL_ALT = PANEL_ALT
+    PANEL_HI = PANEL_HI
+    BORDER = BORDER
+    BORDER_HI = BORDER_HI
+    TEXT = TEXT
+    MUTED = MUTED
+    FAINT = FAINT
+    ACCENT = ACCENT
+    ACCENT_HI = ACCENT_HI
+    ACCENT_LO = ACCENT_LO
+    BLUE = BLUE
+    AMBER = AMBER
+    VIOLET = VIOLET
+    RED = RED
+    RED_LO = RED_LO
+    ORANGE = ORANGE
+    WHITE = WHITE
+    SELECTED = SELECTED
+    PRIMARY_TEXT = PRIMARY_TEXT
+    RED_HI = RED_HI
+    CRITICAL_BG = CRITICAL_BG
+    INFO_TEXT = INFO_TEXT
+    WARNING_BG = WARNING_BG
+    SHADOW_BG = SHADOW_BG
+    PULSE_MID = PULSE_MID
+    PULSE_LOW = PULSE_LOW
+    CRITICAL_FG = CRITICAL_FG
+    HIGH_FG = HIGH_FG
+    S1 = S1
+    S2 = S2
+    S3 = S3
+    S4 = S4
+    S5 = S5
+    S6 = S6
+    R_SM = R_SM
+    R_MD = R_MD
+    R_LG = R_LG
+    FONT = FONT
+    FONT_SEMI = FONT_SEMI
+    FONT_MONO = FONT_MONO
+    T_DISPLAY = T_DISPLAY
+    T_TITLE = T_TITLE
+    T_H2 = T_H2
+    T_BODY = T_BODY
+    T_SMALL = T_SMALL
+    T_CAPTION = T_CAPTION
+    T_MONO = T_MONO
 
     def __init__(self, database: Database) -> None:
         self.database = database
@@ -928,7 +980,7 @@ class FIMDashboard:
                  bg=self.ACCENT_LO, fg=self.ACCENT,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
-                 bg=self.ACCENT_LO, fg="#ffffff",
+                 bg=self.ACCENT_LO, fg=TEXT,
                  font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(self.S2, self.S1))
         tk.Label(hero, text="Bosqichma-bosqich yo'riqnoma, tugmalar izohi, xavfsizlik tavsiyalari va muammolar yechimi.",
                  bg=self.ACCENT_LO, fg=self.INFO_TEXT,
@@ -1473,7 +1525,7 @@ class FIMDashboard:
             return
         self.table.selection_set(row)
         menu = tk.Menu(self.root, tearoff=False, bg=self.PANEL_ALT, fg=self.TEXT,
-                       activebackground=self.BORDER_HI, activeforeground="#ffffff")
+                       activebackground=self.BORDER_HI, activeforeground=TEXT)
         menu.add_command(label="Fayl manzilidan nusxa olish", command=self._copy_selected_path)
         menu.add_command(label="SHA-256 xeshidan nusxa olish", command=self._copy_selected_hash)
         menu.add_separator()
