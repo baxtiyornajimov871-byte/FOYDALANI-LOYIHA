@@ -449,7 +449,7 @@ class FIMDashboard:
         )
         style.configure(
             "Treeview.Heading", background=self.PANEL, foreground=self.MUTED,
-            font=self.T_CAPTION, relief="flat", padding=(self.S3, self.S3),
+            font=(self.FONT_SEMI, 10), relief="flat", padding=(self.S3, self.S3),
         )
         style.map(
             "Treeview",
@@ -519,8 +519,8 @@ class FIMDashboard:
             selectforeground=[("readonly", self.TEXT)],
         )
         style.configure(
-            "Vertical.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
-            bordercolor=self.PANEL, arrowcolor=self.MUTED,
+            "Vertical.TScrollbar", background=self.PANEL, troughcolor=self.PANEL,
+            bordercolor=self.PANEL, arrowcolor=self.MUTED, width=11,
         )
         style.configure(
             "Horizontal.TScrollbar", background=self.PANEL_ALT, troughcolor=self.PANEL,
@@ -696,7 +696,7 @@ class FIMDashboard:
         control_content = controls.inner
         control_head = tk.Frame(control_content, bg=self.PANEL)
         control_head.pack(fill="x", padx=self.S4, pady=(16, 10))
-        tk.Label(control_head, text="KUZATUVNI BOSHQARISH", bg=self.PANEL, fg=self.TEXT,
+        tk.Label(control_head, text="Kuzatuvni boshqarish", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(side="left")
         tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOSHLANG",
                  bg=self.PANEL, fg=self.MUTED,
@@ -714,13 +714,13 @@ class FIMDashboard:
         RoundedButton(actions, "Etalon yaratish", self._scan_baseline,
                       variant="primary", font=self.T_CAPTION).pack(side="left", padx=(0, self.S2))
         RoundedButton(actions, "▶  Kuzatuvni boshlash", self._start_monitor,
-                      variant="secondary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
+                      variant="primary", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         RoundedButton(actions, "■  Kuzatuvni to'xtatish", self._stop_monitor,
                       variant="danger", font=self.T_CAPTION).pack(side="left", padx=self.S1)
         ttk.Separator(control_content, orient="horizontal").pack(fill="x", padx=self.S4, pady=(0, 12))
         background_head = tk.Frame(control_content, bg=self.PANEL)
         background_head.pack(fill="x", padx=self.S4, pady=(0, 8))
-        tk.Label(background_head, text="FONDA KUZATISH VA AVTOMATLASHTIRISH",
+        tk.Label(background_head, text="Fonda kuzatish va avtomatlashtirish",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left")
         background_line = tk.Frame(control_content, bg=self.PANEL)
@@ -774,7 +774,7 @@ class FIMDashboard:
         log_header.pack(fill="x", padx=self.S4, pady=(self.S4, self.S3))
         title_group = tk.Frame(log_header, bg=self.PANEL)
         title_group.pack(side="left")
-        tk.Label(title_group, text="XAVFSIZLIK HODISALARI", bg=self.PANEL, fg=self.TEXT,
+        tk.Label(title_group, text="Xavfsizlik hodisalari", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(title_group, text="Tizimda aniqlangan so'nggi o'zgarishlar",
                  bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION).pack(anchor="w", pady=(self.S1, 0))
@@ -788,6 +788,9 @@ class FIMDashboard:
         self.risk_filter = tk.StringVar(value="Barcha darajalar")
         search = RoundedEntry(filter_row, textvariable=self.event_search, width=25)
         self.search_entry = search
+        search.configure(height=36)
+        search._canvas.configure(height=36)
+        search.entry.configure(font=(self.FONT, 10))
         search.pack(side="left", padx=(0, self.S2))
         self._search_placeholder = "Hodisani izlash..."
         search.insert(0, self._search_placeholder)
@@ -808,6 +811,7 @@ class FIMDashboard:
             filter_row, textvariable=self.risk_filter, state="readonly", width=14,
             values=("Barcha darajalar", "JIDDIY", "YUQORI", "O'RTA", "PAST", "ANIQLANMAGAN")
         )
+        risk_select.configure(height=36)
         risk_select.pack(side="left", padx=(0, self.S2))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
         RoundedButton(action_row, "Qayta yuklash", self._refresh_events,
@@ -845,12 +849,14 @@ class FIMDashboard:
         )
         self.empty_events.place(relx=0.5, rely=0.5, anchor="center")
         self.table.tag_configure("even", background=self.PANEL)
-        self.table.tag_configure("odd", background=self.SHADOW_BG)
-        self.table.tag_configure("critical", foreground=self.RED)
-        self.table.tag_configure("high", foreground=self.ORANGE)
-        self.table.tag_configure("medium", foreground=self.AMBER)
-        self.table.tag_configure("low", foreground=self.ACCENT)
+        self.table.tag_configure("odd", background="#0f1829")
+        self.table.tag_configure("critical", foreground="#ff5d73")
+        self.table.tag_configure("high", foreground="#ff9a4d")
+        self.table.tag_configure("medium", foreground="#f2c14e")
+        self.table.tag_configure("low", foreground="#6aa4ff")
         self.table.tag_configure("unknown", foreground=self.MUTED)
+        self.table.tag_configure("even", font=self.T_MONO)
+        self.table.tag_configure("odd", font=self.T_MONO)
         self.table.bind("<Double-1>", self._show_selected_event)
         self.table.bind("<Button-3>", self._show_event_context_menu)
         self.root.bind("<F1>", lambda _event: self._show_help())
