@@ -695,6 +695,11 @@ class FIMDashboard:
         content.bind("<Configure>", _sync_content_region)
         content_canvas.bind("<Configure>", _fit_content_width)
         def _route_mousewheel(event):
+            try:
+                if event.widget.winfo_toplevel() is not self.root:
+                    return
+            except (AttributeError, tk.TclError):
+                return
             widget = event.widget
             over_table = False
             while widget is not None:
@@ -927,9 +932,10 @@ class FIMDashboard:
                        variant="ghost", height=38).pack(side="left")
 
         table_wrap = tk.Frame(
-            section_content, bg=self.PANEL,
+            section_content, bg=self.PANEL, height=340,
             highlightthickness=0, highlightbackground=self.BORDER,
         )
+        table_wrap.pack_propagate(False)
         table_wrap.pack(fill="both", expand=True, padx=self.S4, pady=(0, self.S4))
         columns = ("event_id", "time", "type", "risk", "path", "hash")
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
