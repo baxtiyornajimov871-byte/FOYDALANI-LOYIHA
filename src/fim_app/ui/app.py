@@ -683,18 +683,34 @@ class FIMDashboard:
         content_window = content_canvas.create_window(
             (0, 0), window=content, anchor="nw",
         )
+        self._scrollbar_visible = True
+        self._scroll_sync_pending = False
         def _sync_content_region(_event=None):
-            content_height = content.winfo_reqheight()
-            viewport_height = content_canvas.winfo_height()
-            if content_height > viewport_height:
-                content_scroll.grid()
-            else:
-                content_scroll.grid_remove()
-            content_canvas.itemconfigure(
-                content_window, width=content_canvas.winfo_width(),
-                height=max(viewport_height, content_height),
-            )
-            content_canvas.configure(scrollregion=content_canvas.bbox("all"))
+            if self._scroll_sync_pending:
+                return
+            self._scroll_sync_pending = True
+
+            def _apply_content_region():
+                self._scroll_sync_pending = False
+                content_height = content.winfo_reqheight()
+                viewport_height = content_canvas.winfo_height()
+                if self._scrollbar_visible:
+                    should_show_scrollbar = content_height >= viewport_height
+                else:
+                    should_show_scrollbar = content_height > viewport_height + 4
+                if should_show_scrollbar != self._scrollbar_visible:
+                    self._scrollbar_visible = should_show_scrollbar
+                    if should_show_scrollbar:
+                        content_scroll.grid()
+                    else:
+                        content_scroll.grid_remove()
+                content_canvas.itemconfigure(
+                    content_window, width=content_canvas.winfo_width(),
+                    height=max(viewport_height, content_height),
+                )
+                content_canvas.configure(scrollregion=content_canvas.bbox("all"))
+
+            content_canvas.after_idle(_apply_content_region)
         def _fit_content_width(event):
             content_canvas.itemconfigure(content_window, width=event.width)
             _sync_content_region()
