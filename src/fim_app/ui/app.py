@@ -59,6 +59,7 @@ PULSE_MID = "#2eb89c"
 PULSE_LOW = "#238f79"
 CRITICAL_FG = RED
 HIGH_FG = ORANGE
+ROW_ALT = "#0f1829"
 
 S1, S2, S3, S4, S5, S6 = 4, 8, 14, 16, 24, 32
 R_SM, R_MD, R_LG = 10, 12, 14
@@ -506,10 +507,13 @@ class FIMDashboard:
             insertcolor=self.TEXT, padding=self.S3, borderwidth=1,
         )
         style.map("TEntry", fieldbackground=[("focus", self.PANEL_ALT)])
+        self.root.option_add("*TCombobox*Listbox.background", self.PANEL)
+        self.root.option_add("*TCombobox*Listbox.foreground", self.TEXT)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", self.PANEL_ALT)
         style.configure(
             "TCombobox", fieldbackground=self.PANEL_ALT,
             background=self.PANEL_ALT, foreground=self.TEXT,
-            arrowcolor=self.MUTED, padding=self.S2,
+            arrowcolor=self.MUTED, padding=(10, 8), font=self.T_BODY,
         )
         style.map(
             "TCombobox",
@@ -810,7 +814,7 @@ class FIMDashboard:
             filter_row, textvariable=self.risk_filter, state="readonly", width=14,
             values=("Barcha darajalar", "JIDDIY", "YUQORI", "O'RTA", "PAST", "ANIQLANMAGAN")
         )
-        risk_select.configure(height=36)
+        risk_select.configure(height=6)
         risk_select.pack(side="left", padx=(0, self.S2))
         risk_select.bind("<<ComboboxSelected>>", lambda _event: self._refresh_events())
         RoundedButton(action_row, "Qayta yuklash", self._refresh_events,
@@ -848,11 +852,11 @@ class FIMDashboard:
         )
         self.empty_events.place(relx=0.5, rely=0.5, anchor="center")
         self.table.tag_configure("even", background=self.PANEL)
-        self.table.tag_configure("odd", background="#0f1829")
-        self.table.tag_configure("critical", foreground="#ff5d73")
-        self.table.tag_configure("high", foreground="#ff9a4d")
-        self.table.tag_configure("medium", foreground="#f2c14e")
-        self.table.tag_configure("low", foreground="#6aa4ff")
+        self.table.tag_configure("odd", background=ROW_ALT)
+        self.table.tag_configure("critical", foreground=self.CRITICAL_FG)
+        self.table.tag_configure("high", foreground=self.HIGH_FG)
+        self.table.tag_configure("medium", foreground=self.AMBER)
+        self.table.tag_configure("low", foreground=self.BLUE)
         self.table.tag_configure("unknown", foreground=self.MUTED)
         self.table.tag_configure("even", font=self.T_MONO)
         self.table.tag_configure("odd", font=self.T_MONO)
