@@ -91,7 +91,7 @@ class RoundedButton(tk.Canvas):
     """Klaviatura fokusini va hover holatini qo'llaydigan yumaloq tugma."""
     VARIANTS = {
         "primary": (ACCENT, ACCENT_HI, PULSE_MID, PRIMARY_TEXT, ACCENT_LO, MUTED),
-        "secondary": (PANEL, PANEL_HI, BORDER, TEXT, BG, FAINT),
+        "secondary": (PANEL_ALT, PANEL_HI, BORDER, TEXT, PANEL, MUTED),
         "danger": (RED_LO, RED_HI, CRITICAL_BG, RED, BG, MUTED),
         "ghost": (PANEL, PANEL_ALT, PANEL_HI, MUTED, BG, FAINT),
     }
@@ -102,6 +102,8 @@ class RoundedButton(tk.Canvas):
         self._command = command
         self._radius = radius
         self._colors = self.VARIANTS[variant]
+        self._variant = variant
+        self._border = BORDER_HI if variant == "secondary" else ""
         self._font = tkfont.Font(root=parent, font=font)
         self._state = "normal"
         self._fill = self._colors[0]
@@ -131,7 +133,8 @@ class RoundedButton(tk.Canvas):
             round_rect(self, 0, 0, width, height, self._radius + 2,
                        fill="", outline=ACCENT, width=2)
         round_rect(self, 2, 2, width - 2, height - 2, self._radius,
-                   fill=fill, outline="")
+                   fill=fill, outline=self._border,
+                   width=1 if self._border else 0)
         self.create_text(width / 2, height / 2, text=self._text,
                          fill=foreground, font=self._font)
 
@@ -157,6 +160,8 @@ class RoundedButton(tk.Canvas):
 
     def set_variant(self, variant):
         self._colors = self.VARIANTS[variant]
+        self._variant = variant
+        self._border = BORDER_HI if variant == "secondary" else ""
         self._fill = self._colors[0]
         self._draw()
 
@@ -457,11 +462,11 @@ class FIMDashboard:
             "Treeview", background=self.PANEL, fieldbackground=self.PANEL,
             foreground=self.TEXT, rowheight=36, borderwidth=0,
             bordercolor=self.BORDER, lightcolor=self.PANEL, darkcolor=self.PANEL,
-            font=self.T_MONO, relief="flat",
+            font=self.T_MONO, relief="flat", padding=(8, 0),
         )
         style.configure(
             "Treeview.Heading", background=self.PANEL, foreground=self.MUTED,
-            font=(self.FONT_SEMI, 10), relief="flat", padding=(self.S3, self.S3),
+            font=(self.FONT_SEMI, 10), relief="flat", padding=(8, 8),
         )
         style.map(
             "Treeview",
@@ -665,6 +670,29 @@ class FIMDashboard:
         ) == "Davom etish"
 
     def _build_layout(self) -> None:
+        # Pastki holat satri aylantiriladigan maydondan mustaqil turadi.
+        footer = tk.Frame(self.root, bg=self.PANEL, height=32,
+                           highlightthickness=1, highlightbackground=self.BORDER_HI)
+        footer.pack(side="bottom", fill="x")
+        footer.pack_propagate(False)
+        self.status_dot = tk.Label(footer, text="●", bg=self.PANEL, fg=self.ACCENT,
+                                   font=self.T_SMALL)
+        self.status_dot.pack(side="left", padx=(self.S1, self.S2))
+        self.status_label = tk.Label(
+            footer, textvariable=self.status, bg=self.PANEL, fg=self.MUTED,
+            font=self.T_SMALL,
+        )
+        self.status_label.pack(side="left")
+        self.status.trace_add("write", self._style_status)
+        self.background_status_label = tk.Label(
+            footer, textvariable=self.background_status, bg=self.PANEL,
+            fg=self.MUTED, font=self.T_CAPTION,
+        )
+        self.background_status_label.pack(side="left", padx=(self.S4, 0))
+        ttk.Separator(footer, orient="vertical").pack(side="left", fill="y", padx=self.S3)
+        tk.Label(footer, text="Foydalanish loyiha  •  FIM  ·  v1.0",
+                 bg=self.PANEL, fg=self.FAINT, font=self.T_CAPTION).pack(side="right")
+
         # Asosiy tarkib: kichik ekranlarda vertikal aylantiriladi.
         viewport = tk.Frame(self.root, bg=self.BG)
         viewport.pack(fill="both", expand=True)
@@ -755,7 +783,7 @@ class FIMDashboard:
         shell.grid_rowconfigure(0, weight=0)
         shell.grid_rowconfigure(1, weight=0)
         shell.grid_rowconfigure(2, weight=0)
-        shell.grid_rowconfigure(3, weight=1, minsize=300)
+        shell.grid_rowconfigure(3, weight=1, minsize=200)
         shell.grid_rowconfigure(4, weight=0)
 
         # Brand / top bar
@@ -869,7 +897,7 @@ class FIMDashboard:
         )]
         self._refresh_autostart_button()
         RoundedButton(background_line, "Fon qaydlarini ochish ↗", self._open_worker_log,
-                       variant="ghost", height=38).pack(side="right")
+                       variant="secondary", height=38).pack(side="right")
 
         backup_line = tk.Frame(control_content, bg=self.PANEL)
         backup_line.pack(fill="x", padx=12, pady=(0, 0))
@@ -884,9 +912,9 @@ class FIMDashboard:
                        height=38).pack(side="right", padx=(0, 8))
         backup_note = tk.Label(
             backup_line, text="Himoyalangan zaxira tarkibi",
-            bg=self.PANEL, fg=self.MUTED, font=self.T_BODY,
+            bg=self.PANEL, fg=self.MUTED, font=self.T_CAPTION, anchor="center",
         )
-        backup_note.pack(side="left", padx=(self.S3, 0))
+        backup_note.pack(side="left", padx=(self.S3, 0), anchor="center")
         self._tooltips.append(Tooltip(
             backup_note,
             "Zaxira tarkibi: ma'lumotlar bazasi, DPAPI kaliti va jurnal himoya belgisi.",
@@ -956,24 +984,26 @@ class FIMDashboard:
             section_content, bg=self.PANEL,
             highlightthickness=0, highlightbackground=self.BORDER,
         )
-        table_wrap.configure(height=300)
+        table_wrap.configure(height=250)
         table_wrap.pack_propagate(False)
         table_wrap.pack(fill="both", expand=True, padx=self.S4, pady=(0, self.S4))
         columns = ("event_id", "time", "type", "risk", "path", "hash")
         self.table = ttk.Treeview(table_wrap, columns=columns, show="headings",
-                                  selectmode="browse")
+                                  selectmode="browse", height=6)
         headings = [
-            ("event_id", "Raqam", 0), ("time", "Sana va vaqt", 140), ("type", "Hodisa turi", 125),
+            ("event_id", "Raqam", 0), ("time", "Sana va vaqt", 200), ("type", "Hodisa turi", 190),
             ("risk", "Xavf darajasi", 130), ("path", "Fayl manzili", 360),
             ("hash", "SHA-256", 300)
         ]
         for column, title, width in headings:
-            self.table.heading(column, text=title)
+            self.table.heading(column, text=title, anchor="w")
             min_width = (
                 0 if column == "event_id" else
                 160 if column == "hash" else
                 240 if column == "path" else
-                120 if column == "risk" else 85
+                120 if column == "risk" else
+                180 if column == "time" else
+                160 if column == "type" else 85
             )
             self.table.column(
                 column, width=width, minwidth=min_width,
@@ -1023,28 +1053,6 @@ class FIMDashboard:
         self.root.bind("<Control-Shift-B>", lambda event: self._shortcut_if_not_typing(event, self._export_secure_backup))
         self.root.bind("<Escape>", lambda _event: self._clear_event_filters())
 
-        # Bottom status strip
-        footer = tk.Frame(shell, bg=self.PANEL, height=32, highlightthickness=1,
-                           highlightbackground=self.BORDER_HI)
-        footer.grid(row=4, column=0, sticky="ew", pady=(self.S1, 0))
-        footer.pack_propagate(False)
-        self.status_dot = tk.Label(footer, text="●", bg=self.PANEL, fg=self.ACCENT,
-                                   font=self.T_SMALL)
-        self.status_dot.pack(side="left", padx=(self.S1, self.S2))
-        self.status_label = tk.Label(
-            footer, textvariable=self.status, bg=self.PANEL, fg=self.MUTED,
-            font=self.T_SMALL,
-        )
-        self.status_label.pack(side="left")
-        self.status.trace_add("write", self._style_status)
-        self.background_status_label = tk.Label(
-            footer, textvariable=self.background_status, bg=self.PANEL,
-            fg=self.MUTED, font=self.T_CAPTION,
-        )
-        self.background_status_label.pack(side="left", padx=(self.S4, 0))
-        ttk.Separator(footer, orient="vertical").pack(side="left", fill="y", padx=self.S3)
-        tk.Label(footer, text="Foydalanish loyiha  •  FIM  ·  v1.0",
-                 bg=self.PANEL, fg=self.FAINT, font=self.T_CAPTION).pack(side="right")
         self._update_metrics()
 
     @staticmethod
