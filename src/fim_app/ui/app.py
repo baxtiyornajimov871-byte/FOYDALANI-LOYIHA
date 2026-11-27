@@ -861,13 +861,13 @@ class FIMDashboard:
         headings = [
             ("event_id", "RAQAM", 0), ("time", "SANA VA VAQT", 140), ("type", "HODISA TURI", 125),
             ("risk", "XAVF DARAJASI", 105), ("path", "FAYL MANZILI", 360),
-            ("hash", "SHA-256", 520)
+            ("hash", "SHA-256", 300)
         ]
         for column, title, width in headings:
             self.table.heading(column, text=title)
             min_width = (
                 0 if column == "event_id" else
-                520 if column == "hash" else
+                160 if column == "hash" else
                 240 if column == "path" else 85
             )
             self.table.column(
