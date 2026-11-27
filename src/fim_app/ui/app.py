@@ -683,8 +683,8 @@ class FIMDashboard:
                  bg=self.BG, fg=self.MUTED, font=self.T_SMALL).pack(anchor="w", pady=(self.S1, 0))
         top_right = tk.Frame(header, bg=self.BG)
         top_right.pack(side="right", anchor="center")
-        rounded_badge(top_right, "WINDOWS 11", self.ACCENT, self.ACCENT_LO, self.BG).pack(side="right", padx=(self.S2, 0))
-        rounded_badge(top_right, "MAHALLIY HIMOYA", self.MUTED, self.PANEL_ALT, self.BG).pack(side="right", padx=(self.S2, 0))
+        rounded_badge(top_right, "Windows 11", self.ACCENT, self.ACCENT_LO, self.BG).pack(side="right", padx=(self.S2, 0))
+        rounded_badge(top_right, "Mahalliy himoya", self.MUTED, self.PANEL_ALT, self.BG).pack(side="right", padx=(self.S2, 0))
         help_area = tk.Frame(top_right, bg=self.BG)
         help_area.pack(side="right", padx=(0, 10))
         help_circle = tk.Canvas(
@@ -714,10 +714,10 @@ class FIMDashboard:
         for column in range(4):
             cards.grid_columnconfigure(column, weight=1, uniform="metric")
         cards.bind("<Configure>", lambda event: self._reflow_metrics(event, cards))
-        self.metric_files = self._metric(cards, "ETALON FAYLLAR", "0", "ETALON", self.ACCENT, 0)
-        self.metric_events = self._metric(cards, "JAMI HODISALAR", "0", "NAZORAT JURNALI", self.BLUE, 1)
-        self.metric_integrity = self._metric(cards, "BAZA YAXLITLIGI", "Tekshirilmagan", "HMAC-SHA256", self.AMBER, 2)
-        self.metric_state = self._metric(cards, "KUZATUV HOLATI", "O'chiq", "HAQIQIY VAQT", self.VIOLET, 3)
+        self.metric_files = self._metric(cards, "Etalon fayllar", "0", "Etalon", self.ACCENT, 0)
+        self.metric_events = self._metric(cards, "Jami hodisalar", "0", "Nazorat jurnali", self.BLUE, 1)
+        self.metric_integrity = self._metric(cards, "Baza yaxlitligi", "Tekshirilmagan", "HMAC-SHA256", self.AMBER, 2)
+        self.metric_state = self._metric(cards, "Kuzatuv holati", "O'chiq", "Haqiqiy vaqt", self.VIOLET, 3)
 
         # Folder and action panel
         controls = RoundedCard(
@@ -730,12 +730,12 @@ class FIMDashboard:
         control_head.pack(fill="x", padx=self.S4, pady=(16, 10))
         tk.Label(control_head, text="Kuzatuvni boshqarish", bg=self.PANEL, fg=self.TEXT,
                  font=self.T_H2).pack(side="left")
-        tk.Label(control_head, text="1. JILD TANLANG   2. ETALON YARATING   3. KUZATUVNI BOSHLANG",
+        tk.Label(control_head, text="1. Jild tanlang   2. Etalon yarating   3. Kuzatuvni boshlang",
                  bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="right")
         path_row = tk.Frame(control_content, bg=self.PANEL)
         path_row.pack(fill="x", padx=self.S4, pady=(0, 12))
-        tk.Label(path_row, text="JILD MANZILI", bg=self.PANEL, fg=self.MUTED,
+        tk.Label(path_row, text="Jild manzili", bg=self.PANEL, fg=self.MUTED,
                  font=self.T_CAPTION).pack(side="left", padx=(0, 12))
         RoundedEntry(path_row, textvariable=self.folder).pack(side="left", fill="x", expand=True)
         RoundedButton(path_row, "Jildni tanlash  ↗", self._choose_folder,
@@ -938,7 +938,7 @@ class FIMDashboard:
         )
         self.background_status_label.pack(side="left", padx=(self.S4, 0))
         ttk.Separator(footer, orient="vertical").pack(side="left", fill="y", padx=self.S3)
-        tk.Label(footer, text="FOYDALANISH LOYIHA  •  FIM  ·  v1.0",
+        tk.Label(footer, text="Foydalanish loyiha  •  FIM  ·  v1.0",
                  bg=self.PANEL, fg=self.FAINT, font=self.T_CAPTION).pack(side="right")
         self._update_metrics()
 
@@ -1023,7 +1023,7 @@ class FIMDashboard:
 
         hero = tk.Frame(window, bg=self.PANEL, padx=self.S5, pady=self.S4)
         hero.pack(fill="x", padx=self.S5, pady=(self.S5, self.S3))
-        tk.Label(hero, text="FIM  /  FOYDALANISH QO'LLANMASI",
+        tk.Label(hero, text="FIM  /  Foydalanish qo'llanmasi",
                  bg=self.PANEL, fg=self.ACCENT,
                  font=self.T_H2).pack(anchor="w")
         tk.Label(hero, text="Fayllaringiz yaxlitligini nazorat qiling",
