@@ -580,7 +580,7 @@ class FIMDashboard:
             result["value"] = value
             dialog.destroy()
         for index, label in enumerate(buttons):
-            variant = "primary" if index == 0 else "secondary"
+            variant = ("danger" if kind == "danger" else "primary") if index == 0 else "secondary"
             control = RoundedButton(row, label, lambda choice=label: finish(choice),
                                     variant=variant, font=self.T_CAPTION)
             control.pack(side="left", padx=(self.S2, 0))
@@ -1264,7 +1264,7 @@ class FIMDashboard:
         if (existing_count or has_existing_root) and not self._ask_yesno(
             "Etalonni yangilashni tasdiqlang",
             f"Yangi etalon avvalgi ishonchli holatni almashtiradi.\n\nJild: {folder}\nMavjud etalon fayllari: {existing_count}\n\nJilddagi joriy fayllar ishonchli ekanini tekshirdingizmi?",
-            parent=self.root,
+            danger=True, parent=self.root,
         ):
             return
         self.status.set("Jild tekshirilmoqda…")
