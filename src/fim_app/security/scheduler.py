@@ -30,20 +30,20 @@ def install_logon_task(directory: str | Path) -> tuple[bool, str]:
         project_root = Path(__file__).resolve().parents[2]
         entry = project_root / "run.py"
         if getattr(sys, "frozen", False):
-            action = f'"{sys.executable}" --worker "{target}"'
+            action = f'"{sys.executable}" --fon-kuzatuvi "{target}"'
         else:
             python = Path(sys.executable)
             pythonw = python.with_name("pythonw.exe")
             executable = pythonw if pythonw.exists() else python
-            action = f'"{executable}" "{entry}" --worker "{target}"'
+            action = f'"{executable}" "{entry}" --fon-kuzatuvi "{target}"'
         # Avvalgi inglizcha nomdagi vazifa qolib ketmasligi uchun uni yangisini
         # yaratishdan oldin imkon qadar olib tashlaymiz.
         subprocess.run(
-            ["sçtasks", "/Delete", "/TN", LEGACY_TASK_NAME, "/F"],
+            ["schtasks", "/Delete", "/TN", LEGACY_TASK_NAME, "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
         result = subprocess.run(
-            ["sçtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
+            ["schtasks", "/Create", "/TN", TASK_NAME, "/SC", "ONLOGON",
              "/TR", action, "/RL", "LIMITED", "/F"],
             capture_output=True, text=True, check=False, timeout=30,
         )
@@ -63,7 +63,7 @@ def remove_logon_task() -> tuple[bool, str]:
         results = []
         for task_name in (TASK_NAME, LEGACY_TASK_NAME):
             results.append(subprocess.run(
-                ["sçtasks", "/Delete", "/TN", task_name, "/F"],
+                ["schtasks", "/Delete", "/TN", task_name, "/F"],
                 capture_output=True, text=True, check=False, timeout=30,
             ))
     except subprocess.TimeoutExpired:
@@ -73,3 +73,18 @@ def remove_logon_task() -> tuple[bool, str]:
     if all(result.returncode for result in results):
         return False, "Avtomatik boşlaş vazifasi topilmadi yoki öçirilmadi."
     return True, "Avtomatik boşlaş vazifasi öçirildi."
+
+
+
+def is_logon_task_installed() -> bool:
+    """Joriy foydalanuvchi uchun FIM avtomatik ishga tushirish vazifasi borligini tekshiradi."""
+    if os.name != "nt":
+        return False
+    try:
+        result = subprocess.run(
+            ["schtasks", "/Query", "/TN", TASK_NAME],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
